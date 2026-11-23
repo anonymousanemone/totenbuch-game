@@ -1,0 +1,14 @@
+{
+  "width": 1280,
+  "height": 1000,
+  "view_height": 701,
+  "view_left": 0,
+  "view_right": 1280,
+  "scale": 1.5,
+  "ground": 526,
+  "sprites": {
+    "figure_163_snake": {"x": 1791, "y": 131, "w": 211, "h": 397},
+    "figure_164_dwarf_front": {"x": 1478, "y": 173, "w": 246, "h": 355},
+    "figure_165_amun": {"x": 220, "y": 166, "w": 246, "h": 362}
+  }
+}

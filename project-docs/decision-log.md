@@ -394,3 +394,15 @@ Who decided what, session by session: the author's decisions, what was made from
 - **Decided:** at the gate his whole figure and every sceptre turn red, then he and the spent sceptre crumble together (the sceptre does not travel to the blank space); only the gate and real deaths turn him red, not the tables or filth; the mummy indicator is drafted first, then built as version B; sails stay upright when he is upside down; the head rolls forward and the door shows through the crumbling figure, as built.
 - **Made:** `godot/scripts/survival/survival.gd`, `breaths.gd`, `offering_tables.gd`; `godot/tests/survival_rites_regressions.gd`; `mockups/mummy-steadiness-indicator.html` (draft), `_gauge` in `survival.gd`; `agent-team/handoffs/2026-11-23-tech-to-qa-survival-rites.md`.
 - **Agent did:** `DOOR_FADE` 1.4 s, clickable at half; death upside down keeps the pieces turned, `DEATH_DROP` 30, `HEAD_ROLL` 36 forward; `CARRY_UPSIDE` (-95,-115), `STACK_UPSIDE` (5,7), the sail's bottom edge on his hand; `LOAF_REST` 0.4, `LOAF_GRAVITY` 900; the gate sceptres are lifted to z 3 so they show red over the black door; the author named no position, size or colour for the bar, so the draft's first options were used (top, 1x, ink only), `GAUGE_SIZE` 240x22, `GAUGE_TOP` 84, `GAUGE_DANGER` 0.7.
+
+## 2026-11-23 · Creatures stage
+- **Decided:** build a pre-level creature choice with the Tech Lead using the usual frame, standard sizes, follow behavior, and a Proceed button disabled for unbuilt companions.
+- **Decided:** skip the Prologue and control the stage per level, enabled only for Procession in the prototype.
+- **Decided:** use the creature tag, native 1:1 scale, the usual top bar, a blank caption header, and a frame.
+- **Decided:** show only the shorter two-headed figure.
+- **Decided:** put the avatar to the right of all three creatures and remove the white margins.
+- **Decided:** match the stage’s camera size to the other levels.
+- **Decided:** keep the HUD node out of the creatures scene.
+- **Made:** `mockups/creatures-stage.html`, `godot/scenes/creatures/`, `godot/assets/creatures/`, `godot/scripts/creatures/`, `godot/scripts/scroll.gd`, `godot/scripts/menu/menu.gd`, `godot/tests/creatures_stage_regressions.gd`.
+- **Agent did:** reused registry descriptions and preserved Go alone. Added `--companions` to the direct level launch and left the stage outside the map and restoration flow.
+- **Corrected:** the first stage camera used fixed 1:1 projection and showed exterior gaps on narrower windows. The stage now uses Procession's shared camera fit.

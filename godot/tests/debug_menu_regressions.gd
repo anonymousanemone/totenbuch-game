@@ -42,7 +42,7 @@ func _run() -> void:
 	press_t()
 	press_t()
 	expect(menu._panel.visible and menu._entries.get_child(0) is Label, "map offers no completion actions")
-	progress.open("procession")
+	progress.open("procession", false, false)
 	await scene_changed
 	await process_frame
 	expect(not menu._panel.visible and menu._entries.get_child_count() == 0, "scene change clears the previous menu")

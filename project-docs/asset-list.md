@@ -34,7 +34,7 @@ In map order (`SCENES` in `godot/scripts/scroll.gd`).
 | Item | Spells | Source | State | Art still to do |
 |---|---|---|---|---|
 | Spell 16: the sun, the standards and the baboons | 16 | `bod16.mdp` (four panels) | Not cut; plan in TODO.md | Cut the panels; cut each baboon's raised arms as their own layer and turn them down for the dropped pose |
-| Guide companions (in-game agent) | 163–165 | `creatures.mdp` (13 layers, mostly unnamed) | `godot/assets/creatures/` holds only `registry.json` | Min's sprite and follow animation for G2; the snake and the dwarfs after G2 (Configuration Document §4) |
+| Guide companions (in-game agent) | 163–165 | `creatures.mdp` layers 4, 12 and 2 | `godot/assets/creatures/figures/` holds the native-scale snake (211 × 397), shorter Ptah-dwarf (246 × 355) and Min (246 × 362) | Stage previews all three. Min follows into Procession. See Configuration Document §4. |
 | The seven cows | 148 | None | Proposed (GDD §7) | Splice |
 | Amulets | 155–160 | None | Proposed (GDD §7) | Splice |
 

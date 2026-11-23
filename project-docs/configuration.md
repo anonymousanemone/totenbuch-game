@@ -43,7 +43,9 @@ For every role: prompt or skill location, failure modes, timeout/retry, and conf
 
 **Choosing a companion.** At the start of each level the player picks one companion, or none. The companion follows the avatar through that level and speaks only when the player clicks on it. Choosing none leaves the level as it plays without the module; the Hint button stays either way. The choice screen is the only place all three appear together, so their scripted lines about each other (for example, warnings about the snake) are spoken there. These lines come after G2: the prototype offers only Min or none.
 
-**Prototype scope (G2).** The prototype carries Min only; the choice is Min or none. The snake and the dwarfs come after G2. The sections below describe all three so the module's boundaries are settled in advance.
+**Creatures stage [Exists].** Normal Procession entry opens the shared stage before the level. Set `creatures_stage` to `true` on the level's entry in `Scroll.SCENES` to enable it. The Prologue, restored View mode and direct debug launches bypass it. The stage shows Min, the legged snake and the shorter Ptah-dwarf at native scale. Selecting a creature starts its stage follow and shows its tag and registry description. Only Min can proceed into Procession. Go alone enters without a companion. The choice is kept for the current level and leaves the save untouched.
+
+**Prototype scope (G2).** Min's visual follow is built. Companion speech, including the scripted fallback and model calls, is planned. The snake and the Ptah-dwarfs remain unavailable as companions in the level.
 
 **Agents.**
 

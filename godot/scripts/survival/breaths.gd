@@ -11,6 +11,12 @@ const HANDS := ["spell54_sail", "spell55_sail", "spell56_sail", "spell58_sail", 
 const LOCS := ["breath_loc1", "breath_loc2", "breath_loc3", "breath_loc4"]
 const CARRY := Vector2(-95.0, -225.0)   ## the first sail he holds up, from his feet (drawn facing)
 const STACK := Vector2(5.0, -7.0)       ## each further sail, behind and above the last
+## Upside down his carrying frame is turned over with him (avatar.carrying_transform), so these are in that frame too, but
+## the sails are drawn upright, not turned over: CARRY_UPSIDE is where the first sail's bottom edge rests, on his hand (which
+## hangs towards the middle of him, turned over), and each further one is higher on the screen, as upright (that is, with y
+## the other way from STACK's).
+const CARRY_UPSIDE := Vector2(-95.0, -115.0)
+const STACK_UPSIDE := Vector2(5.0, 7.0)
 const DROP_REACH := 34.0                ## a sail dropped this near an empty hand's sail fills it (px)
 const ON_PYLON := Vector2(7340.0, 262.0)   ## 47: where the first sail lies on the pylon ...
 const PYLON_STEP := 26.0                ## ... and the next, along it
@@ -24,6 +30,7 @@ var carried: Array[MoveableObject] = []
 var on_pylon: Array[MoveableObject] = []
 var flying: Array[MoveableObject] = []   ## found sails on their way to him: not carried, not draggable, until they land
 var _held: MoveableObject
+var _turn := 0.0                 ## how far over he was when the stack was last laid out (0 upright, 1 upside down)
 
 
 func _init(level) -> void:
@@ -91,7 +98,7 @@ func give_sail(texture: Texture2D, from := Vector2.INF) -> void:
 
 ## Where a flying sail ends: its place in his stack, as he stands now.
 func _carry_point(obj: MoveableObject) -> Vector2:
-	return (game.avatar.carrying_transform() * Transform2D(0.0, CARRY + STACK * (carried.size() + flying.find(obj)))).origin
+	return (game.avatar.carrying_transform() * _pose(obj, carried.size() + flying.find(obj))).origin
 
 
 func _land(obj: MoveableObject) -> void:
@@ -109,9 +116,35 @@ func _stop_flight(obj: MoveableObject) -> void:
 		obj.remove_meta("flight")
 
 
+## How far he is turned over: 0 upright, 1 upside down, between while he turns.
+func _over() -> float:
+	return clampf((1.0 - game.avatar.upturn) / 2.0, 0.0, 1.0)
+
+
+## Where the `i`th sail (its top left) is held, in his carrying frame: its upright place, its upside-down place, or
+## between. Upside down it hangs from its top left, so the place is lowered by its height (its bottom edge rests on the hand).
+func _place(i: int, height: float) -> Vector2:
+	var over := _over()
+	return CARRY.lerp(CARRY_UPSIDE + Vector2(0.0, height), over) + STACK.lerp(STACK_UPSIDE, over) * i
+
+
+## The sail's pose in his carrying frame. The frame turns over with him; the pose turns the sail back, so it is
+## always drawn upright.
+func _pose(obj: MoveableObject, i: int) -> Transform2D:
+	var turned := -1.0 if game.avatar.upturn < -0.05 else 1.0   # (as avatar.carrying_transform turns: it never goes flat)
+	return Transform2D(0.0, Vector2(1.0, turned), 0.0, _place(i, obj.sprite.texture.get_height()))
+
+
 func _restack() -> void:
+	_turn = _over()
 	for i in carried.size():
-		carried[i].wear(game.avatar, Transform2D(0.0, CARRY + STACK * i))
+		carried[i].wear(game.avatar, _pose(carried[i], i))
+
+
+## Each frame: as he turns over, the sails move between their two places with him.
+func turn() -> void:
+	if _over() != _turn and _held == null:
+		_restack()
 
 
 ## The carried sail under `point` (the front one first), or null.

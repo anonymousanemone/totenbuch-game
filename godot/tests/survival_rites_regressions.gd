@@ -19,6 +19,13 @@ func until_mode(scene, mode: int, limit := 10.0) -> void:
 	while scene.mode != mode and left > 0.0:
 		await process_frame
 		left -= 0.016
+## Wait (up to `limit` s of frames) until `cond` holds.
+func until(cond: Callable, limit := 30.0) -> bool:
+	var left := limit
+	while not cond.call() and left > 0.0:
+		await process_frame
+		left -= 0.016
+	return cond.call()
 ## Walk him to x at once (the avatar's own step, run long).
 func walk(scene, x: float) -> void:
 	scene.walk_then(x)
@@ -47,6 +54,7 @@ func _run() -> void:
 	expect(not scene.pieces.spell53_loaf1.visible and not scene.pieces.spell53_whisp5.visible, "the 53 table is bare")
 	expect(not scene.figures.has("spell43_worshipper") and not scene.figures.spell51_walking_man.visible, "the figures he stands in for are hidden")
 	expect(scene._look == "43", "he starts as the 43 worshipper")
+	expect(scene._gauge != null and not scene._gauge.visible, "45: the steadiness bar is not there while he walks")
 
 	# 43: the sceptres go onto his back
 	scene._use("#sceptres", Vector2.ZERO)
@@ -80,6 +88,21 @@ func _run() -> void:
 	await seconds(scene.widen.OPEN + 0.3)
 	expect(scene._swing > scene.MUMMY_START and absf(scene.get_node("Figures/Spell45/Mummy").rotation) > 0.0, "45: left alone, it rocks wider")
 	expect(scene.camera.position == cam_at, "45: the camera holds still (minigame view)")
+	var gauge: Control = scene._gauge
+	var gauge_at: Rect2 = gauge.get_global_rect()
+	expect(gauge.visible and gauge_at.size == scene.GAUGE_SIZE and absf(gauge_at.get_center().x - 640.0) < 1.0 and is_equal_approx(gauge_at.position.y, scene.GAUGE_TOP), "45: while he is the mummy, the steadiness bar is centred under the frame band")
+	var swing_now: float = scene._swing
+	var shares := []
+	for v in [scene.MUMMY_STILL, (scene.MUMMY_STILL + scene.MUMMY_FALL) / 2.0, scene.MUMMY_FALL, scene.MUMMY_FALL * 2.0, swing_now]:
+		scene._swing = v
+		shares.append(scene._gauge_share())
+	expect(is_zero_approx(shares[0]) and is_equal_approx(shares[1], 0.5) and is_equal_approx(shares[2], 1.0) and is_equal_approx(shares[3], 1.0)
+		and is_equal_approx(shares[4], (swing_now - scene.MUMMY_STILL) / (scene.MUMMY_FALL - scene.MUMMY_STILL)), "45: the bar runs from empty at steady to full at falling, and follows the swing")
+	scene._swing = swing_now + 0.05
+	var before_click: float = scene._gauge_share()
+	scene.click_tm()
+	expect(scene._gauge_share() < before_click, "45: a click on the sign lowers the bar")
+	scene._swing = swing_now
 	var w = scene.widen
 	expect(is_equal_approx(w.amount, 1.0) and is_equal_approx(w.sides[0].position.x, w._home[0].x - w.WIDEN) and is_equal_approx(w.sides[1].position.x, w._home[1].x + w.WIDEN), "45: what lies beyond the vignette's double lines is pushed out WIDEN px each side")
 	expect(w._gaps.all(func(c): return c.position.y >= w.TOP and c.position.y + c.size.y <= w.GROUND and is_equal_approx(c.size.x, w.WIDEN)), "45: the gaps are WIDEN wide and stop at the ground rule; the text below stays")
@@ -98,8 +121,9 @@ func _run() -> void:
 		await process_frame
 	await until_mode(scene, scene.Mode.WALK)
 	expect(scene.widen.amount == 0.0 and not scene.widen.layer.visible, "45: won, the vignette is back as drawn")
+	expect(not gauge.visible, "45: won, the steadiness bar is gone")
 	expect(scene.gate_used and scene._look == "46" and scene.mode == scene.Mode.WALK, "after the mummy he walks on as the 46 man")
-	expect(scene._carried.size() == 2 and scene._carried.all(func(o): return o.sprite.visible), "he keeps the two sceptres left")
+	expect(scene._carried.size() == 2 and scene._carried.all(func(o): return o.sprite.visible and o.sprite.material == null and o.sprite.modulate == Color.WHITE), "he keeps the two sceptres left, whole")
 	expect(is_equal_approx(scene.avatar.max_x, scene.LINE_45_46 - scene.HALF), "there is no way back past 45|46")
 	scene.avatar.set_process(false)
 
@@ -349,8 +373,22 @@ func _run() -> void:
 	var part: String = t.g.falling[-1].kind
 	in_cup.call(t.g.falling[-1])
 	t._fall(0.0)
-	await seconds(0.6)
-	expect(part == t.PARTS[0] and t.g.placed == [part] and scene.pieces[part].visible, "53: a caught loaf goes to its place on the table")
+	var landed: Sprite2D = t.g.landing[0].sprite if t.g.get("landing", []).size() == 1 else null
+	var landed_at: Vector2 = landed.global_position if landed else Vector2.ZERO
+	expect(landed != null and t.g.placed == [part] and not scene.pieces[part].visible, "53: a caught loaf lands on the cup first")
+	t._drop()
+	t._fall(0.0)
+	t._fall(0.0)
+	expect(t.g.placed == [part] and t.g.falling.size() == 1, "53: a loaf resting on the cup is not caught twice, and a new piece can fall")
+	t.g.falling[0].done = true                   # (that piece is only for this check: it must not fall into the cup by chance)
+	t.g.falling[0].sprite.queue_free()
+	t._fall(0.0)
+	await seconds(t.LOAF_REST * 0.5)
+	expect(landed.global_position.is_equal_approx(landed_at) and not scene.pieces[part].visible, "53: it rests on the cup for a moment")
+	await until(func(): return landed.global_position.y > landed_at.y + 4.0, 10.0)
+	expect(landed.global_position.y > landed_at.y and not scene.pieces[part].visible, "53: then it falls toward the table")
+	await seconds(1.5)
+	expect(part == t.PARTS[0] and t.g.placed == [part] and scene.pieces[part].visible and t.g.landing.is_empty() and not is_instance_valid(landed), "53: a caught loaf goes to its place on the table")
 	t.g.missed = 100
 	t._drop()
 	in_cup.call(t.g.falling[-1])
@@ -366,9 +404,11 @@ func _run() -> void:
 	t.g.missed = -100
 	t._drop()
 	in_cup.call(t.g.falling[-1])
+	t._fall(0.0)
 	t.process(0.0)
 	t.process(0.0)
-	await seconds(2.0)
+	expect(not scene._solved.has(53) and t.g.landing.size() == 1, "53: the table is not done while its last loaf is still falling")
+	await seconds(3.0)
 	expect(scene._solved.has(53) and scene.mode == scene.Mode.WALK and scene.pieces.spell53_whisp5.visible, "53: the table heaped, he stands up")
 	expect(r53.hips.visible, "53: the seated man stays")
 
@@ -500,6 +540,9 @@ func _run() -> void:
 	expect(not scene.gate_used and scene._carried.size() == 3 and spent.sprite.visible and spent.sprite.material == null
 		and spent.sprite.modulate == Color.WHITE, "45: Esc refunds the visible sceptre at the black door")
 	expect(scene.hud._text == scene._hints.message("survival.left45"), "45: Esc shows the leave line")
+	await frames(2)
+	expect(spent.state == MoveableObject.State.WORN and spent.sprite.global_position.is_equal_approx((scene.avatar.carrying_transform() * spent.carry_pose).origin)
+		and spent.sprite.z_index == spent.worn_z_index, "45: the refunded sceptre is back on his back, not where it was lost")
 	await seconds(1.8)
 	expect(spent.sprite.visible, "45: the refunded sceptre stays visible after the crumble would finish")
 	var door := (scene.get_node("Figures/Spell44/DoorDark") as ColorRect).get_global_rect().get_center()
@@ -510,6 +553,7 @@ func _run() -> void:
 	scene._swing = scene.MUMMY_FALL
 	await frames(2)
 	expect(scene.mode == scene.Mode.SCENE, "45: past the fall angle it falls")
+	expect(not scene._gauge.visible, "45: falling, the steadiness bar is gone")
 	await seconds(2.0)
 	expect(scene.pieces.spell45_mummy_head.position != scene._head_at or scene.mode == scene.Mode.WALK, "45: its head comes off")
 	await until_mode(scene, scene.Mode.WALK)
@@ -533,9 +577,18 @@ func _run() -> void:
 	expect(scene.mode == scene.Mode.MUMMY, "45: the mummy is ready to leave before restarting")
 	scene._unhandled_input(key_press(KEY_ESCAPE))
 	expect(scene.mode == scene.Mode.SCENE, "45: Esc starts the exit fade")
+	await frames(2)
+	expect(not scene._gauge.visible, "45: leaving, the steadiness bar is gone")
 	scene.reset()
 	await seconds(scene.DARK * 2.0)
 	expect(scene.mode == scene.Mode.WALK and scene._dark.modulate.a == 0.0, "45: Restart cancels the exit blackout")
+	scene.mode = scene.Mode.MUMMY
+	scene._swing = scene.MUMMY_START
+	await frames(2)
+	expect(scene._gauge.visible, "45: the steadiness bar shows whenever he is the mummy")
+	scene.reset()
+	await frames(2)
+	expect(not scene._gauge.visible, "45: restarting, the steadiness bar is gone")
 
 	# no sceptres left at the door: the worshipper reddens and crumbles whole, and the level begins again
 	scene.reset()
@@ -572,6 +625,205 @@ func _run() -> void:
 	await seconds(0.4)
 	var man: Sprite2D = scene.pieces.spell57_man
 	expect(man.visible and man.material.get_shader_parameter("bend") == 0.0, "Restart clears the 57 bend and keeps the man drawn")
+	# the black door fades in as he comes up to it, not at once
+	scene.reset()
+	await frames()
+	var door_node := scene.get_node("Figures/Spell44/DoorDark") as ColorRect
+	var door_mid: Vector2 = door_node.get_global_rect().get_center()
+	walk(scene, scene.SPLICE_43_44 + 200.0)
+	expect(not door_node.visible, "the door is not black before the 43|44 line")
+	scene.avatar.position.x = scene.SPLICE_43_44 - 20.0
+	scene._process(0.016)
+	expect(door_node.visible and door_node.modulate.a < 0.2, "past the line the door begins to show, not all at once")
+	expect(scene._pick(door_mid) != "#door", "a door that is barely there cannot be clicked")
+	await seconds(scene.DOOR_FADE / 2.0)
+	expect(door_node.modulate.a > 0.2 and door_node.modulate.a < 0.85, "halfway through DOOR_FADE it is half there")
+	await seconds(scene.DOOR_FADE)
+	expect(is_equal_approx(door_node.modulate.a, 1.0) and scene._pick(door_mid) == "#door", "faded in, the door can be clicked")
+	walk(scene, scene.SPLICE_43_44 + 200.0)
+	scene.avatar.position.x = scene.SPLICE_43_44 - 20.0
+	scene._process(0.016)
+	expect(door_node.modulate.a == 1.0, "walking back and forth does not fade it in again")
+	scene.reset()
+	expect(not door_node.visible and door_node.modulate.a == 1.0, "restarting puts the door away, fully formed for next time")
+	scene.avatar.position.x = scene.SPLICE_43_44 - 20.0
+	scene._process(0.016)
+	await seconds(scene.DOOR_FADE * 0.25)
+	scene.reset()
+	await seconds(scene.DOOR_FADE)
+	expect(not door_node.visible and door_node.modulate.a == 1.0, "restarting mid-fade leaves no fade running")
+
+	# 44: at the doorway everything reddens (him and all his sceptres), then he and the spent sceptre crumble
+	# together; he does not shrink; the sceptres he keeps stay, red, and are whole again when he returns
+	scene.reset()
+	await frames()
+	scene._take_sceptres()
+	walk(scene, scene.LINE_44_45 + scene.HALF)
+	scene._enter_gate()
+	var spent_gate: MoveableObject = scene._spent45
+	expect(spent_gate == scene._sceptres[2] and scene._dying != null and not scene.avatar.visible and scene._dying.texture == scene.LOOKS["43"], "at the gate his plain picture takes his place (never the ink-mask avatar)")
+	expect(scene._carried.size() == 2 and spent_gate.state == MoveableObject.State.WORN and spent_gate.sprite.visible, "the door takes a sceptre, which is still on his back as he stands there")
+	var kept_red := false
+	var spent_with_him := false
+	var kept_not_crumbled := false
+	var checked := false
+	var shrank := false
+	var guard := 0
+	while scene.mode != scene.Mode.MUMMY and guard < 3000:
+		await process_frame
+		guard += 1
+		shrank = shrank or scene.avatar.scale != Vector2.ONE or scene.avatar.modulate.a < 1.0
+		var dying: Sprite2D = scene._dying
+		if dying and dying.material and not kept_red:
+			kept_red = scene._carried.size() == 2 and scene._carried.all(func(o): return o.sprite.material == null)
+			spent_with_him = spent_gate.sprite.material != null and spent_gate.sprite.material.shader == scene.DISSOLVE and dying.material.shader == scene.DISSOLVE
+		if dying and amount_of(dying) > 0.0 and not checked:
+			checked = true
+			kept_not_crumbled = scene._carried.all(func(o): return o.sprite.material == null and o.sprite.modulate.is_equal_approx(UI.inked(UI.RED)))
+			expect(amount_of(spent_gate.sprite) > 0.0 and spent_gate.sprite.modulate.is_equal_approx(UI.inked(UI.RED)) and dying.modulate.is_equal_approx(UI.inked(UI.RED)),
+				"when he begins to crumble, he and every sceptre are red and the spent one crumbles with him")
+	expect(spent_with_him, "he and the spent sceptre start to crumble together")
+	expect(kept_red and kept_not_crumbled, "the two sceptres he keeps turn red but do not crumble")
+	await until_mode(scene, scene.Mode.MUMMY, 60.0)
+	expect(not shrank, "entering the gate, he does not shrink or fade")
+	expect(scene.mode == scene.Mode.MUMMY and scene._dying == null and scene.get_children().filter(func(n): return n is Sprite2D and n.z_index == 4).is_empty(), "then he is the mummy, with no crumbled picture left over")
+	expect(scene._carried.size() == 2 and scene._carried.all(func(o): return not o.sprite.visible) and not spent_gate.sprite.visible, "the spent sceptre is gone, and the two he keeps are out of sight while he is the mummy")
+	scene._swing = scene.MUMMY_FALL
+	await until_mode(scene, scene.Mode.WALK, 60.0)
+	expect(not scene.gate_used and scene._carried.size() == 2 and scene._carried.all(func(o): return o.sprite.visible and o.sprite.material == null and o.sprite.modulate == Color.WHITE and o.state == MoveableObject.State.WORN), "fallen, the sceptres he kept are back on his back, white and whole")
+	expect(scene.avatar.visible and scene.avatar.modulate == Color.WHITE and scene.avatar.scale == Vector2.ONE, "he is whole again")
+	expect(door_node.visible and door_node.modulate.a == 1.0, "fallen, the black door is there at once, fully")
+	# restart in the middle of the crumble leaves nothing behind
+	scene.reset()
+	await frames()
+	scene._take_sceptres()
+	walk(scene, scene.LINE_44_45 + scene.HALF)
+	scene._enter_gate()
+	await seconds(scene.CRUMBLE_WAIT + scene.CRUMBLE_RED)
+	scene.reset()
+	await seconds(4.0)
+	var drawn_home := func(o: MoveableObject) -> bool:
+		return o.state == MoveableObject.State.WORLD and o.sprite.visible and o.sprite.material == null and o.sprite.modulate == Color.WHITE \
+			and o.sprite.global_position.is_equal_approx(o.from_loc_parent.global_transform * o.from_loc_transform.origin)
+	expect(scene._sceptres.all(drawn_home), "restarting mid-crumble puts every sceptre back where it was drawn, white")
+	expect(scene.mode == scene.Mode.WALK and scene._carried.is_empty() and scene._dying == null, "and he starts over")
+	# the other ways to lose a sceptre (a table, filth) happen with him on screen: it crumbles in place on his back,
+	# and nothing else changes
+	scene._take_sceptres()
+	var lost: MoveableObject = scene._lose_sceptre()
+	expect(lost == scene._sceptres[2] and scene._carried.size() == 2 and lost.state == MoveableObject.State.WORN and lost.sprite.material.shader == scene.DISSOLVE, "a sceptre lost elsewhere still crumbles in place on his back")
+	expect(scene._carried.all(func(o): return o.sprite.material == null and o.sprite.modulate == Color.WHITE), "the sceptres he keeps are not touched")
+	scene.reset()
+	await frames()
+
+	# 51: dying upside down, the body stays upside down where it hung, the head pops off and the body drops a little further
+	scene.reset()
+	await frames()
+	scene.gate_used = true
+	scene.avatar.min_x = scene.min_x()
+	scene.avatar.position.x = scene.LINE_51_52 + 60.0
+	scene._set_look("51")
+	scene.upside = true
+	scene.avatar.upturn = -1.0
+	scene._was_x = scene.avatar.position.x
+	scene.avatar._process(0.0)
+	var feet: Vector2 = scene.avatar.position
+	var pre_loose: Array = scene.get_children().filter(func(n): return n is Sprite2D and n.z_index == 4)
+	scene._eat_filth()
+	var loose2: Array = scene.get_children().filter(func(n): return n is Sprite2D and n.z_index == 4 and not n in pre_loose)
+	expect(scene.mode == scene.Mode.SCENE and loose2.size() == 2 and loose2.all(func(p): return p.flip_v), "dying upside down, his body and head are loose and still upside down")
+	var span := Rect2()
+	for p in loose2:
+		var rect := Rect2(p.global_position - p.texture.get_size() / 2.0, p.texture.get_size())
+		span = rect if span == Rect2() else span.merge(rect)
+	var whole: Dictionary = scene.level.avatars.avatar_51
+	expect(absf(span.end.y - feet.y) < 1.5 and absf(span.size.y - float(whole.h)) < 1.5
+		and absf((span.position.x + span.end.x) / 2.0 - feet.x) < 70.0, "they fill the place he was drawn in, from his feet line up")
+	var body2: Sprite2D = loose2[0]
+	var head2: Sprite2D = loose2[1]
+	expect(head2.global_position.y > body2.global_position.y, "upside down, the head is at the ground end, below the body")
+	var body_start: float = body2.global_position.y
+	var head_x0: float = head2.global_position.x
+	await seconds(0.7)
+	expect(is_equal_approx(body2.global_position.y, body_start + scene.DEATH_DROP) and body2.flip_v, "the head pops off and the body drops a little further, still upside down")
+	expect(absf(head2.global_position.x - head_x0) > 20.0 and head2.rotation != 0.0 and absf(head2.global_position.y + head2.texture.get_height() / 2.0 - feet.y) < 20.0, "the head falls away from the body, along the ground")
+	await seconds(5.0)
+	expect(scene.mode == scene.Mode.WALK and scene.avatar.upturn == 1.0 and scene.avatar.visible and scene.get_children().filter(func(n): return n is Sprite2D and n.z_index == 4).is_empty(), "back at the start he is upright and nothing is left over")
+	# upright, nothing changes: the head and body are not turned, and the body does not drop
+	scene.reset()
+	await frames()
+	scene.avatar.upturn = 1.0
+	scene._die("51", scene.avatar.position, -1)
+	var loose3: Array = scene.get_children().filter(func(n): return n is Sprite2D and n.z_index == 4)
+	var up_start: float = loose3[0].global_position.y
+	await seconds(0.7)
+	expect(loose3.size() == 2 and loose3.all(func(p): return not p.flip_v) and is_equal_approx(loose3[0].global_position.y, up_start), "upright, the pieces are not turned and the body stays where it stood, as before")
+	await seconds(5.0)
+	scene.reset()
+	await frames()
+
+	# 54-62: upside down, the sails ride on his hand, and their stack grows upward on the screen
+	scene.reset()
+	await frames()
+	scene.gate_used = true
+	scene.avatar.min_x = scene.min_x()
+	scene.avatar.position.x = scene.LINE_51_52 + 100.0
+	scene._set_look("51")
+	scene.upside = true
+	scene._was_x = scene.avatar.position.x
+	var sb = scene.breaths
+	for i in 3:
+		sb.give_sail(scene.pieces["breath_loc%d" % (i + 1)].texture)
+	scene._process(0.016)
+	scene.avatar._process(0.0)
+	await frames(3)
+	expect(sb.carried.size() == 3 and scene.avatar.upturn < 0.0, "three sails, and he is upside down")
+	var turned: Array = sb.carried.map(func(o): return o.sprite.global_position)
+	var tall := func(i: int) -> float: return float(sb.carried[i].sprite.texture.get_height())
+	expect(turned[0].is_equal_approx((scene.avatar.carrying_transform() * Transform2D(0.0, sb.CARRY_UPSIDE + Vector2(0.0, tall.call(0)))).origin)
+		and turned[1].is_equal_approx((scene.avatar.carrying_transform() * Transform2D(0.0, sb.CARRY_UPSIDE + Vector2(0.0, tall.call(1)) + sb.STACK_UPSIDE)).origin), "upside down, the sails are at their own place (bottom edge on his hand), not his upright one")
+	expect(sb.carried.all(func(o): return o.sprite.global_transform.determinant() > 0.0 and o.sprite.global_scale.y > 0.0), "upside down, the sails are drawn upright, not turned over with him")
+	var bottom0: float = turned[0].y + tall.call(0)
+	expect(absf(bottom0 - (scene.avatar.carrying_transform() * Transform2D(0.0, sb.CARRY_UPSIDE)).origin.y) < 0.01, "the first sail's bottom edge rests at CARRY_UPSIDE")
+	expect(turned[1].y + tall.call(1) < turned[0].y + tall.call(0) and turned[2].y + tall.call(2) < turned[1].y + tall.call(1), "upside down, each further sail rests higher on the screen, as upright")
+	var sail_rect := Rect2(turned[0], sb.carried[0].sprite.texture.get_size())
+	expect(scene._avatar_rect().grow(120.0).encloses(sail_rect), "they are held by him, not floating off")
+	scene.mode = scene.Mode.SCENE      # (so the walk does not turn him over again)
+	scene.avatar.upturn = 1.0
+	scene.avatar._process(0.0)
+	await frames(2)
+	expect(sb.carried[0].sprite.global_position.is_equal_approx((scene.avatar.carrying_transform() * Transform2D(0.0, sb.CARRY)).origin)
+		and sb.carried[1].sprite.global_position.is_equal_approx((scene.avatar.carrying_transform() * Transform2D(0.0, sb.CARRY + sb.STACK)).origin)
+		and sb.carried.all(func(o): return o.sprite.global_transform.determinant() > 0.0), "upright again, the sails are where they were")
+	scene.avatar.upturn = 0.0
+	scene.avatar._process(0.0)
+	await frames(2)
+	expect(sb.carried[0].sprite.global_position.is_equal_approx((scene.avatar.carrying_transform() * Transform2D(0.0, sb.CARRY.lerp(sb.CARRY_UPSIDE + Vector2(0.0, tall.call(0)), 0.5))).origin)
+		and sb.carried.all(func(o): return o.sprite.global_transform.determinant() > 0.0), "turning over, they move between the two places without a jump, upright all the way")
+	for v in [0.9, 0.3, -0.3, -0.9, 0.0001, -0.0001]:
+		scene.avatar.upturn = v
+		await frames(1)
+		expect(sb.carried.all(func(o): return o.sprite.global_transform.determinant() > 0.0), "turning (upturn %s), every sail is still upright" % v)
+	# a sail found while he is upside down flies to the upside-down place
+	scene.avatar.upturn = -1.0
+	scene.avatar._process(0.0)
+	var flown: Vector2 = (scene.avatar.carrying_transform() * Transform2D(0.0, sb.CARRY_UPSIDE + Vector2(0.0, scene.pieces.breath_loc4.texture.get_height()) + sb.STACK_UPSIDE * 3.0)).origin
+	sb.give_sail(scene.pieces.breath_loc4.texture, scene.pieces.breath_loc4.global_position)
+	await seconds(sb.FLIGHT + 0.2)
+	expect(sb.carried.size() == 4 and sb.carried[3].sprite.global_position.is_equal_approx(flown) and sb.carried[3].sprite.global_transform.determinant() > 0.0, "a sail that flies to him upside down lands in the upside-down place, upright")
+	# dragged while he is upside down and dropped onto an empty raised hand, it fills it as drawn
+	var drag_hand: Sprite2D = scene.pieces.spell55_sail
+	var dragged: MoveableObject = sb.carried[3]
+	var held_at: Vector2 = dragged.sprite.global_position + dragged.sprite.texture.get_size() / 2.0
+	sb.start_drag(dragged, held_at)
+	expect(dragged.sprite.global_transform.determinant() > 0.0 and dragged.sprite.global_position.is_equal_approx(held_at - dragged.sprite.texture.get_size() / 2.0), "dragged upside down, the sail stays where he holds it, upright")
+	sb.drag(drag_hand.global_position + drag_hand.texture.get_size() / 2.0)
+	sb.drop()
+	await seconds(0.5)
+	expect(sb.filled.has("spell55_sail") and drag_hand.visible and sb.carried.size() == 3, "dropped onto an empty hand while he is upside down, it fills it")
+	scene.reset()
+	await frames()
+
 	# a head cut from its figure is the figure: hit, glowed and read with it (the mummy; the seated men of 52, 53)
 	scene.free()
 	await frames()
@@ -640,6 +892,13 @@ func key_press(code: Key) -> InputEventKey:
 	event.keycode = code
 	event.pressed = true
 	return event
+
+
+## How far a crumbling drawing has crumbled (dissolve.gdshader's amount); 0 before it begins.
+func amount_of(sprite: Sprite2D) -> float:
+	var mat := sprite.material as ShaderMaterial
+	var v = mat.get_shader_parameter("amount") if mat else null
+	return float(v) if v != null else 0.0
 
 
 func arrive(scene) -> void:

@@ -72,6 +72,25 @@ const MUMMY_PERIOD := 1.3        ## s for one rock forward and back
 const MUMMY_BACK := 0.3          ## share of the swing it leans back, into Anubis's hands
 const MUMMY_REACH := 14.0        ## px round the tm sign that still count as clicking it
 const DARK := 0.6                ## s for the screen to go dark or come back
+## 45: the bar that shows how near the swing is to steady (empty) and to falling (full), screen px: centred under the
+## frame band at the top of the scene, in ink, no words (the draft's defaults: top, 1x, ink only)
+const GAUGE_SIZE := Vector2(240.0, 22.0)
+const GAUGE_TOP := 84.0
+const GAUGE_DANGER := 0.7        ## the share where its fill turns striped, and a line marks it
+const GAUGE_STRIPE := 3.0        ## px a stripe (and the gap after it) is wide
+
+# 44: the black door, and what the gate does to him
+const DOOR_FADE := 1.4           ## s the black door takes to come in, as he passes 43|44
+const DOOR_CLICKABLE := 0.5      ## how much of it must be there (alpha) before it can be clicked
+const GATE_Z := 3                ## the sceptres on his back, at the gate: over the black door, under his picture (z 4)
+const CRUMBLE_WAIT := 0.4        ## s a figure stands whole before it reddens and crumbles
+const CRUMBLE_RED := 0.3         ## s it takes to redden ...
+const CRUMBLE_TIME := 1.4        ## ... and then to crumble away
+
+# 51: dying upside down
+const DEATH_DROP := 30.0         ## px the headless body drops further once the head has come off
+const HEAD_ROLL := 36.0          ## px the head pops off along the ground, the way he faced
+const HEAD_HOP := 16.0           ## px it hops up on the way
 
 # 57: holding him under the water
 const BEND_SINK := 0.9           ## rad/s² he bends lower when let go
@@ -112,7 +131,9 @@ var _splice: Sprite2D
 var _dying: Sprite2D             ## the worshipper crumbling at the black door
 var _look := ""
 var _dark: ColorRect
+var _gauge: Control              ## 45: the steadiness bar, on screen only while he is the mummy
 var _dark_fade: Tween
+var _door_fade: Tween
 var _special_glows: Array[Sprite2D] = []
 var _was_x := 0.0
 var _in_59 := false
@@ -214,6 +235,16 @@ func _setup_rites() -> void:
 	avatar.add_child(_splice)
 	var layer := CanvasLayer.new()
 	layer.layer = hud.layer
+	_gauge = Control.new()
+	_gauge.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_gauge.offset_left = -GAUGE_SIZE.x / 2.0
+	_gauge.offset_right = GAUGE_SIZE.x / 2.0
+	_gauge.offset_top = GAUGE_TOP
+	_gauge.offset_bottom = GAUGE_TOP + GAUGE_SIZE.y
+	_gauge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gauge.visible = false
+	_gauge.draw.connect(_draw_gauge)
+	layer.add_child(_gauge)
 	_dark = ColorRect.new()
 	_dark.color = UI.INK
 	_dark.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -260,6 +291,7 @@ func _restart() -> void:
 	_spent45 = null
 	for obj in _sceptres:
 		_stop_crumble(obj)
+		obj.worn_z_index = 0
 		obj.reset()
 		obj.sprite.visible = true
 		obj.sprite.modulate = Color.WHITE
@@ -278,7 +310,7 @@ func _restart() -> void:
 	avatar.max_x = max_x()
 	_was_x = avatar.position.x
 	_in_59 = false
-	$Figures/Spell44/DoorDark.visible = false
+	_put_door(false)
 	_reset_mummy()
 	pieces.spell47_ba.visible = claimed
 	_set_imprints(false)
@@ -309,16 +341,25 @@ func _restart() -> void:
 
 ## Lost: his head falls, and what is left of him reddens and crumbles. Then back to the start
 ## (or, once the dwelling is claimed, to 47).
+## Upside down (eating filth) the body and head stay upside down: the head, at the ground end, pops off
+## along the ground the way he faced, and the body drops a little further.
 func _die(head_look: String, body_at: Vector2, facing: int) -> void:
 	mode = Mode.SCENE
 	avatar.keys = false
 	avatar.stop()
-	var parts := _headless(head_look, body_at, facing)
+	var turned: bool = avatar.upturn < 0.0
+	var parts := _headless(head_look, body_at, facing, turned)
 	avatar.visible = false
+	var body: Sprite2D = parts[0]
 	var head: Sprite2D = parts[1]
 	var run := _run
 	var t := create_tween()
-	t.tween_property(head, "position:y", body_at.y - head.texture.get_height() / 2.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	if turned:
+		var rest := head.position
+		t.tween_method(func(p: float): head.position = rest + Vector2(facing * HEAD_ROLL * p, -HEAD_HOP * 4.0 * p * (1.0 - p)), 0.0, 1.0, 0.5)
+		t.parallel().tween_property(body, "position:y", body.position.y + DEATH_DROP, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	else:
+		t.tween_property(head, "position:y", body_at.y - head.texture.get_height() / 2.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.parallel().tween_property(head, "rotation", 1.6 * -facing, 0.5)
 	t.tween_interval(0.4)
 	t.tween_callback(func():
@@ -340,18 +381,10 @@ func _crumble_whole() -> void:
 	mode = Mode.SCENE
 	avatar.keys = false
 	avatar.stop()
-	var s := Sprite2D.new()
-	s.texture = LOOKS["43"]
-	s.centered = true
-	s.flip_h = avatar.facing == 1
-	s.position = avatar.position + Vector2(0.0, -s.texture.get_height() / 2.0)
-	s.z_index = 4
-	add_child(s)
-	avatar.visible = false
-	_dying = s
+	var s := _loose_worshipper()
 	var run := _run
 	var t := create_tween()
-	t.tween_interval(0.4)
+	t.tween_interval(CRUMBLE_WAIT)
 	t.tween_callback(func():
 		if run == _run:
 			_crumble(s))
@@ -363,6 +396,21 @@ func _crumble_whole() -> void:
 		_after_death())
 
 
+## The worshipper as drawn (a plain picture, which crumbles: the avatar's own texture is an ink mask that
+## would crumble as a box) stands where he stood, and the avatar is hidden.
+func _loose_worshipper() -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = LOOKS["43"]
+	s.centered = true
+	s.flip_h = avatar.facing == 1
+	s.position = avatar.position + Vector2(0.0, -s.texture.get_height() / 2.0)
+	s.z_index = 4
+	add_child(s)
+	avatar.visible = false
+	_dying = s
+	return s
+
+
 ## He is whole again: the crumbling picture is gone and he stands in its place.
 func _mend_avatar() -> void:
 	if is_instance_valid(_dying):
@@ -372,7 +420,8 @@ func _mend_avatar() -> void:
 
 
 ## The look's body without its head and the head, as loose sprites standing where he stood.
-func _headless(look: String, at: Vector2, facing: int) -> Array[Sprite2D]:
+## `turned`: upside down, about the middle of his drawing, as the avatar is turned.
+func _headless(look: String, at: Vector2, facing: int, turned := false) -> Array[Sprite2D]:
 	var spec: Array = HEADS[look]
 	var whole: Dictionary = level.avatars[spec[2]]
 	var out: Array[Sprite2D] = []
@@ -386,6 +435,9 @@ func _headless(look: String, at: Vector2, facing: int) -> Array[Sprite2D]:
 		if facing != spec[3]:
 			local.x = -local.x
 			s.flip_h = true
+		if turned:
+			local.y = -whole.h - local.y
+			s.flip_v = true
 		s.position = at + local
 		s.z_index = 4
 		add_child(s)
@@ -399,14 +451,15 @@ func _crumble(sprite: Sprite2D, then := Callable()) -> Tween:
 	mat.shader = DISSOLVE
 	sprite.material = mat
 	var t := sprite.create_tween()
-	t.tween_property(sprite, "modulate", UI.inked(UI.RED), 0.3)
-	t.tween_method(func(v: float): mat.set_shader_parameter("amount", v), 0.0, 1.05, 1.4)
+	t.tween_property(sprite, "modulate", UI.inked(UI.RED), CRUMBLE_RED)
+	t.tween_method(func(v: float): mat.set_shader_parameter("amount", v), 0.0, 1.05, CRUMBLE_TIME)
 	if then.is_valid():
 		t.tween_callback(then)
 
 	return t
 
 
+## The last sceptre on his back is lost: it reddens and crumbles where it is, on his back.
 func _lose_sceptre() -> MoveableObject:
 	if _carried.is_empty():
 		return null
@@ -435,6 +488,27 @@ func _clear_dark() -> void:
 		_dark_fade.kill()
 		_dark_fade = null
 	_dark.modulate.a = 0.0
+
+
+## The black door comes in gradually (once: he can walk to and fro over the line, it does not start again).
+func _show_door() -> void:
+	var door: ColorRect = $Figures/Spell44/DoorDark
+	if door.visible:
+		return
+	door.visible = true
+	door.modulate.a = 0.0
+	_door_fade = create_tween()
+	_door_fade.tween_property(door, "modulate:a", 1.0, DOOR_FADE)
+
+
+## The black door there at once, fully, or away (and no fade running).
+func _put_door(shown: bool) -> void:
+	if _door_fade:
+		_door_fade.kill()
+		_door_fade = null
+	var door: ColorRect = $Figures/Spell44/DoorDark
+	door.visible = shown
+	door.modulate.a = 1.0
 
 
 # ---------------------------------------------------------------- looks and splicing
@@ -545,6 +619,10 @@ func _process(delta: float) -> void:
 		# upside down only where he is drawn whole as the 51 man; at the line his 51 half is turned
 		avatar.upturn = -1.0 if upside and gate_used and x <= SPLICE_50_51 - SPLICE_REACH else 1.0
 	_update_splice()
+	breaths.turn()
+	_gauge.visible = mode == Mode.MUMMY
+	if _gauge.visible:
+		_gauge.queue_redraw()
 
 
 func _crossings(x: float) -> void:
@@ -557,7 +635,7 @@ func _crossings(x: float) -> void:
 	if upside and _was_x >= LINE_51_52 and x < LINE_51_52:
 		_eat_filth()
 	if x < SPLICE_43_44 and not gate_used:
-		$Figures/Spell44/DoorDark.visible = true
+		_show_door()
 	var in_59 := x > VIGNETTE_59.x and x < VIGNETTE_59.y
 	if in_59 and not _in_59 and not _solved.has(59):
 		_play_sequence()
@@ -574,7 +652,7 @@ func _pick(point: Vector2) -> String:
 		for obj in _sceptres:
 			if obj.sprite.visible and obj.contains_point(point):
 				return "#sceptres"
-		if not gate_used and $Figures/Spell44/DoorDark.visible:
+		if not gate_used and $Figures/Spell44/DoorDark.visible and $Figures/Spell44/DoorDark.modulate.a >= DOOR_CLICKABLE:
 			var door: Rect2 = $Figures/Spell44/DoorDark.get_global_rect()
 			if door.has_point(point):
 				return "#door"
@@ -899,16 +977,29 @@ func _enter_gate() -> void:
 	avatar.keys = false
 	avatar.facing = -1
 	var run := _run
-	_spent45 = _lose_sceptre()
-	if not _spent45:
+	if _carried.is_empty():
 		_crumble_whole()
 		return
-	var t := create_tween()
-	t.tween_interval(1.4)
-	t.tween_property(avatar, "scale", Vector2(0.85, 0.85), 0.8)
-	t.parallel().tween_property(avatar, "modulate:a", 0.0, 0.8)
+	# everything reddens at the doorway: him (as drawn) and every sceptre on his back; then he and the spent
+	# sceptre crumble away together, and the sceptres he keeps stay (red, out of sight while he is the mummy)
+	var spent: MoveableObject = _carried.pop_back()     # the door has taken it; it is still on his back for a moment
+	_spent45 = spent
+	var s := _loose_worshipper()
+	spent.worn_z_index = GATE_Z             # above the black door, so that they are seen going red against it
 	for obj in _carried:
-		t.parallel().tween_property(obj.sprite, "modulate:a", 0.0, 0.8)
+		obj.worn_z_index = GATE_Z
+	var t := create_tween()
+	t.tween_interval(CRUMBLE_WAIT)
+	t.tween_callback(func():
+		if run != _run:
+			return
+		spent.set_meta("crumble", _crumble(spent.sprite, func(): spent.sprite.visible = false))
+		_crumble(s)
+		for obj in _carried:
+			var red := obj.sprite.create_tween()
+			red.tween_property(obj.sprite, "modulate", UI.inked(UI.RED), CRUMBLE_RED)
+			obj.set_meta("crumble", red))
+	t.tween_interval(CRUMBLE_RED + CRUMBLE_TIME + 0.2)
 	t.tween_callback(func():
 		if run == _run:
 			_fade_dark(1.0))
@@ -917,11 +1008,12 @@ func _enter_gate() -> void:
 		if run != _run:
 			return
 		gate_used = true
-		avatar.visible = false
-		avatar.scale = Vector2.ONE
+		if is_instance_valid(_dying):
+			_dying.queue_free()
+		_dying = null
 		for obj in _carried:
 			obj.sprite.visible = false
-		$Figures/Spell44/DoorDark.visible = false
+		_put_door(false)
 		avatar.min_x = min_x()
 		avatar.position.x = $Figures/Spell45/Mummy.global_position.x
 		_fade_dark(0.0)
@@ -953,6 +1045,28 @@ func _rock45(delta: float) -> void:
 		_fall45()
 	elif _swing <= MUMMY_STILL:
 		_steady45()
+
+
+## How near the swing is to falling: 0 at MUMMY_STILL (steady), 1 at MUMMY_FALL.
+func _gauge_share() -> float:
+	return clampf((_swing - MUMMY_STILL) / (MUMMY_FALL - MUMMY_STILL), 0.0, 1.0)
+
+
+## The bar: a papyrus panel with an ink border, filled with ink from the steady end (left, an upright tick) towards the
+## falling end (right, a slanted tick); past GAUGE_DANGER the fill is striped, and a line marks that share.
+func _draw_gauge() -> void:
+	_gauge.draw_style_box(UI.box(UI.PAPYRUS, UI.INK, 2, 0, 0), Rect2(Vector2.ZERO, GAUGE_SIZE))
+	var inner := Rect2(Vector2(2.0, 2.0), GAUGE_SIZE - Vector2(4.0, 4.0))
+	var end := inner.position.x + inner.size.x * _gauge_share()
+	var danger := inner.position.x + inner.size.x * GAUGE_DANGER
+	_gauge.draw_rect(Rect2(inner.position.x, inner.position.y, minf(end, danger) - inner.position.x, inner.size.y), UI.INK)
+	var x := danger
+	while x < end:
+		_gauge.draw_rect(Rect2(x, inner.position.y, minf(GAUGE_STRIPE, end - x), inner.size.y), UI.INK)
+		x += 2.0 * GAUGE_STRIPE
+	_gauge.draw_line(Vector2(danger, 0.0), Vector2(danger, GAUGE_SIZE.y), UI.INK, 2.0)
+	_gauge.draw_line(Vector2(3.0, 0.0), Vector2(3.0, -6.0), UI.INK, 2.0)
+	_gauge.draw_line(Vector2(GAUGE_SIZE.x - 5.0, 0.0), Vector2(GAUGE_SIZE.x - 2.0, -6.0), UI.INK, 2.0)
 
 
 func _mummy_input(event: InputEvent) -> void:
@@ -1045,6 +1159,7 @@ func _leave45() -> void:
 	_spent45.sprite.material = null
 	_spent45.sprite.modulate = Color.WHITE
 	_spent45.sprite.visible = true
+	_spent45.worn_z_index = 0
 	_spent45 = null
 	var run := _run
 	_fade_dark(1.0).tween_callback(func():
@@ -1057,7 +1172,7 @@ func _back_to_door(message: String) -> void:
 	_reset_mummy()
 	widen.close(true)
 	gate_used = false
-	$Figures/Spell44/DoorDark.visible = true
+	_put_door(true)
 	var door: Rect2 = $Figures/Spell44/DoorDark.get_global_rect()
 	avatar.position.x = door.get_center().x
 	avatar.min_x = LINE_44_45 + HALF
@@ -1067,13 +1182,21 @@ func _back_to_door(message: String) -> void:
 	avatar.visible = true
 	_was_x = avatar.position.x
 	_set_look("43")
-	for obj in _carried:
-		obj.sprite.visible = true
-		obj.sprite.modulate = Color.WHITE
+	_mend_carried()
 	_fade_dark(0.0).tween_callback(func():
 		mode = Mode.WALK
 		avatar.keys = true
 		hud.say("Scribe", _hints.message(message)))
+
+
+## The sceptres on his back are whole and in view again (they crumbled with him at the gate).
+func _mend_carried() -> void:
+	for obj in _carried:
+		_stop_crumble(obj)
+		obj.sprite.visible = true
+		obj.sprite.modulate = Color.WHITE
+		obj.sprite.material = null
+		obj.worn_z_index = 0
 
 
 ## The mummy as drawn: upright in Anubis's hands, its head on.
@@ -1101,9 +1224,7 @@ func _become_46() -> void:
 	avatar.modulate = Color.WHITE
 	avatar.visible = true
 	_set_look("46")
-	for obj in _carried:
-		obj.sprite.visible = true
-		obj.sprite.modulate = Color.WHITE
+	_mend_carried()
 	_was_x = avatar.position.x
 	_fade_dark(0.0).tween_callback(func():
 		mode = Mode.WALK

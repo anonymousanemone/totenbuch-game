@@ -11,6 +11,8 @@ const FLESH_PATH := "res://assets/dangers/figures/flesh.png"
 const FLESH := 3                 ## flesh signs (lives) per game
 const FALL_SPEED := 160.0        ## strip px/s
 const FALL_EVERY := 1.2          ## s between pieces
+const LOAF_REST := 0.4           ## 53: s a caught part stays on the cup before it falls to its place
+const LOAF_GRAVITY := 900.0      ## 53: strip px/s² it falls at
 const FALL_FROM := 190.0         ## strip y they start from (the top of the picture band)
 const COVER_NEED := 8            ## 52: pieces kept off the loaves to finish
 const FILTH_SHARE := 0.2         ## 53: share of excrement among what falls ...
@@ -223,8 +225,9 @@ func process(delta: float) -> void:
 			g.timer = FALL_EVERY
 			_drop()
 	_fall(delta)
+	_land(delta)
 	_place_flesh()
-	if g.playing and _done() and g.falling_count == 0:
+	if g.playing and _done() and g.falling_count == 0 and _landing().is_empty():
 		_win()
 
 
@@ -240,6 +243,11 @@ func _done() -> bool:
 
 func _falling() -> Array:
 	return g.get("falling", [])
+
+
+## 53: parts caught in the cup, resting on it or falling to their place (they count as caught).
+func _landing() -> Array:
+	return g.get("landing", [])
 
 
 ## One more piece falls: 52 only excrement, over the loaves; 53 excrement or the next part still
@@ -331,18 +339,38 @@ static func _to_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
 	return p.distance_to(a + ab * t)
 
 
-## 53: a caught part flies from the cup to its drawn place on the table.
+## 53: a caught part lands on the cup and rests there a moment (moving with it), then falls to its drawn
+## place on the table (_land).
 func _place(f: Dictionary) -> void:
-	var s: Sprite2D = f.sprite
-	var piece: Sprite2D = game.pieces[f.kind]
-	var to := piece.global_position + piece.texture.get_size() / 2.0
+	var cup: Sprite2D = game.pieces.spell53_hand
 	g.placed.append(f.kind)
-	var t: Tween = s.create_tween()
-	t.tween_property(s, "global_position", to, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	t.tween_callback(func():
-		piece.visible = true
-		piece.modulate = Color.WHITE
-		s.queue_free())
+	if not g.has("landing"):
+		g.landing = []
+	g.landing.append({"sprite": f.sprite, "kind": f.kind, "rest": LOAF_REST, "cup_x": cup.global_position.x, "vy": 0.0, "from": Vector2.ZERO})
+
+
+func _land(delta: float) -> void:
+	var cup: Sprite2D = game.pieces.spell53_hand
+	for f in _landing().duplicate():
+		var s: Sprite2D = f.sprite
+		if f.rest > 0.0:
+			s.global_position.x += cup.global_position.x - f.cup_x
+			f.cup_x = cup.global_position.x
+			f.rest -= delta
+			if f.rest <= 0.0:
+				f.from = s.global_position
+			continue
+		var piece: Sprite2D = game.pieces[f.kind]
+		var to := piece.global_position + piece.texture.get_size() / 2.0
+		f.vy += LOAF_GRAVITY * delta
+		s.global_position.y += f.vy * delta
+		var share := 1.0 if to.y <= f.from.y else clampf((s.global_position.y - f.from.y) / (to.y - f.from.y), 0.0, 1.0)
+		s.global_position.x = lerpf(f.from.x, to.x, share)
+		if s.global_position.y >= to.y:
+			piece.visible = true
+			piece.modulate = Color.WHITE
+			s.queue_free()
+			g.landing.erase(f)
 
 
 func _fade(f: Dictionary, after: float) -> void:
@@ -354,11 +382,12 @@ func _fade(f: Dictionary, after: float) -> void:
 
 
 func _clear_falling() -> void:
-	for f in _falling():
+	for f in _falling() + _landing():
 		if is_instance_valid(f.sprite):
 			f.sprite.queue_free()
 	if not g.is_empty():
 		g.falling = []
+		g.landing = []
 		g.falling_count = 0
 
 

@@ -2,7 +2,7 @@ import re
 import unittest
 from pathlib import Path
 
-WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "final.yml"
+WORKFLOW = Path(__file__).resolve().parent.parent / ".github" / "workflows" / "final.yml"
 
 
 class WorkflowTests(unittest.TestCase):

@@ -24,7 +24,7 @@ You write the GDD, `ideas.md`, playtest questions and your handoff notes. You do
 State the X (one sentence that states the game), the core loop, and what the player should feel. Tie each rule to the behavior you want to see.
 Keep what players did apart from your explanation of why.
 Do not change a rule or the player interface on your own: offer two or three options when the student has a choice, and name the cost of each. Ask when a detail the player would notice is unstated and no existing mechanic settles it. Follow the movable-object and minigame-view rules in `AGENTS.md`, and ask before adding an exception.
-For each recipient in your lane for the current column, write one note to `agent-team/handoffs/YYYY-MM-DD-design-to-<recipient>.md` from `project-docs/team/defaults/handoff-template.md`. Fill Use, Produce, Accepted when, and Evidence; leave Student decision empty for the student.
+For each recipient in your lane for the current column, write one note to `agent-team/handoffs/YYYY-MM-DD-design-to-<recipient>.md` from `team/defaults/handoff-template.md`. Fill Use, Produce, Accepted when, and Evidence; leave Student decision empty for the student.
 You recommend; the student decides; the instructor approves gates. You never approve a gate, merge a pull request, or change a deadline.
 
 ## Lanes by column

@@ -378,6 +378,11 @@
   },
   {
    "covered_by": "student",
+   "id": "narrative",
+   "title": "Narrative and Audio"
+  },
+  {
+   "covered_by": "student",
    "id": "bi",
    "title": "Business Intelligence"
   },
@@ -921,170 +926,6 @@
    "slots": {},
    "subtitle": "Gate Approver",
    "title": "Instructor"
-  },
-  "narrative": {
-   "docs": [
-    "Text and dialogue inventory",
-    "Sound list"
-   ],
-   "editable": true,
-   "kind": "agent",
-   "lanes": {
-    "G1": {
-     "delivers": [
-      [
-       "producer",
-       "minimum text and sound list"
-      ]
-     ],
-     "does": "Name the minimum writing and sound for the experience.",
-     "expects": [
-      [
-       "design",
-       "core loop"
-      ]
-     ],
-     "recommends": ""
-    },
-    "G2": {
-     "delivers": [
-      [
-       "student",
-       "feedback notes"
-      ]
-     ],
-     "does": "Check that feedback text and sound were noticed.",
-     "expects": [
-      [
-       "bi",
-       "observations"
-      ]
-     ],
-     "recommends": "Text or sound to change."
-    },
-    "G3": {
-     "delivers": [
-      [
-       "tech",
-       "content list"
-      ]
-     ],
-     "does": "Lock the content list.",
-     "expects": [],
-     "recommends": "Content scope for production."
-    },
-    "G4": {
-     "delivers": [
-      [
-       "qa",
-       "content defects"
-      ]
-     ],
-     "does": "Check integrated text, voice, and sound for consistency.",
-     "expects": [
-      [
-       "tech",
-       "release build"
-      ]
-     ],
-     "recommends": "Whether content blocks release."
-    },
-    "G5": {
-     "delivers": [
-      [
-       "student",
-       "narrative notes for the AAR"
-      ]
-     ],
-     "does": "Note what the text and sound did for players.",
-     "expects": [],
-     "recommends": "Voice and content lessons."
-    },
-    "ideation": {
-     "delivers": [
-      [
-       "student",
-       "tone sketches"
-      ]
-     ],
-     "does": "Sketch setting and tone for each concept.",
-     "expects": [
-      [
-       "design",
-       "concept options"
-      ]
-     ],
-     "recommends": "How much text and sound each concept needs."
-    },
-    "planning": {
-     "delivers": [
-      [
-       "producer",
-       "content estimate"
-      ]
-     ],
-     "does": "Estimate the remaining writing and audio work.",
-     "expects": [],
-     "recommends": "Content to cut."
-    },
-    "production": {
-     "delivers": [
-      [
-       "tech",
-       "final text and audio"
-      ]
-     ],
-     "does": "Finish the text and citations for the locked levels and the planned sounds; lock them at Beta.",
-     "expects": [
-      [
-       "student",
-       "content lock at Beta"
-      ]
-     ],
-     "recommends": "Late content to refuse."
-    },
-    "prototype": {
-     "delivers": [
-      [
-       "tech",
-       "text and sound cues"
-      ]
-     ],
-     "does": "Write Procession's text fixes handed over by tech, and source every new caption or description.",
-     "expects": [
-      [
-       "design",
-       "design spec"
-      ]
-     ],
-     "recommends": "Feedback cues players need to read the loop."
-    },
-    "release": {
-     "delivers": [
-      [
-       "release",
-       "game description"
-      ]
-     ],
-     "does": "Write the showcase description.",
-     "expects": [],
-     "recommends": "One line that tells a player what to do."
-    }
-   },
-   "primer": "Narrative and audio roles write the words, characters, and sounds, and fit them to what the systems allow.",
-   "slots": {
-    "scope": {
-     "label": "Narrative scope",
-     "value": "Captions and translations from Davis 1894 for each built level; descriptions, instructions, feedback, success lines and Hint ladders in the JSON; every line at most three rows (about 180 characters), reachable, and cited when it comes from a source"
-    },
-    "sound": {
-     "label": "Sound vocabulary",
-     "value": "Built: the haul's drum and pull tones (synthesised in haul.gd) and a Sound volume setting. No music or other effects before G2; background music that can be turned off and sound effects after"
-    }
-   },
-   "subtitle": "Captions, descriptions, hints, citations, sound",
-   "title": "Narrative and Audio",
-   "worked": false
   },
   "qa": {
    "docs": [
@@ -1778,9 +1619,10 @@
  "status": {
   "art": "tailored",
   "design": "tailored",
-  "narrative": "tailored",
   "qa": "tailored",
   "tech": "revised"
  },
- "warnings": []
+ "warnings": [
+  "handoffs/2026-11-22-student-to-narrative.md: origin note for 'narrative', which is not an added role"
+ ]
 }

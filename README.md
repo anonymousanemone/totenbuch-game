@@ -14,10 +14,10 @@ Levels of the Book of the Dead as a point-and-click game, built from Lepsius's
 Run this from the repository root to start your agent team with the Tech Lead and QA roles:
 
 ```
-PYTHONPATH=project-docs python -m team init
+python -m team init
 ```
 
-The course tool lives in `project-docs/team/` and its tests in `project-docs/tests/`, so every `python -m team` command needs `PYTHONPATH=project-docs` in front of it; `agent-team/` stays at the root, where the tool writes it. Where `python` is missing, `python3` works the same in every command. `init` runs `render` once, so you can commit right away. After each edit to `agent-team/`, run `PYTHONPATH=project-docs python -m team render` and commit everything it writes. The guide is in `project-docs/team/README.md`; its commands are written without the `PYTHONPATH=project-docs` prefix.
+Where `python` is missing, `python3` works the same in every command. `init` runs `render` once, so you can commit right away. After each edit to `agent-team/`, run `python -m team render` and commit everything it writes. The guide is in `team/README.md`.
 
 ## Classmates' repositories
 

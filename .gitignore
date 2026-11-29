@@ -4,3 +4,4 @@ archive/tools/
 *.pyc
 .env
 .DS_Store
+project-docs/decision-log.md

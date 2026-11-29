@@ -69,6 +69,8 @@ Open the file `add` wrote and fill in **Why this agent**: link at least two inst
 
 An agent you built outside the tool counts, in any assistant or format: point to it with `agent <path>`, relative to the repository root, and write its origin note in `handoffs/` too.
 
+To run a role's Claude Code agent on a particular model, add `model:` to its frontmatter, for example `model: haiku`. `render` copies it into `.claude/agents/team-<id>.md`; without it the agent uses the session's model.
+
 To retire an added role and keep its file, set `not_used:` in its frontmatter to the reason, for example `not_used: "the tech agent covers rules"`. The role then has no assistant files and stops counting toward the three agents.
 
 ## A first chain

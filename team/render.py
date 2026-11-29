@@ -178,8 +178,10 @@ def render(root, today):
             name = f"team-{rid}"
             apath = agents_dir / f"{name}.md"
             spath = skills_dir / name / "SKILL.md"
-            pending.append((apath, fm.dump({"name": name, "description": desc, "tools": tool_names},
-                                  _assistant_body(meta, body, cols, ""))))
+            head = {"name": name, "description": desc, "tools": tool_names}
+            if str(meta.get("model", "")).strip():
+                head["model"] = str(meta["model"]).strip()
+            pending.append((apath, fm.dump(head, _assistant_body(meta, body, cols, ""))))
             pending.append((spath, fm.dump({"name": name, "description": desc},
                                   _assistant_body(meta, body, cols, f"Use only these tools: {tool_names}."))))
             written += [apath, spath]

@@ -77,6 +77,15 @@ class RenderTests(unittest.TestCase):
         skill = (self.team.parent / ".agents/skills/team-qa/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("Use only these tools: Read, Grep, Glob, Bash.", skill)
 
+    def test_model_only_when_the_role_sets_one(self):
+        path = self.team / "roles" / "qa.md"
+        path.write_text(path.read_text(encoding="utf-8").replace("\npermissions:", "\nmodel: haiku\npermissions:", 1),
+                        encoding="utf-8")
+        render.render(self.root, TODAY)
+        agents = self.team.parent / ".claude/agents"
+        self.assertEqual(fm.parse((agents / "team-qa.md").read_text(encoding="utf-8"))[0]["model"], "haiku")
+        self.assertNotIn("model", fm.parse((agents / "team-design.md").read_text(encoding="utf-8"))[0])
+
     def test_skill_name_and_description_limits(self):
         render.render(self.root, TODAY)
         for sk in (self.team.parent / ".agents/skills").glob("team-*/SKILL.md"):

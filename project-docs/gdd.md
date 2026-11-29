@@ -71,7 +71,9 @@ Eighteen level cards on the map, in six acts and a prologue (`Scroll.SCENES`, `g
 
 Three levels carry puzzles or minigames (Procession, Dangers, Survival); eight are walk-and-read or walk-only. **[Proposed]**: puzzles for the walk-and-read levels, the seven cows (148) and the amulets (155–160), which are not on the map. The strange creatures (162–165) are off the map. What each built level plays: `.claude/skills/suggest-games/levels.md`. Catalogue of ideas: `ideas.md`.
 
-**Scope for G2:** the first playable is the existing Procession (decided 2026-11-18); no new level is built for G2. Which levels get puzzles and which unbuilt cards stay on the map is locked at G3.
+**Scope for G2:** the first playable is the existing Procession (decided 2026-11-18); no new level is built for G2. 
+
+**Scope locked at G3** (decided 2026-11-29): the game is the tutorial (the Prologue, whose lessons are still to be built), Funeral Procession, Dangers on the Road and Survival and Sustenance. Puzzles and minigames are limited to these four; the proposed puzzles for the walk-and-read levels, the seven cows (148) and the amulets (155–160) are excluded, and no new level is added. The other cards stay on the map as they are: built ones to walk and read, unbuilt ones skipped.
 
 ## 8. Dynamics, progression, balance
 

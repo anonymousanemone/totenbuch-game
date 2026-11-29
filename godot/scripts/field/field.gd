@@ -5,6 +5,7 @@
 ## Saved scene nodes own placement; level.json supplies the lanes, the page and the foreground columns.
 extends Node2D
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 const SCROLL_CAMERA := preload("res://scripts/scroll_camera.gd")
 const PUZZLES := preload("res://scripts/puzzles.gd")
 const DATA_PATH := "res://assets/field/level.json"
@@ -83,7 +84,7 @@ func reset() -> void:
 
 
 func hint() -> void:
-	hud.say("Hint", PUZZLES.message("field.explore"))
+	hud.say("Hint", PUZZLES.hint_message("field.explore"))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -104,6 +105,7 @@ func _click(point: Vector2) -> void:
 		return
 	var id := _pick(point)
 	if id != "":
+		TRACE.click(id, _descriptions.target_class(id))
 		var bounds: Rect2 = figures[id].global_transform * figures[id].get_rect()
 		var destination: float = avatar.reach(bounds)
 		walk_then(destination, record.bind(id))

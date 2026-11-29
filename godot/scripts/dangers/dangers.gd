@@ -10,6 +10,7 @@
 ## walking, taking the breath of life, progression, and arena presentation.
 extends Node2D
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 const CROCODILES := preload("res://scripts/dangers/crocodiles.gd")
 const TWO_SNAKES := preload("res://scripts/dangers/two_snakes.gd")
 const CREEPING_SNAKE := preload("res://scripts/dangers/creeping_snake.gd")
@@ -47,7 +48,7 @@ const FIGHTS := ["crocs", "lunge", "twin", "creep", "roach", "apep", "donkey", "
 const ARENA_FIGHTS := ["crocs", "roach", "lunge", "creep", "twin", "apep", "donkey", "sheaf"]   ## the vignette opens out across the screen
 ## Debug: true opens the road, so you can walk past spell 38 with dangers still undone (also
 ## `-- --open-road` on the command line). Keep it false for play.
-const DEBUG_OPEN_ROAD := true
+const DEBUG_OPEN_ROAD := false
 
 const ENCOUNTERS := preload("res://scripts/dangers/danger_encounters.gd").ENCOUNTERS
 const END_X := 140.0     ## walking left past this (strip px), with every danger overcome, ends the level
@@ -415,6 +416,7 @@ func _carried_item_input(event: InputEvent) -> bool:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		for id in items:
 			if objects[id].contains_point(get_global_mouse_position()):
+				TRACE.click(id, "piece")
 				_object_press = objects[id]
 				_object_press_screen = event.position
 				_object_dragging = false
@@ -437,7 +439,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not fight.is_empty() and fight.kind == "sheaf":
 			sheaf._sheaf_act()                # strikes at the band he leans to
 		elif not fight.is_empty() and fight.kind in ARENA_FIGHTS:
-			_croc_thrust()
+			_croc_thrust(true)
 		elif not fight.is_empty() and fight.kind == "donkey":
 			donkey._donkey_click(get_global_mouse_position())
 		get_viewport().set_input_as_handled()
@@ -462,11 +464,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _click_world(p: Vector2) -> void:
-	if _heka_at(p) != "":
+	var heka := _heka_at(p)
+	if heka != "":
+		TRACE.click(heka, "puzzle_affordance")
 		heka_known = true
 		say("Scribe", _hints.message("dangers.heka_controls"))
 		return
-	if fight.is_empty() and _clue_sign_at(p) != "":
+	var clue := _clue_sign_at(p) if fight.is_empty() else ""
+	if clue != "":
+		TRACE.click(clue, "puzzle_affordance")
 		say("Scribe", _hints.message("dangers.clue_signs"))
 		return
 	if not fight.is_empty():
@@ -474,6 +480,7 @@ func _click_world(p: Vector2) -> void:
 		return
 	var f := _fight_at(p)
 	if not f.is_empty():
+		TRACE.click(f.spear, "puzzle_affordance", true)
 		walk_then(avatar.reach(actor_rect(f.spear)), func():
 			if fight.is_empty():
 				_set_hover([])
@@ -481,14 +488,18 @@ func _click_world(p: Vector2) -> void:
 		return
 	var it := _item_at(p)
 	if it != "":
+		TRACE.click(it, "piece", true)
 		walk_then(actor_rect(it).end.x + BESIDE * unit, take.bind(_taking(it), it))
 		return
 	var c := _caption_at(p)
 	if not c.is_empty():
+		TRACE.click("caption_" + c.id, "caption")
 		_descriptions.show("caption_" + c.id, hud)
 		return
 	var subject := _inspection_at(p)
 	if subject != "":
+		var id: String = actors[subject].get_meta("registry_id")
+		TRACE.click(id, _descriptions.target_class(id))
 		var bounds := actor_rect(subject)
 		var destination: float = avatar.reach(bounds)
 		walk_then(destination, _record_actor.bind(subject))
@@ -511,6 +522,8 @@ func _record_actor(name: String) -> void:
 	var variant := "settled" if solved.has(id) else "default"
 	if not Scroll.viewing and not solved.has(id) and ENCOUNTERS.any(func(e): return e.id == id and e.kind in FIGHTS):
 		var content: Dictionary = _descriptions.line(id)
+		if _life_clue_hold <= 0.0:
+			TRACE.description(id)
 		say(content.speaker, content.text + " " + _hints.message("dangers.click_to_fight"))
 	else:
 		_descriptions.show(id, hud, variant)
@@ -853,7 +866,7 @@ static func _sweep(tree: SceneTree, tex: Texture2D, start: Rect2, vs: Vector2, m
 
 func hint() -> void:
 	if Scroll.viewing:
-		say("Hint", _hints.message("view.hint"))
+		say("Hint", _hints.hint_message("view.hint"))
 		return
 	if finished:
 		return
@@ -901,6 +914,7 @@ func _kill_fight_tweens() -> void:
 
 
 func start_fight(e: Dictionary) -> void:
+	TRACE.attempt_open(e.id)
 	_kill_fight_tweens()
 	_session += 1
 	avatar.stop()
@@ -934,6 +948,8 @@ func start_fight(e: Dictionary) -> void:
 	if endless():
 		_life_scores.get_or_add(e.id, 0)
 	_stats.get_or_add(e.id, {"attempts": 0, "time": 0.0}).attempts += 1     # each start is an attempt, Esc and back too
+	fight.trace_time_start = _stats[e.id].time
+	fight.trace_score_start = _life_scores.get(e.id, 0)
 	_journal_fight(e.id)
 	fight_instructions(_hints.text("dangers." + e.id, "instructions"))
 
@@ -956,6 +972,7 @@ func end_fight() -> void:
 		_crocs_cleanup()
 	_kill_fight_tweens()
 	var e: Dictionary = fight.e
+	_trace_fight_end("win")
 	_picture(actors[e.spear + "_pole"]).visible = false
 	var spear: Rect2 = rects[e.spear]
 	fight = {}
@@ -974,6 +991,7 @@ func end_fight() -> void:
 func leave_fight() -> void:
 	if fight.is_empty() or fight.get("closing", false):
 		return
+	_trace_fight_end("failure" if fight.get("lost", false) else "quit")
 	hud.end_instructions()
 	_kill_fight_tweens()
 	_life_clue_hold = 0.0
@@ -1085,6 +1103,8 @@ func _feedback_once(key: String, text: String, instructions := false) -> void:
 
 
 func _update_fight(dt: float) -> void:
+	if _fight_active():
+		TRACE.attempt_live(fight.e.id)
 	_life_clue_hold = maxf(0.0, _life_clue_hold - dt)
 	fight.ankh_flash = maxf(0.0, float(fight.get("ankh_flash", 0.0)) - dt)
 	fight.t += dt
@@ -1103,6 +1123,8 @@ func _update_fight(dt: float) -> void:
 
 
 func fight_click(p: Vector2) -> void:
+	if not fight.kind in ARENA_FIGHTS or (fight.kind not in ["sheaf", "donkey"] and not fight.get("feedback", {}).has("controls")):
+		TRACE.click(fight.e.id, "puzzle_affordance", not fight.kind in ARENA_FIGHTS)
 	if not fight.kind in ARENA_FIGHTS:
 		_thrust()
 	match fight.kind:
@@ -1439,6 +1461,15 @@ func _notification(what: int) -> void:
 
 
 ## Time spent fighting this creature; its journal line follows the whole seconds.
+func _trace_fight_end(outcome: String) -> void:
+	var id: String = fight.e.id
+	var fields := {"active_seconds": float(_stats.get(id, {}).get("time", 0.0)) - float(fight.get("trace_time_start", 0.0))}
+	if endless():
+		fields.endless = true
+		fields.successful_actions = int(_life_scores.get(id, 0)) - int(fight.get("trace_score_start", 0))
+	TRACE.attempt_end(outcome, fields, id)
+
+
 func _tick_stats(dt: float) -> void:
 	if not _fight_active():
 		return
@@ -1457,6 +1488,7 @@ func _tick_life(dt: float) -> void:
 	_life_total += dt
 	if not _life_clue_given and (_life_times[id] >= LIFE_GAME_CLUE or _life_total >= LIFE_TOTAL_CLUE):
 		_life_clue_given = true
+		TRACE.event("automatic_assist", {"message": "dangers.life_clue"})
 		say("Scribe", _hints.message("dangers.life_clue"), null, LIFE_CLUE_READ_SECONDS)
 		_life_clue_hold = LIFE_CLUE_READ_SECONDS
 
@@ -1471,6 +1503,7 @@ func _tick_breath(dt: float) -> void:
 	_breath_total += dt
 	if not _breath_clue_given and (_breath_times[id] >= LIFE_GAME_CLUE or _breath_total >= LIFE_TOTAL_CLUE):
 		_breath_clue_given = true
+		TRACE.event("automatic_assist", {"message": "dangers.breath_clue"})
 		say("Scribe", _hints.message("dangers.breath_clue"), null, LIFE_CLUE_READ_SECONDS)
 		_life_clue_hold = LIFE_CLUE_READ_SECONDS
 
@@ -1518,6 +1551,7 @@ func _clue_sign_at(p: Vector2) -> String:
 
 ## The spear-bearer crumbles away (scripts/dangers/dissolve.gdshader).
 func _disintegrate(e: Dictionary) -> void:
+	_trace_fight_end("failure")
 	var mat := ShaderMaterial.new()
 	mat.shader = DISSOLVE
 	mat.set_shader_parameter("grain", 3.0 * unit)
@@ -1529,6 +1563,7 @@ func _disintegrate(e: Dictionary) -> void:
 ## A lost arena fight: the vignette closes and he stands in it again on the scroll, the fight not
 ## won. Clicking the spear takes it up again, from the first wave.
 func _arena_lost(e: Dictionary) -> void:
+	_trace_fight_end("failure")
 	_crocs_close(func():
 		_crocs_cleanup()
 		for n in _box_actors(e):
@@ -1541,9 +1576,11 @@ func _arena_lost(e: Dictionary) -> void:
 		say("Scribe", _left_fight_line(e)))
 
 
-func _croc_thrust() -> void:
+func _croc_thrust(player := false) -> void:
 	if fight.thrust >= 0.0 or fight.open < 1.0 or fight.lost or fight.has("pin"):
 		return
+	if player:
+		TRACE.action(fight.e.id, "thrust")
 	fight.thrust = 0.0
 	fight.struck = false
 	fight.last_thrust = fight.get("clock", 0.0)

@@ -1,6 +1,7 @@
 ## Shared inspection content; scene geometry and gameplay state remain in the level scripts.
 extends RefCounted
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 const HIT_CELL := 4          ## outlines are traced at 1/4 size (two halvings): about this many px of air round a drawing count as a hit
 var entries: Dictionary
 var _level: String
@@ -35,9 +36,14 @@ func line(id: String, variant := "default", spoken := false) -> Dictionary:
 		"text": entry.speech if spoken and entry.has("speech") else text(id, variant)}
 
 
+func target_class(id: String) -> String:
+	return "caption" if "caption" in id else "figure"
+
+
 func show(id: String, hud: CanvasLayer, variant := "default", spoken := false,
 		item: MoveableObject = null) -> void:
 	var content := line(id, variant, spoken)
+	TRACE.description(id)
 	hud.say(content.speaker, content.text, "default", hud.MESSAGE_SECONDS, item)
 
 

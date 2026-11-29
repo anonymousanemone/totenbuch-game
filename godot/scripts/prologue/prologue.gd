@@ -142,6 +142,7 @@ func _debug_travel(direction: int) -> void:
 		return
 	var next := part + direction
 	if next >= 0 and next <= level.column.size():
+		TRACE.debug_used("prologue_travel")
 		_playtest_place(level.order[next])
 
 

@@ -5,6 +5,7 @@
 ## to setup(). Its look (palette, font, band, icons) is in ui.gd.
 extends CanvasLayer
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 signal hint_pressed
 signal restart_pressed
 signal menu_pressed
@@ -55,6 +56,7 @@ var _flash: Tween              ## a success line turning green and back
 func setup(level: Node, cfg: Dictionary) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_level = level
+	_trace_open_visit()
 	if Scroll.viewing:
 		cfg = cfg.duplicate()
 		cfg.intro_body = PUZZLES.message("view.intro")
@@ -74,9 +76,9 @@ func setup(level: Node, cfg: Dictionary) -> void:
 	_held.modulate.a = 0.9
 	_held.visible = false
 	_root.add_child(_held)
-	_intro = _build_overlay(cfg.intro_title, cfg.intro_body, "[enter]", dismiss_intro)
+	_intro = _build_overlay(cfg.intro_title, cfg.intro_body, "[enter]", _enter_intro)
 	_intro.visible = true
-	_outro = _build_overlay(cfg.outro_title, "", "Go on", func(): Scroll.finish(level.scene_file_path.get_file().get_basename()))
+	_outro = _build_overlay(cfg.outro_title, "", "Go on", _go_on)
 	_outro_text = _outro.find_child("Body", true, false)
 	get_viewport().size_changed.connect(_resize_hud)
 	_resize_hud.call_deferred()
@@ -315,8 +317,43 @@ func show_outro(body: String) -> void:
 
 ## The Journal opens over the scene; [j] or the button toggles it, [esc] or a click beside it closes it.
 func toggle_journal(open := not _journal_page.visible) -> void:
+	if _journal_page.visible != open:
+		TRACE.event("journal", {"open": open})
 	_journal_page.visible = open
 	_sync_pause()
+
+
+func _enter_intro() -> void:
+	TRACE.click("enter", "hud")
+	dismiss_intro()
+
+
+func _go_on() -> void:
+	TRACE.click("go_on", "hud")
+	Scroll.finish(_level.scene_file_path.get_file().get_basename())
+
+
+func _trace_open_visit() -> void:
+	if not _level.scene_file_path.is_empty():
+		TRACE.open_visit(_level.scene_file_path.get_file().get_basename(), Scroll.viewing)
+
+
+func _restart() -> void:
+	TRACE.click("restart", "hud")
+	TRACE.close_visit("restart")
+	restart_pressed.emit()
+	_trace_open_visit()
+
+
+func _menu() -> void:
+	TRACE.click("menu", "hud")
+	TRACE.close_visit("menu")
+	menu_pressed.emit()
+
+
+func _hint() -> void:
+	TRACE.event("hint_request", {"puzzle_action": true})
+	hint_pressed.emit()
 
 
 func _input(event: InputEvent) -> void:
@@ -325,9 +362,9 @@ func _input(event: InputEvent) -> void:
 	if _intro.visible or _outro.visible:
 		if event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
 			if _intro.visible:
-				dismiss_intro()
+				_enter_intro()
 			else:
-				Scroll.finish(_level.scene_file_path.get_file().get_basename())
+				_go_on()
 			get_viewport().set_input_as_handled()
 		return
 	if _journal_page.visible and event.keycode in [KEY_UP, KEY_DOWN, KEY_PAGEUP, KEY_PAGEDOWN, KEY_HOME, KEY_END]:
@@ -374,8 +411,8 @@ func _build_top_bar() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(title)
 	row.add_child(spacer)
-	row.add_child(UI.icon_button("restart", "Restart", func(): restart_pressed.emit()))
-	row.add_child(UI.icon_button("menu", "Menu", func(): menu_pressed.emit()))
+	row.add_child(UI.icon_button("restart", "Restart", _restart))
+	row.add_child(UI.icon_button("menu", "Menu", _menu))
 
 
 ## The strip: deep papyrus under the band (and, if BOXED, inside it along the screen's edges), the
@@ -414,7 +451,7 @@ func _build_strip() -> void:
 	buttons.add_theme_constant_override("separation", 16)
 	buttons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	buttons.add_child(_labelled_button("journal", "journal", "Journal  [j]", func(): toggle_journal()))
-	buttons.add_child(_labelled_button("hint", "hint", "Hint", func(): hint_pressed.emit()))
+	buttons.add_child(_labelled_button("hint", "hint", "Hint", _hint))
 	row.add_child(buttons)
 
 	# the speaker's tag sits on the band

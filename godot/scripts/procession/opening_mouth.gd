@@ -9,6 +9,7 @@
 class_name OpeningMouth
 extends Node2D
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 const PUZZLES := preload("res://scripts/puzzles.gd")
 
 signal said(who: String, text: String)
@@ -257,6 +258,8 @@ func put_back() -> void:
 func touch() -> void:
 	if phase != Phase.ADZE or active or (_tween and _tween.is_running()):
 		return
+	TRACE.attempt_open("procession.opening_mouth")
+	TRACE.attempt_live("procession.opening_mouth")
 	adze_object.interaction_mode = MoveableObject.InteractionMode.TOOL_USE
 	active = true
 	instructed.emit("Anubis", PUZZLES.text("procession.opening_mouth", "instructions"))
@@ -264,6 +267,7 @@ func touch() -> void:
 
 
 func _speak() -> void:
+	TRACE.attempt_end("win", {}, "procession.opening_mouth")
 	active = false
 	phase = Phase.SPOKEN
 	adze_object.reset()
@@ -385,6 +389,8 @@ func tip_at(p: Vector2) -> Vector2:
 
 ## A click while carving: the adze comes down a little about the pointer and chips at its tip.
 func chop(p: Vector2) -> bool:
+	if active:
+		TRACE.click("mouth_adze", "puzzle_affordance", true)
 	_swing = 1.0
 	return strike(tip_at(p))
 
@@ -418,6 +424,7 @@ func strike(point: Vector2) -> bool:
 func leave() -> void:
 	if not active:
 		return
+	TRACE.attempt_end("quit", {}, "procession.opening_mouth")
 	active = false
 	adze_object.interaction_mode = MoveableObject.InteractionMode.TRANSPORT
 	adze_object.follow()

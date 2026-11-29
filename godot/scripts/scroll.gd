@@ -4,6 +4,7 @@
 ## time, in order, and a scene can be viewed once restored; debug builds open and view every built scene.
 extends Node
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 const SAVE := "user://scroll.cfg"
 const MENU := "res://scenes/menu.tscn"
 
@@ -117,7 +118,10 @@ func next_built(key: String) -> Dictionary:
 ## A scene is done: it is restored, and the next built scene opens (the menu after the last).
 func finish(key: String) -> void:
 	get_tree().paused = false
-	if not key in restored:
+	var newly_restored := key not in restored
+	TRACE.event("level_finish", {"level_key": key, "newly_restored": newly_restored})
+	TRACE.close_visit("progression")
+	if newly_restored:
 		restored.append(key)
 		_save()
 	var next := next_built(key)

@@ -1,6 +1,7 @@
 ## Apep encounter behavior and acceptance checks.
 extends RefCounted
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 var game
 var strike: Dictionary     ## apep_strike.json: the cell, where the drawing sits in it, the joint, the frame the flip ends
 
@@ -339,10 +340,13 @@ func _apep_step(d: int) -> void:
 		return
 	if d > 0 and game.fight.stance == "strike":
 		if _apep_can_dodge():
+			TRACE.action(game.fight.e.id, "dodge")
 			game.fight.stance = "dodge"
 		else:
 			game._feedback_once("at_wall", game._feedback_text("at_wall"))
 	elif d < 0:
+		if game.fight.stance != "strike":
+			TRACE.action(game.fight.e.id, "advance")
 		game.fight.stance = "strike"
 
 

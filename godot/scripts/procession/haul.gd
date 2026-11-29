@@ -18,6 +18,7 @@
 class_name HaulSledge
 extends Node2D
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 const PUZZLES := preload("res://scripts/puzzles.gd")
 
 signal said(who: String, text: String)
@@ -141,6 +142,7 @@ func set_ox_home(p: Vector2) -> void:
 func start() -> void:
 	if active or done:
 		return
+	TRACE.attempt_open("procession.haul")
 	active = true
 	_shy_t = 0.0             # taken up mid-shudder: the rope is still at once
 	_rope.rotation = 0.0
@@ -173,9 +175,15 @@ func quit() -> void:
 
 
 ## A press: on the beat it is a pull, off it the rope goes slack.
-func press() -> void:
+func press(from_click := false) -> void:
+	if phase in [Phase.READY, Phase.PLAYING]:
+		if from_click:
+			TRACE.click("haul_rope", "puzzle_affordance", true)
+		else:
+			TRACE.action("procession.haul", "pull")
 	if phase == Phase.READY:
 		phase = Phase.PLAYING
+		TRACE.attempt_live("procession.haul")
 		clock = -0.001
 		return
 	if phase != Phase.PLAYING:
@@ -234,6 +242,8 @@ func _process(delta: float) -> void:
 
 func _begin() -> void:
 	phase = Phase.PLAYING if instant else Phase.READY
+	if instant:
+		TRACE.attempt_live("procession.haul")
 	clock = -0.001
 
 
@@ -245,6 +255,7 @@ func _open(k: float) -> void:
 
 
 func _close(won: bool) -> void:
+	TRACE.attempt_end("win" if won else "quit", {"good_pulls": good}, "procession.haul")
 	phase = Phase.CLOSING
 	if _tween and _tween.is_valid():
 		_tween.kill()

@@ -18,6 +18,7 @@ config/features=PackedStringArray("4.7")
 [autoload]
 
 Scroll="*res://scripts/scroll.gd"
+PlaytestTrace="*res://scripts/playtest_trace.gd"
 
 [display]
 

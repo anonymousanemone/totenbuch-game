@@ -4,6 +4,7 @@
 ## journal's hint shown by the HUD, and `hint_key` (the prefix of its start and Hint messages: "walk" unless the level has its own).
 extends Node2D
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 const SCROLL_CAMERA := preload("res://scripts/scroll_camera.gd")
 const VIEW_TOP := SCROLL_CAMERA.VIEW_TOP
 
@@ -97,7 +98,7 @@ func reset() -> void:
 
 
 func hint() -> void:
-	hud.say("Hint", _hints.message("view.hint" if Scroll.viewing else hint_key + ".explore"))
+	hud.say("Hint", _hints.hint_message("view.hint" if Scroll.viewing else hint_key + ".explore"))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -111,6 +112,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if id == "":
 			walk_then(point.x)
 		else:
+			TRACE.click(id, _descriptions.target_class(id))
 			var bounds: Rect2 = figures[id].global_transform * figures[id].get_rect()
 			var destination: float = avatar.reach(bounds)
 			walk_then(destination, record.bind(id))

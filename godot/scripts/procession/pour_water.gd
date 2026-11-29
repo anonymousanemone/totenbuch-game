@@ -20,6 +20,7 @@
 class_name PourWater
 extends Node2D
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 const PUZZLES := preload("res://scripts/puzzles.gd")
 
 signal said(who: String, text: String)
@@ -131,6 +132,8 @@ func restore() -> void:
 func enter() -> void:
 	if done:
 		return
+	TRACE.attempt_open("procession.water")
+	TRACE.attempt_live("procession.water")
 	active = true
 	rng.randomize()
 	_spin = 0.0
@@ -140,6 +143,7 @@ func enter() -> void:
 
 ## Step away: what is drawn of the line dries back a little, no further.
 func leave() -> void:
+	TRACE.attempt_end("quit", {}, "procession.water")
 	raising = false
 	_fixed = false
 	active = false
@@ -261,6 +265,7 @@ func _dry(delta: float) -> void:
 
 
 func _complete() -> void:
+	TRACE.attempt_end("win", {}, "procession.water")
 	done = true
 	active = false
 	raising = false

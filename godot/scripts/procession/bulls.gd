@@ -16,6 +16,7 @@
 class_name ThreeBulls
 extends Node2D
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 const PUZZLES := preload("res://scripts/puzzles.gd")
 
 signal said(who: String, text: String)
@@ -122,11 +123,14 @@ func plumes_sprite() -> Sprite2D:
 func enter() -> void:
 	if done:
 		return
+	TRACE.attempt_open("procession.bulls")
+	TRACE.attempt_live("procession.bulls")
 	active = true
 	instructed.emit("Scribe", PUZZLES.text("procession.bulls", "instructions"))
 
 
 func leave() -> void:
+	TRACE.attempt_end("quit", {}, "procession.bulls")
 	if held != "":
 		release(Vector2.INF)
 	active = false
@@ -198,6 +202,7 @@ func _set_plumes_on(on: bool) -> void:
 func _check() -> void:
 	if done or not (calf_turned() and crowned()):
 		return
+	TRACE.attempt_end("win", {}, "procession.bulls")
 	done = true
 	active = false
 	said.emit("Scribe", PUZZLES.text("procession.bulls", "success"))

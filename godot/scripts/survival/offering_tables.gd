@@ -6,6 +6,7 @@
 ## flesh sign; with the last one the game is lost and a was-sceptre with it, and with none left he dies.
 extends RefCounted
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 const LEAN := preload("res://scripts/survival/lean.gdshader")
 const FLESH_PATH := "res://assets/dangers/figures/flesh.png"
 const FLESH := 3                 ## flesh signs (lives) per game
@@ -177,6 +178,7 @@ func pose(r: Dictionary, x: float) -> void:
 
 ## He takes his seat (the avatar fades into the seated man) and the game begins.
 func start(sp: int) -> void:
+	TRACE.attempt_open(_puzzle(sp))
 	var r: Dictionary = rigs[sp]
 	game.mode = game.Mode.TABLE
 	game.avatar.keys = false
@@ -196,6 +198,10 @@ func start(sp: int) -> void:
 	game.hud.say_instructions("Scribe", _instructions(sp), "minigame", _in_play.bind(sp))
 
 
+func _puzzle(sp: int) -> String:
+	return "survival.%d" % sp
+
+
 func _instructions(sp: int) -> String:
 	return game._hints.message("survival.cover52" if sp == 52 else "survival.catch53")
 
@@ -206,6 +212,7 @@ func _in_play(sp: int) -> bool:
 
 ## A fresh game at the seat: all flesh signs, nothing falling, 53's table bare.
 func _begin(sp: int) -> void:
+	TRACE.attempt_live(_puzzle(sp))
 	_clear_falling()
 	g = {"sp": sp, "playing": true, "flesh": FLESH, "timer": 0.5, "blocked": 0, "missed": 0, "placed": []}
 	if sp == 53:
@@ -219,7 +226,11 @@ func process(delta: float) -> void:
 		return
 	var r: Dictionary = rigs[g.sp]
 	if g.playing:
-		pose(r, r.x + Input.get_axis("ui_left", "ui_right") * (HAND_SPEED if g.sp == 52 else HAND_SPEED_53) * delta)
+		var axis := Input.get_axis("ui_left", "ui_right")
+		if axis != 0.0 and axis != g.get("trace_axis", 0.0):
+			TRACE.action(_puzzle(g.sp), "move_hand")
+		g.trace_axis = axis
+		pose(r, r.x + axis * (HAND_SPEED if g.sp == 52 else HAND_SPEED_53) * delta)
 		g.timer -= delta
 		if g.timer <= 0.0 and _wants_more():
 			g.timer = FALL_EVERY
@@ -427,6 +438,7 @@ func _place_flesh() -> void:
 ## The last flesh sign: the game is lost, and a was-sceptre with it; it starts again. With none left
 ## he dies at his seat.
 func _lose() -> void:
+	_trace_end("failure")
 	game.hud.end_instructions()
 	g.playing = false
 	var sp: int = g.sp
@@ -439,6 +451,7 @@ func _lose() -> void:
 		var run: int = game._run
 		game.get_tree().create_timer(1.6).timeout.connect(func():
 			if run == game._run and not g.is_empty() and g.sp == sp:
+				TRACE.attempt_open(_puzzle(sp))
 				_begin(sp)
 				game.hud.set_instructions("Scribe", _instructions(sp), "minigame", _in_play.bind(sp)))
 	else:
@@ -447,6 +460,7 @@ func _lose() -> void:
 
 ## His head falls from his shoulders, excrement rains down, and he crumbles; then back to the start.
 func _die(sp: int) -> void:
+	_trace_end("failure")
 	var r: Dictionary = rigs[sp]
 	game.mode = game.Mode.SCENE
 	for f in _flesh:
@@ -475,6 +489,7 @@ func _die(sp: int) -> void:
 ## Done: nothing more falls; his hand goes back to where it is drawn and he stands up beside his
 ## chair. The seated man stays, as drawn.
 func _win() -> void:
+	_trace_end("win")
 	game.hud.end_instructions()
 	var sp: int = g.sp
 	var r: Dictionary = rigs[sp]
@@ -497,6 +512,7 @@ func _win() -> void:
 func leave() -> void:
 	if g.is_empty():
 		return
+	_trace_end("quit")
 	_stop_seat_transition()
 	game.hud.end_instructions()
 	var sp: int = g.sp
@@ -518,6 +534,14 @@ func leave() -> void:
 			for key in PARTS:
 				game.pieces[key].visible = false
 		_stand_up(sp))
+
+
+func _trace_end(outcome: String) -> void:
+	TRACE.attempt_end(outcome, {
+		"blocked": g.get("blocked", 0),
+		"missed": g.get("missed", 0),
+		"placed": g.get("placed", []).size(),
+	}, _puzzle(g.sp))
 
 
 func _stop_seat_transition() -> void:

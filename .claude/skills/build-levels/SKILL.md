@@ -81,8 +81,8 @@ For navigation-only levels, point the scene root at `godot/scripts/walk/walk.gd`
 needs its own wording; `hint_key` is the prefix of the `<hint_key>.start` and `<hint_key>.explore`
 messages, `walk` by default). Never copy the script: the Night Journey ran its own copy until it was
 folded into `walk.gd` (2026-11-21). A level that frames differently overrides `view()` (the Prologue
-does, per stage); one with rites of its own extends `walk.gd` (Prologue, Doors) or `survival.gd`
-(Survival, Gates). That gives the shared avatar, HUD, hover glow, figure picking, descriptions and
+does, per stage); one with rites of its own extends `walk.gd` (Prologue, Doors, Survival,
+Gates). That gives the shared avatar, HUD, hover glow, figure picking, descriptions and
 journal. Allow the complete scroll to be explored without puzzles or progression barriers.
 
 Other shared code to reuse, never re-derive:

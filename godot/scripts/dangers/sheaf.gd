@@ -1,6 +1,7 @@
 ## Sheaf encounter behavior and acceptance checks.
 extends RefCounted
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 var game
 var lean: Dictionary     ## spear41_lean.json: the bearer leaning in to each band (.claude/skills/make-artwork/spearers.py lean)
 
@@ -201,7 +202,10 @@ func _sheaf_leave() -> void:
 func _sheaf_aim(d: int) -> void:
 	if game.fight.open < 1.0 or game.fight.lost or game.fight.get("closing", false) or game.fight.phase != "hunt":
 		return
-	game.fight.aim = clampi(game.fight.aim + d, 0, SHEAF_BANDS.size() - 1)
+	var aim := clampi(game.fight.aim + d, 0, SHEAF_BANDS.size() - 1)
+	if aim != game.fight.aim:
+		TRACE.action(game.fight.e.id, "aim")
+	game.fight.aim = aim
 
 
 ## Space: strike at the band he leans to (once he is there, if he is still leaning).
@@ -210,6 +214,7 @@ func _sheaf_act() -> void:
 		return
 	if game.fight.thrust >= 0.0:
 		return
+	TRACE.action(game.fight.e.id, "thrust")
 	if game.fight.lean != float(game.fight.aim):
 		game.fight.queued = true
 		return

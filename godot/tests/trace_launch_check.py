@@ -1,0 +1,73 @@
+"""Verify the recorder gate and the real process lifecycle with isolated Godot data."""
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+STARTED = "PLAYTEST_TRACE started "
+
+
+def check(godot, project):
+    with tempfile.TemporaryDirectory(prefix="totenbuch-trace-launch-") as home:
+        base = [godot, "--headless", "--path", str(project)]
+
+        def launch(*args):
+            result = subprocess.run(
+                [*base, *args], env={**os.environ, "HOME": home}, capture_output=True,
+                text=True, timeout=30, start_new_session=True,
+            )
+            errors = [
+                line for line in result.stderr.splitlines()
+                if "ERROR:" in line and 'Condition "ret != noErr"' not in line
+            ]
+            assert result.returncode == 0 and not errors, result.stdout + result.stderr
+            return result.stdout
+
+        launch("--quit-after", "3")
+        assert not list(Path(home).rglob("*.jsonl")), "ordinary launch recorded a trace"
+        print("PASS ordinary launch is inert")
+
+        output = launch("--quit-after", "3", "--", "--playtest-trace")
+        signal = next(line for line in output.splitlines() if line.startswith(STARTED))
+        announcement = json.loads(signal[len(STARTED):])
+        path = Path(announcement["path"])
+        assert path.resolve().is_relative_to(Path(home).resolve()), path
+        payload = path.read_bytes()
+        rows = [json.loads(line) for line in payload.splitlines()]
+        header, terminal = rows[0], rows[-1]
+        assert payload.endswith(b"\n") and terminal["event"] == "terminal", rows
+        assert header["event"] == "header" and header["run_id"] == announcement["run_id"], rows
+        assert header["commit"] == "unknown" and header["tree"] == "unknown", header
+        assert header["launch"] == "direct" and not header["dev_args"], header
+        assert header["started_utc"].endswith("Z") and header["unlock_all"], header
+        assert header["restored"] == [] and header["open_road"] is False, header
+        print("PASS opt-in direct launch announces a complete trace with build and save fields")
+
+        output = launch(
+            "--quit-after", "3", "--", "--playtest-trace",
+            f"--playtest-run-id={header['run_id']}",
+        )
+        assert "PLAYTEST_TRACE stopped:" in output and path.read_bytes() == payload, output
+        print("PASS a collision leaves the first trace intact")
+
+        output = launch(
+            "--quit-after", "50", "--", "--playtest-trace",
+            f"--playtest-commit={'a' * 40}", "--playtest-tree=dirty",
+            "--level=prologue", "--view", "--record=/private/observer-folder",
+        )
+        signal = next(line for line in output.splitlines() if line.startswith(STARTED))
+        recorded = Path(json.loads(signal[len(STARTED):])["path"]).read_text()
+        header, *events = [json.loads(line) for line in recorded.splitlines()]
+        assert header["dev_args"] and header["launch"] == "launcher" and header["tree"] == "dirty"
+        assert "--record" in header["options"] and "observer-folder" not in recorded
+        assert events[0]["event"] == "visit_open" and events[0]["mode"] == "view"
+        assert events[0]["level"] == "prologue" and events[-1]["event"] == "terminal"
+        print("PASS option values stay private and the direct level opens a View visit")
+
+        count = len(list(Path(home).rglob("*.jsonl")))
+        output = launch("--script", "res://tests/playtest_trace_gate_probe.gd", "--", "--playtest-trace")
+        assert "PLAYTEST TRACE SCRIPT PROBE OK" in output, output
+        assert STARTED not in output and len(list(Path(home).rglob("*.jsonl"))) == count
+        print("PASS script launch with the flag is inert")

@@ -4,6 +4,7 @@
 ## The saved scene is written by .claude/skills/build-levels/build_scroll_map.py; the earlier map is in archive/.
 extends ColorRect
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 signal back_requested
 signal settings_requested
 
@@ -34,8 +35,12 @@ func _ready() -> void:
 			button.connect(signal_name, func(): button.modulate = Color.WHITE)
 	$Header/Row/Back.pressed.connect(_back)
 	$Header/Row/Settings.pressed.connect(func(): settings_requested.emit())
-	chosen_go.pressed.connect(func(): Scroll.open(chosen))
-	chosen_view.pressed.connect(func(): Scroll.open(chosen, true))
+	chosen_go.pressed.connect(func():
+		TRACE.click("play:" + chosen, "map")
+		Scroll.open(chosen))
+	chosen_view.pressed.connect(func():
+		TRACE.click("view:" + chosen, "map")
+		Scroll.open(chosen, true))
 	for button in [chosen_go, chosen_view]:
 		button.focus_entered.connect(func(): button.add_theme_color_override("font_hover_color", UI.CREAM))
 		button.focus_exited.connect(func(): button.add_theme_color_override("font_hover_color", UI.TAG))
@@ -74,8 +79,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _card_input(event: InputEvent, which: Control, key: String) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		TRACE.click(key, "map")
 		choose(key)
 	elif event.is_action_pressed("ui_accept"):
+		TRACE.click(key, "map")
 		choose(key)
 		which.accept_event()
 

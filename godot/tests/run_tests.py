@@ -1,12 +1,14 @@
 """Run all gameplay and script regression suites, rejecting unexpected engine errors."""
 
 import argparse
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 
 from hitbox_diagnostics import diagnose_hitbox_mismatches
+from trace_launch_check import check as check_trace_launch
 
 
 def main():
@@ -45,6 +47,7 @@ def main():
     suites.append(("menu_scenes", ["--script", "res://tests/menu_scene_regressions.gd"], "MENU SCENE REGRESSIONS OK"))
     suites.append(("debug_menu", ["--script", "res://tests/debug_menu_regressions.gd"], "DEBUG MENU REGRESSIONS OK"))
     suites.append(("view_mode", ["--script", "res://tests/view_mode_regressions.gd"], "VIEW MODE REGRESSIONS OK"))
+    suites.append(("playtest_trace", ["--script", "res://tests/playtest_trace_regressions.gd"], "PLAYTEST TRACE REGRESSIONS OK"))
     # These also occur in the committed baseline. The sampler diagnostic is specific
     # to compiling the existing glow shader with Godot's headless dummy renderer.
     baseline_diagnostics = (
@@ -58,7 +61,8 @@ def main():
             command = [godot, "--headless", "--path", str(project),
                        "--log-file", str(Path(logs) / f"{name}.log"), *arguments]
             try:
-                result = subprocess.run(command, capture_output=True, text=True, timeout=60)
+                env = {**os.environ, "HOME": str(Path(logs) / "trace-home")} if name == "playtest_trace" else None
+                result = subprocess.run(command, capture_output=True, text=True, timeout=60, env=env, start_new_session=True)
             except subprocess.TimeoutExpired:
                 print(f"FAIL {name}: exceeded 60 seconds")
                 failures.append(name)
@@ -81,7 +85,12 @@ def main():
                 print(output)
                 if "HITBOX_MISMATCH " in output:
                     diagnose_hitbox_mismatches(project, output)
-    print(f"{total_checks} checks across {len(suites)} suites; {len(failures)} failed suites")
+    try:
+        check_trace_launch(godot, project)
+    except (AssertionError, OSError, ValueError, StopIteration, subprocess.TimeoutExpired) as error:
+        failures.append("trace_launch")
+        print(f"FAIL trace_launch: {error}")
+    print(f"{total_checks} suite checks across {len(suites)} suites; {len(failures)} failed suites")
     return 1 if failures else 0
 
 

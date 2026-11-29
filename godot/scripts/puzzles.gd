@@ -2,6 +2,7 @@
 ## Each scene owns hint progress; ordinary clues and instructions never advance it.
 extends RefCounted
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 const MORE_HINTS := " (click hint again if you're still confused)"
 static var _catalog: Dictionary = _load_catalog()
 var data: Dictionary = _catalog
@@ -23,7 +24,9 @@ func reset() -> void:
 
 func find(puzzle: String, destination := "default") -> String:
 	var entries: Dictionary = data.puzzles[puzzle].hints.find
-	return entries.get(destination, entries.default) + MORE_HINTS
+	var resolved := destination if entries.has(destination) else "default"
+	TRACE.event("hint_delivery", {"puzzle": puzzle, "destination": resolved})
+	return entries[resolved] + MORE_HINTS
 
 
 func advance(puzzle: String, phase: String) -> String:
@@ -31,7 +34,13 @@ func advance(puzzle: String, phase: String) -> String:
 	var key := puzzle + "/" + phase
 	var step: int = _steps.get(key, 0)
 	_steps[key] = mini(step + 1, entries.size() - 1)
+	TRACE.event("hint_delivery", {"puzzle": puzzle, "phase": phase, "step": step})
 	return entries[step].text + (MORE_HINTS if step < entries.size() - 1 else "")
+
+
+static func hint_message(id: String) -> String:
+	TRACE.event("hint_delivery", {"message": id})
+	return message(id)
 
 
 static func message(id: String) -> String:

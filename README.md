@@ -247,3 +247,22 @@ python3 godot/tests/step.py stop
   `--fresh` starts with nothing restored. Without `--level=` it starts at the title page.
 - The window is not redrawn while the driver waits, so it may look frozen between actions.
 - One driver per port; start another with `--port=` and give each `step.py` call the same `--port=N` before the command.
+
+### Record an observed playtest
+
+With a Python installation that includes Tk, run `python3 tools/playtest_recorder.py`
+(or pass `--godot /path/to/Godot`) and choose **Record & Play**. The recorder uses a desktop debug build and writes
+one local JSON Lines file per run. Ask for the tester's consent and have one
+observer keep notes for the run.
+
+- Before recording, check that `DEBUG_OPEN_ROAD` is `false` in the committed
+  build. Check the trace header's `open_road` and starting `restored` entries
+  against the intended build and save. For a dirty or unknown build, keep a
+  copy of the build used for the recording.
+- Keep a separate record of coaching and handoffs. When the player changes,
+  close the game and start a new capture. Align timed notes with the trace's
+  `started_utc` and use the run ID to identify the file.
+- After closing the game, copy the file from the path shown by the launcher.
+  A missing terminal record or a partial final line means the file is
+  incomplete. A run with `dev_args` or `debug_used` cannot support a claim
+  about cold play. Treat an attempt without an end record as incomplete.

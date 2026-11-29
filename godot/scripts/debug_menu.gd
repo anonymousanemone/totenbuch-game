@@ -2,6 +2,7 @@
 class_name DebugMenu
 extends CanvasLayer
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 @onready var _progress := get_parent()
 
 var _panel: PanelContainer
@@ -65,6 +66,7 @@ func _add_action(label: String, action: Callable) -> void:
 	button.pressed.connect(func():
 		if not _can_run():
 			return
+		TRACE.debug_used("debug_menu")
 		_close()
 		action.call())
 	_entries.add_child(button)

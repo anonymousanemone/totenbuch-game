@@ -143,6 +143,7 @@ var _bend_v := 0.0
 var _tray := 0.0
 var _tray_best := 0.0
 var _bend_tween: Tween
+var _trace_lifting := false
 var _bending := false            ## 57: he is under the water and must be held up
 var _drops: Array = []           ## 57: {pos, vel, life, kind} off the stream, falling or splashing
 var _drip_clock := 0.0
@@ -639,6 +640,8 @@ func _crossings(x: float) -> void:
 	var in_59 := x > VIGNETTE_59.x and x < VIGNETTE_59.y
 	if in_59 and not _in_59 and not _solved.has(59):
 		_play_sequence()
+	elif not in_59 and _in_59:
+		TRACE.attempt_end("quit", {}, "survival.59")
 	_in_59 = in_59
 
 
@@ -787,6 +790,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var at := get_global_mouse_position()
 		var sail: MoveableObject = breaths.carried_at(at)
 		if event.pressed and sail:
+			TRACE.click("breath_sign", "piece", true)
 			_press_at = at
 			breaths.start_drag(sail, at)
 			_descriptions.show("breath_sign", hud, "default", false, sail)
@@ -810,6 +814,9 @@ func _click_rite(point: Vector2) -> bool:
 	var id := _pick(point)
 	if not id.begins_with("#"):
 		return false
+	var reading := id in ["#spell52_altar", "#spell53_offering_table"] or (id == "#sceptres" and not _carried.is_empty())
+	var target_class := "figure" if reading else "puzzle_affordance"
+	TRACE.click(id.trim_prefix("#"), target_class, not reading)
 	_use(id, point)
 	return true
 
@@ -973,11 +980,13 @@ func _take_sceptres() -> void:
 func _enter_gate() -> void:
 	if gate_used or mode != Mode.WALK:
 		return
+	TRACE.attempt_open("survival.45")
 	mode = Mode.SCENE
 	avatar.keys = false
 	avatar.facing = -1
 	var run := _run
 	if _carried.is_empty():
+		TRACE.attempt_end("failure", {}, "survival.45")
 		_crumble_whole()
 		return
 	# everything reddens at the doorway: him (as drawn) and every sceptre on his back; then he and the spent
@@ -1031,6 +1040,7 @@ func _rock_mummy(run: int) -> void:
 		if run != _run:
 			return
 		mode = Mode.MUMMY
+		TRACE.attempt_live("survival.45")
 		$Figures/Spell45/Mummy.z_index = widen.layer.z_index + 1   # it may fall into the room opened out
 		widen.open(45)
 		hud.say_instructions("Scribe", _hints.message("survival.steady45"), "minigame", func(): return mode == Mode.MUMMY))
@@ -1084,6 +1094,7 @@ func _mummy_input(event: InputEvent) -> void:
 func click_tm() -> void:
 	if mode != Mode.MUMMY:
 		return
+	TRACE.click("spell45_tm", "puzzle_affordance", true)
 	_swing = maxf(0.0, _swing - MUMMY_CLICK)
 	var tm: Sprite2D = pieces.spell45_tm
 	tm.modulate = UI.inked(UI.RED)
@@ -1091,6 +1102,7 @@ func click_tm() -> void:
 
 
 func _steady45() -> void:
+	TRACE.attempt_end("win", {}, "survival.45")
 	mode = Mode.SCENE
 	_set_hover("")
 	var run := _run
@@ -1113,6 +1125,7 @@ func _steady45() -> void:
 ## It falls over forward, away from Anubis, against the frame line, and its head comes off. With a sceptre left he is back
 ## at the black door as the worshipper (going in again costs one); with none, he dies.
 func _fall45() -> void:
+	TRACE.attempt_end("failure", {}, "survival.45")
 	mode = Mode.SCENE
 	_set_hover("")
 	var run := _run
@@ -1152,6 +1165,7 @@ func _fall45() -> void:
 
 
 func _leave45() -> void:
+	TRACE.attempt_end("quit", {}, "survival.45")
 	mode = Mode.SCENE
 	_set_hover("")
 	_stop_crumble(_spent45)
@@ -1286,6 +1300,7 @@ func _set_tray(share: float) -> void:
 func _start57() -> void:
 	if mode != Mode.WALK or _solved.has(57):
 		return
+	TRACE.attempt_open("survival.57")
 	widen.close(true)
 	_update_camera(1.0)
 	mode = Mode.WATER57
@@ -1297,6 +1312,8 @@ func _start57() -> void:
 	widen.open(57)
 	_set_stream(pieces.spell57_stream, 1.0)
 	_bending = true
+	_trace_lifting = false
+	TRACE.attempt_live("survival.57")
 	hud.say_instructions("Scribe", _hints.message("survival.bend"), "minigame", func(): return mode == Mode.WATER57)
 
 
@@ -1304,6 +1321,9 @@ func _water57(delta: float) -> void:
 	if not _bending:
 		return
 	var lift := Input.is_action_pressed("ui_accept")
+	if lift and not _trace_lifting:
+		TRACE.action("survival.57", "lift")
+	_trace_lifting = lift
 	_bend_v = clampf(_bend_v + (BEND_LIFT if lift else -BEND_SINK) * delta, -BEND_SPEED, BEND_SPEED)
 	_bend += _bend_v * delta
 	if _bend <= BEND_LOW or _bend >= BEND_HIGH:
@@ -1381,12 +1401,14 @@ func _stop_bend_tween() -> void:
 
 
 func _solve57() -> void:
+	TRACE.attempt_end("win", {}, "survival.57")
 	_solved[57] = true
 	UI.success_flash(pieces.spell57_tray)
 	_end57(0.3)
 
 
 func _leave57() -> void:
+	TRACE.attempt_end("quit", {}, "survival.57")
 	_set_stream(pieces.spell57_stream, 0.15)
 	_end57(0.2)
 
@@ -1423,7 +1445,9 @@ func _flash_line(key: String, seconds: float) -> void:
 
 
 ## Both water signs flash, then each line in its order, then both again.
-func _play_sequence() -> void:
+func _play_sequence(replay := false) -> void:
+	if not replay:
+		TRACE.attempt_open("survival.59")
 	_sequence_busy = true
 	_next = 0
 	var run := _run
@@ -1441,7 +1465,9 @@ func _play_sequence() -> void:
 	t.tween_interval(FLASH)
 	t.tween_callback(func():
 		if run == _run:
-			_sequence_busy = false)
+			_sequence_busy = false
+			if _in_59:
+				TRACE.attempt_live("survival.59"))
 
 
 func _line59(key: String) -> void:
@@ -1449,7 +1475,7 @@ func _line59(key: String) -> void:
 		return
 	_flash_line(key, 0.25)
 	if key != LINE_ORDER[_next]:
-		_play_sequence()
+		_play_sequence(true)
 		return
 	_next += 1
 	if _next == LINE_ORDER.size():
@@ -1457,6 +1483,7 @@ func _line59(key: String) -> void:
 
 
 func _solve59() -> void:
+	TRACE.attempt_end("win", {}, "survival.59")
 	_solved[59] = true
 	mode = Mode.SCENE
 	avatar.keys = false

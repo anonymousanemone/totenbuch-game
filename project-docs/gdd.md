@@ -1,6 +1,6 @@
 # Totenbuch: Game Design Document
 
-**Status: Initial (G1).** Version 0.2, 2026-11-19 (0.1 was 2026-11-17; 0.2 corrects the level list, hints, audio and delivery against the repo and the decisions of 2026-11-18). Owner: Sophia (Design Lead, with Creative Director approval). Gate Approver: instructor.
+**Status: Update (G2/G3).** Version 0.3, 2026-11-29 (0.2 was 2026-11-19; 0.3 locks the G3 scope in Section 7). Earlier: 0.1 was 2026-11-17; 0.2 corrected the level list, hints, audio and delivery against the repo and the decisions of 2026-11-18. Owner: Sophia (Design Lead, with Creative Director approval). Gate Approver: instructor.
 
 Tags: **[Built]** exists in the repo, **[Proposed]** intended but not built, **[Open]** undecided, see Section 16. Nothing here is marked *verified* yet: the existing test suites (`python3 godot/tests/run_tests.py`) cover rule integrity, not whether players enjoy or understand the game.
 
@@ -28,8 +28,8 @@ The player walks the scroll (right to left) and clicks a figure or caption; the 
 ## 5. Pillars
 
 1. **Nothing is redrawn.** Every figure comes from the plates; puzzles reuse what is drawn.
-2. **Learn once, recall later.** What a level teaches comes back in a later level (`ideas.md`, "What each level teaches").
-3. **The end is the Weighing of the Heart (125).** Earlier scenes give evidence used at the scale.
+2. **Be informative; make nothing up.** Text says what the sources say. No invented facts or history, unless it serves gameplay and the decision was thought through.
+3. **Reward observation.** Looking closely is sometimes required to progress and sometimes only makes play easier.
 
 ## 6. Mechanics and controls **[Built]**
 
@@ -69,11 +69,11 @@ Eighteen level cards on the map, in six acts and a prologue (`Scroll.SCENES`, `g
 | VI | Thoth Opens the Sky (161) | **[Built]** to walk; the door opens as you come to it |
 | VI | Weighing of the Heart (125) | **[Built]** to walk and read; its puzzles are in `archive/` |
 
-Three levels carry puzzles or minigames (Procession, Dangers, Survival); eight are walk-and-read or walk-only. **[Proposed]**: puzzles for the walk-and-read levels, the seven cows (148) and the amulets (155–160), which are not on the map. The strange creatures (162–165) are off the map. What each built level plays: `.claude/skills/suggest-games/levels.md`. Catalogue of ideas: `ideas.md`.
+Three levels carry puzzles or minigames (Procession, Dangers, Survival); eight are walk-and-read or walk-only. No other level gets puzzles; the seven cows (148) and the amulets (155–160) are not on the map. The strange creatures (162–165) are off the map. What each built level plays: `.claude/skills/suggest-games/levels.md`. Catalogue of ideas: `ideas.md`.
 
 **Scope for G2:** the first playable is the existing Procession (decided 2026-11-18); no new level is built for G2. 
 
-**Scope locked at G3** (decided 2026-11-29): the game is the tutorial (the Prologue, whose lessons are still to be built), Funeral Procession, Dangers on the Road and Survival and Sustenance. Puzzles and minigames are limited to these four; the proposed puzzles for the walk-and-read levels, the seven cows (148) and the amulets (155–160) are excluded, and no new level is added. The other cards stay on the map as they are: built ones to walk and read, unbuilt ones skipped.
+**Scope locked at G3** (decided 2026-11-29): the game is the tutorial (the Prologue, whose lessons are still to be built), Funeral Procession, Dangers on the Road and Survival and Sustenance. Puzzles and minigames are limited to these; no puzzles are added to other levels, and no new level is added. Survival still needs more playtest fixes and two more puzzles, which are the only new puzzles in scope. The other cards stay on the map as they are: built ones to walk and read, unbuilt ones skipped.
 
 ## 8. Dynamics, progression, balance
 
@@ -85,7 +85,7 @@ Three levels carry puzzles or minigames (Procession, Dangers, Survival); eight a
 
 - A level is won when its puzzles are restored; the figures and strip show it (no counter, except beetle pips in 36 and the Journal's per-spell counts when the ankh is carried in Dangers). **[Built]**
 - Failure is soft: wrong placements return; fights and rhythm have retry. **[Built]**
-- No score. Evidence collected is meant to count at the Weighing (125). **[Open]** how.
+- No score. Counting evidence at the Weighing (125) is out of scope for G3.
 
 ## 10. Feedback and aesthetics
 
@@ -99,7 +99,7 @@ Reload mid-level, Esc during a minigame, dragging a locked piece, window resize 
 
 - Lepsius, *Das Todtenbuch der Ägypter* (1842): plates, the Turin papyrus of Iufankh. Source scan in `references/lepsius_todtenbuch.pdf`.
 - C. H. S. Davis, *The Egyptian Book of the Dead* (1894): translations of captions.
-- Citation rules: `.claude/skills/cite-references`. Unsourced details are tracked in `TODO.md`. **[Open]** reuse terms of the scan source (Section 16, Q4).
+- Citation rules: `.claude/skills/cite-references`. Unsourced details are tracked in `TODO.md`.
 
 ## 13. Systems and boundaries
 
@@ -118,6 +118,6 @@ Question: do players look before acting? Method: observe one external player per
 1. ~~Which level or rework is the G2 first playable?~~ **Decided 2026-11-18:** the existing Procession. No new level for G2.
 2. **Relatedness.** Does the game need anything that delivers it?
 3. **Delivery:** release is a web export (decided 2026-11-18). Open: the build playtesters run, and whether a second person can run it (plan task 17).
-4. **Reuse terms** for the Lepsius scan and Davis text (public domain status to confirm and cite).
+4. ~~Reuse terms for the Lepsius scan and Davis text.~~ **Resolved:** both are 19th-century publications (Lepsius 1842, Davis 1894), and the game uses scans of them. A scan does not renew copyright.
 5. **Audio:** only the haul's synthesised tones exist (Section 10). Planned: background music the player can turn off, and sound effects. How to make and add sound will be written as a skill once the first sounds are in the game. **[Proposed]**
-6. **Weighing of the Heart:** how earlier evidence is counted. Its puzzles are in `archive/`.
+6. ~~Weighing of the Heart: how earlier evidence is counted.~~ **Out of scope for G3** (Section 7); its puzzles stay in `archive/`.

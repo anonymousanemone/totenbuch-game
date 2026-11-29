@@ -4,6 +4,7 @@
 ## settings, controls) opens that page and `-- --screenshot=path.png` saves a frame and quits.
 extends Control
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 const DIM := UI.DIM
 
 var _frontispiece: TextureRect
@@ -38,10 +39,18 @@ func _ready() -> void:
 	_map.back_requested.connect(func(): _show(_title))
 	_map.settings_requested.connect(func(): _show(_settings))
 	var buttons := $Title/Frame/Center/Content/Buttons
-	buttons.get_node("Play").pressed.connect(func(): Scroll.open(_play_key()))
-	buttons.get_node("TheScroll").pressed.connect(func(): _show(_map))
-	buttons.get_node("Settings").pressed.connect(func(): _show(_settings))
-	buttons.get_node("Quit").pressed.connect(func(): get_tree().quit())
+	buttons.get_node("Play").pressed.connect(func():
+		TRACE.click("play", "hud")
+		Scroll.open(_play_key()))
+	buttons.get_node("TheScroll").pressed.connect(func():
+		TRACE.click("map", "hud")
+		_show(_map))
+	buttons.get_node("Settings").pressed.connect(func():
+		TRACE.click("settings", "hud")
+		_show(_settings))
+	buttons.get_node("Quit").pressed.connect(func():
+		TRACE.click("quit", "hud")
+		get_tree().quit())
 	for name in ["TheScroll", "Settings", "Quit"]:
 		var button: Button = buttons.get_node(name)
 		button.focus_entered.connect(func(): button.add_theme_color_override("font_hover_color", UI.CREAM))

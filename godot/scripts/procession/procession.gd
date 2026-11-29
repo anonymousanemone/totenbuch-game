@@ -6,6 +6,7 @@
 ## .claude/skills/build-levels/export_scene_layers.py, retains source-art data and interaction geometry; registry.json owns descriptions.
 extends Node2D
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 const MINIGAME_VIEW := preload("res://scripts/minigame_view.gd")
 const PUZZLES := preload("res://scripts/puzzles.gd")
 
@@ -382,7 +383,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_SHIFT]:
 			haul.press()
 		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			haul.press()
+			haul.press(true)
 		get_viewport().set_input_as_handled()
 		return
 	if water.active:    # at the water: press on the jar and drag to tip it; Esc (or walking off) steps away
@@ -414,6 +415,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if mouth.phase == OpeningMouth.Phase.WORDS and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if mouth.home_rect().has_point(get_global_mouse_position()):
+			TRACE.click("mouth_words_home", "puzzle_affordance", true)
 			mouth.place_words()
 		else:
 			mouth.put_back()
@@ -440,6 +442,7 @@ func _describe_object(object_id: String, description_key: String, item: Moveable
 
 
 func _begin_carried(item: MoveableObject, p: Vector2) -> void:
+	TRACE.click(item.id, "piece")
 	_object_press = item
 	_object_press_screen = get_canvas_transform() * p
 	_object_dragging = false
@@ -463,6 +466,7 @@ func _carried_input(event: InputEvent) -> bool:
 			else:
 				_object_press.hold()
 			_object_dragging = true
+			TRACE.action(_object_press.id, "pick_up")
 			_object_press.request_description()
 		if _object_dragging:
 			_object_press.move_held(get_global_mouse_position())
@@ -506,34 +510,49 @@ func _click_world(p: Vector2) -> void:
 	elif h.type == "worn_adze":
 		_begin_carried(mouth.adze_object, p)
 	elif h.type == "plumes_locked":
+		TRACE.click("plumed_ox", "figure")
 		bulls.plumes_object.request_description()
 	elif h.type == "ending":
+		TRACE.click(h.id, "puzzle_affordance", ending.imprint_shown and (h.id != "place" or ending.held != ""))
 		walk_then(avatar.reach(ending.place_rect() if h.id == "place" else ending.rect_of(h.id)), act_ending.bind(h.id))
 	elif h.type == "bearer":   # observe him after approaching; the lector starts the puzzle
+		TRACE.click("goose_man", "figure")
 		walk_then(avatar.reach(_bearer_rect), _describe_bearer)
 	elif h.type == "hot" and h.spot == _table and solved.t3:
+		_trace_hot_click(h.spot)
 		walk_then(avatar.reach(h.spot.rect), record.bind(h.spot))
 	elif h.type == "hot" and h.spot == _reader and solved.t3 and solved.t4:   # all done: no way back in, like the other finished puzzles
+		_trace_hot_click(h.spot)
 		walk_then(avatar.reach(h.spot.rect), record.bind(h.spot))
 	elif h.type == "piece" or (h.type == "hot" and (h.spot == _table or h.spot == _reader)):
+		TRACE.click(h.id if h.type == "piece" else h.spot.id, "piece" if h.type == "piece" else "puzzle_affordance", true)
 		enter_table(h.get("spot", {}) == _reader)
 	elif h.type == "mouth":
 		if mouth.phase == OpeningMouth.Phase.ADZE and h.id == "back":
+			TRACE.click("offering_stand", "figure")
 			_descriptions.show("offering_stand", hud)
 		else:
+			var reading: bool = h.id == "mummy" and mouth.carrying() != "adze"
+			TRACE.click("anubis_and_the_mummy" if reading else "mouth_" + h.id,
+				"figure" if reading else "puzzle_affordance", not reading)
 			act_mouth(h.id, p)
 	elif h.type == "hot" and h.spot.id in BULL_FIGURES and not bulls.done:
+		TRACE.click(h.spot.id, "puzzle_affordance", true)
 		enter_bulls(h.spot)
 	elif h.type == "water" or (h.type == "hot" and h.spot.id in WATER_FIGURES and not water.done):
+		TRACE.click(h.spot.id if h.has("spot") else "priest_with_jar", "puzzle_affordance", true)
 		enter_water(h.get("spot", {}))
 	elif h.type == "caption":
+		TRACE.click(h.id, "caption")
 		_descriptions.show(h.id, hud)
 	elif h.type == "slot":
+		TRACE.click(h.id, "figure" if solved.t2 else "puzzle_affordance", not solved.t2)
 		if solved.t2:
 			_describe_standard(h.id)
 		else:
 			enter_standards()
 	elif h.spot.id in HAUL_FIGURES and not haul.done:
+		_trace_hot_click(h.spot, h.spot.id == "hauler")
 		if h.spot.id == "ox_driver":
 			walk_then(avatar.reach(h.rect), _describe_haul.bind(h.spot))
 		elif h.spot.id == "hauler":
@@ -542,12 +561,15 @@ func _click_world(p: Vector2) -> void:
 		else:
 			walk_then(avatar.reach(h.rect), record.bind(h.spot))
 	elif h.spot.id == "hauler":   # home: he has his rope again
+		_trace_hot_click(h.spot)
 		walk_then(avatar.reach(h.spot.rect), func():
 			say_game("Hauler", PUZZLES.text("procession.haul", "feedback", "success_hauler"))
 			_add_journal(h.spot))
 	elif h.spot == _lector:   # stand in front of him (he faces left), to hear him
+		_trace_hot_click(h.spot)
 		walk_then(h.spot.rect.position.x - STAND_GAP * unit - sprite_rects.avatar.size.x / 2.0, record.bind(h.spot))
 	else:
+		_trace_hot_click(h.spot)
 		walk_then(avatar.reach(h.spot.rect), record.bind(h.spot))
 
 
@@ -555,22 +577,33 @@ func _click_world(p: Vector2) -> void:
 func _view_click(h: Dictionary, p: Vector2) -> void:
 	match h.get("type", ""):
 		"hot":
+			_trace_hot_click(h.spot)
 			walk_then(avatar.reach(h.spot.rect), _view_record.bind(h.spot))
 		"caption":
+			TRACE.click(h.id, "caption")
 			_descriptions.show(h.id, hud)
 		"bearer":
+			TRACE.click("goose_man", "figure")
 			walk_then(avatar.reach(_bearer_rect), _describe_bearer)
 		"plumes_locked":
+			TRACE.click("plumed_ox", "figure")
 			bulls.plumes_object.request_description()
 		"slot":
+			TRACE.click(h.id, "figure")
 			_describe_standard(h.id)
 		"water":
+			TRACE.click("priest_with_jar", "figure")
 			var jar: Dictionary = hotspots.filter(func(s): return s.id == "priest_with_jar")[0]
 			walk_then(avatar.reach(jar.rect), _view_record.bind(jar))
 		"ending":
+			TRACE.click("stand", "figure")
 			walk_then(avatar.reach(ending.place_rect() if h.id == "place" else ending.rect_of(h.id)), _describe_object.bind("stand", "stand", ending.objects["stand"]))
 		_:
 			walk_then(p.x)
+
+
+func _trace_hot_click(spot: Dictionary, puzzle_action := false) -> void:
+	TRACE.click(spot.id, "puzzle_affordance" if puzzle_action else _descriptions.target_class(spot.id), puzzle_action)
 
 
 ## Clicking a figure in view: only its description (nothing reads out, recites or starts).
@@ -836,14 +869,20 @@ func _bull_subject_at(p: Vector2) -> String:
 
 func _bulls_press(p: Vector2) -> void:
 	if bulls.plumes_object.locked_in_place and bulls.plumes_object.contains_point(p):
+		TRACE.click("plumed_ox", "figure")
 		bulls.plumes_object.request_description()
 		return
 	var b := bulls.pick(p)
 	var subject := _bull_subject_at(p)
+	if b != "":
+		TRACE.click(b, "piece", true)
+	elif subject != "":
+		TRACE.click(subject, "figure")
 	if subject != "":
 		var h: Dictionary = hotspots.filter(func(spot): return spot.id == subject)[0]
 		h.rect = _hot_rect(subject)
 		var content := _descriptions.line(subject, _description_variant(subject))
+		TRACE.description(subject)
 		say_game(content.speaker, content.text, bulls.plumes_object if b == "plumes" else null)
 		_add_journal(h)
 	if b != "":
@@ -895,6 +934,8 @@ func enter_table(ask := false) -> void:
 
 
 func _table_now() -> void:
+	TRACE.attempt_open("procession.offerings")
+	TRACE.attempt_live("procession.offerings")
 	in_table = true
 	avatar.stop()
 	avatar.facing = -1
@@ -907,6 +948,7 @@ func _table_now() -> void:
 func leave_table() -> void:
 	if not in_table:
 		return
+	TRACE.attempt_end("quit", {}, "procession.offerings")
 	if offerings.holding() != "":
 		offerings.put_back()
 	_drag_from = Vector2.INF
@@ -932,18 +974,23 @@ func _table_input(event: InputEvent) -> void:
 		if event.pressed:
 			var h := _table_pick(p)
 			if h.get("type") == "hot" and h.spot == _reader:
+				_trace_hot_click(_reader, not solved.t3)
 				record(_reader)
 				return
 			if offerings.holding() != "":
 				return
 			match h.get("type", ""):
 				"piece":
+					TRACE.click(h.id, "piece", held == "")
 					_take_offering(h.id)
 				"bearer_loaf":
+					TRACE.click(h.id, "piece", held == "")
 					_act_bearer()
 				"bearer":
+					TRACE.click("goose_man", "figure")
 					_describe_bearer()
 				"hot":
+					_trace_hot_click(h.spot)
 					record(h.spot)
 			if offerings.holding() != "":
 				_drag_from = event.position
@@ -1010,6 +1057,8 @@ func leave_water() -> void:
 func _water_input(event: InputEvent) -> void:
 	var p := get_global_mouse_position()
 	if event is InputEventKey and event.keycode == KEY_SPACE and not event.echo:
+		if event.pressed:
+			TRACE.action("procession.water", "lift")
 		water.raising = event.pressed
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion:
@@ -1017,6 +1066,7 @@ func _water_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var h := _pick(p)
 		if h.get("type", "") == "hot":
+			_trace_hot_click(h.spot)
 			record(h.spot)
 
 
@@ -1086,11 +1136,14 @@ func enter_standards() -> void:
 		avatar.stop()
 		avatar.facing = 1 if stand == left else -1
 		_standards_view = Vector2(left - 60.0 * unit, right + 60.0 * unit)
+		TRACE.attempt_open("procession.standards")
+		TRACE.attempt_live("procession.standards")
 		in_standards = true
 		_instruct_game("Standard-bearers", PUZZLES.text("procession.standards", "instructions"), func(): return in_standards and not solved.t2))
 
 
 func leave_standards() -> void:
+	TRACE.attempt_end("quit", {}, "procession.standards")
 	put_back()
 	in_standards = false
 	_set_hover({})
@@ -1140,6 +1193,7 @@ func _standards_input(event: InputEvent) -> void:
 		if event.pressed:
 			var h := _standard_at(p)
 			if held == "" and not h.is_empty():
+				TRACE.click(slot[h.id], "piece", not solved.t2)
 				_standard_grab = p - _pieces[slot[h.id]].position
 				act_slot(h.id)
 				if held != "":
@@ -1362,6 +1416,15 @@ func _check() -> void:
 	solved.t6 = mouth.done()
 	solved.t7 = ending.complete()
 	solved.t8 = bulls.done
+	var puzzles := ["haul", "standards", "offerings", "goose", "water", "opening_mouth", "offering_stand", "bulls"]
+	for i in puzzles.size():
+		var key := "t%d" % (i + 1)
+		if solved[key] and not was[key]:
+			TRACE.event("rite_complete", {"puzzle": "procession." + puzzles[i]})
+	if solved.t2 and not was.t2:
+		TRACE.attempt_end("win", {}, "procession.standards")
+	if solved.t3 and solved.t4 and not (was.t3 and was.t4):
+		TRACE.attempt_end("win", {}, "procession.offerings")
 	var rites := rites_done()
 	var were: bool = was.t1 and was.t2 and was.t3 and was.t4 and was.t5 and was.t6 and was.t8
 	if solved.t1 and not was.t1:
@@ -1383,6 +1446,7 @@ func _check() -> void:
 	if solved.t5 and not was.t5:
 		_success([water.priest_sprite(), water.arm_sprite(), water.stream_sprite()])
 	if solved.t6 and not was.t6:   # the words read out, as a caption reads when clicked
+		TRACE.description("mouth_words")
 		say_game("Scribe", '%s "%s"' % [PUZZLES.text("procession.opening_mouth", "success"), _descriptions.text("mouth_words")])
 		_success([mouth.glow_target("words"), mouth.glow_target("adze"), mouth.glow_target("mummy")])
 	if solved.t8 and not was.t8:
@@ -1418,6 +1482,7 @@ func record(h: Dictionary) -> void:
 		ending.show_base_clue()
 	if h == _lector:  # describe him as he reads out the signs; stand before him, facing him
 		_add_journal(h)
+		TRACE.description(h.id)
 		say_game(h.label, _descriptions.text(h.id) + " " + PUZZLES.text("procession.standards", "feedback", "speaking"))
 		avatar.facing = 1
 		recite()
@@ -1563,7 +1628,7 @@ func _stand_hint_phase() -> String:
 
 func hint() -> void:
 	if Scroll.viewing:
-		say("Hint", PUZZLES.message("view.hint"))
+		say("Hint", PUZZLES.hint_message("view.hint"))
 	elif mouth.active and not solved.t6:
 		_show_hint("procession.opening_mouth", "carve")
 	elif haul.active and not solved.t1:
@@ -1611,7 +1676,7 @@ func hint() -> void:
 				nearby = task.id
 		var chosen: String = nearby if nearby != "" else first
 		if chosen == "":
-			say("Hint", _hints.message("procession.complete"))
+			say("Hint", _hints.hint_message("procession.complete"))
 		else:
 			var destination := "default"
 			if chosen == "procession.goose" and offerings.bearer == "":

@@ -25,7 +25,6 @@
 | 4 | This plan | Producer | none | Draft done |
 | 5 | Six-dimension Risk Profile and Initial Risk Register (`project-docs/risk.md`) | Producer | 2, 3 | Draft done |
 | 6 | Creative Pitch (GDF 5.1) and recording, including systems diagram | Creative Director | 2, 5 | To do |
-| 7 | Author decision: in-game agent in or out, and which level | Creative Director | 2 | Agent in: three guides, Min (future), the snake (present) and the Ptah-dwarfs (past). The prototype carries Min only; the level is still open |
 | 8 | Fill gate dates from the syllabus | Producer | none | Done 2026-11-17 (course board) |
 
 ## Tasks after G1 through G2
@@ -33,8 +32,8 @@
 | # | Task | Role | Depends on | Status |
 |---|---|---|---|---|
 | 9 | Connect Asana; import tasks 1–8 and the tasks below; add Owner, role, acceptance criteria, dependencies | Producer | G1 approval | To do |
-| 10 | Choose the G2 experiment: which level or rework, and its playtest question (GDD Q1) | Design Lead | 7 | To do |
-| 11 | Check syllabus G2 requirements (first playable and its agent, extension artifact, manifest fields) | Producer | 8 | To do |
+| 10 | Choose the G2 experiment: which level or rework, and its playtest question (GDD Q1) | Design Lead | none | To do |
+| 11 | Check syllabus G2 requirements (first playable, extension artifact, manifest fields) | Producer | 8 | To do |
 | 12 | Build the first playable for the chosen experiment (`build-levels`, `splice-plates`) | Tech Lead, Art Lead | 10 | To do |
 | 13 | Extend regression tests to cover the new play; keep `run_tests.py` green | QA | 12 | To do |
 | 14 | Write the missing role skills worth having (Producer, QA, BI, Release; Configuration Document Section 2) | Tech Lead | 3, 11 | To do |
@@ -54,5 +53,4 @@
 
 ## Open questions affecting the plan
 
-- Which guide or guides, and which level, the G2 first playable carries (task 7, 10).
 - Which level is the G2 experiment (task 10).

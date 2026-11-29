@@ -328,6 +328,46 @@
    "kind": "",
    "routed": false,
    "to": "qa"
+  },
+  {
+   "column": "prototype",
+   "file": "handoffs/2026-11-23-tech-to-producer.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "producer"
+  },
+  {
+   "column": "prototype",
+   "file": "handoffs/2026-11-23-tech-to-qa-prologue.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "prototype",
+   "file": "handoffs/2026-11-23-tech-to-qa-survival-rites.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "prototype",
+   "file": "handoffs/2026-11-23-tech-to-qa.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "prototype",
+   "file": "handoffs/2026-11-23-tech-to-release.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "release"
   }
  ],
  "others": [
@@ -347,7 +387,7 @@
    "title": "Publishing and Release"
   }
  ],
- "rendered_on": "2026-11-23",
+ "rendered_on": "2026-11-29",
  "roles": {
   "art": {
    "docs": [
@@ -469,10 +509,10 @@
      "delivers": [
       [
        "tech",
-       "Min's sprite and look, with sizes and file names"
+       "readable placeholder assets"
       ]
      ],
-     "does": "Draw Min from plate 165 in the guide look (blue, transparent body, translucent outline) so the Procession test is fair; leave the built scroll art as it is.",
+     "does": "Make Procession readable enough for a fair test; leave the built scroll art as it is.",
      "expects": [
       [
        "design",
@@ -533,7 +573,7 @@
       ],
       [
        "tech",
-       "systems sketch and agent role"
+       "systems sketch"
       ],
       [
        "art",
@@ -696,7 +736,7 @@
        "intended behavior to check"
       ]
      ],
-     "does": "Specify what Procession with Min must reveal, sort every unstated detail with check-features, and write the playtest questions.",
+     "does": "Specify what Procession must reveal, sort every unstated detail with check-features, and write the playtest questions.",
      "expects": [],
      "recommends": "Design changes, each tied to an observation."
     },
@@ -885,8 +925,7 @@
   "narrative": {
    "docs": [
     "Text and dialogue inventory",
-    "Sound list",
-    "Agent voice guide"
+    "Sound list"
    ],
    "editable": true,
    "kind": "agent",
@@ -905,7 +944,7 @@
        "core loop"
       ]
      ],
-     "recommends": "What the agent may and may not say."
+     "recommends": ""
     },
     "G2": {
      "delivers": [
@@ -957,7 +996,7 @@
        "narrative notes for the AAR"
       ]
      ],
-     "does": "Note what the agent's voice did for players.",
+     "does": "Note what the text and sound did for players.",
      "expects": [],
      "recommends": "Voice and content lessons."
     },
@@ -1008,10 +1047,10 @@
      "delivers": [
       [
        "tech",
-       "text, voice guide, and sound cues"
+       "text and sound cues"
       ]
      ],
-     "does": "Write Procession's text fixes handed over by tech, Min's voice guide and scripted fallback lines, and source every new caption or description.",
+     "does": "Write Procession's text fixes handed over by tech, and source every new caption or description.",
      "expects": [
       [
        "design",
@@ -1032,7 +1071,7 @@
      "recommends": "One line that tells a player what to do."
     }
    },
-   "primer": "Narrative and audio roles write the words, characters, and sounds, and fit them to what the systems allow. With an in-game agent, they also write the agent's voice and the limits of what it may say.",
+   "primer": "Narrative and audio roles write the words, characters, and sounds, and fit them to what the systems allow.",
    "slots": {
     "scope": {
      "label": "Narrative scope",
@@ -1041,13 +1080,9 @@
     "sound": {
      "label": "Sound vocabulary",
      "value": "Built: the haul's drum and pull tones (synthesised in haul.gd) and a Sound volume setting. No music or other effects before G2; background music that can be turned off and sound effects after"
-    },
-    "voice": {
-     "label": "Agent voice and limits",
-     "value": "Min: anxious and fussy, frets over the Negative Confession, one short line when clicked; never names the fix, his target piece or its destination; facts only by fact_id from the entries he may see (Configuration Document, Section 4)"
     }
    },
-   "subtitle": "Captions, descriptions, hints, citations, Min's voice, sound",
+   "subtitle": "Captions, descriptions, hints, citations, sound",
    "title": "Narrative and Audio",
    "worked": false
   },
@@ -1208,7 +1243,7 @@
        "open blockers"
       ]
      ],
-     "does": "Run the level suites and the interaction grid on each Procession build, playtest it cold, reproduce failures, verify small fixes, and probe what Min knows.",
+     "does": "Run the level suites and the interaction grid on each Procession build, playtest it cold, reproduce failures, and verify small fixes.",
      "expects": [
       [
        "tech",
@@ -1237,7 +1272,7 @@
    "slots": {
     "blocking": {
      "label": "What counts as a blocking bug",
-     "value": "A crash or script error, a level or minigame that cannot be finished or left, a soft lock (an object lost, hands stuck full, the camera stuck in minigame view), lost progress, or Min revealing a solution the player has not reached"
+     "value": "A crash or script error, a level or minigame that cannot be finished or left, a soft lock (an object lost, hands stuck full, the camera stuck in minigame view), or lost progress"
     },
     "rules": {
      "label": "Rule-change check",
@@ -1516,14 +1551,14 @@
       ],
       [
        "producer",
-       "feasibility and agent boundary"
+       "feasibility"
       ]
      ],
-     "does": "Propose the implementation, agent boundary, and latency and cost budgets.",
+     "does": "Propose the implementation.",
      "expects": [
       [
        "design",
-       "systems sketch and agent role"
+       "systems sketch"
       ]
      ],
      "recommends": "The smallest stack that can test the loop."
@@ -1532,12 +1567,12 @@
      "delivers": [
       [
        "student",
-       "first playable and traces"
+       "first playable"
       ]
      ],
-     "does": "Supply the Procession build with Min, its call logs, and the suite results.",
+     "does": "Supply the Procession build and the suite results.",
      "expects": [],
-     "recommends": "Which agent failures need a code change."
+     "recommends": "Which failures need a code change."
     },
     "G3": {
      "delivers": [
@@ -1687,7 +1722,7 @@
        "build to share with a playtester"
       ]
      ],
-     "does": "Build the Procession level and Min, the guide module with its scripted fallback; fix the author's small-fix lists; run the level suites.",
+     "does": "Build the Procession level; fix the author's small-fix lists; run the level suites.",
      "expects": [
       [
        "student",
@@ -1703,14 +1738,14 @@
       ],
       [
        "narrative",
-       "text, voice guide, and sound cues"
+       "text and sound cues"
       ],
       [
        "qa",
        "reproducible failures"
       ]
      ],
-     "recommends": "What the traces show about agent behavior."
+     "recommends": ""
     },
     "release": {
      "delivers": [
@@ -1724,12 +1759,8 @@
      "recommends": "Patches that need instructor approval."
     }
    },
-   "primer": "The tech lead makes the game run reliably: systems, the in-game agent's interface, builds, tests, and deployment. They decide how to build it, and they tell the producer early when something costs more than planned.",
+   "primer": "The tech lead makes the game run reliably: systems, builds, tests, and deployment. They decide how to build it, and they tell the producer early when something costs more than planned.",
    "slots": {
-    "deploy": {
-     "label": "Where model calls run",
-     "value": "Vertex AI Gemini 3.5 Flash-Lite through a Cloud Run proxy, only in the removable guide module (godot/guides/)"
-    },
     "stack": {
      "label": "Language and engine",
      "value": "Godot 4.7+ (GDScript), 1280 × 720; release as a web export"
@@ -1739,7 +1770,7 @@
      "value": "python3 godot/tests/run_tests.py (all suites); one suite: godot --headless --path godot --script res://tests/<suite>.gd"
     }
    },
-   "subtitle": "Godot levels, shared code, fixes, tests, guide module",
+   "subtitle": "Godot levels, shared code, fixes, tests",
    "title": "Tech Lead",
    "worked": false
   }

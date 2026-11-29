@@ -38,13 +38,13 @@ lanes:
         what: "minimum asset list"
     recommends: "What stays placeholder."
   prototype:
-    does: "Draw Min from plate 165 in the guide look (blue, transparent body, translucent outline) so the Procession test is fair; leave the built scroll art as it is."
+    does: "Make Procession readable enough for a fair test; leave the built scroll art as it is."
     expects:
       - from: design
         what: "design spec"
     delivers:
       - to: tech
-        what: "Min's sprite and look, with sizes and file names"
+        what: "readable placeholder assets"
     recommends: "Readability fixes found in playtest."
   G2:
     does: "Review readability in the first playable."

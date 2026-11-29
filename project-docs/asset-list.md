@@ -34,7 +34,7 @@ In map order (`SCENES` in `godot/scripts/scroll.gd`).
 | Item | Spells | Source | State | Art still to do |
 |---|---|---|---|---|
 | Spell 16: the sun, the standards and the baboons | 16 | `bod16.mdp` (four panels) | Not cut; plan in TODO.md | Cut the panels; cut each baboon's raised arms as their own layer and turn them down for the dropped pose |
-| Guide companions (in-game agent) | 163–165 | `creatures.mdp` layers 4, 12 and 2 | `godot/assets/creatures/figures/` holds the native-scale snake (211 × 397), shorter Ptah-dwarf (246 × 355) and Min (246 × 362) | Stage previews all three. Min follows into Procession. See Configuration Document §4. |
+| The strange creatures | 163–165 | `creatures.mdp` layers 4, 12 and 2 | `godot/assets/creatures/figures/` holds the native-scale snake (211 × 397), shorter Ptah-dwarf (246 × 355) and Min (246 × 362); not used in any level | — |
 | The seven cows | 148 | None | Proposed (GDD §7) | Splice |
 | Amulets | 155–160 | None | Proposed (GDD §7) | Splice |
 
@@ -46,4 +46,4 @@ In map order (`SCENES` in `godot/scripts/scroll.gd`).
 | Top-bar and strip icons, frame bands | `godot/assets/ui/` (12 PNG) | `.claude/skills/make-artwork/menu_images.py` (`ICONS`, `SIGNS`) | Built |
 | Old Fax font, with added arrows and middle dot | `godot/assets/fonts/OldFax.ttf` | `.claude/skills/make-artwork/oldfax_glyphs.py` | Built |
 | Shaders: glow, papyrus, figure | `godot/scripts/*.gdshader` | By hand | Built |
-| Audio | — | — | None yet (GDD §10, Q6: music and sound effects planned) |
+| Audio | — | — | None yet (GDD §10, Q5: music and sound effects planned) |

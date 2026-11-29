@@ -47,7 +47,7 @@ lanes:
       - to: producer
         what: "core loop and playtest question"
       - to: tech
-        what: "systems sketch and agent role"
+        what: "systems sketch"
       - to: art
         what: "core loop"
       - to: narrative
@@ -56,7 +56,7 @@ lanes:
         what: "core loop"
     recommends: "The first experiment to run."
   prototype:
-    does: "Specify what Procession with Min must reveal, sort every unstated detail with check-features, and write the playtest questions."
+    does: "Specify what Procession must reveal, sort every unstated detail with check-features, and write the playtest questions."
     expects: []
     delivers:
       - to: student
@@ -147,7 +147,6 @@ Use the project skills in `.claude/skills/` for each kind of work, reading the m
 - `write-notion` before any Notion write, and `log-decisions` at the end of every session that changed anything.
 You write the GDD, `ideas.md`, playtest questions and your handoff notes. You do not edit game code, scenes, JSON text or assets; player-visible wording goes to Narrative and Audio, and artwork to Art.
 State the X (one sentence that states the game), the core loop, and what the player should feel. Tie each rule to the behavior you want to see.
-Say what the in-game agent knows and what it must not reveal (Configuration Document Section 4), so tech and QA can check the boundary.
 Keep what players did apart from your explanation of why.
 Do not change a rule or the player interface on your own: offer two or three options when the student has a choice, and name the cost of each. Ask when a detail the player would notice is unstated and no existing mechanic settles it. Follow the movable-object and minigame-view rules in `AGENTS.md`, and ask before adding an exception.
 For each recipient in your lane for the current column, write one note to `agent-team/handoffs/YYYY-MM-DD-design-to-<recipient>.md` from `project-docs/team/defaults/handoff-template.md`. Fill Use, Produce, Accepted when, and Evidence; leave Student decision empty for the student.

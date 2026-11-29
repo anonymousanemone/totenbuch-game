@@ -14,7 +14,6 @@ All shown text lives in JSON. Scripts only decide when a line appears (GDD §13)
 | Shared messages (picking up, walking, View mode) | `godot/assets/messages.json` |
 | A level's messages, and each puzzle's `instructions`, `success`, named `feedback` and `hints` | `godot/assets/<level>/puzzles.json` |
 | Names, `descriptions` (`default` plus named states), speech and journal settings for figures, objects and captions | `godot/assets/<level>/registry.json` |
-| The guide companions' scripted lines | the guide module (Configuration Document §4) |
 
 Never put game text in a script or a scene. Tests compare shown text only against the JSON (AGENTS.md).
 
@@ -38,10 +37,6 @@ Never put game text in a script or a scene. Tests compare shown text only agains
 - **Direction.** The scroll is walked right to left: say "walk left" to go on and "back" or "right" to return.
 - **Names** match the registry `name` everywhere: in hints, feedback and the journal.
 - **Don't reword what you were not asked to.** Text the author wrote stays as it is unless the request is to change it. Show the old and new line when you change one.
-
-## The guide companions
-
-Min, the legged snake and the Ptah-dwarfs follow the voices, knowledge limits and prohibited actions in the Configuration Document §4. Their scripted lines follow the rules above, with two additions. The snake's lines are set apart in their own style, and nothing any companion says enters the journal or the registry.
 
 ## Checking
 

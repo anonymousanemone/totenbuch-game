@@ -6,8 +6,6 @@ extends Node
 
 const SAVE := "user://scroll.cfg"
 const MENU := "res://scenes/menu.tscn"
-const CREATURES := "res://scenes/creatures/stage.tscn"
-const MIN := preload("res://scenes/creatures/min.tscn")
 
 const ACTS := {
 	"Prologue": "Prologue",
@@ -20,7 +18,7 @@ const ACTS := {
 const SCENES := [
 	{"key": "prologue", "act": "Prologue", "title": "Guarding the Body", "spells": "151–154", "plates": "LXXIV–LXXV",
 		"about": "The body is laid out and guarded, one vignette at a time, before the funeral procession."},
-	{"key": "procession", "creatures_stage": true, "act": "I", "title": "The Funeral Procession", "spells": "1–15", "plates": "I–VI",
+	{"key": "procession", "act": "I", "title": "The Funeral Procession", "spells": "1–15", "plates": "I–VI",
 		"about": "Haul the sledge, restore the standards, rebuild the offering table, pour the water, open the mouth, and set up the stand before Ra."},
 	{"key": "cosmos", "act": "I", "title": "The Night Journey", "spells": "17", "plates": "VII–XI",
 		"about": "The lions of the horizon, the ba, the cat and the snake, the sun in Ra's boat."},
@@ -62,12 +60,8 @@ var unlock_all := OS.is_debug_build()   ## every built scene can be played and v
 var sound := 7                    ## 0..10
 var fullscreen := false
 
-var _creatures_target := ""
-var _min_target := ""
-
 
 func _ready() -> void:
-	get_tree().scene_changed.connect(_place_companion)
 	if OS.is_debug_build():
 		add_child(DebugMenu.new())
 	var cfg := ConfigFile.new()
@@ -105,45 +99,10 @@ func scene(key: String) -> Dictionary:
 
 
 ## `view`: walk the restored scroll and read it, without its puzzles (only for restored scenes).
-func open(key: String, view := false, with_creatures := true) -> void:
+func open(key: String, view := false) -> void:
 	viewing = view
 	get_tree().paused = false
-	_creatures_target = ""
-	_min_target = ""
-	if with_creatures and not view and key != "prologue" and SCENES.any(
-			func(entry): return entry.key == key and entry.get("creatures_stage", false)):
-		_creatures_target = key
-		get_tree().change_scene_to_file(CREATURES)
-	else:
-		get_tree().change_scene_to_file(_path(key))
-
-
-func enter_from_creatures(with_min := false) -> void:
-	var stage := get_tree().current_scene
-	if _creatures_target.is_empty() or stage == null or stage.scene_file_path != CREATURES:
-		return
-	var target := _creatures_target
-	_creatures_target = ""
-	_min_target = target if with_min else ""
-	get_tree().change_scene_to_file(_path(target))
-
-
-func _place_companion() -> void:
-	if _min_target.is_empty():
-		return
-	var level := get_tree().current_scene
-	var target := _min_target
-	_min_target = ""
-	if level.scene_file_path != _path(target):
-		return
-	var avatar := level.get_node_or_null("Avatar") as Node2D
-	if avatar == null:
-		return
-	var min_companion := MIN.instantiate() as Node2D
-	level.add_child(min_companion)
-	level.move_child(min_companion, avatar.get_index() + 1)
-	min_companion.position = avatar.position
-	min_companion.follow(avatar, true)
+	get_tree().change_scene_to_file(_path(key))
 
 
 ## The next playable scene; unfinished chapters on the map are skipped.

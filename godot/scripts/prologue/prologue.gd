@@ -1,11 +1,11 @@
 ## The prologue, Guarding the Body (spells 151–154), on walk.gd. The vignettes lie as drawn: 151ab, 151c and 151de
 ## stacked in one column, 152 and 154 to the left of 151de on its ground (the row). The camera keeps the procession's
 ## size throughout. In the column it holds on the vignette being played; the avatar walks right to left, and once
-## about three quarters of him is out past its left wall, the camera pans down to the vignette below and he appears
-## inside its right wall. From 151de the row is one walk: the camera follows him along it, and he may walk back as far
+## about three quarters of him is out past its left wall, the camera pans down and he walks in through the next
+## vignette's right wall. From 151de the row is one walk: the camera follows him along it, and he may walk back as far
 ## as 151de's right wall. Reaching 154's left wall ends the prologue and the funeral procession opens.
 ## Every vertical double line is drawn over the avatar on papyrus (`Foreground/Frame<stage>`), so he passes behind
-## the rules; in the column the papyrus runs on past the left wall, so he goes out of sight as he leaves.
+## the rules. Opaque papyrus extends beyond the outside walls so he can leave and enter unseen.
 ## Stage geometry is in level.json (`stages`, in each strip's own pixels); where each stage lies is its saved
 ## `Strip/Strip<stage>` node. No stage has tasks yet. `-- --stage=152` starts in that vignette.
 extends "res://scripts/walk/walk.gd"
@@ -13,12 +13,16 @@ extends "res://scripts/walk/walk.gd"
 const WALL_GIVE := 30.0       ## the avatar's middle stops this far inside a wall: its body may overlap the rule a little
 const OUT := 0.25             ## a column vignette is left when his middle is this much of his width past its left wall
 const FADE := 0.35
-const PAN := 0.7              ## seconds the camera glides down before he appears in the vignette below
+const PAN := 2.1              ## seconds the camera glides down before he walks in
+const ENTRY_DEPTH := 100.0
 
 var part := 0                 ## the column vignette being played (an index into `level.column`), or the row after them
 var _changing := false
 var _finishing := false
-var _glide := false
+var _transition: Tween
+var _pan_from := Vector2.ZERO
+var _pan_progress := 1.0
+var _entry_x := 0.0
 
 
 func _ready() -> void:
@@ -30,9 +34,11 @@ func _ready() -> void:
 
 
 func reset() -> void:
+	if _transition != null:
+		_transition.kill()
 	_changing = false
 	_finishing = false
-	_glide = false
+	avatar.keys = true
 	for node in [$Strip, $Figures, $Foreground, avatar]:
 		node.modulate.a = 1.0
 	super.reset()
@@ -93,8 +99,13 @@ func view() -> Dictionary:
 
 
 func _update_camera(delta: float) -> void:
-	SCROLL_CAMERA.follow(camera, get_viewport_rect().size, hud.top_height(), hud.bottom_height(), delta, _unit,
-		view(), avatar.position.x, _glide)
+	var entering := _changing and not _finishing
+	var panning := entering and _pan_progress < 1.0
+	var focus: float = _entry_x if entering else avatar.position.x
+	SCROLL_CAMERA.follow(camera, get_viewport_rect().size, hud.top_height(), hud.bottom_height(),
+		1.0 if panning else delta, _unit, view(), focus)
+	if panning:
+		camera.position = _pan_from.lerp(camera.position, _pan_progress)
 
 
 ## Put the avatar inside the right wall of vignette `key`, the camera on it at once.
@@ -106,9 +117,32 @@ func place(key: String) -> void:
 	avatar.stop()
 	avatar.min_x = min_x()
 	avatar.max_x = max_x()
-	avatar.position = Vector2(origin(key).x + stage(key).wall_right - WALL_GIVE - 100.0, ground())
+	avatar.position = Vector2(_entry_for(key), ground())
 	avatar.facing = -1
 	_update_camera(1.0)
+
+
+func _entry_for(key: String) -> float:
+	return origin(key).x + stage(key).wall_right - WALL_GIVE - ENTRY_DEPTH
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_UP or event.keycode == KEY_DOWN:
+			_debug_travel(-1 if event.keycode == KEY_UP else 1)
+			get_viewport().set_input_as_handled()
+			return
+	super._unhandled_input(event)
+
+
+func _debug_travel(direction: int) -> void:
+	if _changing or hud.is_blocking():
+		return
+	if in_row() and avatar.position.x < origin(level.row[0]).x + stage(level.row[0]).wall_left:
+		return
+	var next := part + direction
+	if next >= 0 and next <= level.column.size():
+		_playtest_place(level.order[next])
 
 
 func walk_then(x: float, then := Callable()) -> void:
@@ -133,26 +167,30 @@ func stage_done() -> bool:
 	return true
 
 
-## The camera glides down to the next vignette; then the avatar appears inside its right wall.
+## The camera glides down to the next vignette before the avatar walks through its right wall.
 func descend() -> void:
 	_changing = true
 	avatar.stop()
 	avatar.keys = false
-	avatar.modulate.a = 0.0
 	part += 1
 	var key: String = level.order[part]
 	avatar.min_x = min_x()
 	avatar.max_x = max_x()
-	avatar.position = Vector2(origin(key).x + stage(key).wall_right - WALL_GIVE - 100.0, ground())
+	var width: float = avatar.sprite.texture.get_width()
+	avatar.position = Vector2(origin(key).x + stage(key).outer_right + width * 0.5, ground())
 	avatar.facing = -1
-	_glide = true
-	var tween := create_tween()
-	tween.tween_interval(PAN)
-	tween.tween_callback(func(): _glide = false)
-	tween.tween_property(avatar, "modulate:a", 1.0, FADE)
-	tween.tween_callback(func():
-		avatar.keys = true
-		_changing = false)
+	_entry_x = _entry_for(key)
+	_pan_from = camera.position
+	_pan_progress = 0.0
+	_transition = create_tween()
+	var pan := _transition.tween_method(func(progress: float): _pan_progress = progress, 0.0, 1.0, PAN)
+	pan.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_transition.tween_callback(func(): avatar.walk_to(_entry_x, _end_entry))
+
+
+func _end_entry() -> void:
+	avatar.keys = true
+	_changing = false
 
 
 ## Fade out, and the prologue is restored: on to the funeral procession.
@@ -161,10 +199,10 @@ func finish() -> void:
 	_finishing = true
 	avatar.stop()
 	avatar.keys = false
-	var tween := create_tween()
+	_transition = create_tween()
 	for node in [$Strip, $Figures, $Foreground, avatar]:
-		tween.parallel().tween_property(node, "modulate:a", 0.0, FADE)
-	tween.tween_callback(func(): Scroll.finish("prologue"))
+		_transition.parallel().tween_property(node, "modulate:a", 0.0, FADE)
+	_transition.tween_callback(func(): Scroll.finish("prologue"))
 
 
 func playtest_actions() -> Array:
@@ -179,7 +217,6 @@ func _playtest_place(key: String) -> void:
 		return
 	avatar.keys = true
 	avatar.modulate.a = 1.0
-	_glide = false
 	place(key)
 
 

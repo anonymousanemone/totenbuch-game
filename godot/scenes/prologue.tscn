@@ -332,7 +332,7 @@ position = Vector2(31, 0)
 
 [node name="Papyrus" type="ColorRect" parent="Foreground/Frame151ab/Left"]
 material = SubResource("paper")
-offset_left = -150.0
+offset_left = -2840.0
 offset_right = 20.0
 offset_bottom = 1002.0
 mouse_filter = 2
@@ -347,7 +347,7 @@ position = Vector2(722, 0)
 [node name="Papyrus" type="ColorRect" parent="Foreground/Frame151ab/Right"]
 material = SubResource("paper")
 offset_left = 0.0
-offset_right = 20.0
+offset_right = 1552.0
 offset_bottom = 1002.0
 mouse_filter = 2
 
@@ -364,7 +364,7 @@ position = Vector2(30, 0)
 
 [node name="Papyrus" type="ColorRect" parent="Foreground/Frame151c/Left"]
 material = SubResource("paper")
-offset_left = -150.0
+offset_left = -2840.0
 offset_right = 20.0
 offset_bottom = 897.0
 mouse_filter = 2
@@ -379,7 +379,7 @@ position = Vector2(721, 0)
 [node name="Papyrus" type="ColorRect" parent="Foreground/Frame151c/Right"]
 material = SubResource("paper")
 offset_left = 0.0
-offset_right = 20.0
+offset_right = 1552.0
 offset_bottom = 897.0
 mouse_filter = 2
 
@@ -411,7 +411,7 @@ position = Vector2(721, 0)
 [node name="Papyrus" type="ColorRect" parent="Foreground/Frame151de/Right"]
 material = SubResource("paper")
 offset_left = 0.0
-offset_right = 20.0
+offset_right = 1552.0
 offset_bottom = 828.0
 mouse_filter = 2
 
@@ -460,7 +460,7 @@ position = Vector2(31, 0)
 
 [node name="Papyrus" type="ColorRect" parent="Foreground/Frame154/Left"]
 material = SubResource("paper")
-offset_left = 0.0
+offset_left = -1531.0
 offset_right = 20.0
 offset_bottom = 516.0
 mouse_filter = 2

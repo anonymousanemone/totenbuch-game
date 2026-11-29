@@ -49,9 +49,6 @@
         "standard_placed": "You set %s at %s."
       },
       "hints": {
-        "find": {
-          "default": "Click the group of eight standard-bearers to put their standards in order."
-        },
         "phases": {
           "sort": [
             {
@@ -105,7 +102,7 @@
         "holding_loaf": "Odd that he's holding bread.",
         "instructions_empty": "He stares forlornly at his empty hands.",
         "wrong_item": "This doesn't belong in his arms.",
-        "loaf_returned": "He takes the loaf back."
+        "loaf_returned": "He takes the loaf back unhappily."
       },
       "hints": {
         "find": {
@@ -113,28 +110,6 @@
           "empty": "His arms are empty. He carried a goose; it must be among the fallen offerings."
         },
         "phases": {
-          "return": [
-            {
-              "level": "act",
-              "text": "The goose-bearer holds a loaf. Take it, then find his goose among the fallen offerings."
-            }
-          ],
-          "find_goose": [
-            {
-              "level": "notice",
-              "text": "His arms are empty. He carried a goose; it must be among the fallen offerings."
-            },
-            {
-              "level": "act",
-              "text": "Find his goose among the fallen offerings."
-            }
-          ],
-          "give_goose": [
-            {
-              "level": "act",
-              "text": "Give him back his goose."
-            }
-          ]
         }
       }
     },

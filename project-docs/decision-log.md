@@ -406,3 +406,8 @@ Who decided what, session by session: the author's decisions, what was made from
 - **Made:** `mockups/creatures-stage.html`, `godot/scenes/creatures/`, `godot/assets/creatures/`, `godot/scripts/creatures/`, `godot/scripts/scroll.gd`, `godot/scripts/menu/menu.gd`, `godot/tests/creatures_stage_regressions.gd`.
 - **Agent did:** reused registry descriptions and preserved Go alone. Added `--companions` to the direct level launch and left the stage outside the map and restoration flow.
 - **Corrected:** the first stage camera used fixed 1:1 projection and showed exterior gaps on narrower windows. The stage now uses Procession's shared camera fit.
+
+## 2026-11-23 · Prologue walls and transitions
+- **Decided:** implement the five ready Prologue tasks with the implementation agent.
+- **Made:** `godot/scenes/prologue.tscn`, `godot/scripts/prologue/prologue.gd`, `godot/tests/prologue_regressions.gd`, `agent-team/handoffs/2026-11-23-tech-to-qa-prologue.md`.
+- **Agent did:** set the pan to 2.1 seconds, held the camera through the walk-in, kept the connected row visible, and used Up and Down for debug travel.

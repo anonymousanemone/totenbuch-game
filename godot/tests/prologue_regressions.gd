@@ -22,6 +22,18 @@ func walk_left(scene) -> void:
 	Input.action_release("ui_left")
 
 
+func press(key: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.pressed = true
+	root.push_input(event)
+
+
+func wall_paper(scene, key: String, side: String) -> Rect2:
+	var paper: ColorRect = scene.get_node("Foreground/Frame%s/%s/Papyrus" % [key, side])
+	return Rect2(paper.global_position, paper.size)
+
+
 func rows_fit(scene, dimensions: Vector2i) -> bool:
 	var v: Dictionary = scene.view()
 	var rows: Rect2 = scene.get_canvas_transform() * Rect2(v.left, v.top, 100, v.bottom - v.top)
@@ -43,6 +55,36 @@ func _run() -> void:
 		expect(scene.get_node("Foreground").z_index > scene.avatar.z_index, tag + "the frames' rules lie over the avatar")
 		scene.hud.dismiss_intro()
 		scene.avatar.set_process(false)
+		for key: String in scene.level.order:
+			var stage: Dictionary = scene.stage(key)
+			var origin: Vector2 = scene.origin(key)
+			for side in ["Left", "Right"]:
+				var ink: Sprite2D = scene.get_node("Foreground/Frame%s/%s/Ink" % [key, side])
+				var x: float = stage.outer_left if side == "Left" else stage.wall_right
+				var end_x: float = stage.wall_left if side == "Left" else stage.outer_right
+				var band := Rect2(origin + Vector2(x, stage.top), Vector2(end_x - x, stage.bottom - stage.top))
+				expect((ink.global_transform * ink.get_rect()).is_equal_approx(band), tag + key + " " + side + " blocker ink fits its double line")
+			if key in ["151ab", "151c", "154"]:
+				expect(wall_paper(scene, key, "Left").position.x <= scene.get_node("Papyrus").position.x,
+					tag + key + ": left gutter is opaque foreground across the paper")
+			if key in ["151ab", "151c", "151de"]:
+				var paper: ColorRect = scene.get_node("Papyrus")
+				expect(wall_paper(scene, key, "Right").end.x >= paper.position.x + paper.size.x,
+					tag + key + ": right gutter is opaque foreground across the paper")
+		if OS.is_debug_build():
+			press(KEY_UP)
+			expect(scene.part == 0, tag + "debug Up stops at the first vignette")
+			press(KEY_DOWN)
+			expect(scene.part == 1, tag + "debug Down travels to 151c")
+			press(KEY_DOWN)
+			expect(scene.in_row(), tag + "debug Down reaches 151de")
+			press(KEY_DOWN)
+			expect(scene.in_row(), tag + "debug Down stays at the bottom of the stack")
+			press(KEY_UP)
+			expect(scene.part == 1, tag + "debug Up returns from 151de to 151c")
+			press(KEY_UP)
+			expect(scene.part == 0, tag + "debug Up returns from 151c to 151ab")
+			scene.place("151ab")
 		if dimensions.x == 1280:
 			var missed: Array = []
 			for id in scene.figures:
@@ -74,16 +116,30 @@ func _run() -> void:
 		scene.avatar._process(0.1)
 		expect(is_equal_approx(scene.avatar.position.x, scene.max_x()) and scene.max_x() < o.x + first.wall_right, tag + "151ab's right wall stops him")
 		for key in ["151c", "151de"]:
+			var before_pan: Vector2 = scene.camera.position
 			walk_left(scene)
 			var width: float = scene.avatar.get_node("Sprite").texture.get_width()
-			var above: String = scene.level.column[scene.part - 1]
-			expect(scene._changing, tag + "walking out past %s's left wall starts the pan down" % above)
-			expect(scene.avatar.position.x + width / 2.0 > scene.origin(key).x, tag + "the avatar is placed in " + key)
-			await create_timer(scene.PAN + scene.FADE + 0.3).timeout
-			scene._update_camera(1.0)
 			var s: Dictionary = scene.stage(key)
 			var ok: Vector2 = scene.origin(key)
-			expect(not scene._changing and scene.avatar.modulate.a > 0.99, tag + key + ": he appears once the camera has panned")
+			var above: String = scene.level.column[scene.part - 1]
+			expect(scene._changing, tag + "walking out past %s's left wall starts the pan down" % above)
+			var entry_x: float = scene.avatar.position.x
+			expect(entry_x - width * 0.5 >= ok.x + s.outer_right and scene.avatar.modulate.a == 1.0,
+				tag + key + ": opaque avatar starts entirely outside the right wall")
+			await create_timer(0.72).timeout
+			expect(scene.camera.position.y > before_pan.y and not scene.avatar.is_walking(),
+				tag + key + ": the camera is still panning after the old duration")
+			await create_timer(scene.PAN - 0.72 + 0.15).timeout
+			var fixed_camera: Vector2 = scene.camera.position
+			expect(scene._changing and scene.avatar.is_walking(), tag + key + ": normal walking starts once the pan ends")
+			scene.avatar._process(0.15)
+			expect(scene.avatar.position.x < entry_x and scene.avatar.modulate.a == 1.0,
+				tag + key + ": the avatar walks through the wall at full opacity")
+			scene.avatar._process(1.0)
+			scene.avatar._process(0.01)
+			await frames()
+			expect(not scene._changing and scene.avatar.keys and scene.camera.position.is_equal_approx(fixed_camera),
+				tag + key + ": walking control returns after entry with a held camera")
 			expect(scene.avatar.position.y == ok.y + s.ground and scene.avatar.position.x < ok.x + s.wall_right, tag + key + ": inside its right wall, on its ground")
 			expect(is_equal_approx(scene.camera.zoom.x, zoom), tag + key + ": the camera keeps its size")
 			expect(rows_fit(scene, dimensions), tag + key + ": the rows shown fit between the HUD bars")
@@ -98,6 +154,9 @@ func _run() -> void:
 		var before: float = scene.camera.position.x
 		scene._update_camera(1.0)
 		expect(scene.camera.position.x < before - 10.0 and not scene._changing, tag + "the camera follows him along the row into 152")
+		if OS.is_debug_build():
+			press(KEY_UP)
+			expect(scene.in_row(), tag + "debug Up leaves horizontal travel in 152 alone")
 		scene.walk_then(100000.0)
 		scene.avatar._process(100.0)
 		scene.avatar._process(0.1)

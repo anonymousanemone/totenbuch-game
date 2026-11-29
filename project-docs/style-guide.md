@@ -93,7 +93,7 @@ Scenes also write the palette out by hand: about 80 ink rectangles (`#2e1d10`), 
 
 ## 5. References and attribution
 
-- Lepsius, *Das Todtenbuch der Ägypter* (1842): the plates, scan in `tools/lepsius_todtenbuch.pdf`. Reuse terms still to confirm (GDD Q5).
+- Lepsius, *Das Todtenbuch der Ägypter* (1842): the plates, scan in `tools/lepsius_todtenbuch.pdf`. Reuse terms still to confirm (GDD Q4).
 - Gardiner's sign list (New Gardiner forms) for hieroglyph icons.
 - Earlier UI drafts in `mockups/`: `icons.png` is the icon reference set.
 
@@ -102,4 +102,3 @@ Scenes also write the palette out by hand: about 80 ink rectangles (`#2e1d10`), 
 | Exception | Where | Approved |
 |---|---|---|
 | Adze tool controls at 50% scale during carving | Procession, opening of the mouth | AGENTS.md |
-| Guide companions (163–165) drawn from the plates in lapis or faience blue, with transparent bodies and outlines at about 60% opacity | In-game guide module (Configuration Document §4) | Author, 2026-11-18 |

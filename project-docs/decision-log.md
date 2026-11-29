@@ -411,3 +411,13 @@ Who decided what, session by session: the author's decisions, what was made from
 - **Decided:** implement the five ready Prologue tasks with the implementation agent.
 - **Made:** `godot/scenes/prologue.tscn`, `godot/scripts/prologue/prologue.gd`, `godot/tests/prologue_regressions.gd`, `agent-team/handoffs/2026-11-23-tech-to-qa-prologue.md`.
 - **Agent did:** set the pan to 2.1 seconds, held the camera through the walk-in, kept the connected row visible, and used Up and Down for debug travel.
+
+## 2026-11-29 · in-game agent removed
+- **Decided:** remove every code and documentation mention of the in-game agent, on a new branch; leave art and `gdf.md`, past log entries and handoffs, and course-tool defaults alone; delete the stage mockup.
+- **Made:** branch `remove-in-game-agent`; deleted `godot/scenes/creatures/`, `godot/scripts/creatures/`, `godot/tests/creatures_stage_regressions.gd`, `godot/assets/creatures/{level,messages}.json`, `mockups/creatures-stage.html`, `project-docs/assets/systems-diagram.svg`; `scroll.gd`, `menu.gd`, `run_tests.py`, `debug_menu_regressions.gd` back to pre-`b74b899`.
+- **Made:** agent text cut from `configuration.md` (§4 removed, §5–6 renumbered), `gdd.md` (Q2 removed, Q3–7 renumbered), `deck.md`, `plan.md`, `risk.md`, `asset-list.md`, `style-guide.md`, `write-game-text` skill, `agent-team/roles/*`; team rerendered.
+- **Agent did:** kept `godot/assets/creatures/registry.json` and the creature PNGs; deleted the deck's Concepts considered, Systems diagram and Budgets sections and risks 2, 3, 4, 7, 8, keeping the other risk numbers; left plan task 7's number empty.
+- **Agent did:** reworded lanes where only the agent was named (art prototype "Make Procession readable…", narrative G5 "Note what the text and sound did for players"); risk 6 contingency now "—".
+- **Decided:** collect every in-game agent Notion page into one file with its metadata.
+- **Made:** `archive/in-game-agent-notion.md` (the creatures-stage task, plus agent sections of the Game-wide plan, Game-wide doc, Procession doc and Thoth 161 plan); Notion unchanged.
+- **Agent did:** put the file in `archive/`; copied only the agent sections of mixed pages; left out production-agent pages.

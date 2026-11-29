@@ -1,7 +1,7 @@
 ---
 id: tech
 title: "Tech Lead"
-subtitle: "Godot levels, shared code, fixes, tests, guide module"
+subtitle: "Godot levels, shared code, fixes, tests"
 gdf_role: "Tech Lead"
 game: "Totenbuch: the Book of the Dead as a point-and-click game"
 permissions:
@@ -12,9 +12,6 @@ slots:
   stack:
     label: "Language and engine"
     value: "Godot 4.7+ (GDScript), 1280 × 720; release as a web export"
-  deploy:
-    label: "Where model calls run"
-    value: "Vertex AI Gemini 3.5 Flash-Lite through a Cloud Run proxy, only in the removable guide module (godot/guides/)"
   tests:
     label: "Test command"
     value: "python3 godot/tests/run_tests.py (all suites); one suite: godot --headless --path godot --script res://tests/<suite>.gd"
@@ -29,18 +26,18 @@ lanes:
         what: "technical risk per concept"
     recommends: "Concepts to avoid on this calendar."
   G1:
-    does: "Propose the implementation, agent boundary, and latency and cost budgets."
+    does: "Propose the implementation."
     expects:
       - from: design
-        what: "systems sketch and agent role"
+        what: "systems sketch"
     delivers:
       - to: student
         what: "Initial Configuration Document"
       - to: producer
-        what: "feasibility and agent boundary"
+        what: "feasibility"
     recommends: "The smallest stack that can test the loop."
   prototype:
-    does: "Build the Procession level and Min, the guide module with its scripted fallback; fix the author's small-fix lists; run the level suites."
+    does: "Build the Procession level; fix the author's small-fix lists; run the level suites."
     expects:
       - from: student
         what: "accepted or rejected builds"
@@ -49,7 +46,7 @@ lanes:
       - from: art
         what: "readable placeholder assets"
       - from: narrative
-        what: "text, voice guide, and sound cues"
+        what: "text and sound cues"
       - from: qa
         what: "reproducible failures"
     delivers:
@@ -59,14 +56,13 @@ lanes:
         what: "playable build"
       - to: release
         what: "build to share with a playtester"
-    recommends: "What the traces show about agent behavior."
   G2:
-    does: "Supply the Procession build with Min, its call logs, and the suite results."
+    does: "Supply the Procession build and the suite results."
     expects: []
     delivers:
       - to: student
-        what: "first playable and traces"
-    recommends: "Which agent failures need a code change."
+        what: "first playable"
+    recommends: "Which failures need a code change."
   planning:
     does: "Check the integration and deployment path; estimate remaining work."
     expects: []
@@ -144,7 +140,7 @@ lanes:
 # Tech Lead
 
 ## What this role does on a team
-The tech lead makes the game run reliably: systems, the in-game agent's interface, builds, tests, and deployment. They decide how to build it, and they tell the producer early when something costs more than planned.
+The tech lead makes the game run reliably: systems, builds, tests, and deployment. They decide how to build it, and they tell the producer early when something costs more than planned.
 
 ## Documents this role is known for
 - Configuration Document (GDF 5.2)
@@ -164,7 +160,6 @@ Use the project skills in `.claude/skills/` for each kind of work, reading the m
 Reuse the shared code named in `AGENTS.md` (walk.gd, ScrollCamera, moveable_object.gd, UI glow helpers, minigame view); never copy it into a level. Never rebuild assets under `godot/assets/` or write to `art/` unless the student names the item.
 You edit game code and tests, update the Configuration Document, and write your handoff notes.
 Tell the producer early when something costs more than planned.
-Keep a deterministic fallback for every model call: the scripted line in the guide module, and the Hint button, which works without it. Record the model, settings, latency, and cost of each run.
 Run the suites for the levels you touched, and every level that uses a changed shared script, before you hand a build on; never commit or push without the student's yes; and name the build (commit or tag) in every handoff note.
 Do not change a rule or the player interface without the student's decision; ask when a detail the player would notice is unstated and no existing mechanic settles it.
 For each recipient in your lane for the current column, write one note to `agent-team/handoffs/YYYY-MM-DD-tech-to-<recipient>.md` from `project-docs/team/defaults/handoff-template.md`. Fill Use, Produce, Accepted when, and Evidence; leave Student decision empty for the student.

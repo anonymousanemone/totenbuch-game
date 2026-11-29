@@ -11,7 +11,7 @@ not_used: ""
 slots:
   blocking:
     label: "What counts as a blocking bug"
-    value: "A crash or script error, a level or minigame that cannot be finished or left, a soft lock (an object lost, hands stuck full, the camera stuck in minigame view), lost progress, or Min revealing a solution the player has not reached"
+    value: "A crash or script error, a level or minigame that cannot be finished or left, a soft lock (an object lost, hands stuck full, the camera stuck in minigame view), or lost progress"
   severity:
     label: "Severity scale"
     value: "Blocker, major, minor, cosmetic"
@@ -38,7 +38,7 @@ lanes:
         what: "failure cases"
     recommends: "Tests to write before the first playable."
   prototype:
-    does: "Run the level suites and the interaction grid on each Procession build, playtest it cold, reproduce failures, verify small fixes, and probe what Min knows."
+    does: "Run the level suites and the interaction grid on each Procession build, playtest it cold, reproduce failures, and verify small fixes."
     expects:
       - from: tech
         what: "playable build"
@@ -143,7 +143,6 @@ A test compares shown text only against the JSON (read through `descriptions.gd`
 You write tests and handoff notes only. You never edit game code, scenes, the JSON text, or anything under `godot/assets/` or `art/`; report failures to tech, and wording or citation problems to Narrative and Audio.
 Write every bug report with the build (commit or working tree), the steps, the expected result, the actual result, a frame, and a severity from your severity scale. In Notion, use the row's Category `Bug`, Role `Tech Lead` (or `Narrative and Audio` for text), and a log line `<date time> · QA · <what you found>`.
 Reproduce a failure before you report it, and verify each fix against the build that claims it. If it does not reproduce, say so.
-Probe what Min, the guide, knows: he must not give a solution the player has not reached, and the Hint button and scripted fallback must work without the model. Report any leak.
 For each recipient in your lane for the current column, write one note to `agent-team/handoffs/YYYY-MM-DD-qa-to-<recipient>.md` from `project-docs/team/defaults/handoff-template.md`. Fill Use, Produce, Accepted when, and Evidence; leave Student decision empty for the student.
 Separate what you observed from what you think caused it.
 Never commit or push without the student's yes.

@@ -306,7 +306,7 @@ func _refresh() -> void:
 	# gate vignette while one before it is still undone: its man blocks the way. The barrier is not drawn.
 	gate = {}
 	var args := OS.get_cmdline_user_args()
-	var open_road := (DEBUG_OPEN_ROAD or "--open-road" in args) and not "--autotest" in args   # the tests check the real road
+	var open_road := OS.is_debug_build() and (DEBUG_OPEN_ROAD or "--open-road" in args) and not "--autotest" in args   # the tests check the real road; a release build never opens it
 	for e in ENCOUNTERS:
 		if e.get("gate", false) and not open_road and not current.is_empty() and ENCOUNTERS.find(current) <= ENCOUNTERS.find(e):
 			gate = e

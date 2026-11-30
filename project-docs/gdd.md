@@ -2,6 +2,13 @@
 
 **Status: Update (G2/G3).** Version 0.3, 2026-11-29 (0.2 was 2026-11-19; 0.3 locks the G3 scope in Section 7). Earlier: 0.1 was 2026-11-17; 0.2 corrected the level list, hints, audio and delivery against the repo and the decisions of 2026-11-18. Owner: Sophia (Design Lead, with Creative Director approval). Gate Approver: instructor.
 
+## Changes since G1 (2026-11-29)
+
+- **Confirmed.** The core loop runs end to end in Procession and Dangers: an external player (P01) played both on 2026-11-29. P01 read 8 descriptions before the first Procession action, which fits the hypothesis. P01 also pressed Hint 4 times in Standards and was coached in five places, so "solves without the hint" is not confirmed yet. [Initial Playtest Log](playtest-log.md)
+- **Changed.** 2026-11-18: the first playable is the existing Procession, with no new level, and release is a web export. 0.2 (2026-11-19) corrected the level list, hints, audio and delivery against the repo. 0.3 (2026-11-29) locks the G3 scope in Section 7: four levels, and the Weighing of the Heart's puzzles out.
+- **Made from the playtest (2026-11-29, uncommitted, tests pass, not yet played by a second player).** A double-tap sprint (P01's request) and an easier Apep (E39): a slower final wave and a slightly larger hit area. Not changed yet: the Offerings placement marks and breads, and the head of the ass in E40.
+- **The agent.** The game-agent reads the play trace after a session and is outside the core loop. Its result against the scripted baseline is in the [live evaluation](telemetry/2026-11-29-game-agent-sonnet-evaluation.md).
+
 Tags: **[Built]** exists in the repo, **[Proposed]** intended but not built, **[Open]** undecided, see Section 16. Nothing here is marked *verified* yet: the existing test suites (`python3 godot/tests/run_tests.py`) cover rule integrity, not whether players enjoy or understand the game.
 
 ## 1. The X
@@ -18,7 +25,7 @@ Our game is a point-and-click walk along Lepsius's *Todtenbuch* papyrus (1842), 
 ## 3. Genre, platform, tools
 
 - Genre: point-and-click puzzle / exploration, with short skill minigames (rhythm, fighting, catching). **[Built]**
-- Platform: desktop, Godot 4.7+ (GDScript), 1280 × 720 viewport. **[Built]** Release: web export (decided 2026-11-18). Build for playtesters: **[Open]** (Section 16, Q3).
+- Platform: desktop, Godot 4.7+ (GDScript), 1280 × 720 viewport. **[Built]** Release: web export (decided 2026-11-18). Build for playtesters: the desktop debug build for P01; a CI-built web zip is the pre-release `g2-g3-review`.
 - Source art: Lepsius plate scans, 300 dpi, spliced and cut, never redrawn (`.claude/skills/splice-plates`, `.claude/skills/make-artwork`). UI art matches the Old Fax pixel font.
 
 ## 4. Core loop **[Built]**
@@ -44,6 +51,7 @@ The player walks the scroll (right to left) and clicks a figure or caption; the 
 | Esc | Leave a scene or minigame |
 | ← / → in a drag-and-drop minigame | Leave the minigame |
 | Enter / Space | Advance intro or outro |
+| Double-tap an arrow within 250 ms | Sprint at 1.75× while held. P01 asked for it because crossing Procession took long. Built 2026-11-29, not yet played by a second player **[Built]** |
 
 Dialogue: 32 px, never paged, three lines at most (~180 characters), in the bottom strip. Ordinary messages fade after five seconds of active play; a dragged piece's description holds through the drag, then three seconds; instructions stay until the task changes. Minigame view fixes the camera until the minigame ends (`AGENTS.md`).
 
@@ -114,6 +122,8 @@ New artwork drawn from scratch; procedural levels; multiplayer.
 **Test question.** Do players look before acting? The planned protocol is one external player per build on a level they have not seen, with think-aloud and no coaching. The `playtest` skill and step driver support cold-tester runs. Desktop trace logging captured the November 29 session.
 
 **G2/G3 evidence.** The November 29 desktop session captured an external player in Procession and Dangers, including where they used hints and where the author took over. The log records the observed procedure and remaining questions. [Initial Playtest Log](playtest-log.md)
+
+**Findings and changes.** P01 asked for a sprint because crossing Procession took long. The author judged Apep (E39) too hard after 17 failed tries. Both changes are made on 2026-11-29 (a double-tap sprint, and a slower final wave with a slightly larger hit area) and pass their tests, but no second player has played them. In the Eater of the Ass fight (E40) the author had to tell P01 which end is the head and when to spear it, and P01 did not see the Offerings placement marks. Neither is changed yet. [Initial Playtest Log](playtest-log.md)
 
 The October 15 and November 7 playtests each involved one player and focused on difficulty and pace. [Risk Register](risk.md)
 

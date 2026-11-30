@@ -1,6 +1,13 @@
 # Totenbuch: Configuration Document
 
-**Status: Initial (G1).** Version 0.1, 2026-11-17. Owner: Sophia (Tech Lead, with Creative Director approval). Gate Approver: instructor.
+**Status: Update (G2/G3).** Version 0.2, 2026-11-29. Owner: Sophia (Tech Lead, with Creative Director approval). Gate Approver: instructor.
+
+## Changes since G1 (2026-11-29)
+
+- **game-agent.** It now has a scripted baseline (`tools/trace_summary.py`) and one live evaluation, on Sonnet 5.5: USD 0.294 against a USD 0.25 cap, so it stopped. The per-run cap is now USD 0.50. [Evaluation](telemetry/2026-11-29-game-agent-sonnet-evaluation.md)
+- **export-agent.** Added for review builds (web and desktop).
+- **CI.** `.github/workflows/` now holds the course `final.yml`, the by-hand `export.yml` (runs the 26 suites, then exports) and `tests.yml`, which runs the suites on every pull request and push to `main`. `tests.yml` was added 2026-11-29 and has not run yet.
+- **Handoff.** The 2026-11-22 Tech Lead to QA note carries the student decision.
 
 Describes how production work is delegated to agents and where their configuration lives. Tags: **[Exists]** the artifact is in the repo, **[Planned]** not yet written, **[Open]**. The about-the-game agent has a live evaluation record in §4.
 
@@ -9,13 +16,13 @@ Describes how production work is delegated to agents and where their configurati
 | Item | Value |
 |---|---|
 | Coding agent | Claude Code (desktop app), model chosen per session **[Open]**: record model/version in each task |
-| Repository | `github.com/anonymousanemone/totenbuch-game`, branch `main`; PRs and CI **[Planned]**: no `.github/` exists yet |
+| Repository | `github.com/anonymousanemone/totenbuch-game`, branch `main`; CI in `.github/workflows/` (`final.yml`, `export.yml` by hand, `tests.yml` on pull requests and pushes) |
 | Project instructions | `CLAUDE.md` → `AGENTS.md` (asset-rebuild rules, tests, movable objects, minigame view) |
 | Project skills | `.claude/skills/<name>/SKILL.md` (moved from `skills/`, 2026-11-17; no symlinks) |
 | Memory | `~/.claude/projects/.../memory/` (private to the author; not part of the archive) |
 | Test command | `python3 godot/tests/run_tests.py` (all suites); single level: `godot --headless --path godot -- --level=dangers --autotest` |
 | Human override | Author approves every commit and push; agents never rebuild `godot/assets/` or write to `art/` without an explicit request (`AGENTS.md`) |
-| Spending / timeouts | Agent session limits **[Open]** |
+| Spending / timeouts | `game-agent`: USD 0.50 per run, no retries. A time limit is **[Open]**. Other agent sessions **[Open]** |
 | Logging | `project-docs/decision-log.md` (one entry per session, `.claude/skills/log-decisions/SKILL.md`), git history, `TODO.md`, Asana (from G2), PPP weekly |
 
 ## 2. Role coverage map
@@ -66,6 +73,6 @@ Position: About the game. The telemetry analyst reviews desktop playtest traces 
 ## 6. Open questions
 
 1. Is a production-skill plugin enough for the extension artifact?
-2. Model and spending limits per agent session.
+2. Model and spending limits per agent session. Set for the `game-agent` (Sonnet, USD 0.50 per run); open for the others.
 3. CI: GitHub Actions needs a Godot install; run `run_tests.py` in CI or locally only?
 4. Which new role skills (Producer, QA, BI, Release) are worth writing versus using the coding agent directly?

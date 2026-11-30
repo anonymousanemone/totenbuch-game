@@ -1,6 +1,6 @@
-# Totenbuch: Initial Project Plan
+# Totenbuch: Project Plan
 
-**Status: Initial (G1).** Version 0.1, 2026-11-17. Owner: Sophia (Producer). Moves to Asana after G1; owners, acceptance criteria, dependencies and the full Risk Register follow there at G2/G3.
+**Status: Update (G2/G3).** Version 0.2, 2026-11-29. Proposed as the G3 baseline; it becomes Final when the instructor approves the scope. Owner: Sophia (Producer). Tasks live in the Notion Totenbuch Tasks database.
 
 **Dates:** from the course board (`example-crew-board-sample.html`). First pitch round was 2026-11-09; G2 and G3 share one combined review.
 
@@ -9,9 +9,9 @@
 | Gate | Decision | Date | Status |
 |---|---|---|---|
 | G1 Concept | Clear, worthwhile, achievable idea to investigate? | Mon Nov 16 (recording Sun Nov 15) | In preparation |
-| G2 Prototype | Does the core experience have enough support to develop further? | Mon Nov 30, with G3 (recording Sat Nov 28) | Not started |
-| G3 Production | Can the agreed game be completed with the time left? | Mon Nov 30, with G2 | Not started |
-| Alpha / Beta | Milestones inside Production | Dec 1 to Dec 5 | |
+| G2 Prototype | Does the core experience have enough support to develop further? | Mon Nov 30, with G3 (recording Sat Nov 28) | Evidence assembled; review Nov 30 |
+| G3 Production | Can the agreed game be completed with the time left? | Mon Nov 30, with G2 | Scope lock proposed below; review Nov 30 |
+| Alpha / Beta / Gold | Acceptance checks inside Production (below) | Alpha Wed Dec 2, Beta Fri Dec 4, Gold (recording) Sat Dec 5 | Checks proposed |
 | G4 Final / Pre-Launch | Is this build ready to release? | Mon Dec 7 (recording Sat Dec 5) | |
 | G5 Retrospective | What was learned; is the archive usable? | Mon Dec 14 | |
 
@@ -31,19 +31,42 @@
 
 | # | Task | Role | Depends on | Status |
 |---|---|---|---|---|
-| 9 | Connect Asana; import tasks 1–8 and the tasks below; add Owner, role, acceptance criteria, dependencies | Producer | G1 approval | To do |
-| 10 | Choose the G2 experiment: which level or rework, and its playtest question (GDD Q1) | Design Lead | none | To do |
+| 9 | Track tasks with Owner, role, acceptance criteria, dependencies | Producer | G1 approval | Replaced: tasks are in the Notion Totenbuch Tasks database |
+| 10 | Choose the G2 experiment: which level or rework, and its playtest question (GDD Q1) | Design Lead | none | Done 2026-11-18: Procession; the question is GDD Q1 |
 | 11 | Check syllabus G2 requirements (first playable, extension artifact, manifest fields) | Producer | 8 | To do |
-| 12 | Build the first playable for the chosen experiment (`build-levels`, `splice-plates`) | Tech Lead, Art Lead | 10 | To do |
-| 13 | Extend regression tests to cover the new play; keep `run_tests.py` green | QA | 12 | To do |
+| 12 | Build the first playable for the chosen experiment (`build-levels`, `splice-plates`) | Tech Lead, Art Lead | 10 | Done: the first playable is the existing Procession; no new level |
+| 13 | Extend regression tests to cover the new play; keep `run_tests.py` green | QA | 12 | Done 2026-11-29: 26 suites pass in CI (Export workflow on 5cfba8b) |
 | 14 | Write the missing role skills worth having (Producer, QA, BI, Release; Configuration Document Section 2) | Tech Lead | 3, 11 | To do |
-| 15 | Recruit at least one external player; run and log the first playtest (GDF 5.9) | Design Lead, QA, BI | 12 | To do |
-| 16 | Revise the level from the findings and record the finding-to-change link | Design Lead | 15 | To do |
-| 17 | Decide delivery format for playtesters (desktop export or web) and test that someone else can run it | Publishing and Release | 12 | To do |
-| 18 | Update GDD, Configuration Document, plan, Risk Register; first-playable recording | Producer | 12–17 | To do |
+| 15 | Recruit at least one external player; run and log the first playtest (GDF 5.9) | Design Lead, QA, BI | 12 | Done 2026-11-29: P01 played Procession and Dangers; Playtest Log |
+| 16 | Revise the level from the findings and record the finding-to-change link | Design Lead | 15 | In progress: the sprint and an easier Apep (E39) are made (2026-11-29, uncommitted, tests pass); a second player has not checked them; links in the Playtest Log |
+| 17 | Decide delivery format for playtesters (desktop export or web) and test that someone else can run it | Publishing and Release | 12 | Partly done: the web export is built and a CI-built zip is the pre-release `g2-g3-review`; a second person's run is not yet checked |
+| 18 | Update GDD, Configuration Document, plan, Risk Register; first-playable recording | Producer | 12–17 | In progress: GDD, Configuration Document, plan and Risk Register updated 2026-11-29; the first-playable recording is not done |
 | 19 | G2/G3 evidence package; request review | Executive Producer | 18 | To do |
 
-**Not before G2:** new levels beyond the chosen one, audio, scope lock (G3).
+## G3 scope lock (proposed)
+
+**In.** Four levels: the Prologue (tutorial; lessons still to build), Procession (the first playable), Dangers (fights for spells 31 to 41) and Survival (playtest fixes and two new puzzles). Also a sprint and an easier Apep (E39), from the playtest, already built. The other built cards stay on the map to walk and read.
+
+**Out.** New levels, puzzles in other levels, the Weighing of the Heart's puzzles, companion agents.
+
+**Estimates.** Procession and Dangers about six hours together, Survival six, Prologue six, playtests not counted. The sprint and the Apep change are built and need no further estimate.
+
+**Fallbacks.** Drafted from risks 5 and 6 and the estimates.
+
+| Trigger | Action |
+|---|---|
+| Prologue lessons fail their tests by Alpha, Dec 2 | Ship the Prologue walk-only; drop the lessons |
+| Survival's two new puzzles fail their tests by Beta, Dec 4 | Cut them; ship Survival as it is |
+| The web export fails on a second person's machine | Hand out a desktop build and say so |
+| Two players find a level too hard | Lower its difficulty by default |
+
+**Acceptance checks.**
+
+| Milestone | Content | Check |
+|---|---|---|
+| Alpha, Wed Dec 2 | Every in-scope feature is in and playable, the sprint included | Test suites pass. Open defects are listed |
+| Beta, Fri Dec 4 | Content is complete and locked | An external player has played it, findings are triaged, the export runs on a second machine |
+| Gold, Sat Dec 5 (recording) | One tagged release candidate | A second person runs it from the instructions, tests pass in CI, known defects are listed |
 
 ## Standing rules
 
@@ -53,4 +76,4 @@
 
 ## Open questions affecting the plan
 
-- Which level is the G2 experiment (task 10).
+- Whether a second person can run the export (task 17).

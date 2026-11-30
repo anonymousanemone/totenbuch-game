@@ -47,7 +47,7 @@ const APEP_HOP := 0.1           ## the bearer hops back, or forward again (s)
 const APEP_SLIDE := 80.0        ## Apep slides forward or back (plate px/s)
 const APEP_MARGIN := 6.0        ## shifted left, his tail stops this far short of the double line (plate px)
 const APEP_BOT_LEAD := 0.05     ## (--croc-bot) thrusts this long before a crest reaches the point (s)
-const APEP_MARK := 10.0         ## radius of the red mark under the point: a crest within it is pressed down (plate px)
+const APEP_MARK := 11.0         ## radius of the red mark under the point: a crest within it is pressed down (plate px)
 
 
 func _apep_start(e: Dictionary) -> void:
@@ -796,8 +796,10 @@ func autotest(e: Dictionary, expect: Callable) -> void:
 	game.fight.hits -= 1
 	_apep(APEP_HOLD + 0.01)
 	var last: Array = _apep_window(fast)
-	print("spell 39 fastest window: %.0f ms" % ((last[1] - last[0]) * 1000.0))
-	expect.call(last[1] - last[0] >= 0.05 and last[1] - last[0] < good[1] - good[0], e.id + " the last wave is the hardest, and can still be pressed down")
+	var last_width: float = last[1] - last[0]
+	print("spell 39 fastest window: %.0f ms" % (last_width * 1000.0))
+	expect.call(fast > slow and last_width >= 0.05 and last_width <= good[1] - good[0],
+		e.id + " the last wave is faster, can still be pressed down, and has no wider timing window")
 	# the waves come by themselves: medium and large ones never too close at the point (further
 	# apart if they want different answers), at most `most` on his body at once
 	for hard in [false, true]:

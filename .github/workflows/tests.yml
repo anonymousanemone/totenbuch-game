@@ -1,0 +1,49 @@
+name: Game tests
+# Runs the game's regression suites on every pull request and on pushes to main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  GODOT_VERSION: "4.7.2"
+jobs:
+  tests:
+    name: Regression suites
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-cache
+          key: godot-tests-${{ env.GODOT_VERSION }}
+      - name: Download Godot
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          f="Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          mkdir -p ~/godot-cache
+          cd ~/godot-cache
+          curl -fsSL -O "$base/SHA512-SUMS.txt"
+          curl -fsSL -O "$base/$f"
+          grep "  $f\$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -qo "$f"
+      - name: Import the project
+        # The imported files are not in the repository. The headless import logs a known glow-shader diagnostic.
+        run: |
+          "$HOME/godot-cache/Godot_v${GODOT_VERSION}-stable_linux.x86_64" --headless --path godot --import || true
+      - name: Regression suites
+        run: python3 godot/tests/run_tests.py --godot "$HOME/godot-cache/Godot_v${GODOT_VERSION}-stable_linux.x86_64"

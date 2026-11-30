@@ -31,12 +31,23 @@ func _run() -> void:
 	_normal_rules(scroll, normal)
 	_review_rules(scroll)
 	_other_lists(scroll)
+	_no_debug_defaults()
 	await _map(scroll, normal)
 	scroll.load_levels(scroll.LEVELS)
 	scroll.restored.assign(saved)
 	scroll.unlock_all = saved_unlock
 	print("LEVELS REGRESSIONS ", "OK" if failures == 0 else "FAILED")
 	quit(0 if failures == 0 else 1)
+
+
+## What the review export ships with: the road is not opened by default, and the debug menu and
+## unlock-all come only from a debug build (the export script refuses to build with the flag on).
+func _no_debug_defaults() -> void:
+	var dangers: Script = load("res://scripts/dangers/dangers.gd")
+	expect(dangers.get_script_constant_map().DEBUG_OPEN_ROAD == false, "debug: the road is not open by default")
+	var source := FileAccess.get_file_as_string("res://scripts/scroll.gd")
+	expect("var unlock_all := OS.is_debug_build()" in source and "if OS.is_debug_build():\n\t\tadd_child(DebugMenu.new())" in source,
+		"debug: unlock-all and the T menu are added only in a debug build")
 
 
 ## The two lists in assets: their keys are real scenes, and the missing-file case.

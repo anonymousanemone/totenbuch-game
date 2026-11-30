@@ -7,8 +7,14 @@ signal bumped  ## pushed against the left limit with the keyboard
 var speed := 330.0          ## world px per second
 var bob_height := 5.0
 const BOB_RATE := 9.0
+const SPRINT_MULTIPLIER := 1.75
+const SPRINT_TAP_MS := 250
 
-var keys := true            ## ← → walk; off while the level walks you somewhere itself
+var keys := true:           ## ← → walk; off while the level walks you somewhere itself
+	set(value):
+		keys = value
+		if not keys:
+			_reset_sprint()
 var min_x := 0.0
 var max_x := 1.0e9
 var facing := -1            ## -1 = left (direction of the procession), 1 = right
@@ -19,6 +25,9 @@ var _target = null          ## float or null
 var _on_arrive := Callable()
 var _walk_time := 0.0
 var _step := -1             ## which footfall the walk is on, for the rustle
+var _last_arrow := KEY_NONE
+var _last_arrow_ms := 0
+var _sprint_arrow := KEY_NONE
 
 ## The figure is drawn opaque, filled with the papyrus (figure.gdshader).
 const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
@@ -68,12 +77,46 @@ func is_walking() -> bool:
 	return _target != null
 
 
+func _reset_sprint() -> void:
+	_last_arrow = KEY_NONE
+	_sprint_arrow = KEY_NONE
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_reset_sprint()
+
+
+func _input(event: InputEvent) -> void:
+	if not keys or not is_processing():
+		_reset_sprint()
+		return
+	if not event is InputEventKey or event.keycode not in [KEY_LEFT, KEY_RIGHT] or event.echo:
+		return
+	if not event.pressed:
+		if event.keycode == _sprint_arrow:
+			_sprint_arrow = KEY_NONE
+		return
+	var now := Time.get_ticks_msec()
+	if event.keycode == _last_arrow and now - _last_arrow_ms <= SPRINT_TAP_MS:
+		_sprint_arrow = event.keycode
+		_last_arrow = KEY_NONE
+	else:
+		_sprint_arrow = KEY_NONE
+		_last_arrow = event.keycode
+		_last_arrow_ms = now
+
+
 func _process(delta: float) -> void:
 	var moving := false
+	var pace := 1.0
 	var axis := Input.get_axis("ui_left", "ui_right") if keys else 0.0
 	if axis != 0.0:
 		stop()
-		position.x = clampf(position.x + axis * speed * delta, min_x, max_x)
+		var arrow := KEY_RIGHT if axis > 0.0 else KEY_LEFT
+		if _sprint_arrow == arrow and Input.is_key_pressed(arrow):
+			pace = SPRINT_MULTIPLIER
+		position.x = clampf(position.x + axis * speed * pace * delta, min_x, max_x)
 		facing = 1 if axis > 0.0 else -1
 		moving = true
 		if axis < 0.0 and position.x <= min_x + 0.5:
@@ -92,7 +135,7 @@ func _process(delta: float) -> void:
 			moving = true
 
 	if moving:
-		_walk_time += delta
+		_walk_time += delta * pace
 		var step := int(_walk_time * BOB_RATE / PI)     # one footfall per bob
 		if step != _step and is_visible_in_tree():
 			Sound.play("walk.step")

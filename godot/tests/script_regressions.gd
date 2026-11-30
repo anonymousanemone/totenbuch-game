@@ -22,12 +22,14 @@ func _run() -> void:
 	_test_scroll_text_opacity()
 	_test_camera_bounds()
 	_test_figure_mask()
+	_test_avatar_sprint()
 	_test_procession_hitboxes()
 	_test_procession_scene_pieces()
 	_test_dangers_scene_actors()
 	_test_dangers_inventory()
 	_test_calf_turn_gestures()
 	_test_dangers_damage_shake()
+	_test_apep_mark_edge()
 	_test_donkey_hover()
 	_test_grouped_hover()
 	_test_grouped_figures()
@@ -36,6 +38,57 @@ func _run() -> void:
 	_test_success_glow()
 	print("REGRESSIONS ", "OK" if _failures.is_empty() else "FAILED")
 	quit(0 if _failures.is_empty() else 1)
+
+
+func _arrow(key: Key, pressed: bool, echo := false) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.pressed = pressed
+	event.echo = echo
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func _test_avatar_sprint() -> void:
+	var scene = load("res://scenes/procession.tscn").instantiate()
+	root.add_child(scene)
+	scene.hud.dismiss_intro()
+	var avatar = scene.avatar
+	var center: float = (scene.min_x() + scene.max_x()) / 2.0
+	var walk: float = avatar.speed * 0.1
+	for key in [KEY_LEFT, KEY_RIGHT]:
+		var direction := -1.0 if key == KEY_LEFT else 1.0
+		avatar.position.x = center
+		_arrow(key, true)
+		_arrow(key, true, true)
+		avatar._process(0.1)
+		_expect(is_equal_approx(avatar.position.x, center + direction * walk),
+			"a single arrow press and its key repeat walk at normal speed (%s)" % OS.get_keycode_string(key))
+		_arrow(key, false)
+		_arrow(key, true)
+		avatar._process(0.1)
+		_expect(is_equal_approx(avatar.position.x, center + direction * walk * 2.75),
+			"a quick second press sprints in the same direction (%s)" % OS.get_keycode_string(key))
+		_arrow(key, false)
+		_arrow(key, true)
+		var after_release: float = avatar.position.x
+		avatar._process(0.1)
+		_expect(is_equal_approx(avatar.position.x, after_release + direction * walk),
+			"releasing a sprint ends it before a new single press (%s)" % OS.get_keycode_string(key))
+		_arrow(key, false)
+	_arrow(KEY_LEFT, true)
+	avatar.position.x = center
+	avatar._process(0.1)
+	_expect(is_equal_approx(avatar.position.x, center - walk), "switching arrows starts a new tap sequence")
+	_arrow(KEY_LEFT, false)
+	scene.hud.toggle_journal(true)
+	scene.hud.toggle_journal(false)
+	_arrow(KEY_LEFT, true)
+	avatar.position.x = center
+	avatar._process(0.1)
+	_expect(is_equal_approx(avatar.position.x, center - walk), "a journal pause clears a pending sprint tap")
+	_arrow(KEY_LEFT, false)
+	scene.free()
 
 
 func _test_scroll_text_opacity() -> void:
@@ -362,6 +415,31 @@ func _test_dangers_damage_shake() -> void:
 		shake.custom_step(1.0)
 		_expect(scene.camera.offset.is_zero_approx(), id + " screen shake settles back to zero")
 		scene.leave_fight()
+	scene.free()
+
+
+func _test_apep_mark_edge() -> void:
+	var scene = load("res://scenes/dangers.tscn").instantiate()
+	root.add_child(scene)
+	scene.hud.dismiss_intro()
+	scene._instant = true
+	var encounter: Dictionary = scene.ENCOUNTERS.filter(func(e): return e.id == "e39")[0]
+	scene.start_fight(encounter)
+	var point: float = scene.fight.point_x
+	var mark: Image = scene._picture(scene.actors[encounter.foe]).texture.get_image()
+	var edge: int = int(11.0 * scene.unit)
+	var painted := false
+	for y in mark.get_height():
+		painted = painted or mark.get_pixel(int(point) - edge, y).to_rgba32() == UI.RED.to_rgba32()
+	_expect(painted, "Apep's red mark reaches the widened edge on the incoming side of the neck")
+	scene.fight.down = true
+	var crest := {"kind": "medium", "s": "run", "x": point - 10.5 * scene.unit, "v": 100.0, "t": 0.0}
+	var early := {"kind": "medium", "s": "run", "x": point - 11.5 * scene.unit, "v": 100.0, "t": 0.0}
+	scene.fight.waves = [early, crest]
+	scene.apep._apep_waves(0.0)
+	_expect(crest.s == "pressed" and scene.fight.hits == 1, "Apep accepts a crest within the widened edge")
+	_expect(early.s == "run", "Apep still requires a crest to reach the widened hit area")
+	scene.leave_fight()
 	scene.free()
 
 

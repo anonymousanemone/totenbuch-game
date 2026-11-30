@@ -64,6 +64,14 @@ def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, text=True, capture_output=True, check=True).stdout.strip()
 
 
+def refuse_debug_flags():
+    """Stop before exporting if a debug switch is on in the source. The debug menu ([T]), unlock-all and the
+    prologue's travel keys already exist only in a debug build, and this build is always a release export."""
+    dangers = (ROOT / "godot/scripts/dangers/dangers.gd").read_text()
+    if "const DEBUG_OPEN_ROAD := false" not in dangers:
+        raise SystemExit("DEBUG_OPEN_ROAD is on in godot/scripts/dangers/dangers.gd; set it to false before exporting.")
+
+
 def build_stamp():
     """The full commit and whether godot/ has uncommitted changes."""
     try:
@@ -94,6 +102,7 @@ def main():
     out = Path(args.out) if args.out else Path(tempfile.mkdtemp(prefix="totenbuch-review-"))
     if ROOT in out.resolve().parents or out.resolve() == ROOT:
         parser.error("the export folder must be outside the repository")
+    refuse_debug_flags()
     site = out / f"totenbuch-review-{args.target}"
     if site.exists():
         parser.error(f"{site} already exists; choose another --out")

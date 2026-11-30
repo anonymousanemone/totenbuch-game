@@ -176,6 +176,7 @@ func record(id: String) -> void:
 
 
 func _process(delta: float) -> void:
+	TRACE.explore(delta, avatar.position, not _crossing and not hud.is_blocking())
 	_update_camera(delta)
 
 

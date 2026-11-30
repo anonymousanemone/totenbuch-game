@@ -125,6 +125,12 @@ td:first-child, th:first-child { color: var(--tag); white-space: nowrap; }
 .sheet .body.t16 { font-size: 16px; line-height: 15px; } .sheet .body.t24 { font-size: 24px; line-height: 23px; } .sheet .body.t32 { font-size: 32px; line-height: 30px; }
 .meas { position: absolute; left: -9999px; top: 0; visibility: hidden; }
 .keyhint { color: var(--ochre); }
+/* F: one page at a time, with space reserved for the longest page in the sequence. */
+.sheet.hint-pages { display: flex; flex-direction: column; }
+.narrow .sheet.hint-pages { padding-block: 40px; }
+.hint-pages .head .t:focus { outline: none; }
+.hint-pages .body { margin: auto 0; text-align: center; }
+.hint-pages .head { gap: 8px; }
 </style></head><body><main>
 <h1>Hint level selector</h1>
 <p class="lede">Today, Hint shows one line and each further click shows the next (A). The new Hint opens a choice first: Hint 1, Hint 2 and Hint 3 (a dashed button is locked until the one before it has been read), and Find when the scene points at a destination. B puts that choice in the scribe's strip, so the scroll stays in view and play carries on. C puts it in a box over the scene like the Journal, which pauses the game and has more room. Both open on the choices without showing any text. All text is from the levels' puzzles.json files; the pictures are screenshots of the game at 1280 × 720.</p>
@@ -158,6 +164,18 @@ td:first-child, th:first-child { color: var(--tag); white-space: nowrap; }
   <div class="wrapx"><div class="wrap" id="wE"></div></div>
   <div class="under" id="uE"></div>
   <p class="fit" id="fE"></p>
+</section>
+
+<section class="ver" id="vF">
+  <h2>F · Modal: stars all round, one page at a time</h2>
+  <p class="idea">Hint opens straight to a Find or Hint page. Turn to the next page when there is more to read.</p>
+  <div class="under">
+    <label>Case <select id="f-case"></select></label>
+    <label>Window <select id="f-size"><option value="1280">1280 × 720</option><option value="640">640 × 480</option></select></label>
+  </div>
+  <div class="wrapx"><div class="wrap" id="wF"></div></div>
+  <div class="under" id="uF"></div>
+  <p class="fit" id="fF"></p>
 </section>
 
 <div class="part">Sandbox · the modal's border</div>
@@ -200,19 +218,21 @@ const LV = {"notice": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACkAAAAYCAY
 const MORE = " (click hint again if you're still confused)";
 const lab = (l, i) => "Hint " + (i + 1);
 const S = { caseIdx: 0, size: "1280", zoom: 1, text: 24, textc: 32, label: 24, covers: "scene", sbArt: "star", sbFmt: "full", head: "show", center: "left", icons: "below" };
-const st = { A: {}, B: {}, C: {}, D: {}, E: {} };      // per version, per case: {step} | {open, rev, sel}
+const F = { caseIdx: 0, size: "1280", zoom: 1, covers: "scene" };
+const PAGE_CASES = [{"id": "Offering table", "label": "Offering table", "scene": "proc", "who": "Lector priest", "cat": "mini", "instr": "Can you help restore the offering table? Drag items to their rightful place. I can help you if you get lost.", "timed": false, "find": false, "levels": [{"level": "notice", "text": "Click the lector beside the table. He shows an offering you can place now."}, {"level": "interpret", "text": "Build lowest first. An offering falls if its support is missing."}, {"level": "act", "text": "Drag pieces above the upper shelf to clear space. They fall onto it; drag them back across to use them."}]}, {"id": "Find the offering table", "label": "Find the offering table", "scene": "proc", "who": "", "cat": "mini", "instr": "", "timed": false, "find": true, "levels": [{"text": "Click the collapsed offering table to begin rebuilding it."}]}, {"id": "Crocodiles · Heka", "label": "Crocodiles · Heka", "scene": "dang", "who": "Crocodiles", "cat": "mini", "instr": "Spear each crocodile before it reaches you. Press [space] to attack and [↑] [↓] to move.", "timed": true, "find": false, "levels": [{"level": "notice", "text": "Signs above the crocodiles are flashing."}, {"level": "interpret", "text": "The red signs give instructions. No time to read them? Leave the fight and read them on the scroll."}, {"level": "act", "text": "Hold [shift] while you strike a red crocodile."}]}, {"id": "Apep · one page", "label": "Apep · one page", "scene": "dang", "who": "Apep", "cat": "mini", "instr": "Pin Apep at the neck. Press [space] to attack, [→] to hop back and [←] to hop forward.", "timed": true, "find": false, "levels": [{"level": "act", "text": "Hop back from a big wave, then forward again."}]}];
+const st = { A: {}, B: {}, C: {}, D: {}, E: {}, F: {} };      // per version, per case
 const meter = { t: 0 };
 
 const mi = (k, w, h) => { const u = IMG[k] || k; return `<span class="mi" style="width:${w}px;height:${h}px;-webkit-mask-image:url(${u});mask-image:url(${u})"></span>`; };
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const LOCK = { caseIdx: 0, size: "1280", zoom: 1, text: 24, textc: 32, label: 24, covers: "scene", head: "show", center: "left", icons: "hide" };   // A, B and C never change
 const CE = { ...LOCK, head: "hide", center: "center", icons: "inside", mid: true, narrow: true };   // E never changes either
-const K = v => v === "D" ? S : v === "E" ? CE : LOCK;
-const cur = v => CASES[K(v).caseIdx];
-const ps = (v) => (st[v][cur(v).id] ||= v === "A" ? { step: 0, shown: null, newer: false } : { open: v !== "A" && v !== "B", rev: 0, sel: -1, newer: false });   // the modals start open; click outside one, [esc] or Hint closes it
+const K = v => v === "F" ? F : v === "D" ? S : v === "E" ? CE : LOCK;
+const cur = v => (v === "F" ? PAGE_CASES : CASES)[K(v).caseIdx];
+const ps = (v) => (st[v][cur(v).id] ||= v === "F" ? { open: false, page: 0 } : v === "A" ? { step: 0, shown: null, newer: false } : { open: v !== "A" && v !== "B", rev: 0, sel: -1, newer: false });   // the modals start open; click outside one, [esc] or Hint closes it
 const dims = v => K(v).size === "1280" ? { w: 1280, h: 720 } : { w: 640, h: 480 };
 const sceneTop = 62, STRIP = 130;
-const bArt = v => v === "D" ? S.sbArt : v === "E" ? "starup" : "ink";     // C stays on today's plain ink line; only the sandbox (D) changes
+const bArt = v => v === "D" ? S.sbArt : ["E", "F"].includes(v) ? "starup" : "ink";     // C stays on today's plain ink line; only the sandbox (D) changes
 const bFam = v => bArt(v).startsWith("star") ? "star" : bArt(v);     // starup shares the star box's sizes
 const bFmt = v => v === "D" ? S.sbFmt : "full";
 
@@ -258,7 +278,7 @@ function frame(v) {
   const clock = c.timed ? `<div class="fightclock"><span data-r="clockword">running</span><span class="track"><span class="fill" data-r="fill"></span></span></div>` : "";
   const mw = (bFam(v) === "star" ? Math.floor(Math.min(760, d.w - 100) / 36) * 36 : Math.min(760, d.w - 100)) - (K(v).narrow ? 72 : 0);   // star tiles are 36 px: the width is a whole number of them
   const wholeTop = K(v).covers === "all";
-  const modal = v !== "A" && v !== "B" && s.open ? `
+  const modal = v === "F" ? pageModal(c, s, mw, narrow) : v !== "A" && v !== "B" && s.open ? `
     <div class="dim ${wholeTop ? "card" : ""}" data-act="beside" style="top:${wholeTop ? 0 : sceneTop}px;bottom:${wholeTop ? 0 : STRIP}px">
       <div class="sheet f-${bFam(v)} m-${bFmt(v)} ${K(v).center === "center" ? "cen" : ""} ${K(v).mid ? "mid" : ""}" style="width:${mw}px" data-r="sheet">${frameHtml(v)}
         ${K(v).head === "hide" ? "" : `<div class="head"><span class="t">HINT</span><button class="btn s${K(v).label}" data-act="close">[esc]</button></div>
@@ -266,15 +286,31 @@ function frame(v) {
         <div class="body t${K(v).textc}" data-r="body"><div class="choices ${s.sel < 0 ? "show" : ""}">${choiceButtons(c, s, K(v).label, K(v).icons)}</div>${c.levels.map((l, i) => `<div class="${s.sel === i ? "show" : ""}">${esc(l.text)}</div>`).join("")}</div>
       </div></div>` : "";
   return `<div class="stage ${narrow ? "narrow" : ""}" style="width:${d.w}px;height:${d.h}px">
-    <div class="topbar"><div class="title">${title}</div>${mi("restart", 28, 28)}${mi("menu", 20, 20)}</div>
+    <div class="topbar"${v === "F" && open ? " inert" : ""}><div class="title">${title}</div>${mi("restart", 28, 28)}${mi("menu", 20, 20)}</div>
     <div class="band" style="top:46px;background-image:url(${IMG.band})"></div>
     <div class="scene" style="top:${sceneTop}px;height:${sceneH}px;background-image:url(${IMG[c.scene]})">${clock}</div>
-    <div class="strip">
-      <div class="band" style="top:0;background-image:url(${IMG.band})"></div>${open ? `<div class="tag hint">Hint</div>` : tagHtml}
+    <div class="strip"${v === "F" && open ? " inert" : ""}>
+      <div class="band" style="top:0;background-image:url(${IMG.band})"></div>${open && v !== "F" ? `<div class="tag hint">Hint</div>` : tagHtml}
       <div class="row">${mid}<div class="btns">${jBtn}${hintBtn}</div></div>
     </div>${modal}
     <div class="meas" data-r="meas"></div>
   </div>`;
+}
+
+function pageModal(c, s, width, narrow) {
+  if (!s.open) return "";
+  const title = c.find ? "Find" : "Hint";
+  const previous = s.page > 0 ? '<button class="btn s16" data-act="previous" aria-label="Previous page">[prev]</button>' : "";
+  const next = s.page < c.levels.length - 1 ? '<button class="btn s16" data-act="next" aria-label="Next page">[next]</button>' : "";
+  return `
+    <div class="dim" data-act="beside" style="top:${sceneTop}px;bottom:${STRIP}px">
+      <div class="sheet f-star m-full hint-pages" style="width:${width}px" data-r="sheet" role="dialog" aria-modal="true" aria-labelledby="page-heading">
+        ${frameHtml("F")}
+        <div class="head"><span class="t" id="page-heading" tabindex="-1">${title}</span>${previous}${next}<button class="btn s16" data-act="close" aria-label="Close">[esc]</button></div>
+        <div class="rule"></div>
+        <div class="body t${narrow ? 16 : 32}" aria-live="polite">${c.levels.map((hint, i) => `<div class="${s.page === i ? "show" : ""}">${esc(hint.text)}</div>`).join("")}</div>
+      </div>
+    </div>`;
 }
 
 function frameHtml(v) {
@@ -324,6 +360,38 @@ function bandSelector(c, s) {
 function bind(v) {
   const root = document.getElementById("w" + v);
   const s = ps(v), c = cur(v);
+  if (v === "F") {
+    const open = root.querySelector("[data-act=hint]");
+    open.onclick = () => { s.open = true; drawVersion(v); focusIn(v, "#page-heading"); };
+    const beside = root.querySelector("[data-act=beside]");
+    if (!beside) return;
+    beside.onclick = e => { if (e.target === beside) closePage(); };
+    root.querySelector("[data-act=close]").onclick = closePage;
+    for (const [action, amount] of [["previous", -1], ["next", 1]]) {
+      const button = root.querySelector(`[data-act=${action}]`);
+      if (!button) continue;
+      button.onclick = () => {
+        s.page += amount;
+        drawVersion(v);
+        focusIn(v, root.querySelector(`[data-act=${action}]`) ? `[data-act=${action}]` : "#page-heading");
+      };
+    }
+    root.querySelector("[role=dialog]").onkeydown = e => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        closePage();
+      } else if (e.key === "Tab") {
+        const buttons = [...e.currentTarget.querySelectorAll("button")];
+        const index = buttons.indexOf(document.activeElement);
+        if (index === -1 || (e.shiftKey ? index === 0 : index === buttons.length - 1)) {
+          e.preventDefault();
+          buttons[e.shiftKey ? buttons.length - 1 : 0].focus();
+        }
+      }
+    };
+    return;
+  }
   root.querySelectorAll("[data-act=hint]").forEach(b => b.onclick = () => {
     if (v === "A") {
       const n = c.levels.length, i = Math.min(s.step, n - 1);
@@ -344,6 +412,11 @@ function bind(v) {
   const beside = root.querySelector("[data-act=beside]");
   if (beside) beside.onclick = e => { if (e.target === beside) closeSel(v); };
 }
+function closePage() {
+  ps("F").open = false;
+  drawVersion("F");
+  focusIn("F", "[data-act=hint]");
+}
 function closeSel(v) { ps(v).open = false; drawAll(); focusIn(v, "[data-act=hint]"); }
 function focusIn(v, sel) { const el = document.querySelector(`#w${v} ${sel}`); if (el) el.focus(); }
 document.addEventListener("keydown", e => {
@@ -356,13 +429,14 @@ function under(v) {
   const c = cur(v), s = ps(v), el = document.getElementById("u" + v);
   let words = "";
   if (v === "A") words = s.shown === null ? "Hint not pressed yet" : `Showing hint ${Math.min(s.step, c.levels.length)} of ${c.levels.length}`;
+  else if (v === "F") words = s.open ? (c.find ? "Find page open" : "Hint page open") : "Press Hint to open a page";
   else if (!s.open) words = (v === "B" ? "Instruction line showing" : "Closed") + (s.rev ? ` · ${s.rev} of ${c.levels.length} read, kept for next time` : "");
   else words = c.levels.map((l, i) => `${lab(l, i)} ${i > s.rev ? "locked" : s.sel === i ? "shown" : "available"}`).join(", ");
   const extras = [];
   if (v === "B") extras.push(`<button data-x="newer">Newer game line arrives</button>`);
   extras.push(`<button data-x="reset">Reset this frame</button>`);
   el.innerHTML = `<span class="state">${words}</span>` + extras.join("");
-  el.querySelector("[data-x=reset]").onclick = () => { delete st[v][c.id]; drawAll(); };
+  el.querySelector("[data-x=reset]").onclick = () => { delete st[v][c.id]; if (v === "F") drawVersion(v); else drawAll(); };
   const nb = el.querySelector("[data-x=newer]");
   if (nb) nb.onclick = () => { s.open = false; s.newer = true; drawAll(); };
 }
@@ -416,9 +490,8 @@ function bandRowHeight(c, sw) {
 
 /* ------------------------------------------------------------ the draft's stand-in fight clock */
 function tick(now) {
-  const c = cur();
-  const run = { A: true, B: true, C: !(ps("C").open), D: !(ps("D").open), E: !(ps("E").open) };
-  for (const v of ["A", "B", "C", "D", "E"]) {
+  const run = { A: true, B: true, C: !(ps("C").open), D: !(ps("D").open), E: !(ps("E").open), F: !(ps("F").open) };
+  for (const v of ["A", "B", "C", "D", "E", "F"]) {
     const root = document.getElementById("w" + v), fill = root.querySelector("[data-r=fill]"), word = root.querySelector("[data-r=clockword]");
     if (!fill) continue;
     if (run[v]) { meter[v] = ((meter[v] || 0) + (now - (meter.last || now)) / 4000) % 1; }
@@ -434,15 +507,17 @@ const BASE = { text: "" };
 function drawAll() {
   bars();
   BASE.text = CASES.find(x => x.id === "e39").levels[0].text;
-  for (const v of ["A", "B", "C", "D", "E"]) {
-    const d = dims(v);
-    const w = document.getElementById("w" + v);
-    w.innerHTML = frame(v);
-    w.style.width = d.w * K(v).zoom + "px"; w.style.height = d.h * K(v).zoom + "px";
-    const stage = w.querySelector(".stage");
-    stage.style.transform = K(v).zoom === 1 ? "none" : `scale(${K(v).zoom})`;
-    snapSheet(stage, v); bind(v); under(v); fitLine(v);
-  }
+  for (const v of ["A", "B", "C", "D", "E", "F"]) drawVersion(v);
+}
+
+function drawVersion(v) {
+  const d = dims(v);
+  const w = document.getElementById("w" + v);
+  w.innerHTML = frame(v);
+  w.style.width = d.w * K(v).zoom + "px"; w.style.height = d.h * K(v).zoom + "px";
+  const stage = w.querySelector(".stage");
+  stage.style.transform = K(v).zoom === 1 ? "none" : `scale(${K(v).zoom})`;
+  snapSheet(stage, v); bind(v); under(v); fitLine(v);
 }
 // a link can open a state: #case=3&size=640&text=24&label=16&covers=all&art=band&fmt=h&open=BCDE&sel=0
 try {
@@ -461,9 +536,21 @@ try {
   if (q.has("icons")) S.icons = q.get("icons");
   const sel = q.has("sel") ? +q.get("sel") : -1;
   if (q.has("open")) for (const v of "CDE") ps(v).open = q.get("open").includes(v);   // the modals are open unless the link says otherwise
-  for (const v of (q.get("open") || "")) if (st[v]) { const s = ps(v); s.open = true; if (v === "A") continue; s.sel = sel; s.rev = sel + 1; }
+  for (const v of (q.get("open") || "")) if (st[v] && v !== "F") { const s = ps(v); s.open = true; if (v === "A") continue; s.sel = sel; s.rev = sel + 1; }
   if (q.get("a")) { const s = ps("A"), n = cur().levels.length, i = Math.min(+q.get("a") - 1, n - 1); s.shown = cur().levels[i].text + (cur().find || i < n - 1 ? MORE : ""); s.step = i + 1; }
 } catch (e) {}
+const pageCase = document.getElementById("f-case");
+PAGE_CASES.forEach((c, i) => pageCase.add(new Option(c.label, i)));
+pageCase.onchange = () => {
+  ps("F").open = false;
+  F.caseIdx = Number(pageCase.value);
+  drawVersion("F");
+};
+document.getElementById("f-size").onchange = e => {
+  F.size = e.target.value;
+  drawVersion("F");
+};
 drawAll();
+document.fonts.ready.then(() => drawVersion("F"));
 requestAnimationFrame(tick);
 </script></body></html>

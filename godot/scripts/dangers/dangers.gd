@@ -116,6 +116,7 @@ var _fight_tweens: Array[Tween] = []
 var _hover := []                ## the actors glowing under the pointer
 var _caption := {}              ## the encounter whose caption glows under the pointer
 var _caption_glow: Sprite2D
+var _caption_inks := {}         ## caption id -> the strip's ink inside its cell (what its hover glow covers)
 
 @onready var avatar: Node2D = $Avatar
 @onready var _item_poses := {"ankh38": $Avatar/CarryAnkh, "sail38": $Avatar/CarryBreath}
@@ -395,6 +396,7 @@ func _describe_item(object_id: String, description_key: String, item: MoveableOb
 func _carried_item_input(event: InputEvent) -> bool:
 	if _object_press != null:
 		if event.is_action_pressed("ui_cancel"):
+			TRACE.drag_finish(_object_press.id, get_global_mouse_position(), "avatar", "restored", true)
 			_object_press.cancel_hold()
 			_object_press = null
 			_object_dragging = false
@@ -402,6 +404,8 @@ func _carried_item_input(event: InputEvent) -> bool:
 		if event is InputEventMouseMotion:
 			if not _object_dragging and event.position.distance_to(_object_press_screen) > 8.0:
 				_object_press.hold()
+				TRACE.drag_start(_object_press.id, get_global_mouse_position())
+				TRACE.action(_object_press.id, "pick_up")
 				_object_dragging = true
 				_object_press.request_description()
 			if _object_dragging:
@@ -409,6 +413,7 @@ func _carried_item_input(event: InputEvent) -> bool:
 			return true
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 			if not event.pressed:
+				TRACE.drag_finish(_object_press.id, get_global_mouse_position(), "avatar", "restored")
 				_object_press.cancel_hold()
 				_object_press = null
 				_object_dragging = false
@@ -595,19 +600,35 @@ func _set_caption_hover(e: Dictionary) -> void:
 	if e == _caption:
 		return
 	if not _caption.is_empty():
-		var g := _caption_glow
-		var t := create_tween()
-		UI.glow_step(t, g, 1.0, 0.0, UI.HOVER_FADE)
-		t.tween_callback(g.queue_free)
+		if is_instance_valid(_caption_glow):
+			var g := _caption_glow
+			var t := create_tween()
+			UI.glow_step(t, g, 1.0, 0.0, UI.HOVER_FADE)
+			t.tween_callback(g.queue_free)
 		for n in _caption_signs(_caption):
 			_glow(n, false)
 	_caption = e
+	_caption_glow = null
 	if not e.is_empty():
-		var g := UI.part_glow($Strip, _caption_rect(e), GLOW)
-		_caption_glow = g
-		UI.glow_step(create_tween(), g, 0.0, 1.0, UI.HOVER_FADE)
+		var ink := _caption_ink_rect(e)
+		if ink.size != Vector2.ZERO:      # a caption with no ink (spell 38's empty cell) has nothing to glow
+			_caption_glow = UI.part_glow($Strip, ink, GLOW)
+			UI.glow_step(create_tween(), _caption_glow, 0.0, 1.0, UI.HOVER_FADE)
 		for n in _caption_signs(e):
 			_glow(n, true)
+
+
+## The strip's ink inside a caption's cell, in strip px: what its hover glow covers (empty when it has no ink).
+func _caption_ink_rect(e: Dictionary) -> Rect2:
+	if not _caption_inks.has(e.id):
+		var cell := _caption_rect(e)
+		if _strip_img == null:
+			_strip_img = $Strip.texture.get_image()
+			if _strip_img.is_compressed():
+				_strip_img.decompress()
+		var used := _strip_img.get_region(Rect2i(Vector2i(cell.position), Vector2i(cell.size))).get_used_rect()
+		_caption_inks[e.id] = Rect2(cell.position + Vector2(used.position), Vector2(used.size)) if used.size != Vector2i.ZERO else Rect2()
+	return _caption_inks[e.id]
 
 
 func _caption_signs(e: Dictionary) -> Array:
@@ -666,11 +687,17 @@ func _show_walking_spear(e: Dictionary) -> void:
 	_bearer_pose(e.spear, 0.0)
 
 
+## The spear a click on `p` starts: its drawing's ink, or anywhere in its box where the bearer and the creatures
+## are not drawn (those keep their own clicks).
 func _fight_at(p: Vector2) -> Dictionary:
 	for e in ENCOUNTERS:
 		if not e.kind in FIGHTS or solved.has(e.id) or span(e).y <= gate_x():
 			continue
-		if _descriptions.hit(_picture(actors[e.spear + "_pole"]), p):
+		var pole := _picture(actors[e.spear + "_pole"])
+		if _descriptions.hit(pole, p):
+			return e
+		if pole.is_visible_in_tree() and _descriptions.box(e.spear + "_pole").has_point(p) \
+				and not _descriptions.hit(_picture(actors[e.spear]), p) and _inspection_at(p) == "":
 			return e
 	return {}
 
@@ -691,6 +718,7 @@ func _process(delta: float) -> void:
 	_follow_items()
 	column.visible = fight.is_empty()
 	_update_camera(delta)
+	TRACE.explore(delta, avatar.position, fight.is_empty() and not finished and _focused and not hud.is_blocking())
 	overlay.queue_redraw()
 	var pulse := 0.5 + 0.5 * sin(_time * 5.0)
 	if fight.is_empty():
@@ -1242,7 +1270,10 @@ func _arena_setup(e: Dictionary, both: bool, keep: Array, view := {}) -> void:
 	fight.barrier = full.end.x - 20.0                             # inner edge of the double line
 	# he keeps his place across the vignette (in the middle when he can turn, where he is drawn
 	# otherwise) and moves only up and down
-	fight.stand = Vector2(full.get_center().x if both else home.x - CROCODILES.CROC_FORWARD * unit, ground)
+	# one-sided: `stand_gap` (a fraction of the screen's width, from the back wall to his pivot) where
+	# the encounter sets it (spell 31), else a little in front of where he is drawn
+	var stand_x: float = fight.barrier - e.stand_gap * full.size.x if e.has("stand_gap") else home.x - CROCODILES.CROC_FORWARD * unit
+	fight.stand = Vector2(full.get_center().x if both else stand_x, ground)
 	fight.x_range = Vector2(fight.stand.x, fight.stand.x)
 	fight.pos = fight.stand                                       # bearer pivot, open
 	fight.y_range = Vector2(band_top + size.y + 4.0 * unit, full.end.y - 26.0 * unit)

@@ -245,6 +245,7 @@ func _run() -> void:
 	await _test_feedback()
 	await _test_procession_scenes()
 	await _test_procession_camera_hold()
+	await _test_journal_removed()
 	print("UI REGRESSIONS ", "OK" if failures.is_empty() else "FAILED")
 	quit(0 if failures.is_empty() else 1)
 
@@ -475,6 +476,26 @@ func _test_procession_camera_hold() -> void:
 		level._update_camera(1.0)
 		expect(level._focus == "" and level.camera.position != framing.origin, focus + " releases framing on exit")
 	viewport.free()
+	await frames()
+
+
+## The Journal has no button and no J key in any level that uses the HUD; the page itself still opens for `toggle_journal`.
+func _test_journal_removed() -> void:
+	for key in ["hall", "procession", "dangers", "survival"]:
+		var level = load("res://scenes/%s.tscn" % key).instantiate()
+		root.add_child(level)
+		await frames(8)
+		var hud = level.hud
+		hud.dismiss_intro()
+		var journal_buttons := 0
+		for b in hud._root.find_children("*", "TextureButton", true, false):
+			if b.texture_normal != null and b.texture_normal.resource_path.contains("icon_journal"):
+				journal_buttons += 1
+		expect(journal_buttons == 0, "%s has no Journal button" % key)
+		hud._input(key_press(KEY_J))
+		expect(not hud._journal_page.visible, "%s: J does not open the Journal" % key)
+		level.queue_free()
+		await frames(2)
 	await frames()
 
 

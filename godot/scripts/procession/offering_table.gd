@@ -12,6 +12,7 @@
 class_name OfferingTable
 extends Node2D
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 signal changed
 
 const SNAP := 35.0           ## how near its place a piece must be set down to go in
@@ -276,6 +277,7 @@ func park(p: Vector2) -> void:
 	var id := _held
 	if id == "":
 		return
+	TRACE.drag_finish(id, p, "shelf", "parked")
 	_let_go()
 	_park(id, p)
 	changed.emit()
@@ -289,10 +291,13 @@ func drop_at(p: Vector2) -> String:
 	_let_go()
 	if id != "goose" and p.distance_to(pieces[id].rect.get_center()) <= SNAP:
 		if can_place(id):
+			TRACE.drag_finish(id, p, id, "placed")
 			_place(id)
 			return "placed"
+		TRACE.drag_finish(id, p, id, "toppled")
 		_fall(id, pieces[id].rect.get_center(), true)
 		return "toppled"
+	TRACE.drag_finish(id, p, "floor", "dropped")
 	_fall(id, p, false)
 	return "dropped"
 
@@ -318,6 +323,7 @@ func put_back() -> void:
 	var from := _held_from
 	if id == "":
 		return
+	TRACE.drag_finish(id, get_global_mouse_position(), from, "restored", true)
 	_let_go()
 	if from == "bearer" and bearer == "":
 		bearer = id
@@ -349,6 +355,7 @@ func bearer_act() -> String:
 		return "took"
 	if _held != "goose":
 		return "wrong"
+	TRACE.drag_finish(_held, get_global_mouse_position(), "goose_man", "placed")
 	_let_go()
 	var had := bearer
 	bearer = "goose"
@@ -422,6 +429,7 @@ func _hold(id: String, from: String) -> void:
 	_held_sprite = item.sprite
 	_held_sprite.centered = true
 	item.hold()
+	TRACE.drag_start(id, get_global_mouse_position())
 	item.move_held(get_global_mouse_position())
 	_held_sprite.visible = true
 	changed.emit()
@@ -516,6 +524,7 @@ func reject_held() -> void:
 	var id := _held
 	if id == "":
 		return
+	TRACE.drag_finish(id, get_global_mouse_position(), "goose_man", "blocked")
 	_let_go()
 	drop_before_bearer(id)
 

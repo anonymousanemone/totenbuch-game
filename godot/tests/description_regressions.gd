@@ -149,7 +149,7 @@ func _run() -> void:
 			break
 	expect(pole.is_visible_in_tree() and not d.actors.spear31.visible, "only the spear is drawn before the fight")
 	expect(d._fight_at(spear_ink).get("id") == "e31", "spear ink is the fight target")
-	expect(d._fight_at(d.rects.spear31_pole.get_center()).is_empty(), "blank paper inside the spear box is not a fight target")
+	expect(d._fight_at(d.rects.spear31_pole.end - Vector2(2, 2)).is_empty(), "blank paper beside the spear, outside its box, is not a fight target")
 	d._instant = true
 	var escape := InputEventAction.new()
 	escape.action = "ui_cancel"

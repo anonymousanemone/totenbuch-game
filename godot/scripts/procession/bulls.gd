@@ -156,6 +156,7 @@ func press(what: String, p: Vector2) -> void:
 			return
 		_grab = p - _plumes.global_position
 		plumes_object.hold(Transform2D(0.0, -_grab))
+		TRACE.drag_start(plumes_object.id, p)
 	else:
 		_grab = p
 		_turn_from = _calf.scale.x
@@ -181,6 +182,9 @@ func release(p: Vector2) -> void:
 			_plumes.z_index = 0
 			var at := p - _grab
 			var on := p != Vector2.INF and at.distance_to(_right) <= SNAP
+			var canceled := p == Vector2.INF
+			TRACE.drag_finish(plumes_object.id, get_global_mouse_position() if canceled else p,
+				"" if canceled else "plumed_ox", "placed" if on else "restored", canceled)
 			_set_plumes_on(on)
 			if on:
 				_once("crowned", "Scribe", PUZZLES.text("procession.bulls", "feedback", "plumes_restored"))

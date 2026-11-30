@@ -104,6 +104,29 @@ func _locked_belong_to_whole() -> void:
 	expect(level.hud._text == level.PUZZLES.text("procession.goose", "feedback", "success_carrying"), "clicking the locked goose reads as the goose-man")
 	level.free()
 
+## The grouped haulers are Node2D groups in Figures: their drawings draw in the level's order (above
+## the avatar, below nothing they should not be), and each group still glows and answers as one entry.
+func _grouped_drawings_draw_in_figures() -> void:
+	var level = load("res://scenes/procession.tscn").instantiate()
+	root.add_child(level)
+	level.set_process(false)
+	var figures: Node = level.get_node("Figures")
+	var drawings := figures.find_children("*", "Sprite2D", true, false)
+	expect(drawings.all(func(s): return s.get_parent() is CanvasItem),
+		"every figure drawing has a CanvasItem parent, so it draws in Figures' order")
+	for group in [["canopy_hauler", "canopy_frame", "man_hauling_the_canopy"], ["chest_hauler", "anubis_on_a_chest", "man_hauling_anubis"]]:
+		var group_node: Node = figures.get_node(group[0])
+		var sprites: Array = group_node.get_children()
+		expect(group_node is Node2D and sprites.size() == 2 and sprites.all(func(s): return s is Sprite2D and s.get_parent() == group_node),
+			group[0] + ": a Node2D group in Figures holds both drawings")
+		var spots: Array = level.hotspots.filter(func(h): return h.id == group[1])
+		expect(spots.size() == 1, group[0] + ": the group has one hotspot")
+		if spots.size() == 1:
+			var targets: Array = level._glow_targets({"type": "hot", "spot": spots[0], "rect": spots[0].rect})
+			expect(targets.size() == 2 and sprites.all(func(s): return s in targets),
+				group[0] + ": the pointer over the group glows both drawings")
+	level.free()
+
 func _run() -> void:
 	var level = load("res://scenes/procession.tscn").instantiate()
 	root.add_child(level)
@@ -368,5 +391,6 @@ func _run() -> void:
 	scroll.restored.assign(saved_progress)
 	menu.free()
 	_locked_belong_to_whole()
+	_grouped_drawings_draw_in_figures()
 	print("PROCESSION INTERACTIONS ", "OK" if failures.is_empty() else "FAILED")
 	quit(0 if failures.is_empty() else 1)

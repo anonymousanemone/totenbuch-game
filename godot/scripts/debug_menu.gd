@@ -54,6 +54,7 @@ func _input(event: InputEvent) -> void:
 				_add_action(entry[0], entry[1])
 		_add_action("Complete level", _progress.finish.bind(key))
 	_panel.show()
+	TRACE.set_debug_menu_visible(true)
 	_fit()
 	_process(0.0)
 	set_process(true)
@@ -98,6 +99,7 @@ func _fit() -> void:
 
 func _close() -> void:
 	_panel.hide()
+	TRACE.set_debug_menu_visible(false)
 	for entry in _entries.get_children():
 		_entries.remove_child(entry)
 		entry.queue_free()

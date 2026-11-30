@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 
 STARTED = "PLAYTEST_TRACE started "
 
@@ -52,6 +53,7 @@ def check(godot, project):
         assert "PLAYTEST_TRACE stopped:" in output and path.read_bytes() == payload, output
         print("PASS a collision leaves the first trace intact")
 
+        (path.parent.parent / "scroll.cfg").write_text('[progress]\nrestored=["prologue","procession"]\n')
         output = launch(
             "--quit-after", "50", "--", "--playtest-trace",
             f"--playtest-commit={'a' * 40}", "--playtest-tree=dirty",
@@ -61,7 +63,9 @@ def check(godot, project):
         recorded = Path(json.loads(signal[len(STARTED):])["path"]).read_text()
         header, *events = [json.loads(line) for line in recorded.splitlines()]
         assert header["dev_args"] and header["launch"] == "launcher" and header["tree"] == "dirty"
-        assert "--record" in header["options"] and "observer-folder" not in recorded
+        assert header["restored"] == ["prologue", "procession"], header
+        assert header["options"] == ["--playtest-trace", "--playtest-commit", "--playtest-tree", "--level", "--view", "--record"]
+        assert "observer-folder" not in recorded
         assert events[0]["event"] == "visit_open" and events[0]["mode"] == "view"
         assert events[0]["level"] == "prologue" and events[-1]["event"] == "terminal"
         print("PASS option values stay private and the direct level opens a View visit")
@@ -71,3 +75,26 @@ def check(godot, project):
         assert "PLAYTEST TRACE SCRIPT PROBE OK" in output, output
         assert STARTED not in output and len(list(Path(home).rglob("*.jsonl"))) == count
         print("PASS script launch with the flag is inert")
+
+        interrupted = path.with_name("interrupted.jsonl")
+        with tempfile.TemporaryFile(mode="w+t") as log, subprocess.Popen(
+            [*base, "--", "--playtest-trace", "--playtest-run-id=interrupted",
+             "--level=procession", "--water"], env={**os.environ, "HOME": home},
+            stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
+        ) as game:
+            try:
+                deadline = time.monotonic() + 10
+                while game.poll() is None and time.monotonic() < deadline:
+                    if interrupted.exists() and '"attempt_live"' in interrupted.read_text():
+                        break
+                    time.sleep(0.05)
+                else:
+                    log.seek(0)
+                    raise AssertionError(log.read())
+            finally:
+                if game.poll() is None:
+                    game.kill()
+                    game.wait(timeout=5)
+        events = [json.loads(line)["event"] for line in interrupted.read_text().splitlines()]
+        assert "attempt_live" in events and "attempt_end" not in events and "terminal" not in events, events
+        print("PASS killing an active game leaves the attempt and trace incomplete")

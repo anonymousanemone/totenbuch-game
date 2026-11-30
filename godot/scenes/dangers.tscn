@@ -180,6 +180,33 @@ size = Vector2(285, 178)
 [sub_resource type="RectangleShape2D" id="hitbox_e41"]
 size = Vector2(132, 166)
 
+[sub_resource type="RectangleShape2D" id="inspect_spear31_pole"]
+size = Vector2(203, 265)
+
+[sub_resource type="RectangleShape2D" id="inspect_spear32_pole"]
+size = Vector2(227, 275)
+
+[sub_resource type="RectangleShape2D" id="inspect_spear33_pole"]
+size = Vector2(173, 267)
+
+[sub_resource type="RectangleShape2D" id="inspect_spear35_pole"]
+size = Vector2(207, 332)
+
+[sub_resource type="RectangleShape2D" id="inspect_spear36_pole"]
+size = Vector2(150, 292)
+
+[sub_resource type="RectangleShape2D" id="inspect_spear37_pole"]
+size = Vector2(135, 267)
+
+[sub_resource type="RectangleShape2D" id="inspect_spear39_pole"]
+size = Vector2(236, 315)
+
+[sub_resource type="RectangleShape2D" id="inspect_spear40_pole"]
+size = Vector2(224, 268)
+
+[sub_resource type="RectangleShape2D" id="inspect_spear41_pole"]
+size = Vector2(213, 247)
+
 [node name="Dangers" type="Node2D" unique_id=1241147454]
 script = ExtResource("1_lvl")
 
@@ -965,4 +992,112 @@ metadata/registry_id = "e41"
 [node name="Shape" type="CollisionShape2D" parent="Hitboxes/e41" unique_id=827824949]
 position = Vector2(0, -32)
 shape = SubResource("hitbox_e41")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spear31_pole" type="Area2D" parent="Hitboxes"]
+position = Vector2(6515.5, 331.5)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/hit_by_box = true
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spear31_pole"]
+shape = SubResource("inspect_spear31_pole")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spear32_pole" type="Area2D" parent="Hitboxes"]
+position = Vector2(5002.5, 328.5)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/hit_by_box = true
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spear32_pole"]
+shape = SubResource("inspect_spear32_pole")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spear33_pole" type="Area2D" parent="Hitboxes"]
+position = Vector2(3830.5, 317.5)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/hit_by_box = true
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spear33_pole"]
+shape = SubResource("inspect_spear33_pole")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spear35_pole" type="Area2D" parent="Hitboxes"]
+position = Vector2(3528.5, 350.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/hit_by_box = true
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spear35_pole"]
+shape = SubResource("inspect_spear35_pole")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spear36_pole" type="Area2D" parent="Hitboxes"]
+position = Vector2(3204.0, 334.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/hit_by_box = true
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spear36_pole"]
+shape = SubResource("inspect_spear36_pole")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spear37_pole" type="Area2D" parent="Hitboxes"]
+position = Vector2(2953.5, 329.5)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/hit_by_box = true
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spear37_pole"]
+shape = SubResource("inspect_spear37_pole")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spear39_pole" type="Area2D" parent="Hitboxes"]
+position = Vector2(2137.0, 340.5)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/hit_by_box = true
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spear39_pole"]
+shape = SubResource("inspect_spear39_pole")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spear40_pole" type="Area2D" parent="Hitboxes"]
+position = Vector2(1269.0, 318.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/hit_by_box = true
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spear40_pole"]
+shape = SubResource("inspect_spear40_pole")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spear41_pole" type="Area2D" parent="Hitboxes"]
+position = Vector2(390.5, 311.5)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/hit_by_box = true
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spear41_pole"]
+shape = SubResource("inspect_spear41_pole")
 debug_color = Color(0.35, 0.75, 0.9, 0.3)

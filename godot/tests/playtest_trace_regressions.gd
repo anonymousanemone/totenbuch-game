@@ -32,6 +32,15 @@ func press(key: Key) -> InputEventKey:
 	return event
 
 
+func ink(picture: Sprite2D) -> Vector2:
+	var image := picture.texture.get_image()
+	for y in range(0, image.get_height(), 4):
+		for x in range(0, image.get_width(), 4):
+			if image.get_pixel(x, y).a > 0.8:
+				return picture.to_global(picture.get_rect().position + Vector2(x, y))
+	return Vector2.INF
+
+
 func _run() -> void:
 	var trace = root.get_node("PlaytestTrace")
 	var flag := PackedStringArray(["--playtest-trace"])
@@ -67,6 +76,16 @@ func _run() -> void:
 	var encounter: Dictionary = level.ENCOUNTERS.filter(func(entry): return entry.id == "e31")[0]
 	level._click_world(Vector2(-1000, -1000))
 	expect(rows(path, "click").is_empty(), "clicking empty ground produces no click record")
+	var creature: Sprite2D = level._picture(level.actors[encounter.foes[0]])
+	level._click_world(ink(creature))
+	var first_click: Dictionary = rows(path, "click").back()
+	expect(first_click.class == "figure" and rows(path, "description").is_empty(),
+		"figure click is recorded before the approach")
+	level.avatar._process(100.0)
+	level.avatar._process(0.1)
+	var reading: Dictionary = rows(path, "description").back()
+	expect(reading.entry == "e31" and first_click.seq < reading.seq and reading.visit_id == visit,
+		"the delayed description uses the same visit and follows its click")
 	level.start_fight(encounter)
 	level._unhandled_input(press(KEY_SPACE))
 	expect(rows(path, "puzzle_action").is_empty(), "pre-live thrust produces no puzzle action")
@@ -125,6 +144,25 @@ func _run() -> void:
 	await process_frame
 	level = current_scene
 	level.hud.dismiss_intro()
+	var position: Vector2 = level.avatar.position
+	level._process(9.5)
+	expect(rows(path, "position_sample").is_empty(), "a nine-second stall has no sample")
+	level._process(0.5)
+	level._process(10.0)
+	var samples := rows(path, "position_sample")
+	expect(samples.size() == 2 and samples[0].position == samples[1].position
+		and samples[0].position.x == position.x and samples[0].position.y == position.y,
+		"a stationary avatar is sampled every ten active seconds in level coordinates")
+	level._process(9.5)
+	level.hud._hint()
+	level._process(0.5)
+	expect(rows(path, "position_sample").size() == 2, "a logged click restarts the sample timer")
+	level._process(9.0)
+	level.hud.toggle_journal(true)
+	level._process(15.0)
+	level.hud.toggle_journal(false)
+	level._process(9.5)
+	expect(rows(path, "position_sample").size() == 2, "time in the Journal is excluded and exploration resumes with a fresh timer")
 	level._debug_travel(1)
 	var debug := rows(path, "debug_used")
 	expect(debug.size() == 1 and debug[0].source == "prologue_travel" and level.part == 1,
@@ -159,11 +197,31 @@ func _run() -> void:
 	var mouth_ends := rows(path, "attempt_end").filter(func(row): return row.puzzle == "procession.opening_mouth")
 	expect(mouth_ends.size() == 2 and mouth_ends[0].outcome == "quit" and mouth_ends[1].outcome == "win"
 		and mouth_ends[0].attempt_id != mouth_ends[1].attempt_id, "carving quits and wins on distinct attempts")
+	var sample_count := rows(path, "position_sample").size()
 	level.water.enter()
+	level._process(10.0)
+	expect(rows(path, "position_sample").size() == sample_count, "no exploration samples while a rite holds the view")
 	level.water._complete()
 	var water_end: Dictionary = rows(path, "attempt_end").back()
 	expect(water_end.puzzle == "procession.water" and water_end.outcome == "win",
 		"water records its win even though it exits without leave")
+	level._table_now()
+	var offerings = level.offerings
+	var blocked: String = offerings.pieces.keys().filter(func(piece): return not offerings.can_place(piece))[0]
+	offerings._hold(blocked, "floor")
+	var target: Vector2 = offerings.pieces[blocked].rect.get_center()
+	expect(offerings.drop_at(target) == "toppled", "the blocked drop follows normal recovery")
+	var releases := rows(path, "drag_release")
+	var drags := rows(path, "drag_start")
+	expect(releases.size() == 1 and releases[0].result == "toppled" and releases[0].target == blocked
+		and releases[0].drag_id == drags[0].drag_id and releases[0].start == drags[0].start
+		and releases[0].end.x == target.x and releases[0].end.y == target.y,
+		"the blocked drop records its piece, target, positions and result")
+	offerings._hold(blocked, "floor")
+	level.leave_table()
+	var cancels := rows(path, "drag_cancel")
+	expect(cancels.size() == 1 and cancels[0].result == "restored" and cancels[0].target == "floor",
+		"leaving the rite records recovery as a drag cancellation")
 
 	change_scene_to_file("res://scenes/survival.tscn")
 	await scene_changed
@@ -180,6 +238,47 @@ func _run() -> void:
 	var table_end: Dictionary = rows(path, "attempt_end").back()
 	expect(table_end.puzzle == "survival.52" and table_end.outcome == "canceled",
 		"leaving Survival's seat before the rules start cancels the attempt")
+	level.hud._restart()
+	level.hud.dismiss_intro()
+	Engine.time_scale = 8.0
+	level._take_sceptres()
+	level.tables.start(52)
+	await create_timer(0.6).timeout
+	level.tables._lose()
+	await create_timer(1.9).timeout
+	level.tables.leave()
+	var table_ends := rows(path, "attempt_end").filter(func(row): return row.puzzle == "survival.52")
+	expect(table_ends.size() == 3 and table_ends[1].outcome == "failure" and table_ends[2].outcome == "quit"
+		and table_ends[1].attempt_id != table_ends[2].attempt_id, "table retry starts a fresh live attempt")
+	level.hud._restart()
+	level.hud.dismiss_intro()
+	level._take_sceptres()
+	level._enter_gate()
+	var gate_deadline := Time.get_ticks_msec() + 4000
+	while level.mode != level.Mode.MUMMY and Time.get_ticks_msec() < gate_deadline:
+		await process_frame
+	expect(level.mode == level.Mode.MUMMY, "the gate leads to a live spell 45 attempt")
+	if level.mode == level.Mode.MUMMY:
+		level.click_tm()
+		level._leave45()
+		var gate_end: Dictionary = rows(path, "attempt_end").back()
+		expect(gate_end.puzzle == "survival.45" and gate_end.outcome == "quit",
+			"leaving the live mummy game reports quit")
+	level.hud._restart()
+	level.hud.dismiss_intro()
+	level._start57()
+	level._leave57()
+	level._start57()
+	Input.action_press("ui_accept")
+	level._water57(0.01)
+	level._water57(0.01)
+	Input.action_release("ui_accept")
+	level._solve57()
+	var water_ends := rows(path, "attempt_end").filter(func(row): return row.puzzle == "survival.57")
+	var lifts := rows(path, "puzzle_action").filter(func(row): return row.target == "survival.57")
+	expect(water_ends.size() == 2 and water_ends[0].outcome == "quit" and water_ends[1].outcome == "win"
+		and water_ends[0].attempt_id != water_ends[1].attempt_id and lifts.size() == 1,
+		"spell 57 re-entry creates another attempt and records one action for the held lift")
 	level.hud._restart()
 	level.hud.dismiss_intro()
 	level.avatar.position.x = (level.VIGNETTE_59.x + level.VIGNETTE_59.y) / 2.0

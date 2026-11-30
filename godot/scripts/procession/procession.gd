@@ -452,6 +452,7 @@ func _begin_carried(item: MoveableObject, p: Vector2) -> void:
 func _carried_input(event: InputEvent) -> bool:
 	if event.is_action_pressed("ui_cancel"):
 		if _object_dragging:
+			TRACE.drag_finish(_object_press.id, get_global_mouse_position(), "avatar", "restored", true)
 			if ending.held != "":
 				ending.unhold()
 			else:
@@ -466,6 +467,8 @@ func _carried_input(event: InputEvent) -> bool:
 			else:
 				_object_press.hold()
 			_object_dragging = true
+			if _object_press.transport_mode == MoveableObject.TransportMode.DRAG_DROP:
+				TRACE.drag_start(_object_press.id, get_global_mouse_position())
 			TRACE.action(_object_press.id, "pick_up")
 			_object_press.request_description()
 		if _object_dragging:
@@ -473,24 +476,26 @@ func _carried_input(event: InputEvent) -> bool:
 			if ending.objects.values().has(_object_press):
 				_drag_over_ra(get_global_mouse_position())
 				if ending.snap_held(get_global_mouse_position()):
+					TRACE.drag_finish(_object_press.id, get_global_mouse_position(), "offering_stand", "placed")
 					_object_press = null
 					_object_dragging = false
 		return true
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if not event.pressed:
 			if _object_dragging:
+				var drop := get_global_mouse_position()
 				if ending.objects.values().has(_object_press):
-					if ending.place_rect().has_point(get_global_mouse_position()):
-						ending.set_down()
-					else:
-						ending.unhold()
+					_drop_stand_piece(drop)
 				else:
 					_object_press.cancel_hold()
-					var drop := get_global_mouse_position()
 					if _object_press == mouth.adze_object and mouth.back_rect().has_point(drop):
+						TRACE.drag_finish(_object_press.id, drop, "offering_stand", "restored_to_stand")
 						walk_then(avatar.reach(mouth.back_rect()), put_back)   # set back on its stand
 					elif mouth.mummy_rect().has_point(drop):
+						TRACE.drag_finish(_object_press.id, drop, "anubis_and_the_mummy", "carve")
 						enter_mouth()
+					else:
+						TRACE.drag_finish(_object_press.id, drop, "avatar", "restored")
 			_object_press = null
 			_object_dragging = false
 		return true
@@ -1143,6 +1148,8 @@ func enter_standards() -> void:
 
 
 func leave_standards() -> void:
+	if held != "":
+		TRACE.drag_finish(held, get_global_mouse_position(), held_from, "restored", true)
 	TRACE.attempt_end("quit", {}, "procession.standards")
 	put_back()
 	in_standards = false
@@ -1197,6 +1204,7 @@ func _standards_input(event: InputEvent) -> void:
 				_standard_grab = p - _pieces[slot[h.id]].position
 				act_slot(h.id)
 				if held != "":
+					TRACE.drag_start(held, p)
 					standard_objects[held].request_description()
 				_set_hover({})
 		elif held != "":
@@ -1223,11 +1231,14 @@ func _pole_at(p: Vector2) -> String:
 
 
 func _drop_standard(p: Vector2) -> void:
+	var piece := held
 	var id := _pole_at(p)
 	if id == "" or id == held_from:
 		put_back(true)
+		TRACE.drag_finish(piece, p, id, "restored")
 	else:
 		act_slot(id)
+		TRACE.drag_finish(piece, p, id, "placed" if held == "" else "blocked")
 
 
 ## Where a standard sits on its pole (sprite px): the bottom of its middle part, where it meets the
@@ -1292,15 +1303,23 @@ func _drag_over_ra(p: Vector2) -> void:
 ## Release a dragged stand piece at its valid place; an invalid drop or Esc returns it to you.
 func _stand_piece_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
+		TRACE.drag_finish(ending.held, get_global_mouse_position(), "avatar", "restored", true)
 		ending.unhold()
 	elif event is InputEventMouseMotion:
 		_drag_over_ra(get_global_mouse_position())
 		ending.snap_held(get_global_mouse_position())
 	elif event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if ending.place_rect().has_point(get_global_mouse_position()):
-			ending.set_down()
-		else:
-			ending.unhold()
+		_drop_stand_piece(get_global_mouse_position())
+
+
+func _drop_stand_piece(point: Vector2) -> void:
+	var piece: String = ending.held
+	if ending.place_rect().has_point(point):
+		var result: String = ending.set_down()
+		TRACE.drag_finish(piece, point, "offering_stand", result)
+	else:
+		ending.unhold()
+		TRACE.drag_finish(piece, point, "avatar", "restored")
 
 
 ## Off the rope (let go, or the sledge is home): you fade back in and walk again.
@@ -1723,6 +1742,8 @@ func _process(delta: float) -> void:
 	_dust = _dust.filter(func(d): return d.life > 0.0)
 
 	_update_camera(delta)
+	TRACE.explore(delta, avatar.position, _focus == "" and _refocus.is_empty() and not finished
+		and avatar.keys and not hud.is_blocking())
 	if held != "":
 		standard_objects[held].move_held(get_global_mouse_position())
 	hud.update_held("", null, camera.zoom.x)

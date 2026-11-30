@@ -233,6 +233,8 @@ func _sync_pause() -> void:
 		# A key used while reading must not become a movement/exit on resume.
 		for action in ["ui_left", "ui_right", "ui_up", "ui_down", "ui_accept"]:
 			Input.action_release(action)
+	if blocked:
+		TRACE.reset_exploration()
 	get_tree().paused = blocked
 
 
@@ -318,6 +320,7 @@ func show_outro(body: String) -> void:
 ## The Journal opens over the scene; [j] or the button toggles it, [esc] or a click beside it closes it.
 func toggle_journal(open := not _journal_page.visible) -> void:
 	if _journal_page.visible != open:
+		TRACE.click("journal", "hud")
 		TRACE.event("journal", {"open": open})
 	_journal_page.visible = open
 	_sync_pause()
@@ -335,7 +338,7 @@ func _go_on() -> void:
 
 func _trace_open_visit() -> void:
 	if not _level.scene_file_path.is_empty():
-		TRACE.open_visit(_level.scene_file_path.get_file().get_basename(), Scroll.viewing)
+		TRACE.open_visit(_level.scene_file_path.get_file().get_basename(), Scroll.viewing, _level)
 
 
 func _restart() -> void:
@@ -352,6 +355,7 @@ func _menu() -> void:
 
 
 func _hint() -> void:
+	TRACE.click("hint", "hud")
 	TRACE.event("hint_request", {"puzzle_action": true})
 	hint_pressed.emit()
 
@@ -377,10 +381,7 @@ func _input(event: InputEvent) -> void:
 			KEY_END: _journal_scroll.scroll_vertical = int(_journal_scroll.get_v_scroll_bar().max_value)
 		get_viewport().set_input_as_handled()
 		return
-	if event.keycode == KEY_J:
-		toggle_journal()
-		get_viewport().set_input_as_handled()
-	elif event.keycode == KEY_ESCAPE and _journal_page.visible:
+	if event.keycode == KEY_ESCAPE and _journal_page.visible:
 		toggle_journal(false)
 		get_viewport().set_input_as_handled()
 
@@ -450,7 +451,6 @@ func _build_strip() -> void:
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 16)
 	buttons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	buttons.add_child(_labelled_button("journal", "journal", "Journal  [j]", func(): toggle_journal()))
 	buttons.add_child(_labelled_button("hint", "hint", "Hint", _hint))
 	row.add_child(buttons)
 

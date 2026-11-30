@@ -259,7 +259,7 @@ centered = false
 metadata/source_layer_id = "121"
 metadata/registry_id = "women_mourners"
 
-[node name="canopy_hauler" type="Node" parent="Figures" unique_id=1807610779]
+[node name="canopy_hauler" type="Node2D" parent="Figures" unique_id=1807610779]
 
 [node name="canopy_frame" type="Sprite2D" parent="Figures/canopy_hauler" unique_id=1998625185]
 position = Vector2(13527, 236)
@@ -275,7 +275,7 @@ centered = false
 metadata/source_layer_id = "128"
 metadata/registry_id = "canopy_frame"
 
-[node name="chest_hauler" type="Node" parent="Figures" unique_id=1521879629]
+[node name="chest_hauler" type="Node2D" parent="Figures" unique_id=1521879629]
 
 [node name="anubis_on_a_chest" type="Sprite2D" parent="Figures/chest_hauler" unique_id=1071921291]
 position = Vector2(13032, 256)

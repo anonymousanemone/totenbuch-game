@@ -6,6 +6,7 @@
 ## Dead with the dwelling claimed, the sails he carried lie on the pylon for him to take back (47).
 extends RefCounted
 
+const TRACE := preload("res://scripts/playtest_trace.gd")
 const HANDS := ["spell54_sail", "spell55_sail", "spell56_sail", "spell58_sail", "spell60_sail",
 	"spell61_sail", "spell62_sail"]
 const LOCS := ["breath_loc1", "breath_loc2", "breath_loc3", "breath_loc4"]
@@ -39,6 +40,8 @@ func _init(level) -> void:
 
 ## As at the start of the level: every hand empty, every sail still hidden.
 func reset() -> void:
+	if _held:
+		TRACE.drag_finish(_held.id, game.get_global_mouse_position(), "", "reset", true)
 	for obj in carried + on_pylon + flying:
 		_stop_flight(obj)
 		obj.sprite.queue_free()
@@ -158,6 +161,7 @@ func carried_at(point: Vector2) -> MoveableObject:
 func start_drag(obj: MoveableObject, point: Vector2) -> void:
 	_held = obj
 	obj.hold(Transform2D(0.0, obj.sprite.global_position - point))
+	TRACE.drag_start(obj.id, point)
 	obj.move_held(point)
 
 
@@ -167,16 +171,20 @@ func drag(point: Vector2) -> void:
 
 
 ## Released: onto an empty raised hand it fills it, as drawn; anywhere else it goes back to him.
-func drop() -> void:
+func drop(point := Vector2.INF) -> void:
 	var obj := _held
 	_held = null
 	if obj == null:
 		return
 	var hand := _hand_near(obj.sprite.global_position + obj.sprite.texture.get_size() / 2.0)
+	if not point.is_finite():
+		point = obj.sprite.global_position
 	if hand == "":
+		TRACE.drag_finish(obj.id, point, "avatar", "restored")
 		obj.cancel_hold()
 		return
 	var piece: Sprite2D = game.pieces[hand]
+	TRACE.drag_finish(obj.id, point, hand, "placed")
 	obj.set_to_loc(piece.get_parent(), Transform2D(0.0, piece.position + piece.texture.get_size() / 2.0 - obj.sprite.texture.get_size() / 2.0), piece.z_index)
 	obj.place()
 	obj.lock_in_place()
@@ -210,6 +218,8 @@ func dragging() -> bool:
 
 ## Dead with the dwelling claimed: the sails he carried lie on the pylon.
 func to_pylon() -> void:
+	if _held:
+		TRACE.drag_finish(_held.id, game.get_global_mouse_position(), "pylon", "restored", true)
 	for obj in flying.duplicate():
 		_land(obj)
 	for obj in carried:

@@ -170,6 +170,9 @@ func playtest_actions() -> Array:
   Levels without hooks still get this action. Title, map and View mode show
   an empty menu. Paused overlays and terminal sequences disable actions.
 
+For new levels and gameplay changes, add or keep the common gameplay trace hooks.
+Verify them alongside the debug playtest controls and tell the observer how to start capture in the handoff.
+
 ## Verify
 
 Import the project in Godot and check for script and resource errors. Inspect the

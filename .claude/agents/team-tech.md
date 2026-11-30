@@ -21,6 +21,7 @@ Use the project skills in `.claude/skills/` for each kind of work, reading the m
 - `small-fixes` when the student hands over a list of fixes: Notion row, existing behaviour, shared code, regression test, check in the running game, report.
 - `check-features` before building any gameplay change and again before handing it back.
 - `build-levels` to build a level from its `.mdp`, add its debug playtest controls and update its Notion pages.
+- Keep the logging hooks and trace check with every gameplay change. Name the changed events in the handoff.
 - Wording, citations and sound are Narrative and Audio's (`write-game-text`, `cite-references`). When a change needs a line added, reworded or cited, split it off to Narrative and Audio as `small-fixes` describes; you only change which line a script shows and when.
 - Never add a row to the Totenbuch Tasks database in the middle of an implementation, and never ask anyone to. This overrides the "split it off" and "propose the task" steps of `small-fixes` and the creation rules of `write-notion`. Every issue you find (a bigger task, a bug in a neighbour, a Narrative and Audio split) goes to the main session in your report as a proposed row: title, scope, category, role, and a few words on why. The student approves them after all the work is done, and only then is a row added. A question the student can settle in a line goes in the report too, for the main session to ask in a question box.
 - `draft-ui` before building a new or changed screen or UI element.

@@ -155,7 +155,12 @@ func record(id: String) -> void:
 
 
 func _process(delta: float) -> void:
+	TRACE.explore(delta, avatar.position, _trace_can_explore())
 	_update_camera(delta)
+
+
+func _trace_can_explore() -> bool:
+	return avatar.keys and not hud.is_blocking()
 
 
 func _update_camera(delta: float) -> void:

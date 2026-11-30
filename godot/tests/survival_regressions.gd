@@ -25,6 +25,19 @@ func _run() -> void:
 		expect(scene.figures.size() == 44 and scene.level.figures.size() == 45, tag + "all figures and captions are loaded across the complete scroll")
 		expect(scene.figures.values().all(func(n): return n in authored), tag + "runtime reuses saved figure sprites")
 		expect(scene.get_node("Avatar/Sprite").texture != null, tag + "avatar uses the deceased cutout")
+		# the arm holes of the right-drawn looks are outside the figure (G = 0), so the papyrus shows through;
+		# the body beside them stays inside. Points are in the drawn picture and mirrored, as in survival.gd.
+		# Each size is a new scene, so this also checks that the shared picture is not mirrored twice.
+		for look in ["46", "51"]:
+			var masked: Image = scene._masked_look(look).get_image()
+			var width: int = scene.LOOKS[look].get_width()
+			for hole in scene.ARM_HOLES[look]:
+				var at := Vector2i(width - 1 - int(hole.x) + scene.PAD, int(hole.y) + scene.PAD)
+				expect(masked.get_pixel(at.x, at.y).g < 0.5, tag + "look %s: the arm hole at %s shows the papyrus" % [look, hole])
+		var body_46: Image = scene._masked_look("46").get_image()
+		expect(body_46.get_pixel(scene.LOOKS["46"].get_width() - 1 - 55 + scene.PAD, 150 + scene.PAD).g > 0.5, tag + "look 46: the robe beside the arm hole stays figure")
+		var body_51: Image = scene._masked_look("51").get_image()
+		expect(body_51.get_pixel(scene.LOOKS["51"].get_width() - 1 - 60 + scene.PAD, 100 + scene.PAD).g > 0.5, tag + "look 51: the body beside the arm hole stays figure")
 		scene.hud.dismiss_intro()
 		expect(not paused, tag + "Begin resumes exploration")
 		scene.avatar.set_process(false)

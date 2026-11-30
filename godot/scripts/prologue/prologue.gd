@@ -146,6 +146,10 @@ func _debug_travel(direction: int) -> void:
 		_playtest_place(level.order[next])
 
 
+func _trace_can_explore() -> bool:
+	return not _changing and not _finishing and super._trace_can_explore()
+
+
 func walk_then(x: float, then := Callable()) -> void:
 	if _changing:
 		return

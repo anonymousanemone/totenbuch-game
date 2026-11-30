@@ -96,7 +96,8 @@ An item, or part of one, goes to Narrative and Audio when it changes what a line
 
 1. Run only the suites for the levels touched, plus every level that uses a changed shared script (`check-features` check 6), one suite at a time: `godot --headless --path godot --script res://tests/<suite>.gd`, or `-- --level=<level> --autotest`. Not the whole sweep unless shared code used by every level changed.
 2. Play it once in the running game: the step driver or the T menu to reach the state, then the normal controls. Capture the frame before and after, and read them. Check 1280 × 720 and the smallest size if layout moved.
-3. Check the author's words one by one against what now happens. Every word of the request is met, or the report says which one is not and why.
+3. Keep the gameplay trace hooks for any changed click response, hint, attempt boundary or restoration, and rerun the trace suite.
+4. Check the author's words one by one against what now happens. Every word of the request is met, or the report says which one is not and why.
 
 ## 6. Record and report
 

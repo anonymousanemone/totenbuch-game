@@ -266,3 +266,59 @@ observer keep notes for the run.
   A missing terminal record or a partial final line means the file is
   incomplete. A run with `dev_args` or `debug_used` cannot support a claim
   about cold play. Treat an attempt without an end record as incomplete.
+
+#### Observer notes
+
+Use an anonymous participant code in the observer notes. Keep names and the
+notes themselves out of the trace.
+
+| Field | What to record |
+| --- | --- |
+| Participant and consent | Anonymous code, first exposure to each level, and whether the tester agreed to capture |
+| Build and run | Commit or copy of the build, run ID, `started_utc`, starting restored levels, and any handoff |
+| Procedure | Levels and tasks, observation setup, and any coaching or intervention |
+| Timed observations | Elapsed time, what the tester did or said, and relevant trace sequence numbers |
+| Interpretation | What the evidence suggests and what remains uncertain |
+| Change and verification | Issue to address, change made, and the new build and run used to verify it |
+| Open questions | What to watch for in the next test |
+
+#### Read a trace
+
+1. Check the header, the final `terminal` row and any `debug_used` records.
+   Use the visit ID to separate restarts and re-entries. Keep cold findings
+   tied to the tester's actual first exposure.
+2. Find the first content click, skipping HUD and map controls. Compare the
+   first figure description with the first `puzzle_action`, click marked
+   `puzzle_action`, or `hint_request`. An attempt opening can happen on its own.
+3. Pair `hint_request` with the following `hint_delivery`, if any. Record
+   automatic assists separately. Read each attempt from `attempt_open`
+   through `attempt_live` and `attempt_end`. Use the end outcome and duration.
+   Check `level_finish` for restoration and `visit_end` for what happened next.
+4. Use `position_sample` to locate exploration stalls. The trace samples
+   every ten active seconds without a logged click, including repeated
+   positions. Drag records identify the piece, level-local pointer positions,
+   destination and result. Cross-check both with timed observation notes.
+5. For G4, pair a triaged issue with a fresh verification run. For G5, compare
+   the results across builds and retain the run IDs behind each finding.
+
+#### Worked example from the desktop dry run
+
+Selected fields from Dangers visit 3 and the end of the same run:
+
+| Seq | Elapsed ms | Event | Recorded fields |
+| --- | ---: | --- | --- |
+| 23 | 45887 | `click` | `spear31`, puzzle affordance, puzzle action |
+| 24 | 45887 | `attempt_open` | Attempt 1, `e31` |
+| 25 | 46703 | `attempt_live` | Attempt 1 |
+| 26 | 48488 | `puzzle_action` | `e31`, thrust |
+| 29 | 55472 | `attempt_end` | Attempt 1, quit, 8769 ms |
+| 31 | 60417 | `description` | `caption_e31` |
+| 70 | 110518 | `terminal` | `window_close` |
+
+**Observer summary.** The first content target was the spear and the click
+began the fight. The first thrust followed 1.79 seconds after the rules went
+live. The attempt ended in a quit after 8.77 seconds. No Hint request or
+delivery was recorded. The caption was read after the fight, and no figure
+description was shown before the first action. The trace cannot establish
+what the tester noticed without clicking, why they quit, or whether the
+level could be restored unaided.

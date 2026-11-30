@@ -1,9 +1,11 @@
 ## Local JSON Lines capture for observed desktop playtests.
 extends Node
 
+const POSITION_INTERVAL := 10.0
 const OPTIONS := ["--playtest-trace", "--playtest-run-id", "--playtest-commit", "--playtest-tree"]
 static var _file: FileAccess
 static var _sequence := 0
+static var _written := 0
 static var _started_at := 0
 static var _level := ""
 static var _viewing := false
@@ -13,6 +15,10 @@ static var _attempt := {}
 static var _next_attempt := 0
 static var _first_debug := 0
 static var _quit_reason := "quit"
+static var _scene: WeakRef
+static var _exploration_seconds := 0.0
+static var _debug_menu_visible := false
+static var _drag := {}
 
 
 static func enabled(is_debug: bool, args: PackedStringArray, is_script_launch: bool) -> bool:
@@ -70,6 +76,7 @@ static func start(path: String, run_id: String, details := {}) -> bool:
 	if _file == null:
 		return _stopped("cannot open trace file")
 	_sequence = 0
+	_written = 0
 	_started_at = Time.get_ticks_msec()
 	_level = ""
 	_viewing = false
@@ -79,6 +86,9 @@ static func start(path: String, run_id: String, details := {}) -> bool:
 	_next_attempt = 0
 	_first_debug = 0
 	_quit_reason = "quit"
+	_scene = null
+	_exploration_seconds = 0.0
+	_drag.clear()
 	var header := details.duplicate()
 	header.merge({
 		"format_version": 1,
@@ -115,26 +125,35 @@ static func event(name: String, fields := {}, ticks := -1) -> bool:
 		"mode": "view" if _viewing else "play",
 		"event": name,
 	}, true)
-	if not _file.store_line(JSON.stringify(row)):
-		return _stopped("cannot write trace")
+	var bytes := (JSON.stringify(row) + "\n").to_utf8_buffer()
+	var stored := _file.store_buffer(bytes)
 	_file.flush()
-	if _file.get_error() != OK:
-		return _stopped("cannot flush trace")
-	return true
+	# A buffered write can reach disk only during flush, which has no error result.
+	if stored and _file.get_error() == OK and FileAccess.get_size(_file.get_path()) == _written + bytes.size():
+		_written += bytes.size()
+		return true
+	_file.resize(_written)
+	return _stopped("cannot write and flush trace")
 
 
-static func open_visit(level: String, viewing: bool) -> void:
+static func open_visit(level: String, viewing: bool, scene: Node = null) -> void:
 	if _file == null:
 		return
 	close_visit("progression")
 	_level = level
 	_viewing = viewing
+	_scene = weakref(scene) if scene != null else null
 	_next_visit += 1
 	_visit = _next_visit
 	event("visit_open")
 
 
 static func close_visit(reason: String) -> void:
+	if not _drag.is_empty():
+		var scene = _scene.get_ref() if _scene != null else null
+		var point: Vector2 = scene.get_global_mouse_position() if scene is Node2D and scene.is_inside_tree() else Vector2.INF
+		drag_finish(_drag.piece, point, "", reason, true)
+	_exploration_seconds = 0.0
 	attempt_end("quit", {"reason": reason})
 	if _visit == 0:
 		return
@@ -142,10 +161,57 @@ static func close_visit(reason: String) -> void:
 	_visit = 0
 	_level = ""
 	_viewing = false
+	_scene = null
 
 
 static func click(target: String, target_class: String, puzzle_action := false) -> void:
+	_exploration_seconds = 0.0
 	event("click", {"target": target, "class": target_class, "puzzle_action": puzzle_action})
+
+
+static func reset_exploration() -> void:
+	_exploration_seconds = 0.0
+
+
+static func set_debug_menu_visible(visible: bool) -> void:
+	_debug_menu_visible = visible
+	reset_exploration()
+
+
+static func explore(delta: float, position: Vector2, active: bool) -> void:
+	if _file == null or _visit == 0:
+		return
+	if not active or _debug_menu_visible:
+		reset_exploration()
+		return
+	_exploration_seconds += delta
+	if _exploration_seconds >= POSITION_INTERVAL:
+		_exploration_seconds -= POSITION_INTERVAL
+		event("position_sample", {"position": {"x": position.x, "y": position.y}})
+
+
+static func drag_start(piece: String, point: Vector2) -> void:
+	if _file == null or _visit == 0 or not _drag.is_empty():
+		return
+	_drag = {"piece": piece, "drag_id": _sequence + 1, "start": _position(point)}
+	event("drag_start", _drag)
+
+
+static func drag_finish(piece: String, point: Vector2, target: String, result: String, canceled := false) -> void:
+	if _drag.get("piece") != piece:
+		return
+	var fields := _drag.duplicate()
+	fields.end = _position(point) if point.is_finite() else fields.start
+	fields.target = target
+	fields.result = result
+	_drag.clear()
+	event("drag_cancel" if canceled else "drag_release", fields)
+
+
+static func _position(point: Vector2) -> Dictionary:
+	var scene = _scene.get_ref() if _scene != null else null
+	var local: Vector2 = scene.to_local(point) if scene is Node2D else point
+	return {"x": local.x, "y": local.y}
 
 
 static func action(target: String, control: String) -> void:

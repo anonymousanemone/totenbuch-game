@@ -29,6 +29,12 @@ const LOOKS := {
 ## Looks drawn facing right: their pictures are turned to face left like the others, so that he faces
 ## the way he walks (the avatar mirrors a figure that walks right, and carries things to match).
 const DRAWN_RIGHT := ["46", "51"]
+## Gaps between arm and body in the drawn pictures (px in the PNG, before mirroring): not part of the
+## figure, so they are left open for the papyrus to show through (figure_mask.gd `open`).
+const ARM_HOLES := {
+	"46": [Vector2(61, 113), Vector2(47, 104)],
+	"51": [Vector2(34, 124), Vector2(47, 130)],
+}
 ## Looks whose head can fall: [the figure without its head, the head, the whole look's key in level.avatars,
 ## which way they are drawn facing].
 const HEADS := {
@@ -525,13 +531,17 @@ func _look_at(x: float) -> String:
 func _masked_look(look: String) -> Texture2D:
 	if not _masked.has(look):
 		var picture: Texture2D = LOOKS[look]
+		var open: Array = []
 		if look in DRAWN_RIGHT:
-			var image := picture.get_image()
+			# a copy: get_image() hands back the shared picture, and flipping it would mirror it again on the next scene
+			var image: Image = picture.get_image().duplicate()
 			if image.is_compressed():
 				image.decompress()
 			image.flip_x()
 			picture = ImageTexture.create_from_image(image)
-		_masked[look] = FIGURE_MASK.create_texture(picture, PAD)
+			for hole in ARM_HOLES.get(look, []):
+				open.append(Vector2(image.get_width() - 1 - hole.x, hole.y))
+		_masked[look] = FIGURE_MASK.create_texture(picture, PAD, open)
 	return _masked[look]
 
 
@@ -597,6 +607,10 @@ func _update_camera(delta: float) -> void:
 		_camera_lock = {"zoom": camera.zoom, "y": camera.position.y, "x": camera.position.x}
 	camera.zoom = _camera_lock.zoom
 	camera.position = Vector2(_camera_lock.x, _camera_lock.y)
+
+
+func _trace_can_explore() -> bool:
+	return _ready_done and mode == Mode.WALK and super._trace_can_explore()
 
 
 func _process(delta: float) -> void:
@@ -796,7 +810,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_descriptions.show("breath_sign", hud, "default", false, sail)
 			return
 		if not event.pressed and breaths.dragging():
-			breaths.drop()
+			breaths.drop(at)
 			if at.distance_to(_press_at) < 4.0:
 				_descriptions.show("breath_sign", hud)
 			_press_at = Vector2.INF

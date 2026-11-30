@@ -608,6 +608,12 @@ func autotest(e: Dictionary, expect: Callable) -> void:
 		_crocs(0.0)
 		expect.call(game.fight.tut == "first", e.id + " lesson: the first crocodile comes")
 		expect.call(not game.fight.heka_on, e.id + " the heka word does not flash during the lesson")
+	# where he stands: spell 31 a quarter of the screen's width from the back wall (to his pivot);
+	# spell 32, with crocodiles on both sides, in the middle
+	if e.id == "e31":
+		expect.call(is_equal_approx(game.fight.barrier - game.fight.stand.x, 0.25 * game.fight.full.size.x) and game.fight.pos == game.fight.stand, e.id + " he stands a quarter of the screen from the back wall, not against it")
+	if e.get("both_sides", false):
+		expect.call(game.fight.stand.x == game.fight.full.get_center().x, e.id + " with crocodiles on both sides he stands in the middle")
 	# a snout far from the tip is not struck
 	var far: Dictionary = game.fight.crocs.filter(func(c): return c.s == "crawl" or c.s == "wait")[0]
 	far.s = "crawl"

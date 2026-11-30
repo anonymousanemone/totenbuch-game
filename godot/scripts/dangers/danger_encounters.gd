@@ -11,6 +11,7 @@ const ENCOUNTERS := [
 	# spell 31: crocodiles crawl in; red ones turn back only with Shift + thrust
 	{"id": "e31", "tag": "Crocodiles", "boxes": ["e31"], "kind": "crocs", "spear": "spear31", "task": 0, "tutorial": true,
 		"foes": ["c31a", "c31b", "c31c", "c31d"],
+		"stand_gap": 0.25,      # he stands a quarter of the screen's width from the back wall (to his pivot)
 		"caption": [5189, 6667],
 		"first_speed": 140.0,   # the lesson's one slow crocodile (px/s)
 		"break": 6.0,           # pause between waves while the heka word flashes

@@ -6,7 +6,7 @@
    "descriptions": {
     "default": "A figure wrapped like a mummy stands upright at the left of the shrine, its face showing."
    },
-   "journal": true,
+   "journal": false,
    "reference": "as drawn"
   },
   "spell151ab_mummy_right": {
@@ -14,7 +14,7 @@
    "descriptions": {
     "default": "A figure wrapped like a mummy stands upright at the right of the shrine, its face showing."
    },
-   "journal": true,
+   "journal": false,
    "reference": "as drawn"
   },
   "spell151ab_anubis": {
@@ -23,6 +23,11 @@
     "default": "Anubis, as a jackal, lies on top of a shrine with his tail hanging down."
    },
    "journal": true,
+   "journal_card": {
+    "title": "Anubis at the shrine",
+    "related_figures": ["spell151ab_shrine", "spell151ab_mummy_left", "spell151ab_mummy_right"],
+    "note": "Anubis lies as a jackal on the shrine, with a wrapped figure on either side."
+   },
    "reference": "as drawn"
   },
   "spell151ab_shrine": {
@@ -30,7 +35,7 @@
    "descriptions": {
     "default": "A low shrine with a panelled front stands on four legs."
    },
-   "journal": true,
+   "journal": false,
    "reference": "as drawn"
   },
   "spell151c_nephthys": {
@@ -38,7 +43,7 @@
    "descriptions": {
     "default": "A goddess kneels at one end of the bier, the sign of her name on her head."
    },
-   "journal": true,
+   "journal": false,
    "reference": "as drawn"
   },
   "spell151c_nephthys_ball": {
@@ -46,7 +51,7 @@
    "descriptions": {
     "default": "A small round sign rests on the ground in front of Nephthys."
    },
-   "journal": true,
+   "journal": false,
    "reference": "as drawn"
   },
   "spell151c_isis": {
@@ -55,6 +60,11 @@
     "default": "A goddess kneels at one end of the bier, the sign of her name on her head."
    },
    "journal": true,
+   "journal_card": {
+    "title": "Isis and Nephthys at the bier",
+    "related_figures": ["spell151c_nephthys", "spell151c_mummy", "spell151c_bier"],
+    "note": "Isis and Nephthys kneel facing the mummy, one at its head and one at its feet."
+   },
    "reference": "as drawn"
   },
   "spell151c_isis_ball": {
@@ -62,7 +72,7 @@
    "descriptions": {
     "default": "A small round sign rests on the ground in front of Isis."
    },
-   "journal": true,
+   "journal": false,
    "reference": "as drawn"
   },
   "spell151c_mummy": {
@@ -70,7 +80,7 @@
    "descriptions": {
     "default": "The wrapped body lies on its back on the bier."
    },
-   "journal": true,
+   "journal": false,
    "reference": "as drawn"
   },
   "spell151c_bier": {
@@ -78,7 +88,7 @@
    "descriptions": {
     "default": "A bier shaped like a lion, its head at one end and its tail curled up at the other."
    },
-   "journal": true,
+   "journal": false,
    "reference": "as drawn"
   },
   "spell151de_mummy_left": {
@@ -86,7 +96,7 @@
    "descriptions": {
     "default": "A figure wrapped like a mummy stands upright at the left of the shrine, its face showing."
    },
-   "journal": true,
+   "journal": false,
    "reference": "as drawn"
   },
   "spell151de_mummy_right": {
@@ -94,7 +104,7 @@
    "descriptions": {
     "default": "A figure wrapped like a mummy stands upright at the right of the shrine, its face showing."
    },
-   "journal": true,
+   "journal": false,
    "reference": "as drawn"
   },
   "spell151de_anubis": {
@@ -102,7 +112,7 @@
    "descriptions": {
     "default": "Anubis, as a jackal, lies on top of a shrine with his tail hanging down."
    },
-   "journal": true,
+   "journal": false,
    "reference": "as drawn"
   },
   "spell151de_shrine": {
@@ -110,7 +120,7 @@
    "descriptions": {
     "default": "A low shrine with a panelled front stands on four legs."
    },
-   "journal": true,
+   "journal": false,
    "reference": "as drawn"
   },
   "spell152_offering": {
@@ -118,7 +128,7 @@
    "descriptions": {
     "default": "An offering is held up between the two figures."
    },
-   "journal": true,
+   "journal": false,
    "reference": "as drawn"
   },
   "spell152_bowl": {
@@ -126,7 +136,7 @@
    "descriptions": {
     "default": "A shallow bowl at the kneeling woman's knees."
    },
-   "journal": true,
+   "journal": false,
    "reference": "as drawn"
   },
   "spell152_kneeling_woman": {
@@ -135,6 +145,11 @@
     "default": "A woman kneels and reaches up toward the seated man."
    },
    "journal": true,
+   "journal_card": {
+    "title": "The woman with the cup",
+    "related_figures": ["spell152_bowl", "spell152_seated_man"],
+    "note": "A kneeling woman holds up a cup to a seated man."
+   },
    "reference": "as drawn"
   },
   "spell152_seated_man": {
@@ -142,7 +157,7 @@
    "descriptions": {
     "default": "A man sits on a low seat, facing the kneeling woman."
    },
-   "journal": true,
+   "journal": false,
    "reference": "as drawn"
   },
   "spell154_sun_disc": {
@@ -150,7 +165,7 @@
    "descriptions": {
     "default": "The sun disc hangs above the body on a short stem."
    },
-   "journal": true,
+   "journal": false,
    "reference": "as drawn"
   },
   "spell154_sky": {
@@ -158,7 +173,7 @@
    "descriptions": {
     "default": "The sign of the sky stretches over the bier."
    },
-   "journal": true,
+   "journal": false,
    "reference": "as drawn"
   },
   "spell154_mummy": {
@@ -167,6 +182,11 @@
     "default": "The wrapped body lies on its back on the bier."
    },
    "journal": true,
+   "journal_card": {
+    "title": "The mummy beneath the sun",
+    "related_figures": ["spell154_bier", "spell154_sun_disc"],
+    "note": "The mummy lies on a lion-shaped bier beneath the sun disc."
+   },
    "reference": "as drawn"
   },
   "spell154_bier": {
@@ -174,7 +194,7 @@
    "descriptions": {
     "default": "A bier shaped like a lion, its head at one end and its tail curled up at the other."
    },
-   "journal": true,
+   "journal": false,
    "reference": "as drawn"
   }
  }

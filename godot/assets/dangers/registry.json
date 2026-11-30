@@ -15,7 +15,7 @@
    "reference": ""
   },
   "e31": {
-   "name": "Crocodiles of spell 31",
+   "name": "Crocodiles that steal magic",
    "short_name": "The crocodiles",
    "plural": true,
    "descriptions": {
@@ -34,7 +34,7 @@
    "reference": "This referes to the 'akh' spirit, translated as glorious mostly for simplicity."
   },
   "e32": {
-   "name": "Crocodiles of spell 32",
+   "name": "Crocodiles on both sides",
    "short_name": "The crocodiles",
    "plural": true,
    "descriptions": {
@@ -127,7 +127,7 @@
    "reference": "A modification was made as the text actually says 'to repel the two Merety snakes' but was modified for the sake of gameplay to be more general"
   },
   "e38": {
-   "name": "The breath of life",
+   "name": "The giver of breath and life",
    "descriptions": {
 	"default": "The signs of life and breath are offered to you. Only one can be taken."
    },

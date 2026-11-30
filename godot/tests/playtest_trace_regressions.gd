@@ -97,6 +97,7 @@ func _run() -> void:
 	var actions := rows(path, "puzzle_action")
 	expect(actions.size() == 1 and actions[0].control == "thrust",
 		"only the accepted thrust is recorded")
+	level.fight.heka_on = true   # e31's Hint lines are its heka phase; the fight itself has none
 	level.hud._hint()
 	level.hud._hint()
 	var help := rows(path, "hint_delivery")

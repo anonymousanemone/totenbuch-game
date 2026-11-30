@@ -172,7 +172,7 @@ func _run() -> void:
 			expect(not paused, label + " closing Journal resumes gameplay")
 			expect(not Input.is_action_pressed("ui_down"), label + " reading keys cannot exit a scene on resume")
 			if dimensions.x == 1280 and name == "dangers":
-				level.start_fight(level.ENCOUNTERS[2])
+				level.start_fight(level.ENCOUNTERS.filter(func(entry): return entry.id == "e37")[0])
 				level.hint()
 				expect(hud._text == level._hints.data.puzzles["dangers." + level.fight.e.id].hints.phases.fight[0].text, "hint describes the chosen fight rather than the first unsolved one")
 				var before_time: float = level.fight.t
@@ -264,7 +264,8 @@ func _test_feedback() -> void:
 			var c: Dictionary = level._caption_at(at)
 			expect(c.get("id", "") == e.id, e.id + " caption is under its own frame")
 			level._set_caption_hover(c)
-			expect(is_instance_valid(level._caption_glow), e.id + " caption glows")
+			var inked: bool = level._caption_ink_rect(c).size != Vector2.ZERO
+			expect(is_instance_valid(level._caption_glow) == inked, e.id + (" caption glows" if inked else " caption has no ink, so nothing glows"))
 	level._set_caption_hover({})
 	for id in level.level.heka:   # the heka words in a caption keep their own click
 		var words: Array = level.level.heka[id]

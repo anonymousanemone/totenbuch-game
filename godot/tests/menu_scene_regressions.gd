@@ -69,12 +69,12 @@ func _run() -> void:
 		for entry in progress.SCENES:
 			var card: Control = menu._cards.find_child(entry.key, true, false)
 			card.grab_focus()
-			expect(menu._chosen == entry.key and menu._chosen_go.disabled == not progress.is_built(entry.key), tag + "keyboard selection: " + entry.key)
+			expect(menu._chosen == entry.key and menu._chosen_go.disabled == not progress.is_viewable(entry.key), tag + "keyboard selection: " + entry.key)
 		menu._choose("survival")
 		expect(menu._chosen_go.text in ["Play", "Play again"] and not menu._chosen_go.disabled, tag + "Survival is playable")
 		progress.restored.assign(["prologue", "procession"])
 		menu._refresh_map()
-		expect(map.card("procession").get_node("Frame/Picture/Restored").visible and map.card("cosmos").get_node("Frame/Picture/Current").visible,
+		expect(map.card("procession").get_node("Frame/Picture/Restored").visible and map.card("dangers").get_node("Frame/Picture/Current").visible,
 			tag + "progress updates saved indicators")
 		var head_before: Rect2 = map.get_node("Header").get_global_rect()
 		var foot_before: Rect2 = map.get_node("Footer").get_global_rect()

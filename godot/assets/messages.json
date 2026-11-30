@@ -7,5 +7,11 @@
   "walk.start": "Walk left along the scroll. Click anything drawn to read about it, or open the Journal to see what you have read.",
   "walk.explore": "Walk with [←] [→] or click the papyrus. Figures glow under the pointer; click one to read about it. The whole scroll is open to explore.",
   "view.start": "The scroll lies restored. Walk it and read what is drawn.",
-  "view.hint": "Nothing here needs doing. Walk the scroll and click any figure or caption to read about it."
+  "view.hint": "Nothing here needs doing. Walk the scroll and click any figure or caption to read about it.",
+  "session.recording": "Recording your clicks and times. Download trace saves them.",
+  "session.saved": "The trace is saved as %s.",
+  "session.failed": "The trace could not be saved.",
+  "finish.heading": "You finished!",
+  "finish.not_recorded": "This run was not recorded. Press Record session on the title page before you play.",
+  "session.not_started": "Recording could not start."
 }

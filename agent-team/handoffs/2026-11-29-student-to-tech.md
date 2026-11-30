@@ -14,7 +14,7 @@ The JSON side is done: the old Find lines were restored (Procession standards; D
   - goose: `procession.gd` `hint()` asks for `give_goose`, `find_goose`, `return`; `procession.goose` has `phases: {}`.
   - fights e33, e35, e36, e40: `dangers.gd` `hint()` asks for phase `fight`; they have no phases.
   - take e38: `hint()` asks for phase `choose`; there is none.
-  - e31 and e33 have no `find`, and `hint()` calls it outside a fight.
+  - e31 and e33 now have a `find`, so that call is fine.
   - `puzzles.gd` `find()` and `advance()` index the entries directly.
 - `godot/tests/hint_regressions.gd` allows puzzles with no Find or no phases, and fight phases that end without an `act`. No test pins wording.
 - A small test: Hint pressed in each such fight and at the take leaves the strip unchanged and raises no error.
@@ -26,6 +26,6 @@ The JSON side is done: the old Find lines were restored (Procession standards; D
 The hints suite and the Procession and Dangers suites pass, and Hint pressed in e31, e33, e35, e36, e40, at e38 and at the goose-bearer shows nothing or a line, never an error.
 
 ## Evidence
-Not run yet. The earlier run of `hint_regressions.gd` had not returned when this was written; by reading the test it fails on the current JSON (it requires `hints.find.default` and non-empty `phases` for every puzzle).
+Done in the working tree (not committed): `puzzles.gd` returns an empty line for a missing Find or phase; `procession.gd` `_show_hint` and `dangers.gd` `_say_hint` say nothing for it; the goose route uses the goose Find lines. `hint_regressions.gd` updated; it passes, and so do the Procession and Dangers autotests.
 
 ## Student decision

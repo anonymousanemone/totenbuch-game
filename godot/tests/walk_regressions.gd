@@ -21,7 +21,7 @@ func _run() -> void:
 			root.add_child(scene)
 			await frames(8)
 			var tag := "%s %dx%d " % [key, dimensions.x, dimensions.y]
-			expect(root.get_node("Scroll").is_built(key), tag + "the scroll list recognizes the built scene")
+			expect(root.get_node("Scroll").is_viewable(key), tag + "the scroll list recognizes the made scene")
 			expect(paused and scene.hud.is_blocking(), tag + "introduction pauses exploration")
 			expect(scene.figures.size() == scene._descriptions.entries.size(), tag + "every registry entry is a saved sprite")
 			expect(scene.figures.values().all(func(n): return n in authored), tag + "runtime reuses saved figure sprites")

@@ -368,6 +368,14 @@
    "kind": "",
    "routed": false,
    "to": "release"
+  },
+  {
+   "column": "prototype",
+   "file": "handoffs/2026-11-29-student-to-tech.md",
+   "from": "student",
+   "kind": "",
+   "routed": false,
+   "to": "tech"
   }
  ],
  "others": [

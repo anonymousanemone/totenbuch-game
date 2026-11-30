@@ -88,7 +88,7 @@ func _can_run() -> bool:
 
 
 func _is_level(key: String) -> bool:
-	return _progress.SCENES.any(func(entry): return entry.key == key) and _progress.is_built(key)
+	return _progress.SCENES.any(func(entry): return entry.key == key) and _progress.is_viewable(key)
 
 
 func _fit() -> void:

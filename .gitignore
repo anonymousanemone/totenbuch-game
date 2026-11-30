@@ -5,3 +5,4 @@ archive/tools/
 .env
 .DS_Store
 project-docs/decision-log.md
+project-docs/telemetry/playtraces/*.jsonl

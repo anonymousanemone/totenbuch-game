@@ -17,7 +17,7 @@ Everything below is guidance, not law. A puzzle may call for an exception (a dis
 
 - Instructions and hints live in `godot/assets/<level>/puzzles.json`.
   - A puzzle's `instructions` is the line shown as soon as it starts. Some levels keep theirs in `messages` instead (for example a level's `start` line); treat those the same way.
-  - `hints.find` holds one line per destination (`default`, and for example `right` when the puzzle is behind the player). It is shown before the player has started the puzzle.
+  - `hints.find` holds the `default` line, written "Look for [a description of the thing]" with no left, right or centre. It is shown before the player has started the puzzle. A few puzzles add a state line (`empty`, `adze`, `words`), and each Dangers fight a `nearby` line ("Click the spear to fight.").
   - `hints.phases` holds one list per phase. Each entry is `{ "level": <kind>, "text": <line> }`.
 - `godot/scripts/puzzles.gd` shows the first hint entry on the first press, the next on the next press, and repeats the last one after that. It appends "click hint again" to every line but the last.
 - The script decides which phase is current. A new phase needs a script change, so it is the Tech Lead's (hand it off as `small-fixes` describes).
@@ -57,7 +57,7 @@ If the clue is missing, or the move cannot be read from the screen at all, the l
 | `interpret` | they've seen it but don't see what it means, or can't make the move work | gives the relationship the clue shows, or how the mechanic behaves (what to watch, when to press, what to ignore) | name the move or the exact target |
 | `act` | they understand but don't know the move | says what to do, with the control if needed | add a task or step from another phase |
 
-The Find line is a `notice`: it points to where the puzzle is. It lives under `find` because the game shows it before any phase has started; write and judge it as the first `notice` of the puzzle. **Exception: Dangers has no Find lines** (the author deleted them); Hint shows nothing outside a fight there. Procession keeps its Find lines.
+The Find line is a `notice`: it points to where the puzzle is. It lives under `find` because the game shows it before any phase has started; write and judge it as the first `notice` of the puzzle. Every puzzle in Procession and Dangers has one, in the form "Look for [a description of the thing]": it names what the thing looks like in the level (not its registry description, and not a direction or a game state the player cannot see), and stays brief.
 
 ## 4. Choose the rungs
 
@@ -73,7 +73,7 @@ A fight is the exception to the full ladder (see **Fights** in section 5): its p
 
 ## 5. What each hint says
 
-**Notice.** Points the player to something visible: where the puzzle is (the Find line, in the game's directions: "walk left", "back", "right"), one detail to look at, or one figure to consult, named as the registry names it. It may be vague about what to do, or come at the clue sideways; what it must do is point at something the player can see, or a description or speech they can open there.
+**Notice.** Points the player to something visible: where the puzzle is (the Find line, "Look for [a description of the thing]", never a direction), one detail to look at, or one figure to consult, named as the registry names it. It may be vague about what to do, or come at the clue sideways; what it must do is point at something the player can see, or a description or speech they can open there.
 
 **Interpret.** The relationship the clue shows, or how the mechanic behaves: which thing belongs with which, what is out of order, what a figure lacks or wants, when the timing is right. The player should be able to work out the move from it, but the move itself is not stated. It may also be indirect, as long as it is tied to something visible. A fact from the sources (an identification, what an object is for) must be supported by the cited source, as for any other line; a claim about the mechanic must be true in the code, so check it there before writing.
 
@@ -112,7 +112,7 @@ When asked to review a puzzle, or when a playtest shows a problem, judge its ins
 - it repeats the instructions, a description, feedback, or the hint before it;
 - in a fight, it describes what the creature visibly does or says when to press, rather than offering a strategy idea or pointing to something at the edge of the screen;
 - the last hint can't be acted on;
-- it uses a name that differs from the registry, or a direction that is wrong for where the player is.
+- it uses a name that differs from the registry, or gives a direction (Find lines never do).
 
 **Not too revealing.** Does each hint give away only what its kind allows?
 - A `notice` (including the Find line) already says what the clue means, names the target, or says how to solve it.
@@ -138,7 +138,7 @@ Report per puzzle, in a table: instruction or phase (or Find), position, `level`
 
 1. Every puzzle has an instruction, and it says the task and the keys in general terms without the clue or the fix; any exception was agreed with the author.
 2. Every key, count and name in an instruction is true in the code and the registry.
-3. Every phase the script can reach has a ladder, and every puzzle has a Find line for every destination the script passes (except Dangers, which has none; a fight with no strategy has no ladder).
+3. Every phase the script can reach has a ladder, and every puzzle has a Find line (a fight or phase with no hint has no ladder, and Hint says nothing there).
 4. Each phase has at most three hints in the order `notice`, `interpret`, `act`; any rung left out has a stated reason; no phase is `act` alone without the author's agreement. A fight's hints are only strategy ideas or edge-of-screen cues, never the creature's visible behaviour.
 5. Every hint points to something visible in that state; none gives away more than its kind allows; the last can be acted on.
 6. No hint repeats the instruction, a description, feedback or the hint before it, and none reaches into another phase or puzzle.

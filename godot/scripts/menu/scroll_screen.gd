@@ -105,7 +105,7 @@ func _wheel(event: InputEvent) -> void:
 
 ## Refresh state on the saved cards without replacing their layout or artwork; the chosen scene comes into view.
 func refresh() -> void:
-	count.text = "%d of %d scenes restored" % [Scroll.restored.size(), Scroll.SCENES.size()]
+	count.text = "%d of %d scenes restored" % [Scroll.restored_count(), Scroll.SCENES.size()]
 	if chosen == "":
 		chosen = Scroll.current()
 		if chosen == "":
@@ -113,8 +113,8 @@ func refresh() -> void:
 	for c in cards:
 		var key: String = c.get_meta("key")
 		var pic: TextureRect = c.get_node("Frame/Picture")
-		var done: bool = key in Scroll.restored
-		var inked := done or (Scroll.unlock_all and Scroll.is_built(key))   # restored scenes, or in debug every built one, are in dark ink
+		var done: bool = key in Scroll.restored and Scroll.is_built(key)
+		var inked := Scroll.is_open(key)   # what can be played is in dark ink: restored levels and the next one (in debug every made one); view-only and later levels are grayed
 		pic.self_modulate.a = 1.0 if inked else 0.22
 		pic.get_node("Restored").visible = done
 		pic.get_node("Current").visible = key == Scroll.current()
@@ -137,14 +137,14 @@ func choose(key: String) -> void:
 	_resize()
 	chosen_go.disabled = not Scroll.is_open(key)
 	chosen_view.visible = Scroll.can_view(key)
-	if not Scroll.is_built(key):
+	if not Scroll.is_viewable(key):
 		chosen_go.text = "Not yet made"
-	elif not Scroll.is_open(key):
-		chosen_go.text = "Locked"
-	elif key in Scroll.restored:
-		chosen_go.text = "Play again"
+	elif Scroll.is_open(key):
+		chosen_go.text = "Play again" if key in Scroll.restored else "Play"
+	elif not Scroll.is_built(key):
+		chosen_go.text = "View only"
 	else:
-		chosen_go.text = "Play"
+		chosen_go.text = "Locked"
 
 
 ## Scroll the register so the card is in the middle of the view.

@@ -32,6 +32,10 @@
 		"bitten": "The crocodile samples your flesh."
 	  },
 	  "hints": {
+		"find": {
+		  "default": "Look for the four crocodiles side-eyeing you.",
+		  "nearby": "Click the spear to fight."
+		},
 		"phases": {
 		  "heka": [
 			{
@@ -65,7 +69,7 @@
 	  },
 	  "hints": {
 		"find": {
-		  "default": "Look for the crocodiles that attack from both sides (spell 32).",
+		  "default": "Look for the four crocodiles facing you.",
 		  "nearby": "Click the spear to fight."
 		},
 		"phases": {
@@ -95,7 +99,10 @@
 		"bite_advice": "Ouch! Try not to let it bite you!"
 	  },
 	  "hints": {
-
+		"find": {
+		  "default": "Look for a large coiled snake with its tail raised up threateningly.",
+		  "nearby": "Click the spear to fight."
+		}
 	  }
 	},
 	"dangers.e35": {
@@ -108,7 +115,7 @@
 	  },
 	  "hints": {
 		"find": {
-		  "default": "Look for the snakes lying on the ground that attack from both sides (spell 35).",
+		  "default": "Look for a small coiled snake, folded over.",
 		  "nearby": "Click the spear to fight."
 		}
 	  }
@@ -122,7 +129,7 @@
 	  },
 	  "hints": {
 		"find": {
-		  "default": "Look for the swarm of Apshai beetles scurrying about (spell 36).",
+		  "default": "Look for the beetle.",
 		  "nearby": "Click the spear to fight."
 		}
 	  }
@@ -140,7 +147,7 @@
 	  },
 	  "hints": {
 		"find": {
-		  "default": "Look for the Merety snake that looks away from the spear-bearer (spell 37).",
+		  "default": "Look for a snake looking away from the spear, folded thrice over.",
 		  "nearby": "Click the spear to fight."
 		},
 		"phases": {
@@ -160,7 +167,7 @@
 		},
 	  "hints": {
 		"find": {
-		  "default": "Look for the figure offering the ankh and the sail, life and breath (spell 38)."
+		  "default": "Look for the figure offering life and breath."
 		}
 	  }
 	},
@@ -182,7 +189,7 @@
 	  },
 	  "hints": {
 		"find": {
-		  "default": "Look for Apep, the great serpent crossing the road (spell 39).",
+		  "default": "Look for a long serpent stretched across the road.",
 		  "nearby": "Click the spear to fight."
 		},
 		"phases": {
@@ -208,7 +215,7 @@
 	  },
 	  "hints": {
 		"find": {
-		  "default": "Look for the Eater of the Ass, the snake sliding along a donkey's back (spell 40).",
+		  "default": "Look for the snake sliding along a donkey's back.",
 		  "nearby": "Click the spear to fight."
 		}
 	  }
@@ -224,7 +231,7 @@
 	  },
 	  "hints": {
 		"find": {
-		  "default": "Look for the bound sheaf of grain with a snake hidden inside (spell 41).",
+		  "default": "Look for the bound sheaf of grain with a snake hidden inside.",
 		  "nearby": "Click the spear to fight."
 		},
 		"phases": {

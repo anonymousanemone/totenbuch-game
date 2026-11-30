@@ -364,7 +364,7 @@ func _run() -> void:
 		scroll.restored.assign(finished)
 		menu._refresh_map()
 		expect(scroll.current() == current, "map progress selects the first unfinished playable chapter: " + str(finished))
-		expect(menu._play_key() == (current if current != "" else scroll.SCENES[0].key),
+		expect(menu._play_key() == (current if current != "" else scroll.first_built()),
 			"Play agrees with saved progress, with replay available after completion")
 		var markers: Array[String] = []
 		var rules := true
@@ -373,11 +373,11 @@ func _run() -> void:
 			if card.get_node("Frame/Picture/Current").visible:
 				markers.append(entry.key)
 			var done: bool = entry.key in finished
-			rules = rules and (card.get_node("Frame/Picture").self_modulate.a == 1.0) == done
+			rules = rules and (card.get_node("Frame/Picture").self_modulate.a == 1.0) == (done or entry.key == current)
 			menu._choose(entry.key)
 			rules = rules and menu._chosen_go.disabled == not (done or entry.key == current)
-			rules = rules and menu._map.chosen_view.visible == done
-		expect(rules, "only restored chapters are in dark ink and can be viewed; only they and the next can be played: " + str(finished))
+			rules = rules and menu._map.chosen_view.visible == (done or scroll.is_viewable(entry.key) and not scroll.is_built(entry.key))
+		expect(rules, "only restored chapters and the next built one are in dark ink; restored ones and every view-only scene can be viewed; only restored ones and the next built one can be played: " + str(finished))
 		expect(markers == ([current] if current != "" else []),
 			"You are here marks only unfinished progress, and disappears once everything is complete")
 	scroll.unlock_all = true    # as in a debug build
@@ -386,8 +386,8 @@ func _run() -> void:
 	var debug_rules := true
 	for entry in scroll.SCENES:
 		menu._choose(entry.key)
-		debug_rules = debug_rules and menu._chosen_go.disabled == not scroll.is_built(entry.key) and menu._map.chosen_view.visible == scroll.is_built(entry.key)
-	expect(debug_rules, "debug builds can play and view every built chapter")
+		debug_rules = debug_rules and menu._chosen_go.disabled == not scroll.is_viewable(entry.key) and menu._map.chosen_view.visible == scroll.is_viewable(entry.key)
+	expect(debug_rules, "debug builds can play and view every made chapter, view-only ones included")
 	scroll.restored.assign(saved_progress)
 	menu.free()
 	_locked_belong_to_whole()

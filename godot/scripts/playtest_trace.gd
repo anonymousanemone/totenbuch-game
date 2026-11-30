@@ -1,9 +1,11 @@
-## Local JSON Lines capture for observed desktop playtests.
+## Local JSON Lines capture for observed playtests: a desktop debug launch, or a session the player
+## records from the title page (Record session) and downloads (Download trace).
 extends Node
 
 const POSITION_INTERVAL := 10.0
 const OPTIONS := ["--playtest-trace", "--playtest-run-id", "--playtest-commit", "--playtest-tree"]
 static var _file: FileAccess
+static var _run_id := ""
 static var _sequence := 0
 static var _written := 0
 static var _started_at := 0
@@ -29,6 +31,13 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if not enabled(OS.is_debug_build(), args, get_tree().get_script() != null) or OS.has_feature("web"):
 		return
+	var run := _run(args)
+	start("user://playtrace/%s.jsonl" % run.id, run.id, run.details)
+
+
+## The run ID and header fields for a run: the build it came from (the launcher's or the export's
+## `--playtest-commit` and `--playtest-tree`), the option names, and how far progress was opened.
+static func _run(args: PackedStringArray) -> Dictionary:
 	var options: Array[String] = []
 	var provenance := {}
 	for arg in args:
@@ -45,18 +54,54 @@ func _ready() -> void:
 	var from_launcher := commit.length() in [40, 64] and commit.is_valid_hex_number() \
 		and not commit.begins_with("+") and not commit.begins_with("-")
 	var tree: String = provenance.get("--playtest-tree", "unknown") if from_launcher else "unknown"
-	var progress = get_tree().root.get_node("Scroll")
+	var progress = (Engine.get_main_loop() as SceneTree).root.get_node("Scroll")
 	var dangers: Script = load("res://scripts/dangers/dangers.gd")
-	start("user://playtrace/%s.jsonl" % run_id, run_id, {
+	return {"id": run_id, "details": {
 		"commit": commit if from_launcher else "unknown",
 		"tree": tree if tree in ["clean", "dirty"] else "unknown",
-		"launch": "launcher" if from_launcher else "direct",
+		"launch": "web" if OS.has_feature("web") else ("launcher" if from_launcher else "direct"),
 		"options": options,
 		"dev_args": args.size() != options.size() or options.any(func(option): return option not in OPTIONS),
 		"restored": progress.restored.duplicate(),
 		"unlock_all": progress.unlock_all,
 		"open_road": dangers.get_script_constant_map().DEBUG_OPEN_ROAD,
-	})
+	}}
+
+
+static func recording() -> bool:
+	return _file != null
+
+
+## Record session: start a trace from the title page, in a web or release build. The file stays in
+## `user://playtrace/` until `download` hands it over.
+static func start_session() -> bool:
+	if _file != null:
+		return true
+	var run := _run(OS.get_cmdline_user_args())
+	return start("user://playtrace/%s.jsonl" % run.id, run.id, run.details)
+
+
+## Download trace: end the session and hand the file over, as a browser download on the web and
+## otherwise as a copy in `directory` (the Downloads folder by default). Returns the file's name on the
+## web, its path elsewhere, and "" when nothing was recording or the copy failed.
+static func download(directory := "") -> String:
+	if _file == null:
+		return ""
+	var path := _file.get_path()
+	var name := "totenbuch-trace-%s.jsonl" % _run_id
+	close_visit("download")
+	event("terminal", {"reason": "download"})
+	_file = null
+	var bytes := FileAccess.get_file_as_bytes(path)
+	if OS.has_feature("web"):
+		JavaScriptBridge.download_buffer(bytes, name, "application/x-ndjson")
+		return name
+	var target := directory if directory != "" else OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS)
+	var copy := FileAccess.open(target.path_join(name), FileAccess.WRITE)
+	if copy == null:
+		return ""
+	copy.store_buffer(bytes)
+	return target.path_join(name)
 
 
 static func start(path: String, run_id: String, details := {}) -> bool:
@@ -75,6 +120,7 @@ static func start(path: String, run_id: String, details := {}) -> bool:
 	DirAccess.remove_absolute(lock)
 	if _file == null:
 		return _stopped("cannot open trace file")
+	_run_id = run_id
 	_sequence = 0
 	_written = 0
 	_started_at = Time.get_ticks_msec()

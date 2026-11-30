@@ -20,15 +20,14 @@ func _run() -> void:
 			text_valid = text_valid and entry[field] is String and not entry[field].is_empty()
 		for value in entry.feedback.values():
 			text_valid = text_valid and value is String and not value.is_empty()
-		valid = valid and not entry.hints.find.default.is_empty() and not entry.hints.phases.is_empty()
-		for entries in entry.hints.phases.values():
+		valid = valid and (not entry.hints.has("find") or not entry.hints.find.default.is_empty())
+		for entries in entry.hints.get("phases", {}).values():
 			var previous := 0
 			valid = valid and not entries.is_empty()
 			for line in entries:
 				valid = valid and ranks.has(line.level) and ranks.get(line.level, 0) > previous and not line.text.is_empty()
 				previous = ranks.get(line.level, 0)
-			valid = valid and entries[-1].level == "act"
-	expect(valid, "all puzzles have Find text and nonempty, ordered hint levels ending with an action")
+	expect(valid, "a puzzle's Find text and hint phases, when it has them, are nonempty and in order of level")
 	expect(text_valid, "every puzzle has plain instructions/success strings, named feedback, and the requested field order")
 	var steps: Dictionary = reader._steps.duplicate()
 	reader.text("procession.bulls", "instructions")
@@ -37,13 +36,16 @@ func _run() -> void:
 	expect(taken.contains("<standard>") and taken.contains("<bearer>"), "feedback preserves runtime formatting placeholders")
 	expect(reader._steps == steps, "reading puzzle instructions and success text does not consume hint levels")
 	for puzzle in reader.data.puzzles:
-		expect(reader.find(puzzle).ends_with(HINTS.MORE_HINTS), "Find includes the next-hint reminder: " + puzzle)
-		for phase in reader.data.puzzles[puzzle].hints.phases:
+		if reader.data.puzzles[puzzle].hints.has("find"):
+			expect(reader.find(puzzle).ends_with(HINTS.MORE_HINTS), "Find includes the next-hint reminder: " + puzzle)
+		for phase in reader.data.puzzles[puzzle].hints.get("phases", {}):
 			var entries: Array = reader.data.puzzles[puzzle].hints.phases[phase]
 			for index in entries.size():
 				var line: String = reader.advance(puzzle, phase)
 				expect(line.ends_with(HINTS.MORE_HINTS) == (index < entries.size() - 1),
 					"only non-final hints include the reminder: %s/%s/%d" % [puzzle, phase, index])
+	var steps_before: Dictionary = reader._steps.duplicate()
+	expect(reader.advance("procession.haul", "pull") == "" and reader.advance("dangers.e38", "choose") == "" and reader._steps == steps_before, "a phase with no hints gives no line and starts no ladder")
 	reader.reset()
 	var p = load("res://scenes/procession.tscn").instantiate()
 	root.add_child(p)
@@ -102,7 +104,14 @@ func _run() -> void:
 	p.solved.t3 = true
 	p.offerings.bearer = ""
 	p.hint()
-	expect(p.hud._text == phase_hint(reader, "procession.goose", "find_goose", 0), "completed offering table routes to the remaining goose task without claiming he still holds a loaf")
+	expect(p.hud._text == reader.find("procession.goose", "empty"), "completed offering table routes to the remaining goose task without claiming he still holds a loaf")
+	var goose_text: String = p.hud._text
+	p.in_table = false
+	p.haul.active = true
+	p.hint()
+	expect(p.hud._text == goose_text, "the haul has no hint: Hint says nothing")
+	p.haul.active = false
+	p.in_table = true
 	p.bulls.active = false
 	p.in_table = false
 	for attempt in 2:
@@ -136,7 +145,7 @@ func _run() -> void:
 	d.start_fight(encounter)
 	expect(d.hud._text == reader.text("dangers.e37", "instructions") and d.hud._tag.get_theme_stylebox("panel").bg_color == UI.TAG_MINIGAME, "fight entry uses centralized puzzle instructions")
 	d.hud.hint_pressed.emit()
-	expect(d.hud._text == phase_hint(reader, "dangers.e37", "fight", 0), "active Merti fight preserves the existing hint without exposing which sign predicts which snake")
+	expect(d.hud._text == phase_hint(reader, "dangers.e37", "fight", 0), "active Merety fight preserves the existing hint without exposing which sign predicts which snake")
 	d.leave_fight()
 	encounter = d.ENCOUNTERS.filter(func(e): return e.id == "e41")[0]
 	d.start_fight(encounter)
@@ -148,13 +157,20 @@ func _run() -> void:
 	expect(d.hud._text == reader.find("dangers.e41", "nearby"), "walking in an unfinished vignette shows Find rather than fight instructions")
 	d.solved[encounter.id] = true
 	d.hint()
-	expect(d.hud._text == reader.find("dangers.e31", "right"), "solving a later vignette excludes it from Find and falls back to unfinished scroll order")
+	expect(d.hud._text == reader.find("dangers.e31"), "solving a later vignette excludes it from Find and falls back to unfinished scroll order")
 	d.reset()
 	expect(d._hints._steps.is_empty(), "Dangers restart clears phase progression")
 	encounter = d.ENCOUNTERS.filter(func(e): return e.id == "e38")[0]
 	d.avatar.position.x = (d.span(encounter).x + d.span(encounter).y) / 2.0
+	var at_choice: String = d.hud._text
 	d.hint()
-	expect(d.hud._text == reader.data.puzzles["dangers.e38"].hints.phases.choose[0].text, "standing at the offered signs selects the choice puzzle hint without requiring a fight")
+	expect(d.hud._text == at_choice, "standing at the offered signs gives no hint, and no error, without a fight")
+	encounter = d.ENCOUNTERS.filter(func(e): return e.id == "e33")[0]
+	d.start_fight(encounter)
+	var in_fight: String = d.hud._text
+	d.hint()
+	expect(d.hud._text == in_fight, "a fight with no hints says nothing when Hint is pressed")
+	d.leave_fight()
 	for e in d.ENCOUNTERS:
 		d.solved[e.id] = true
 	var before: String = d.hud._text

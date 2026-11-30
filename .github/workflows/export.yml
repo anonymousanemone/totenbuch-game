@@ -1,0 +1,74 @@
+name: Export review build
+# Run by hand from the Actions tab. Builds the review export of the game and uploads the zip as an artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which build
+        type: choice
+        options: [web, macos, windows]
+        default: web
+      tests:
+        description: Run the regression suites first
+        type: boolean
+        default: true
+permissions:
+  contents: read
+env:
+  GODOT_VERSION: "4.7.2"
+jobs:
+  export:
+    name: Export ${{ inputs.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Cache Godot and its export templates
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-cache
+          key: godot-${{ env.GODOT_VERSION }}
+      - name: Download Godot and its export templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          mkdir -p ~/godot-cache
+          cd ~/godot-cache
+          curl -fsSL -O "$base/SHA512-SUMS.txt"
+          for f in "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" "Godot_v${GODOT_VERSION}-stable_export_templates.tpz"; do
+            curl -fsSL -O "$base/$f"
+            grep "  $f\$" SHA512-SUMS.txt | sha512sum -c -
+          done
+      - name: Install Godot
+        run: |
+          set -euo pipefail
+          cd ~/godot-cache
+          unzip -qo "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          templates="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$templates"
+          unzip -qo -j "Godot_v${GODOT_VERSION}-stable_export_templates.tpz" 'templates/*' -d "$templates"
+      - name: Import the project
+        # The imported files are not in the repository. The headless import logs a known glow-shader diagnostic.
+        run: |
+          "$HOME/godot-cache/Godot_v${GODOT_VERSION}-stable_linux.x86_64" --headless --path godot --import || true
+      - name: Regression suites
+        if: inputs.tests
+        run: python3 godot/tests/run_tests.py --godot "$HOME/godot-cache/Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+      - name: Export
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          python3 tools/export_review_web.py --target "$TARGET" \
+            --godot "$HOME/godot-cache/Godot_v${GODOT_VERSION}-stable_linux.x86_64" --out "$RUNNER_TEMP/export"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: totenbuch-review-${{ inputs.target }}
+          path: ${{ runner.temp }}/export/Totenbuch-review-*.zip

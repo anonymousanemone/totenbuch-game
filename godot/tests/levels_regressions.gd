@@ -1,0 +1,171 @@
+## The playable list: a made scene that is not on it is view-only. It is grayed out, always viewable,
+## never restored, and progress never goes to it.
+extends SceneTree
+
+var failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func expect(condition: bool, label: String) -> void:
+	print(("PASS " if condition else "FAIL ") + label)
+	if not condition:
+		failures += 1
+
+
+func frames(count := 4) -> void:
+	for i in count:
+		await process_frame
+
+
+func _run() -> void:
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	root.size = Vector2i(1280, 720)
+	var scroll = root.get_node("Scroll")
+	var saved: Array[String] = scroll.restored.duplicate()
+	var saved_unlock: bool = scroll.unlock_all
+	scroll.unlock_all = false    # as in a release build
+	var normal := _files(scroll)
+	_normal_rules(scroll, normal)
+	_review_rules(scroll)
+	_other_lists(scroll)
+	await _map(scroll, normal)
+	scroll.load_levels(scroll.LEVELS)
+	scroll.restored.assign(saved)
+	scroll.unlock_all = saved_unlock
+	print("LEVELS REGRESSIONS ", "OK" if failures == 0 else "FAILED")
+	quit(0 if failures == 0 else 1)
+
+
+## The two lists in assets: their keys are real scenes, and the missing-file case.
+func _files(scroll) -> Array:
+	var keys: Array = scroll.SCENES.map(func(e): return e.key)
+	scroll.load_levels(scroll.LEVELS)
+	var normal: Array = scroll.playable.duplicate()
+	expect(scroll.has_list and not scroll.finish_screen, "the normal list is read and asks for no finish screen")
+	expect(normal.all(func(k): return k in keys), "every key on the normal list is a scene of the scroll")
+	expect(normal == ["prologue", "procession", "dangers", "survival"], "the normal game plays the prologue, Procession, Dangers and Survival")
+	scroll.load_levels(scroll.LEVELS_REVIEW)
+	expect(scroll.playable == ["procession", "dangers"] and scroll.finish_screen and scroll.record, "the review list plays Procession and Dangers, and asks for a finish screen and recording")
+	scroll.load_levels("res://assets/no_such_list.json")
+	expect(not scroll.has_list and scroll.playable.is_empty() and not scroll.finish_screen, "a missing file means no list")
+	scroll.apply_levels({"finish_screen": true})
+	expect(not scroll.has_list and not scroll.finish_screen, "a finish screen is only asked for by a list")
+	return normal
+
+
+func _normal_rules(scroll, normal: Array) -> void:
+	scroll.apply_levels({"playable": normal})
+	scroll.restored.assign([])
+	var view_only := ["cosmos", "mouth", "field", "gates", "mounds", "doors", "hall"]
+	expect(normal.all(scroll.is_built), "the listed levels are built")
+	for key in view_only:
+		expect(scroll.is_viewable(key) and not scroll.is_built(key), key + " is made but view-only")
+		expect(scroll.can_view(key) and not scroll.is_open(key), key + " can be viewed with nothing restored, and cannot be played")
+	expect(not scroll.is_viewable("councils") and not scroll.is_built("councils") and not scroll.can_view("councils") and not scroll.is_open("councils"),
+		"a level not made yet can be neither viewed nor played")
+	expect(scroll.current() == "prologue" and scroll.first_built() == "prologue", "a new game starts at the prologue")
+	expect(scroll.next_built("prologue").key == "procession", "the prologue goes on to Procession")
+	expect(scroll.next_built("procession").key == "dangers", "Procession goes on to Dangers, over the view-only levels between them")
+	expect(scroll.next_built("dangers").key == "survival", "Dangers goes on to Survival")
+	expect(scroll.next_built("survival").is_empty(), "nothing follows Survival")
+	scroll.restored.assign(["prologue", "procession"])
+	expect(scroll.current() == "dangers" and scroll.is_open("dangers") and not scroll.is_open("survival"), "progress is at Dangers")
+	expect(scroll.can_view("procession") and not scroll.can_view("survival"), "a built level can be viewed once restored")
+	scroll.restored.assign(["prologue", "procession", "dangers", "survival"])
+	expect(scroll.current() == "", "progress is complete once the four built levels are restored")
+	scroll.restored.assign(["cosmos", "prologue"])
+	expect(scroll.restored_count() == 1 and scroll.current() == "procession", "a saved view-only level counts for nothing")
+	scroll.restored.assign([])
+	expect(not scroll.restore("cosmos") and scroll.restored.is_empty(), "a view-only level is never restored")
+	expect(scroll.restore("prologue") and not scroll.restore("prologue") and scroll.restored == ["prologue"], "a built level is restored once")
+	expect(scroll.opens_view("cosmos", false) and scroll.opens_view("cosmos", true), "a view-only level opens as a view")
+	expect(not scroll.opens_view("procession", false) and scroll.opens_view("procession", true), "a built level opens to play unless viewed")
+	scroll.unlock_all = true    # as in a debug build
+	scroll.restored.assign([])
+	expect(scroll.is_open("cosmos") and scroll.can_view("cosmos") and not scroll.opens_view("cosmos", false), "debug builds can play a view-only level")
+	expect(scroll.current() == "prologue" and scroll.next_built("procession").key == "dangers" and not scroll.restore("cosmos"),
+		"progress still skips it, and playing it restores nothing")
+	expect(not scroll.is_open("councils"), "debug builds cannot play a level that is not made")
+	scroll.unlock_all = false
+
+
+func _review_rules(scroll) -> void:
+	scroll.load_levels(scroll.LEVELS_REVIEW)
+	scroll.restored.assign([])
+	var listed: Array = scroll.playable.duplicate()
+	for entry in scroll.SCENES:
+		var key: String = entry.key
+		if scroll.is_viewable(key) and key not in listed:
+			expect(not scroll.is_built(key) and scroll.can_view(key) and not scroll.is_open(key), "review: " + key + " is view-only")
+	expect(listed.all(scroll.is_built), "review: every listed level is built")
+	expect(scroll.current() == listed[0] and scroll.first_built() == listed[0] and scroll.is_open(listed[0]), "review: Play starts at " + listed[0])
+	expect(scroll.next_built(listed[0]).key == listed[1] and not scroll.is_open(listed[1]), "review: the second level follows the first, and is locked until then")
+	expect(scroll.next_built(listed[-1]).is_empty(), "review: nothing follows the last listed level")
+	scroll.restored.assign(listed)
+	expect(scroll.current() == "" and scroll.first_built() == listed[0] and scroll.is_open(listed[0]), "review: finished, Play replays the first level")
+
+
+func _other_lists(scroll) -> void:
+	scroll.apply_levels({})
+	scroll.restored.assign([])
+	expect(scroll.is_built("cosmos") and scroll.is_built("prologue") and not scroll.is_built("councils"), "no list: every made level is built, as before")
+	expect(scroll.next_built("procession").key == "cosmos", "no list: progress goes level by level, as before")
+	scroll.apply_levels({"playable": []})
+	expect(scroll.first_built() == "" and scroll.current() == "" and scroll.can_view("prologue") and not scroll.is_open("prologue"),
+		"an empty list: nothing is built, everything made is view-only")
+
+
+func _map(scroll, normal: Array) -> void:
+	scroll.apply_levels({"playable": normal})
+	scroll.restored.assign(["prologue", "procession", "cosmos"])
+	var menu = load("res://scenes/menu.tscn").instantiate()
+	root.add_child(menu)
+	await frames()
+	var map: Control = menu._map
+	expect(map.count.text == "2 of %d scenes restored" % scroll.SCENES.size(), "the map counts built restored levels only: " + map.count.text)
+	var cosmos: Control = map.card("cosmos")
+	expect(cosmos.get_node("Frame/Picture").self_modulate.a < 1.0 and not cosmos.get_node("Frame/Picture/Restored").visible
+		and not cosmos.get_node("Frame/Picture/Current").visible, "a view-only card is grayed, not restored, not the current one")
+	expect(map.card("procession").get_node("Frame/Picture").self_modulate.a == 1.0 and map.card("dangers").get_node("Frame/Picture").self_modulate.a == 1.0 and map.card("survival").get_node("Frame/Picture").self_modulate.a < 1.0
+		and map.card("dangers").get_node("Frame/Picture/Current").visible,
+		"a restored level and the next one are inked, later built levels are grayed, and You are here is at Dangers")
+	menu._choose("cosmos")
+	expect(menu._chosen_go.disabled and menu._chosen_go.text == "View only" and map.chosen_view.visible, "a view-only level offers View only and View")
+	menu._choose("councils")
+	expect(menu._chosen_go.disabled and menu._chosen_go.text == "Not yet made" and not map.chosen_view.visible, "a level not made yet offers nothing")
+	menu._choose("dangers")
+	expect(not menu._chosen_go.disabled and menu._chosen_go.text == "Play" and not map.chosen_view.visible, "the next built level can be played, and not yet viewed")
+	expect(menu._play_key() == "dangers" and not menu._title.get_node("Frame/Center/Content/Buttons/Play").disabled, "Play continues at Dangers")
+	scroll.unlock_all = true
+	menu._refresh_map()
+	menu._choose("cosmos")
+	expect(not menu._chosen_go.disabled and menu._chosen_go.text.begins_with("Play") and map.chosen_view.visible, "a debug build plays a view-only level")
+	scroll.unlock_all = false
+	menu.free()
+	scroll.load_levels(scroll.LEVELS_REVIEW)
+	scroll.restored.assign([])
+	menu = load("res://scenes/menu.tscn").instantiate()
+	root.add_child(menu)
+	await frames()
+	expect(menu._play_key() == "procession" and not menu._title.get_node("Frame/Center/Content/Buttons/Play").disabled, "review: Play opens Procession")
+	menu._choose("prologue")
+	expect(menu._chosen_go.disabled and menu._chosen_go.text == "View only" and menu._map.chosen_view.visible, "review: the prologue is view-only")
+	menu._choose("procession")
+	expect(not menu._chosen_go.disabled and menu._chosen_go.text == "Play", "review: Procession is playable")
+	expect(menu._map.card("prologue").get_node("Frame/Picture").self_modulate.a < 1.0 and menu._map.card("dangers").get_node("Frame/Picture").self_modulate.a < 1.0
+		and menu._map.card("cosmos").get_node("Frame/Picture").self_modulate.a < 1.0 and menu._map.card("procession").get_node("Frame/Picture").self_modulate.a == 1.0,
+		"review: only Procession is inked at first; Dangers waits for it, and the view-only levels are grayed")
+	scroll.restored.assign(["procession"])
+	menu._refresh_map()
+	menu._choose("dangers")
+	expect(not menu._chosen_go.disabled and menu._map.card("dangers").get_node("Frame/Picture").self_modulate.a == 1.0, "review: Dangers opens once Procession is restored")
+	menu.free()
+	scroll.apply_levels({"playable": []})
+	menu = load("res://scenes/menu.tscn").instantiate()
+	root.add_child(menu)
+	await frames()
+	expect(menu._play_key() == "" and menu._title.get_node("Frame/Center/Content/Buttons/Play").disabled, "an empty list leaves Play disabled")
+	menu.free()

@@ -22,15 +22,20 @@ func reset() -> void:
 	_steps.clear()
 
 
+## A puzzle with no Find line, or a phase with no hints, gives "": the Hint button says nothing.
 func find(puzzle: String, destination := "default") -> String:
-	var entries: Dictionary = data.puzzles[puzzle].hints.find
+	var entries: Dictionary = data.puzzles[puzzle].hints.get("find", {})
+	if entries.is_empty():
+		return ""
 	var resolved := destination if entries.has(destination) else "default"
 	TRACE.event("hint_delivery", {"puzzle": puzzle, "destination": resolved})
 	return entries[resolved] + MORE_HINTS
 
 
 func advance(puzzle: String, phase: String) -> String:
-	var entries: Array = data.puzzles[puzzle].hints.phases[phase]
+	var entries: Array = data.puzzles[puzzle].hints.get("phases", {}).get(phase, [])
+	if entries.is_empty():
+		return ""
 	var key := puzzle + "/" + phase
 	var step: int = _steps.get(key, 0)
 	_steps[key] = mini(step + 1, entries.size() - 1)

@@ -24,7 +24,7 @@
       },
       "hints": {
         "find": {
-          "default": "Look for the stalled bier and the ox-driver with his raised whip."
+          "default": "Look for the ox-driver in front of the processional boat, raising a whip."
         },
         "phases": {
         }
@@ -43,7 +43,7 @@
       },
       "hints": {
         "find": {
-          "default": "Look for the eight standard-bearers, each carrying a pole topped with an emblem."
+          "default": "Look for the eight standard-bearers, lined up one after the other."
         },
         "phases": {
           "sort": [
@@ -68,7 +68,7 @@
       },
       "hints": {
         "find": {
-          "default": "Look for the collapsed offering table, with the lector priest beside it."
+          "default": "Look for the collapsed offering table."
         },
         "phases": {
           "build": [
@@ -100,7 +100,7 @@
       },
       "hints": {
         "find": {
-          "default": "Look for the goose-bearer, standing with a loaf in his hands.",
+          "default": "Look for the man behind an offering table, holding a bread loaf in his hands.",
           "empty": "His arms are empty. He carried a goose; it must be among the fallen offerings."
         },
         "phases": {
@@ -178,7 +178,7 @@
       },
       "hints": {
         "find": {
-          "default": "Look for the hooked adze lying on a small stand beside the two obelisks.",
+          "default": "Look for the hooked adze lying on a small stand between two obelisks.",
           "adze": "Touch the adze to the mummy that Anubis holds upright.",
           "words": "Carry the words above the mummy to Ra, at the far left."
         },
@@ -210,7 +210,7 @@
       },
       "hints": {
         "find": {
-          "default": "Look for the round-topped stela by the tomb: the missing offering stand shows on its face."
+          "default": "Look for the round-topped stela."
         },
         "phases": {
           "collect": [

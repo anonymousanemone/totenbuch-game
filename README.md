@@ -301,6 +301,18 @@ notes themselves out of the trace.
 5. For G4, pair a triaged issue with a fresh verification run. For G5, compare
    the results across builds and retain the run IDs behind each finding.
 
+#### Run the game-agent
+
+In Claude Code, ask the `game-agent` subagent to analyze the JSONL file and
+the matching [Playtest Log](project-docs/playtest-log.md) entry. Give it the
+full trace path and any observer notes about player changes.
+
+Run the deterministic summary on its own with
+`python3 tools/trace_summary.py "/path/to/trace.jsonl"`. For each attempt
+the author played, add `--author-attempt RUN_ID:ATTEMPT_ID`, using the ID
+inside the trace. The summary labels those attempts separately and includes
+the source line numbers.
+
 #### Worked example from the desktop dry run
 
 Selected events across the run, including Dangers visit 3 and its ending:

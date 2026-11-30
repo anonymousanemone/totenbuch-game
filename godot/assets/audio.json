@@ -11,7 +11,7 @@
         "sfx/walk_grass_1.wav",
         "sfx/walk_grass_2.wav"
       ],
-      "volume_db": -3.0,
+      "volume_db": -10.0,
       "pitch_jitter": 0.1
     },
     "ui.click": {

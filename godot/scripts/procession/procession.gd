@@ -1638,8 +1638,11 @@ func _hands_message() -> String:
 	return PUZZLES.message("interaction.hands_full") % item
 
 
+## A puzzle or phase with no hint says nothing.
 func _show_hint(puzzle: String, phase := "", destination := "default") -> void:
-	say("Hint", _hints.find(puzzle, destination) if phase == "" else _hints.advance(puzzle, phase))
+	var line: String = _hints.find(puzzle, destination) if phase == "" else _hints.advance(puzzle, phase)
+	if line != "":
+		say("Hint", line)
 
 
 func _stand_hint_phase() -> String:
@@ -1656,7 +1659,8 @@ func hint() -> void:
 	elif (in_standards or (held != "" and kind_of(held) == "std")) and not solved.t2:
 		_show_hint("procession.standards", "sort")
 	elif in_table and not solved.t4 and (offerings.holding() == "goose" or solved.t3):
-		_show_hint("procession.goose", "give_goose" if offerings.holding() == "goose" else ("find_goose" if offerings.bearer == "" else "return"))
+		if offerings.holding() != "goose":     # holding the goose, the bearer is the only thing left and needs no hint
+			_show_hint("procession.goose", "", "empty" if offerings.bearer == "" else "default")
 	elif in_table and not solved.t3:
 		_show_hint("procession.offerings", "build")
 	elif bulls.active and not solved.t8:
@@ -1701,8 +1705,6 @@ func hint() -> void:
 			var destination := "default"
 			if chosen == "procession.goose" and offerings.bearer == "":
 				destination = "empty"
-			elif chosen == "procession.haul" and avatar.position.x < _authored.haul_driver.global_position.x:
-				destination = "right"
 			_show_hint(chosen, "", destination)
 
 

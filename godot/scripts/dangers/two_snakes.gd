@@ -10,7 +10,7 @@ func _init(level) -> void:
 
 
 
-# the two Merti snakes (spell 37). The vignette opens out, close up; he stands where he is drawn, the
+# the two Merety snakes (spell 37). The vignette opens out, close up; he stands where he is drawn, the
 # drawn snake on his left and a mirrored copy of it on his right, both facing him and coiled `rest`
 # plate px further out than where they are drawn, out of reach, breathing. He cannot step: ← → turn
 # him, Space thrusts on the side he faces. When neither is about to strike, after `idle` s one of the

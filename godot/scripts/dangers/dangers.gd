@@ -902,17 +902,23 @@ func hint() -> void:
 		var phase := "fight"
 		if fight.kind == "crocs" and fight.get("heka_on", false):
 			phase = "heka"
-		say("Hint", _hints.advance("dangers." + fight.e.id, phase))
+		_say_hint(_hints.advance("dangers." + fight.e.id, phase))
 		return
 	var nearby := here(FIGHTS + ["take"])
 	if not nearby.is_empty():
-		say("Hint", _hints.advance("dangers." + nearby.id, "choose") if nearby.kind == "take" else _hints.find("dangers." + nearby.id, "nearby"))
+		_say_hint(_hints.advance("dangers." + nearby.id, "choose") if nearby.kind == "take" else _hints.find("dangers." + nearby.id, "nearby"))
 		return
 	# Resolve unfinished work from current state, including when a later vignette is solved first.
 	for encounter in ENCOUNTERS:
 		if encounter.kind in FIGHTS + ["take"] and not solved.has(encounter.id):
-			say("Hint", _hints.find("dangers." + encounter.id, "right" if avatar.position.x < span(encounter).x else "default"))
+			_say_hint(_hints.find("dangers." + encounter.id))
 			return
+
+
+## A fight or take with no hint says nothing.
+func _say_hint(line: String) -> void:
+	if line != "":
+		say("Hint", line)
 
 
 ## In a fight, what the scribe would say is said under the danger's name (`tag`).
@@ -1185,7 +1191,7 @@ const CROC_PREP := 14.0 / 1.5   ## in a fight the spear rests drawn back (up its
 const CROC_THRUST := 10.0       ## and then runs it out this far past where it is drawn (spearers.json reach)
 const CROC_HEALTH := 3           ## bites he can take; the last one and he crumbles (the fight starts over)
 const THRUST_TIME := [0.07, 0.18]   ## from drawn back to the full strike, and back to drawn back
-const THRUST_DOWN := 0.5        ## (Apep, the Merti snakes) the point strikes once this far into the full thrust
+const THRUST_DOWN := 0.5        ## (Apep, the Merety snakes) the point strikes once this far into the full thrust
 ## Red is #B55B3C. The sprites are drawn in ink (46, 29, 16), so the modulate that turns ink into
 ## that red is the ratio of the two.
 var RED_CROC := UI.inked(UI.RED)   ## red crocodiles, heka word and spear

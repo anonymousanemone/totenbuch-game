@@ -50,6 +50,8 @@ def main():
     suites.append(("view_mode", ["--script", "res://tests/view_mode_regressions.gd"], "VIEW MODE REGRESSIONS OK"))
     suites.append(("playtest_trace", ["--script", "res://tests/playtest_trace_regressions.gd"], "PLAYTEST TRACE REGRESSIONS OK"))
     suites.append(("audio", ["--script", "res://tests/audio_regressions.gd"], "AUDIO REGRESSIONS OK"))
+    suites.append(("levels", ["--script", "res://tests/levels_regressions.gd"], "LEVELS REGRESSIONS OK"))
+    suites.append(("session", ["--script", "res://tests/session_regressions.gd"], "SESSION REGRESSIONS OK"))
     # These also occur in the committed baseline. The sampler diagnostic is specific
     # to compiling the existing glow shader with Godot's headless dummy renderer.
     baseline_diagnostics = (
@@ -63,7 +65,7 @@ def main():
             command = [godot, "--headless", "--path", str(project),
                        "--log-file", str(Path(logs) / f"{name}.log"), *arguments]
             try:
-                env = {**os.environ, "HOME": str(Path(logs) / "trace-home")} if name == "playtest_trace" else None
+                env = {**os.environ, "HOME": str(Path(logs) / "trace-home")} if name in ("playtest_trace", "levels", "session") else None
                 result = subprocess.run(command, capture_output=True, text=True, timeout=60, env=env, start_new_session=True)
             except subprocess.TimeoutExpired:
                 print(f"FAIL {name}: exceeded 60 seconds")

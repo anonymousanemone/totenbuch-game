@@ -37,23 +37,23 @@ Shared models are allowed. A row counts as covered only once its artifact exists
 
 For every role: prompt or skill location, failure modes, timeout/retry, and configuration version. Existing skills are versioned by git commit. **[Open]**
 
-## 4. In-game agent: game-agent
+## 4. Game agent
 
-Type: About the game, a telemetry analyst. The game plays without it. The agent file exists; the logging, script and Playtest Log it reads are **[Planned]**, and it has not been run.
+Position: About the game. The telemetry analyst reviews desktop playtest traces after play.
 
 | Item | Value |
 |---|---|
 | Artifact | **[Exists]** `.claude/agents/game-agent.md` |
 | Purpose | Report where players stall, quit or ignore a mechanic, from the release build's play-event traces; the student checks it against the Playtest Log |
 | World state vs. agent view | The game holds frames, text and full state. The agent sees only logged events: level, visit, puzzle and attempt ids, times, outcomes, hint requests, position samples and run labels. No frames, no text bodies, no player identity |
-| Context | The named trace files; `tools/trace_summary.py` output **[Planned]**; per-level mechanic list from `puzzles.json`; `project-docs/playtest-log.md` **[Planned]** and observer notes |
+| Context | Named desktop JSONL traces, `tools/trace_summary.py` output, per-level puzzle data, `project-docs/playtest-log.md` and supplied observer notes |
 | Tools / permissions | Read, search, write its report; shell only for `tools/trace_summary.py` (instruction, not enforced) |
 | Prohibited | Editing code, JSON, tests, assets, traces, the Playtest Log or Notion; other shell commands; committing |
 | Memory | None between reports |
 | Model / settings | Claude Code subagent, `sonnet`; one run per batch |
-| Output | `project-docs/telemetry/YYYY-MM-DD-report.md` with the script's saved summary beside it: stalls ranked by duration with no cutoff, quits, ignored mechanics; each finding with n of N and its match to the log; every number and conclusion cites `file:line` in the trace, the summary, the Playtest Log and `puzzles.json`; unreferenced claims are left out |
-| Data source | Release (web) build. The player agrees once to logging; the browser keeps the trace, and the player downloads it as a file (at quit or from the menu) and sends it to the student. No server. **[Planned]**, changes `.turbo/plans/gameplay-logging.md` (now debug builds only) |
-| Scripted baseline / fallback | `tools/trace_summary.py` **[Planned]** prints the same counts; the agent's numbers must match it, and the student can work from it alone |
+| Output | Report in chat or, on request, paired report and summary files in `project-docs/telemetry/`. Cite trace lines and summary rows. Observer notes qualify interpretations and identify player changes. |
+| Data source | The desktop debug recorder saves JSONL locally. The student supplies the named traces after obtaining consent. Web capture is **[Planned]**. |
+| Scripted baseline / fallback | `tools/trace_summary.py` lists attempts, outcomes, durations, visit completion, descriptions and hints with trace citations. Observer-confirmed takeovers are labeled separately. |
 | Evaluation | Per report, the student opens each cited line, marks the finding confirmed, contradicted or unsupported by the Playtest Log, and lists log stalls the agent missed |
 | Failure modes | Miscounting; counting debug, bot or coached runs; reading one player as a trend; inventing causes; leaning on the log, since it reads it (findings must still cite trace lines) |
 | Human override | The student chooses which traces go in, approves every report, and decides what changes |

@@ -1,12 +1,17 @@
 ## The whole scroll as the player walks it: its scenes in order, which are restored, and the
-## settings, kept in user://scroll.cfg. An autoload (`Scroll`). A scene is built once
-## scenes/<key>.tscn exists; scenes not yet built are skipped when moving on. Scenes unlock one at a
-## time, in order, and a scene can be viewed once restored; debug builds open and view every built scene.
+## settings, kept in user://scroll.cfg. An autoload (`Scroll`). A scene is made once
+## scenes/<key>.tscn exists. It is built (a level to play) when it is on the playable list in
+## assets/levels.json; a made scene that is not on the list is view-only: always viewable, grayed out
+## on the map, never restored, and skipped when moving on, as scenes not yet made are. Built scenes
+## unlock one at a time, in order, and can be viewed once restored; debug builds open every made scene.
 extends Node
 
 const TRACE := preload("res://scripts/playtest_trace.gd")
 const SAVE := "user://scroll.cfg"
 const MENU := "res://scenes/menu.tscn"
+const LEVELS := "res://assets/levels.json"
+## An export carrying the custom feature `review` uses this list instead.
+const LEVELS_REVIEW := "res://assets/levels_review.json"
 
 const ACTS := {
 	"Prologue": "Prologue",
@@ -57,8 +62,13 @@ const SCENES := [
 
 var restored: Array[String] = []
 var viewing := false              ## the open scene is a restored scroll to walk and read: no puzzles
-var unlock_all := OS.is_debug_build()   ## every built scene can be played and viewed, whatever is restored
-var sound := 7                    ## 0..10
+var unlock_all := OS.is_debug_build()   ## every made scene can be played and viewed, whatever is restored
+var playable: Array[String] = []  ## the keys of the levels to play; any other made scene is view-only
+var has_list := false             ## false: no list, so every made scene is playable
+var finish_screen := false        ## the list asks for a finish screen after the last built level
+var record := false               ## the list asks for the title page's Record session button
+var show_finish := false          ## the menu opens on the finish screen once
+var sound := 7                   ## 0..10
 var bgm := 7                      ## 0..10: the BGM's own volume, under Sound
 var fullscreen := false
 
@@ -66,6 +76,7 @@ var fullscreen := false
 func _ready() -> void:
 	if OS.is_debug_build():
 		add_child(DebugMenu.new())
+	load_levels(LEVELS_REVIEW if OS.has_feature("review") else LEVELS)
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE) == OK:
 		restored.assign(cfg.get_value("progress", "restored", []))
@@ -75,18 +86,43 @@ func _ready() -> void:
 	_apply()
 
 
-func is_built(key: String) -> bool:
+## The playable list: `{"playable": [keys], "finish_screen": bool, "record": bool}`. No file means no list.
+func load_levels(path: String) -> void:
+	var data = null
+	if FileAccess.file_exists(path):
+		data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	apply_levels(data if data is Dictionary else {})
+
+
+func apply_levels(data: Dictionary) -> void:
+	playable.clear()
+	has_list = data.get("playable") is Array
+	if has_list:
+		playable.assign(data.playable)
+	finish_screen = has_list and data.get("finish_screen", false) == true
+	record = has_list and data.get("record", false) == true
+
+
+## The scene is made, so it can at least be viewed.
+func is_viewable(key: String) -> bool:
 	return ResourceLoader.exists(_path(key))
 
 
-## A built scene can be played once restored or when it is the next one (any built scene with `unlock_all`).
+## A built level: made, and on the playable list. Progress only ever goes to built levels.
+func is_built(key: String) -> bool:
+	return is_viewable(key) and (not has_list or key in playable)
+
+
+## A built scene can be played once restored or when it is the next one; `unlock_all` plays any made scene.
 func is_open(key: String) -> bool:
-	return is_built(key) and (unlock_all or key in restored or key == current())
+	if unlock_all and is_viewable(key):
+		return true
+	return is_built(key) and (key in restored or key == current())
 
 
-## A built scene can be viewed once restored (any built scene with `unlock_all`).
+## A built scene can be viewed once restored; a view-only scene always (any made scene with `unlock_all`).
 func can_view(key: String) -> bool:
-	return is_built(key) and (unlock_all or key in restored)
+	return is_viewable(key) and (not is_built(key) or unlock_all or key in restored)
 
 
 ## The first unfinished built scene; empty once every playable scene is complete.
@@ -97,18 +133,31 @@ func current() -> String:
 	return ""
 
 
+## The first built scene: where Play starts a new game, or replays once everything is complete.
+func first_built() -> String:
+	for s in SCENES:
+		if is_built(s.key):
+			return s.key
+	return ""
+
+
 func scene(key: String) -> Dictionary:
 	return SCENES.filter(func(s): return s.key == key)[0]
 
 
 ## `view`: walk the restored scroll and read it, without its puzzles (only for restored scenes).
+## A view-only scene always opens that way, except in a build with `unlock_all`.
 func open(key: String, view := false) -> void:
-	viewing = view
+	viewing = opens_view(key, view)
 	get_tree().paused = false
 	get_tree().change_scene_to_file(_path(key))
 
 
-## The next playable scene; unfinished chapters on the map are skipped.
+func opens_view(key: String, view: bool) -> bool:
+	return view or (is_viewable(key) and not is_built(key) and not unlock_all)
+
+
+## The next playable scene; unfinished chapters and view-only scenes on the map are skipped.
 func next_built(key: String) -> Dictionary:
 	var index: int = SCENES.find(scene(key))
 	for entry in SCENES.slice(index + 1):
@@ -117,20 +166,33 @@ func next_built(key: String) -> Dictionary:
 	return {}
 
 
-## A scene is done: it is restored, and the next built scene opens (the menu after the last).
+## A built scene is done: it is restored, and the next built scene opens (the menu after the last).
+## A view-only scene played with `unlock_all` is not restored.
 func finish(key: String) -> void:
 	get_tree().paused = false
-	var newly_restored := key not in restored
+	var newly_restored := restore(key)
 	TRACE.event("level_finish", {"level_key": key, "newly_restored": newly_restored})
 	TRACE.close_visit("progression")
-	if newly_restored:
-		restored.append(key)
-		_save()
 	var next := next_built(key)
 	if not next.is_empty():
 		open(next.key)
 	else:
+		show_finish = finish_screen and is_built(key)
 		get_tree().change_scene_to_file(MENU)
+
+
+## Restore a built scene; true if it was not restored before.
+func restore(key: String) -> bool:
+	if not is_built(key) or key in restored:
+		return false
+	restored.append(key)
+	_save()
+	return true
+
+
+## How many built scenes are restored (a saved game may name scenes that are view-only now).
+func restored_count() -> int:
+	return restored.filter(is_built).size()
 
 
 func set_sound(value: int) -> void:

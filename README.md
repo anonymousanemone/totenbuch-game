@@ -7,6 +7,8 @@ Levels of the Book of the Dead as a point-and-click game, built from Lepsius's
 
 - The game: `godot/` (open `godot/project.godot`).
 - The gate documents (GDD, Configuration Document, plan, risk register, decision log): `project-docs/`.
+- G2/G3 external player evidence. [Initial Playtest Log](project-docs/playtest-log.md)
+- G2/G3 about-the-game agent evidence. The record links the exact prompt, the game-agent's report, and the deterministic baseline. [Live agent evaluation](project-docs/telemetry/2026-11-29-game-agent-sonnet-evaluation.md)
 - The tracker: the [Totenbuch Tasks](https://app.notion.com/p/41b67ab14ecf81048c25c441f4064b1d) database in Notion.
 
 ## Your agent team
@@ -302,6 +304,8 @@ notes themselves out of the trace.
    the results across builds and retain the run IDs behind each finding.
 
 #### Run the game-agent
+
+The G2/G3 gameplay-experience trial ran the `game-agent` on Claude Sonnet 5.5. The record contains the runtime settings, cost, and claim checks. [G2/G3 live agent evaluation](project-docs/telemetry/2026-11-29-game-agent-sonnet-evaluation.md)
 
 In Claude Code, ask the `game-agent` subagent to analyze the JSONL file and
 the matching [Playtest Log](project-docs/playtest-log.md) entry. Give it the

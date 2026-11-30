@@ -2,7 +2,7 @@
 
 **Status: Initial (G1).** Version 0.1, 2026-11-17. Owner: Sophia (Tech Lead, with Creative Director approval). Gate Approver: instructor.
 
-Describes how production work is delegated to agents and where their configuration lives. Tags: **[Exists]** the artifact is in the repo, **[Planned]** not yet written, **[Open]**. Nothing is marked *evaluated* yet: no role has an evaluation record.
+Describes how production work is delegated to agents and where their configuration lives. Tags: **[Exists]** the artifact is in the repo, **[Planned]** not yet written, **[Open]**. The about-the-game agent has a live evaluation record in §4.
 
 ## 1. Shared settings
 
@@ -50,14 +50,14 @@ Position: About the game. The telemetry analyst reviews desktop playtest traces 
 | Tools / permissions | Read, search, write its report; shell only for `tools/trace_summary.py` (instruction, not enforced) |
 | Prohibited | Editing code, JSON, tests, assets, traces, the Playtest Log or Notion; other shell commands; committing |
 | Memory | None between reports |
-| Model / settings | Claude Code subagent, `sonnet`; one run per batch |
+| Model / settings | Claude Code subagent, `model: sonnet`. The live trial ran it as `claude-sonnet-5-5` with default settings, one run per batch. |
 | Output | Report in chat or, on request, paired report and summary files in `project-docs/telemetry/`. Cite trace lines and summary rows. Observer notes qualify interpretations and identify player changes. |
 | Data source | The desktop debug recorder saves JSONL locally. The student supplies the named traces after obtaining consent. Web capture is **[Planned]**. |
 | Scripted baseline / fallback | `tools/trace_summary.py` lists attempts, outcomes, durations, visit completion, descriptions and hints with trace citations. Observer-confirmed takeovers are labeled separately. |
-| Evaluation | Per report, the student opens each cited line, marks the finding confirmed, contradicted or unsupported by the Playtest Log, and lists log stalls the agent missed |
+| Evaluation | [G2/G3 live gameplay-experience evaluation](telemetry/2026-11-29-game-agent-sonnet-evaluation.md). Check factual claims against the trace and deterministic baseline. Review gameplay interpretations separately from trace facts. |
 | Failure modes | Miscounting; counting debug, bot or coached runs; reading one player as a trend; inventing causes; leaning on the log, since it reads it (findings must still cite trace lines) |
 | Human override | The student chooses which traces go in, approves every report, and decides what changes |
-| Timeout / spending | **[Open]** |
+| Timeout / spending | The recorded trial had a USD 0.25 cap, cost USD 0.294 and was stopped at the cap. The cap for later trials is USD 0.50 per run, with no retries. A time limit is **[Open]**. |
 
 ## 5. Executable extension artifact (syllabus requirement)
 

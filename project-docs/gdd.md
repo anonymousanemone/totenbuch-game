@@ -111,7 +111,11 @@ New artwork drawn from scratch; procedural levels; multiplayer.
 
 ## 15. Playtest plan (Initial)
 
-Question: do players look before acting? Method: observe one external player per build on a level they have not seen, think-aloud, no coaching. Record in the Playtest Log. Tools: the `playtest` skill and the step driver for cold-tester runs **[Built]**; gameplay logging for observed sessions is planned, not built (`.turbo/plans/gameplay-logging.md`). No external player has played the current build; the two earlier playtests (2026-10-15, 2026-11-07) were one player each, on difficulty and pace (`risk.md`).
+**Test question.** Do players look before acting? The planned protocol is one external player per build on a level they have not seen, with think-aloud and no coaching. The `playtest` skill and step driver support cold-tester runs. Desktop trace logging captured the November 29 session.
+
+**G2/G3 evidence.** The November 29 desktop session captured an external player in Procession and Dangers, including where they used hints and where the author took over. The log records the observed procedure and remaining questions. [Initial Playtest Log](playtest-log.md)
+
+The October 15 and November 7 playtests each involved one player and focused on difficulty and pace. [Risk Register](risk.md)
 
 ## 16. Open questions
 

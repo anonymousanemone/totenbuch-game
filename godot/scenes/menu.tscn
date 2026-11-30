@@ -1,10 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://capt3uynr1l5f"]
 
-[ext_resource type="FontFile" path="res://assets/fonts/OldFax.ttf" id="1_hbm71"]
-[ext_resource type="Script" path="res://scripts/menu/menu.gd" id="2_8vid2"]
-[ext_resource type="Texture2D" path="res://assets/ui/band_top.png" id="3_he6ts"]
-[ext_resource type="Texture2D" path="res://assets/ui/band_vertical.png" id="4_chs3c"]
-[ext_resource type="Texture2D" path="res://assets/menu/frontispiece.png" id="5_rnbi1"]
+[ext_resource type="FontFile" uid="uid://c8aqm1xotc72w" path="res://assets/fonts/OldFax.ttf" id="1_hbm71"]
+[ext_resource type="Script" uid="uid://dvelvxr1c1dd6" path="res://scripts/menu/menu.gd" id="2_8vid2"]
+[ext_resource type="Texture2D" uid="uid://3lxhm2tba5km" path="res://assets/ui/band_top.png" id="3_he6ts"]
+[ext_resource type="Texture2D" uid="uid://cjrb0ttpsxf5m" path="res://assets/ui/band_vertical.png" id="4_chs3c"]
+[ext_resource type="Texture2D" uid="uid://b7cyfo5baehso" path="res://assets/menu/frontispiece.png" id="5_rnbi1"]
 [ext_resource type="PackedScene" path="res://scenes/scroll.tscn" id="6_gygdu"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_pbf8f"]
@@ -579,14 +579,14 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_emegf")
 theme_override_styles/focus = SubResource("StyleBoxFlat_v2mt4")
 text = "Quit"
 
-[node name="Scroll" type="ColorRect" parent="." unique_id=1992633067 instance=ExtResource("6_gygdu")]
+[node name="Scroll" parent="." unique_id=1992633067 instance=ExtResource("6_gygdu")]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 theme = SubResource("Theme_u2sik")
-color = Color(0.8862745, 0.8156863, 0.6509804, 1)

@@ -90,7 +90,7 @@ const ENCOUNTERS := [
 		"fold": 492,             # where his body folds back (picture px)
 		"caption": [1458, 2295],
 		"need": 3,               # waves to press
-		"speed": [220.0, 380.0], # wave speed (px/s)
+		"speed": [220.0, 340.0], # wave speed (px/s)
 		"gap": [2.2, 0.9],       # between waves
 		"most": 2,               # most waves on him at once
 		"min_gap": 0.8,          # least time between two waves reaching the point

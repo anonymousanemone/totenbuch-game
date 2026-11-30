@@ -4,7 +4,7 @@
 
 **Changes since G1 (2026-11-29).** No rating changed. The reasons:
 
-- **Technology, Medium (unchanged).** The export now exists and the 26 suites pass in CI, but nobody else has run the export, and the CI workflow for pull requests (`tests.yml`) has not run yet.
+- **Technology, Medium (unchanged).** The export now exists and the 26 suites pass in CI, but nobody else has run the export, and the CI workflow for pull requests (`tests.yml`) has not passed yet: its first run (2026-11-30) did not start because of a billing block on GitHub's hosted runner, so it now uses the course runner.
 - **Genre / Mechanics, Medium (unchanged).** The first external playtest used the core loop end to end. It was one coached player, so it neither raises nor lowers the rating. New risk 7 records the coaching.
 - **Timeline, High (unchanged).** Production still runs only Dec 1–5.
 - **Business / Audience, Medium (unchanged).** One player is not enough to move it.

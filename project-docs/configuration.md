@@ -4,9 +4,10 @@
 
 ## Changes since G1 (2026-11-29)
 
-- **game-agent.** It now has a scripted baseline (`tools/trace_summary.py`) and one live evaluation, on Sonnet 5.5: USD 0.294 against a USD 0.25 cap, so it stopped. The per-run cap is now USD 0.50. [Evaluation](telemetry/2026-11-29-game-agent-sonnet-evaluation.md)
+- **Game agent position: about the game.** The game-agent is a telemetry analyst for desktop playtest traces (Section 4).
+- **game-agent.** Budgets set 2026-11-30: 5 minutes and USD 0.50 per run, a baseline-only fallback, and an output check (`tools/run_game_agent.py`, `tools/check_report.py`). It now has a scripted baseline (`tools/trace_summary.py`) and one live evaluation, on Sonnet 5.5: USD 0.294 against a USD 0.25 cap, so it stopped. The per-run cap is now USD 0.50. [Evaluation](telemetry/2026-11-29-game-agent-sonnet-evaluation.md)
 - **export-agent.** Added for review builds (web and desktop).
-- **CI.** `.github/workflows/` now holds the course `final.yml`, the by-hand `export.yml` (runs the 26 suites, then exports) and `tests.yml`, which runs the suites on every pull request and push to `main`. `tests.yml` was added 2026-11-29 and has not run yet.
+- **CI.** `.github/workflows/` now holds the course `final.yml`, the by-hand `export.yml` (runs the 26 suites, then exports) and `tests.yml`, which runs the suites on every pull request and push to `main`. `tests.yml` was pushed 2026-11-29. Its first run, on GitHub's hosted runner, did not start because of a billing block, so it now uses the course runner like `final.yml`. It has not passed yet. `Final` failed the same day because the generated team files were stale after the handoff decisions were filled in; they are re-rendered (`python -m team render`) and the next push checks them.
 - **Handoff.** The 2026-11-22 Tech Lead to QA note carries the student decision.
 
 Describes how production work is delegated to agents and where their configuration lives. Tags: **[Exists]** the artifact is in the repo, **[Planned]** not yet written, **[Open]**. The about-the-game agent has a live evaluation record in §4.
@@ -58,13 +59,13 @@ Position: About the game. The telemetry analyst reviews desktop playtest traces 
 | Prohibited | Editing code, JSON, tests, assets, traces, the Playtest Log or Notion; other shell commands; committing |
 | Memory | None between reports |
 | Model / settings | Claude Code subagent, `model: sonnet`. The live trial ran it as `claude-sonnet-5-5` with default settings, one run per batch. |
-| Output | Report in chat or, on request, paired report and summary files in `project-docs/telemetry/`. Cite trace lines and summary rows. Observer notes qualify interpretations and identify player changes. |
+| Output | Report in chat or, on request, paired report and summary files in `project-docs/telemetry/`. Cite trace lines and summary rows. Observer notes qualify interpretations and identify player changes. Validation: `tools/check_report.py` rejects a report as UNVALIDATED if a cited line is outside the trace, a per-puzzle count differs from the baseline, findings are not labelled observed or interpretation, or the model is not named (tests in `tests/test_check_report.py`). The student still approves every report. |
 | Data source | The desktop debug recorder saves JSONL locally. The student supplies the named traces after obtaining consent. Web capture is **[Planned]**. |
-| Scripted baseline / fallback | `tools/trace_summary.py` lists attempts, outcomes, durations, visit completion, descriptions and hints with trace citations. Observer-confirmed takeovers are labeled separately. |
+| Scripted baseline / fallback | `tools/trace_summary.py` lists attempts, outcomes, durations, visit completion, descriptions and hints with trace citations. Observer-confirmed takeovers are labeled separately. Forced-timeout fallback: if a run passes 5 minutes, hits the cap or writes no report, `tools/run_game_agent.py` publishes the baseline output labelled "BASELINE ONLY" instead. |
 | Evaluation | [G2/G3 live gameplay-experience evaluation](telemetry/2026-11-29-game-agent-sonnet-evaluation.md). Check factual claims against the trace and deterministic baseline. Review gameplay interpretations separately from trace facts. |
 | Failure modes | Miscounting; counting debug, bot or coached runs; reading one player as a trend; inventing causes; leaning on the log, since it reads it (findings must still cite trace lines) |
 | Human override | The student chooses which traces go in, approves every report, and decides what changes |
-| Timeout / spending | The recorded trial had a USD 0.25 cap, cost USD 0.294 and was stopped at the cap. The cap for later trials is USD 0.50 per run, with no retries. A time limit is **[Open]**. |
+| Timeout / spending | Latency budget: 5 minutes per run (the Sonnet trial used 146 s of API time). Cost budget: USD 0.50 per run, no retries (the first trial had a USD 0.25 cap, cost USD 0.294 and was stopped). `tools/run_game_agent.py` enforces both. |
 
 ## 5. Executable extension artifact (syllabus requirement)
 

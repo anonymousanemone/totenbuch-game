@@ -1,5 +1,6 @@
 {
 	"playable": ["procession", "dangers"],
 	"finish_screen": true,
-	"record": true
+	"record": true,
+	"open_all": true
 }

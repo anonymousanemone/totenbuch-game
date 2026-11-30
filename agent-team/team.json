@@ -326,7 +326,7 @@
    "file": "handoffs/2026-11-22-tech-to-qa.md",
    "from": "tech",
    "kind": "",
-   "routed": false,
+   "routed": true,
    "to": "qa"
   },
   {
@@ -376,6 +376,14 @@
    "kind": "",
    "routed": false,
    "to": "tech"
+  },
+  {
+   "column": "prototype",
+   "file": "handoffs/2026-11-29-tech-to-qa-playtest.md",
+   "from": "tech",
+   "kind": "",
+   "routed": true,
+   "to": "qa"
   }
  ],
  "others": [

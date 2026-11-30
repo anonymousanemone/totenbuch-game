@@ -66,6 +66,7 @@ var unlock_all := OS.is_debug_build()   ## every made scene can be played and vi
 var playable: Array[String] = []  ## the keys of the levels to play; any other made scene is view-only
 var has_list := false             ## false: no list, so every made scene is playable
 var finish_screen := false        ## the list asks for a finish screen after the last built level
+var open_all := false             ## the list opens every built level from the start, not one at a time
 var record := false               ## the list asks for the title page's Record session button
 var show_finish := false          ## the menu opens on the finish screen once
 var sound := 7                   ## 0..10
@@ -86,7 +87,7 @@ func _ready() -> void:
 	_apply()
 
 
-## The playable list: `{"playable": [keys], "finish_screen": bool, "record": bool}`. No file means no list.
+## The playable list: `{"playable": [keys], "finish_screen": bool, "record": bool, "open_all": bool}`. No file means no list.
 func load_levels(path: String) -> void:
 	var data = null
 	if FileAccess.file_exists(path):
@@ -101,6 +102,7 @@ func apply_levels(data: Dictionary) -> void:
 		playable.assign(data.playable)
 	finish_screen = has_list and data.get("finish_screen", false) == true
 	record = has_list and data.get("record", false) == true
+	open_all = has_list and data.get("open_all", false) == true
 
 
 ## The scene is made, so it can at least be viewed.
@@ -113,11 +115,12 @@ func is_built(key: String) -> bool:
 	return is_viewable(key) and (not has_list or key in playable)
 
 
-## A built scene can be played once restored or when it is the next one; `unlock_all` plays any made scene.
+## A built scene can be played once restored or when it is the next one (any built one with `open_all`);
+## `unlock_all` plays any made scene.
 func is_open(key: String) -> bool:
 	if unlock_all and is_viewable(key):
 		return true
-	return is_built(key) and (key in restored or key == current())
+	return is_built(key) and (open_all or key in restored or key == current())
 
 
 ## A built scene can be viewed once restored; a view-only scene always (any made scene with `unlock_all`).

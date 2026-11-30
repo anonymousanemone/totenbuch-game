@@ -12,6 +12,7 @@ You are the export agent for Totenbuch, a point-and-click game built on the Book
   - `playable`: the levels that can be played; every other made level is view-only (grayed out on the map, always viewable, never part of progress).
   - `finish_screen`: show "You finished!" with Download playtrace after the last playable level.
   - `record`: show the Record session / Download trace button on the title page.
+  - `open_all`: every playable level is open from the start, so a reviewer can pick any of them on the map; without it they unlock one at a time.
   The prototype build plays Procession and Dangers. The full build uses the same file with more levels in `playable`; nothing else about the pipeline changes.
 - **`godot/export_presets.cfg`**: one preset per target ("Web (review)", "macOS (review)", "Windows (review)"). Each carries the custom feature `review`, which makes the game read `levels_review.json` instead of `levels.json`. A build must be a release export; debug exports unlock every level and add the debug menu.
 - **`tools/export_review_web.py --target web|macos|windows`** exports, stamps the web build with the commit and tree so the trace header names its build, writes the README, zips and prints the SHA-256. The output goes to a folder outside the repository.

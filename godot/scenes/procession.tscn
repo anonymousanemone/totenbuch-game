@@ -737,10 +737,10 @@ metadata/piece_id = "water_priest"
 metadata/registry_id = "priest_with_jar"
 
 [node name="arm" type="Sprite2D" parent="Pieces/Water/priest" unique_id=126511209]
-position = Vector2(3.4, 120.7)
+position = Vector2(3.9, 120.3)
 texture = ExtResource("tex_water_priest_arm")
 centered = false
-offset = Vector2(-70.4, -129.7)
+offset = Vector2(-70.9, -129.3)
 metadata/piece_id = "water_priest_arm"
 metadata/registry_id = "priest_with_jar"
 

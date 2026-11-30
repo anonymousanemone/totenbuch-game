@@ -12,9 +12,11 @@
 ## raised hands. Not pouring along the line, the drawn part dries back a little, never below KEEP
 ## of the furthest it reached. Once the whole line is drawn the jar settles where it is drawn.
 ##
-## The priest is his body and his forearm with the jar (water_priest_body, water_priest_arm, from
-## .claude/skills/make-artwork/sheets.py procession --parts): the arm is a child of the body, placed at the elbow (drawn on
-## both), and turns about it by the tilt. The stream is the sprite water_stream, with its path
+## The priest is his body, his forearm with the jar, and his other arm (water_priest_body,
+## water_priest_arm, water_priest_other_arm, from .claude/skills/make-artwork/sheets.py procession --parts):
+## the forearm is a child of the body, placed at the elbow (drawn on both), and turns about it by the
+## tilt; the other arm stays joined to his body at OTHER_BASE and stretches to keep its hand
+## (OTHER_HAND) on the turned jar, so neither leaves a gap. The stream is the sprite water_stream, with its path
 ## beside it (water_path), cut by .claude/skills/build-levels/extract_procession300.py; positions (`water` in level.json)
 ## are strip pixels.
 class_name PourWater
@@ -46,6 +48,10 @@ const SETTLE := 0.7           ## s for the jar to settle where it is drawn once 
 const GRAVITY := 900.0        ## strip px/s² for falling drops
 const INK := UI.INK
 const SHADER := preload("res://scripts/procession/water.gdshader")
+const OTHER_ART := "res://assets/procession/figures/water_priest_other_arm.png"
+const OTHER_AT := Vector2(2270, 230)     ## the other arm's drawing on the strip (its top-left)
+const OTHER_BASE := Vector2(2302, 306)   ## where it joins his body: it stays there ...
+const OTHER_HAND := Vector2(2272, 230)   ## ... and its hand, on the jar, turns with the forearm
 
 var active := false           ## at the water: the camera holds on it and you work the jar
 var instant := false          ## the autotest: settle at once
@@ -72,6 +78,7 @@ var _spout := Vector2.ZERO    ## the spout as drawn
 var _hands := Vector2.ZERO
 var _priest: Sprite2D
 var _arm: Sprite2D            ## his forearm and jar, a child of his body at the elbow
+var _other: Sprite2D          ## his other arm, stretched from his body to the jar
 var _stream: Sprite2D
 var _along: PackedVector2Array = []   ## points along the drawn line from the spout (world px)
 var _view := Vector2.ZERO
@@ -96,6 +103,20 @@ func setup(level: Dictionary, art: String, nodes: Dictionary) -> void:
 	_priest = nodes.water_priest
 	_arm = nodes.water_priest_arm
 	_elbow = _priest.position + _arm.position
+	_add_other_arm()
+
+
+## His other arm, a sprite beside the forearm under his body (drawn above it, as the forearm is).
+func _add_other_arm() -> void:
+	if _other:
+		return
+	_other = Sprite2D.new()
+	_other.name = "other_arm"
+	_other.centered = false
+	_other.texture = load(OTHER_ART)
+	_other.set_meta("piece_id", "water_priest_other_arm")
+	_other.set_meta("registry_id", "priest_with_jar")
+	_priest.add_child(_other)
 
 
 func reset() -> void:
@@ -313,7 +334,27 @@ func _place() -> void:
 	if _priest == null:
 		return
 	_arm.rotation = tilt
+	_other.global_transform = other_arm_transform(tilt)
 	(_stream.material as ShaderMaterial).set_shader_parameter("reveal", progress)
+
+
+## Where the other arm lies at a turn of the forearm (strip): about OTHER_BASE it turns to point at the
+## hand's new place and stretches along itself to reach it, keeping its width.
+func other_arm_transform(t: float) -> Transform2D:
+	var hand := _elbow + (OTHER_HAND - _elbow).rotated(t)
+	var was := OTHER_HAND - OTHER_BASE
+	var now := hand - OTHER_BASE
+	var u := was.normalized()
+	var stretch := now.length() / was.length()
+	var turn := Transform2D(was.angle_to(now), Vector2.ZERO)
+	var along := Transform2D(Vector2.RIGHT + (stretch - 1.0) * u.x * u, Vector2.DOWN + (stretch - 1.0) * u.y * u, Vector2.ZERO)
+	var m := turn * along
+	return Transform2D(m.x, m.y, OTHER_BASE + m.basis_xform(OTHER_AT - OTHER_BASE))
+
+
+## His other arm (for glows and the success flash, with his body and forearm).
+func other_arm_sprite() -> Sprite2D:
+	return _other
 
 
 ## The point on the drawn line a share of the way along it.

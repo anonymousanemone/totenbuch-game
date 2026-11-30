@@ -26,8 +26,10 @@ README = {
     "web": """Totenbuch: review build
 
 1. Extract the whole folder.
-2. In a terminal, go into the extracted folder and run:  python3 -m http.server 8000
-3. Open  http://localhost:8000  in Chrome (opening index.html directly will not work).
+2. On a Mac, double-click Play-on-Mac.command. It starts a local server and opens the game in your browser.
+   (If macOS refuses, right-click the file, choose Open, and confirm. Python 3 must be installed.)
+   Elsewhere, in a terminal inside the folder run:  python3 play_web.py
+3. Keep the terminal window open while you play. Opening index.html directly will not work.
 
 Only the scenes on the map that are not grayed out can be played; the others can be viewed.
 To record a session, press Record session on the title page before you play. When you finish, or at any
@@ -58,6 +60,14 @@ attempts and times, and nothing else.
 Build: {commit} ({tree})
 """,
 }
+
+
+LAUNCHER = ROOT / "tools/review_web_launcher.py"
+MAC_COMMAND = """#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+exec python3 -B play_web.py
+"""
 
 
 def git(*args):
@@ -116,6 +126,11 @@ def main():
     commit, tree = build_stamp()
     if args.target == "web":
         stamp_web(site / "index.html", commit, tree)
+    if args.target == "web":
+        shutil.copy(LAUNCHER, site / "play_web.py")
+        command = site / "Play-on-Mac.command"
+        command.write_text(MAC_COMMAND)
+        command.chmod(0o755)
     (site / "README.txt").write_text(README[args.target].format(commit=commit[:8], tree=tree))
     archive = out / target["zip"]
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zipped:

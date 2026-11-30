@@ -7,7 +7,7 @@ touched up by hand afterwards: a sheet already there is left alone (delete it to
     (procession needs the `general` conda environment: ~/miniconda3/envs/general/bin/python)
 
 procession  The two swinging arms of the procession as sprite sheets, from art/procession1-15.mdp (only read).
-            Each arm is drawn on its own layer beside its figure (`water game/arms` beside `water game/man`,
+            Each arm is drawn on its own layer beside its figure (`water game/arm+jar` beside `water game/man`,
             `haul/whip+arm` beside `haul/driver`), and the elbow is drawn on both: the pin is where the two
             overlap. Every frame is the whole figure, the body as drawn and the arm turned about the pin, so the
             elbow can be drawn over by hand frame by frame. The pin sits at the same place in every cell.
@@ -18,6 +18,8 @@ procession  The two swinging arms of the procession as sprite sheets, from art/p
             With --parts it writes instead the body (without the old copy of the arm) and the arm as two
             sprites, for the game to turn the arm about the pin in code, and prints where they lie:
                 <name>_body.png, <name>_arm.png   cropped to their ink, in INK colour on transparent
+                <name>_other_arm.png              (a figure with `other`) the other arm, which the game
+                                                  stretches from the body to the turned arm
 
 survival    Draft sheets for Survival, made from the cut pieces (godot/assets/survival/figures):
             - spell53_arm_sheet.png: the seated man of 53 (no chair) holding out his cup. His elbow bends and
@@ -64,7 +66,7 @@ PAD = 8
 ARM_SHEETS = {
     # the water priest: the game's whole tilt range (pour_water.gd LOW..HIGH) at 0.05 rad a frame,
     # many frames as the game is the swivel
-    "water": {"body": "water game/man", "arm": "water game/arms", "cols": 6,
+    "water": {"body": "water game/man", "arm": "water game/arm+jar", "other": "water game/other arm", "cols": 6,
               "turns": [round(-0.55 + 0.05 * i, 2) for i in range(24)]},
     # the ox-driver: wound back (haul.gd WIND) through as drawn to the full strike (-STRIKE)
     "haul_driver": {"body": "haul/driver", "arm": "haul/whip+arm", "cols": 8,
@@ -141,7 +143,8 @@ def procession_parts(mdp_path, out_dir):
     names = {"water": "water_priest", "haul_driver": "haul_driver"}
     for name, spec in ARM_SHEETS.items():
         body, pin = split_arm(mdp[spec["body"]], mdp[spec["arm"]])
-        for part, a in (("body", body), ("arm", mdp[spec["arm"]])):
+        parts = [("body", body), ("arm", mdp[spec["arm"]])] + ([("other_arm", mdp[spec["other"]])] if "other" in spec else [])
+        for part, a in parts:
             ys, xs = np.nonzero(a)
             x0, y0 = int(xs.min()), int(ys.min())
             ink_rgba(a[y0:ys.max() + 1, x0:xs.max() + 1]).save(image_path(Path(out_dir), f"{names[name]}_{part}"))

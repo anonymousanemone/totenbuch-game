@@ -152,6 +152,7 @@ var _table := {}
 var _reader := {}            ## the lector beside the table, who shows what can be stacked next
 var _lector := {}            ## the plumed lector in plate V, who recites the standards
 var _bearer_rect: Rect2      ## the goose-bearer beside the lector
+var goose_bearer: GooseBearer   ## his tears while his arms are empty, his joy when his goose is back
 var offerings: OfferingTable
 var haul: HaulSledge
 var ending: EndingStand
@@ -226,6 +227,9 @@ func _ready() -> void:
 	offerings = $Pieces/OfferingTable
 	offerings.setup(level.table, sprite_rects.goose, ground, _authored, _bearer_rect, _hot_rect("lector_priest"))
 	offerings.changed.connect(_on_offerings_changed)
+	goose_bearer = GooseBearer.new()
+	$Pieces.add_child(goose_bearer)
+	goose_bearer.setup($Figures/goose_man, _authored.clothes, offerings)
 	haul = $Pieces/Hauling
 	haul.setup(_pieces.ox, $Papyrus.material, self, $Strip.get_index() + 1, _authored)
 	haul.said.connect(say_game)
@@ -709,7 +713,7 @@ func _glow_targets(h: Dictionary) -> Array:
 		"bearer":
 			return [_bearer_rect] + offerings.bearer_sprites()
 		"water":   # his forearm and jar
-			return [water.arm_sprite()]
+			return [water.arm_sprite(), water.other_arm_sprite()]
 		"mouth":
 			return [mouth.glow_target(h.id)]
 		"bull":
@@ -748,7 +752,7 @@ func _glow_targets(h: Dictionary) -> Array:
 				var r: Rect2 = _hot_rect(h.spot.id)
 				return [{"sprite": sprite, "region": sprite.global_transform.affine_inverse() * r}]
 			if h.spot.id == "priest_with_jar":   # he is a sprite now, his arm with him
-				return [water.priest_sprite(), water.arm_sprite()]
+				return [water.priest_sprite(), water.arm_sprite(), water.other_arm_sprite()]
 			if _inspection_sprites.has(h.spot.id):   # the drawings the scene keeps in one node share the entry and glow together
 				return _static_figures(h.spot.id)
 			return [h.spot.rect]
@@ -789,7 +793,7 @@ func _hot_sprites(id: String) -> Array:
 		"ox": return [_pieces.get("ox", _figure_sprites.ox[0])]
 		"calf" when bulls: return [bulls.calf_sprite()]
 		"plumed_ox" when bulls: return [bulls.ox_sprite()]
-		"priest_with_jar" when water: return [water.priest_sprite(), water.arm_sprite()]
+		"priest_with_jar" when water: return [water.priest_sprite(), water.arm_sprite(), water.other_arm_sprite()]
 	return _figure_sprites.get(id, [])
 
 
@@ -1107,8 +1111,10 @@ func _act_bearer() -> void:
 			say_game("Goose-bearer", PUZZLES.text("procession.goose", "instructions"))
 		"gave":
 			say_game("Goose-bearer", PUZZLES.text("procession.goose", "success"))
+			goose_bearer.joy(offerings.objects.goose.sprite)
 		"swapped":
 			say_game("Goose-bearer", PUZZLES.text("procession.goose", "feedback", "success_swapped"))
+			goose_bearer.joy(offerings.objects.goose.sprite)
 		"wrong":
 			offerings.reject_held()
 		"empty":
@@ -1464,7 +1470,7 @@ func _check() -> void:
 	if solved.t4 and not was.t4:
 		_success(offerings.bearer_sprites())
 	if solved.t5 and not was.t5:
-		_success([water.priest_sprite(), water.arm_sprite(), water.stream_sprite()])
+		_success([water.priest_sprite(), water.arm_sprite(), water.other_arm_sprite(), water.stream_sprite()])
 	if solved.t6 and not was.t6:   # the words read out, as a caption reads when clicked
 		TRACE.description("mouth_words")
 		say_game("Scribe", '%s "%s"' % [PUZZLES.text("procession.opening_mouth", "success"), _descriptions.text("mouth_words")])

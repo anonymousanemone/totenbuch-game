@@ -127,6 +127,79 @@ func _grouped_drawings_draw_in_figures() -> void:
 				group[0] + ": the pointer over the group glows both drawings")
 	level.free()
 
+## The goose-bearer squashes for joy about his planted feet when his goose is back, and ends as drawn;
+## the water priest's other arm stretches from his body to the turned jar, so there is no gap.
+func _goose_joy_and_arm_bend() -> void:
+	var level = load("res://scenes/procession.tscn").instantiate()
+	root.add_child(level)
+	level.hud.dismiss_intro()
+	level.set_process(false)
+	level.avatar.set_process(false)
+	var offerings = level.offerings
+	var man: Sprite2D = level.get_node("Figures/goose_man")
+	var feet: Vector2 = man.global_position + Vector2(man.texture.get_width() / 2.0, man.texture.get_height())
+	var man_at: Vector2 = man.global_position
+	level.enter_table(true)
+	arrive(level)
+	var bearer: GooseBearer = level.goose_bearer
+	bearer._process(5.0)
+	expect(not bearer.crying and bearer._drops.is_empty(), "holding his loaf, the goose-bearer does not cry")
+	level._act_bearer()
+	var clothes: Sprite2D = level._authored.clothes
+	var clothes_at: Vector2 = clothes.global_position
+	var sobbed := false
+	var sob_planted := true
+	for i in 40:
+		bearer._process(GooseBearer.TEAR_EVERY.y)
+		if bearer.squash and bearer.squash.is_running():
+			bearer.squash.custom_step(GooseBearer.SOB_STEP)
+			sobbed = sobbed or man.scale == GooseBearer.SOB[0]
+			sob_planted = sob_planted and man.global_position.distance_to(feet + (man_at - feet) * man.scale) < 0.01 and is_equal_approx(clothes.scale.y, man.scale.y)
+			bearer.squash.custom_step(10.0)
+	bearer.stop()
+	bearer._next = 0.0
+	bearer._process(0.01)
+	var sides: Array = bearer._drops.map(func(d): return signf(d.vel.x))
+	expect(offerings.bearer == "" and bearer.crying and sides.has(-1.0) and sides.has(1.0), "arms empty, tears fly from his eye to both sides")
+	expect(sobbed and sob_planted and man.scale == Vector2.ONE and man.global_position.is_equal_approx(man_at)
+		and clothes.global_position.is_equal_approx(clothes_at), "now and then he sobs, a slight squash with his clothes, feet planted, ending as drawn")
+	offerings.put_back()
+	offerings.take("goose")
+	level._act_bearer()
+	bearer._process(GooseBearer.TEAR_LIFE + 0.01)
+	var no_new := bearer._drops.is_empty()
+	var goose: Sprite2D = offerings.objects.goose.sprite
+	var goose_at: Vector2 = goose.global_position
+	expect(not bearer.crying and no_new, "his goose back, he stops crying")
+	expect(offerings.bearer == "goose" and level.goose_bearer.squash != null and level.goose_bearer.squash.is_running(), "goose back: the goose-bearer squashes for joy")
+	level.goose_bearer.squash.custom_step(GooseBearer.JOY_STEP * 2.0)
+	var squashed: bool = man.scale.y < 1.0 and man.scale.x > 1.0 and is_equal_approx(goose.scale.y, man.scale.y)
+	var planted: bool = man.global_position.distance_to(feet + (man_at - feet) * man.scale) < 0.01
+	expect(squashed and planted, "joy: he and his goose squash together, feet planted")
+	level.goose_bearer.squash.custom_step(10.0)
+	expect(man.scale == Vector2.ONE and man.global_position.is_equal_approx(man_at)
+		and goose.scale == Vector2.ONE and goose.global_position.is_equal_approx(goose_at), "joy ends with him and his goose as drawn")
+	level.leave_table()
+	var water = level.water
+	var arm: Sprite2D = water.arm_sprite()
+	var other: Sprite2D = water.other_arm_sprite()
+	water.restore()
+	expect(arm.rotation == 0.0 and other.global_transform.is_equal_approx(Transform2D(0.0, water.OTHER_AT)),
+		"settled, both arms are where they are drawn")
+	var elbow: Vector2 = water._priest.position + arm.position
+	var joined := true
+	for t in [water.LOW, -0.3, 0.3, water.HIGH]:
+		water.reset()
+		water.tilt = t
+		water._place()
+		var hand: Vector2 = other.global_transform * (water.OTHER_HAND - water.OTHER_AT)
+		var base: Vector2 = other.global_transform * (water.OTHER_BASE - water.OTHER_AT)
+		joined = (joined and is_equal_approx(arm.rotation, t) and base.distance_to(water.OTHER_BASE) < 0.01
+			and hand.distance_to(elbow + (water.OTHER_HAND - elbow).rotated(t)) < 0.01)
+	expect(joined, "the other arm stays on his body and stretches to keep its hand on the turned jar")
+	level.free()
+
+
 func _run() -> void:
 	var level = load("res://scenes/procession.tscn").instantiate()
 	root.add_child(level)
@@ -392,5 +465,6 @@ func _run() -> void:
 	menu.free()
 	_locked_belong_to_whole()
 	_grouped_drawings_draw_in_figures()
+	_goose_joy_and_arm_bend()
 	print("PROCESSION INTERACTIONS ", "OK" if failures.is_empty() else "FAILED")
 	quit(0 if failures.is_empty() else 1)

@@ -10,6 +10,9 @@ import tempfile
 from hitbox_diagnostics import diagnose_hitbox_mismatches
 from trace_launch_check import check as check_trace_launch
 
+# The longest a suite may run. Dangers takes about 20 seconds on a laptop and over a minute on a busy CI runner.
+SUITE_SECONDS = 180
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -66,9 +69,9 @@ def main():
                        "--log-file", str(Path(logs) / f"{name}.log"), *arguments]
             try:
                 env = {**os.environ, "HOME": str(Path(logs) / "trace-home")} if name in ("playtest_trace", "levels", "session") else None
-                result = subprocess.run(command, capture_output=True, text=True, timeout=60, env=env, start_new_session=True)
+                result = subprocess.run(command, capture_output=True, text=True, timeout=SUITE_SECONDS, env=env, start_new_session=True)
             except subprocess.TimeoutExpired:
-                print(f"FAIL {name}: exceeded 60 seconds")
+                print(f"FAIL {name}: exceeded {SUITE_SECONDS} seconds")
                 failures.append(name)
                 continue
             output = result.stdout + result.stderr

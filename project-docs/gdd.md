@@ -6,7 +6,7 @@
 
 - **Confirmed.** The core loop runs end to end in Procession and Dangers: an external player (P01) played both on 2026-11-29. P01 read 8 descriptions before the first Procession action, which fits the hypothesis. P01 also pressed Hint 4 times in Standards and was coached in five places, so "solves without the hint" is not confirmed yet. [Initial Playtest Log](playtest-log.md)
 - **Changed.** 2026-11-18: the first playable is the existing Procession, with no new level, and release is a web export. 0.2 (2026-11-19) corrected the level list, hints, audio and delivery against the repo. 0.3 (2026-11-29) locks the G3 scope in Section 7: four levels, and the Weighing of the Heart's puzzles out.
-- **Made from the playtest (2026-11-29, uncommitted, tests pass, not yet played by a second player).** A double-tap sprint (P01's request) and an easier Apep (E39): a slower final wave and a slightly larger hit area. Not changed yet: the Offerings placement marks and breads, and the head of the ass in E40.
+- **Made from the playtest (2026-11-29, committed in a599c9b, tests pass, not yet played by a second player).** A double-tap sprint (P01's request) and an easier Apep (E39): a slower final wave and a slightly larger hit area. Not changed yet: the Offerings placement marks and breads, and the head of the ass in E40.
 - **Game agent position: about the game.** The game-agent is a telemetry analyst. It reads the play trace after a session, and the game plays without it. Its result against the scripted baseline is in the [live evaluation](telemetry/2026-11-29-game-agent-sonnet-evaluation.md).
 
 Tags: **[Built]** exists in the repo, **[Proposed]** intended but not built, **[Open]** undecided, see Section 16. Nothing here is marked *verified* yet: the existing test suites (`python3 godot/tests/run_tests.py`) cover rule integrity, not whether players enjoy or understand the game.
@@ -25,7 +25,7 @@ Our game is a point-and-click walk along Lepsius's *Todtenbuch* papyrus (1842), 
 ## 3. Genre, platform, tools
 
 - Genre: point-and-click puzzle / exploration, with short skill minigames (rhythm, fighting, catching). **[Built]**
-- Platform: desktop, Godot 4.7+ (GDScript), 1280 × 720 viewport. **[Built]** Release: web export (decided 2026-11-18). Build for playtesters: the desktop debug build for P01; a CI-built web zip is the pre-release `g2-g3-review`.
+- Platform: desktop, Godot 4.7+ (GDScript), 1280 × 720 viewport. **[Built]** Release: web export (decided 2026-11-18). Build for playtesters: the desktop debug build for P01; a CI-built web zip is the pre-release `g2-g3-prototype`.
 - Source art: Lepsius plate scans, 300 dpi, spliced and cut, never redrawn (`.claude/skills/splice-plates`, `.claude/skills/make-artwork`). UI art matches the Old Fax pixel font.
 
 ## 4. Core loop **[Built]**
@@ -97,7 +97,7 @@ Three levels carry puzzles or minigames (Procession, Dangers, Survival); eight a
 
 ## 10. Feedback and aesthetics
 
-Papyrus palette, Old Fax font, glow on clickable things, faint green success flash, reactive figures. Journal notes say what is wrong, never how to fix it. **[Built]** Audio: only the haul's drum and pull tones (synthesised in `haul.gd`); a Sound volume setting (0–10) in Settings. No music or other effects yet. **[Open]** (Q5)
+Papyrus palette, Old Fax font, glow on clickable things, faint green success flash, reactive figures. Journal notes say what is wrong, never how to fix it. **[Built]** Audio: a background track (`bgm/seikilos.ogg`) and 36 sound effects (steps, taps, success, hints, and sounds for Procession, Dangers, Survival, the doors and the Prologue), played through `godot/assets/audio.json` and the Audio autoload; BGM and Sound volume settings (0–10) in Settings. Sources and licences: `godot/assets/audio/LICENSES.md`.
 
 ## 11. Edge cases and rules
 
@@ -133,5 +133,5 @@ The October 15 and November 7 playtests each involved one player and focused on 
 2. **Relatedness.** Does the game need anything that delivers it?
 3. **Delivery:** release is a web export (decided 2026-11-18). Open: the build playtesters run, and whether a second person can run it (plan task 17).
 4. ~~Reuse terms for the Lepsius scan and Davis text.~~ **Resolved:** both are 19th-century publications (Lepsius 1842, Davis 1894), and the game uses scans of them. A scan does not renew copyright.
-5. **Audio:** only the haul's synthesised tones exist (Section 10). Planned: background music the player can turn off, and sound effects. How to make and add sound will be written as a skill once the first sounds are in the game. **[Proposed]**
+5. ~~Audio: which sounds exist, and how to add them.~~ **Resolved 2026-11-29:** a background track and 36 sound effects are in (Section 10); the `make-sound` skill covers adding or changing them.
 6. ~~Weighing of the Heart: how earlier evidence is counted.~~ **Out of scope for G3** (Section 7); its puzzles stay in `archive/`.

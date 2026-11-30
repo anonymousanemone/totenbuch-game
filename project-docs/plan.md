@@ -8,7 +8,7 @@
 
 | Gate | Decision | Date | Status |
 |---|---|---|---|
-| G1 Concept | Clear, worthwhile, achievable idea to investigate? | Mon Nov 16 (recording Sun Nov 15) | In preparation |
+| G1 Concept | Clear, worthwhile, achievable idea to investigate? | Mon Nov 16 (recording Sun Nov 15) | Approved |
 | G2 Prototype | Does the core experience have enough support to develop further? | Mon Nov 30, with G3 (recording Sat Nov 28) | Evidence assembled; review Nov 30 |
 | G3 Production | Can the agreed game be completed with the time left? | Mon Nov 30, with G2 | Scope lock proposed below; review Nov 30 |
 | Alpha / Beta / Gold | Acceptance checks inside Production (below) | Alpha Wed Dec 2, Beta Fri Dec 4, Gold (recording) Sat Dec 5 | Checks proposed |
@@ -24,7 +24,7 @@
 | 3 | Initial Configuration Document with role coverage (`project-docs/configuration.md`) | Tech Lead | none | Draft done |
 | 4 | This plan | Producer | none | Draft done |
 | 5 | Six-dimension Risk Profile and Initial Risk Register (`project-docs/risk.md`) | Producer | 2, 3 | Draft done |
-| 6 | Creative Pitch (GDF 5.1) and recording, including systems diagram | Creative Director | 2, 5 | To do |
+| 6 | Creative Pitch (GDF 5.1) and recording, including systems diagram | Creative Director | 2, 5 | Done: G1 approved |
 | 8 | Fill gate dates from the syllabus | Producer | none | Done 2026-11-17 (course board) |
 
 ## Tasks after G1 through G2
@@ -38,8 +38,8 @@
 | 13 | Extend regression tests to cover the new play; keep `run_tests.py` green | QA | 12 | Done 2026-11-29: 26 suites pass in CI (Export workflow on 5cfba8b) |
 | 14 | Write the missing role skills worth having (Producer, QA, BI, Release; Configuration Document Section 2) | Tech Lead | 3, 11 | To do |
 | 15 | Recruit at least one external player; run and log the first playtest (GDF 5.9) | Design Lead, QA, BI | 12 | Done 2026-11-29: P01 played Procession and Dangers; Playtest Log |
-| 16 | Revise the level from the findings and record the finding-to-change link | Design Lead | 15 | In progress: the sprint and an easier Apep (E39) are made (2026-11-29, uncommitted, tests pass); a second player has not checked them; links in the Playtest Log |
-| 17 | Decide delivery format for playtesters (desktop export or web) and test that someone else can run it | Publishing and Release | 12 | Partly done: the web export is built and a CI-built zip is the pre-release `g2-g3-review`; a second person's run is not yet checked |
+| 16 | Revise the level from the findings and record the finding-to-change link | Design Lead | 15 | In progress: the sprint and an easier Apep (E39) are made (2026-11-29, committed in a599c9b, tests pass); a second player has not checked them; links in the Playtest Log |
+| 17 | Decide delivery format for playtesters (desktop export or web) and test that someone else can run it | Publishing and Release | 12 | Partly done: the web export is built and a CI-built zip is the pre-release `g2-g3-prototype`; a second person's run is not yet checked |
 | 18 | Update GDD, Configuration Document, plan, Risk Register; first-playable recording | Producer | 12–17 | In progress: GDD, Configuration Document, plan and Risk Register updated 2026-11-29; the first-playable recording is not done |
 | 19 | G2/G3 evidence package; request review | Executive Producer | 18 | To do |
 
@@ -51,7 +51,7 @@
 
 **Estimates.** Procession and Dangers about six hours together, Survival six, Prologue six, playtests not counted. The sprint and the Apep change are built and need no further estimate.
 
-**Fallbacks.** Drafted from risks 5 and 6 and the estimates.
+**Fallbacks.** Drafted from risks 5 to 9 and the estimates.
 
 | Trigger | Action |
 |---|---|
@@ -59,6 +59,8 @@
 | Survival's two new puzzles fail their tests by Beta, Dec 4 | Cut them; ship Survival as it is |
 | The web export fails on a second person's machine | Hand out a desktop build and say so |
 | Two players find a level too hard | Lower its difficulty by default |
+| The Dec 4 player is coached again in any of the five places | Record each moment in the Playtest Log, keep the fix open as a Beta defect, and report the hypothesis as not supported for that puzzle |
+| A game-agent run passes 5 minutes or USD 0.50 | Publish the scripted baseline labelled "BASELINE ONLY" |
 
 **Acceptance checks.**
 

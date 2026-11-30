@@ -1,6 +1,6 @@
 {
  "source": "art/guardingbody151-154.mdp",
- "sha256": "8270032da95ce22528e6763a74922087ef4c8d5cb22173b21d7a9a63cb63588b",
+ "sha256": "0fd91a6ab0056ac03068c4101bca247a8a0361329457f7890a0967ee9ab5d3f2",
  "origin": [
   391,
   509
@@ -238,6 +238,16 @@
     "h": 287
    }
   },
+  "spell151de_mummy_left_beard": {
+   "stage": "151de",
+   "source_layer_id": "2147",
+   "source_rect": {
+    "x": 1851,
+    "y": 2959,
+    "w": 35,
+    "h": 34
+   }
+  },
   "spell151de_mummy_right": {
    "stage": "151de",
    "source_layer_id": "2105",
@@ -246,6 +256,16 @@
     "y": 2933,
     "w": 76,
     "h": 276
+   }
+  },
+  "spell151de_mummy_right_beard": {
+   "stage": "151de",
+   "source_layer_id": "2148",
+   "source_rect": {
+    "x": 2306,
+    "y": 2976,
+    "w": 28,
+    "h": 31
    }
   },
   "spell151de_anubis": {
@@ -268,24 +288,34 @@
     "h": 151
    }
   },
-  "spell152_offering": {
+  "spell152_water_jar": {
    "stage": "152",
    "source_layer_id": "2110",
    "source_rect": {
     "x": 1428,
     "y": 2883,
-    "w": 91,
-    "h": 122
+    "w": 37,
+    "h": 97
+   }
+  },
+  "spell152_stream": {
+   "stage": "152",
+   "source_layer_id": "2150",
+   "source_rect": {
+    "x": 1463,
+    "y": 2892,
+    "w": 48,
+    "h": 110
    }
   },
   "spell152_bowl": {
    "stage": "152",
    "source_layer_id": "2111",
    "source_rect": {
-    "x": 1392,
-    "y": 3058,
-    "w": 81,
-    "h": 52
+    "x": 1391,
+    "y": 3059,
+    "w": 82,
+    "h": 41
    }
   },
   "spell152_kneeling_woman": {
@@ -294,7 +324,7 @@
    "source_rect": {
     "x": 1292,
     "y": 2926,
-    "w": 145,
+    "w": 175,
     "h": 281
    }
   },
@@ -315,7 +345,17 @@
     "x": 788,
     "y": 2867,
     "w": 83,
-    "h": 146
+    "h": 73
+   }
+  },
+  "spell154_sun_ray": {
+   "stage": "154",
+   "source_layer_id": "2149",
+   "source_rect": {
+    "x": 789,
+    "y": 2932,
+    "w": 77,
+    "h": 81
    }
   },
   "spell154_sky": {
@@ -334,8 +374,8 @@
    "source_rect": {
     "x": 657,
     "y": 2981,
-    "w": 312,
-    "h": 58
+    "w": 310,
+    "h": 65
    }
   },
   "spell154_bier": {

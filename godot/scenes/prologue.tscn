@@ -34,7 +34,7 @@
 [ext_resource type="Texture2D" path="res://assets/prologue/figures/spell151de_mummy_right.png" id="spell151de_mummy_right"]
 [ext_resource type="Texture2D" path="res://assets/prologue/figures/spell151de_anubis.png" id="spell151de_anubis"]
 [ext_resource type="Texture2D" path="res://assets/prologue/figures/spell151de_shrine.png" id="spell151de_shrine"]
-[ext_resource type="Texture2D" path="res://assets/prologue/figures/spell152_offering.png" id="spell152_offering"]
+[ext_resource type="Texture2D" path="res://assets/prologue/figures/spell152_water_jar.png" id="spell152_water_jar"]
 [ext_resource type="Texture2D" path="res://assets/prologue/figures/spell152_bowl.png" id="spell152_bowl"]
 [ext_resource type="Texture2D" path="res://assets/prologue/figures/spell152_kneeling_woman.png" id="spell152_kneeling_woman"]
 [ext_resource type="Texture2D" path="res://assets/prologue/figures/spell152_seated_man.png" id="spell152_seated_man"]
@@ -42,6 +42,10 @@
 [ext_resource type="Texture2D" path="res://assets/prologue/figures/spell154_sky.png" id="spell154_sky"]
 [ext_resource type="Texture2D" path="res://assets/prologue/figures/spell154_mummy.png" id="spell154_mummy"]
 [ext_resource type="Texture2D" path="res://assets/prologue/figures/spell154_bier.png" id="spell154_bier"]
+[ext_resource type="Texture2D" path="res://assets/prologue/figures/spell151de_mummy_left_beard.png" id="spell151de_mummy_left_beard"]
+[ext_resource type="Texture2D" path="res://assets/prologue/figures/spell151de_mummy_right_beard.png" id="spell151de_mummy_right_beard"]
+[ext_resource type="Texture2D" path="res://assets/prologue/figures/spell154_sun_ray.png" id="spell154_sun_ray"]
+[ext_resource type="Texture2D" path="res://assets/prologue/figures/spell152_stream.png" id="spell152_stream"]
 
 [sub_resource type="RectangleShape2D" id="box"]
 size = Vector2(1, 1)
@@ -91,29 +95,41 @@ size = Vector2(296.0, 220.0)
 [sub_resource type="RectangleShape2D" id="hitbox_spell151de_shrine"]
 size = Vector2(264.0, 160.0)
 
-[sub_resource type="RectangleShape2D" id="hitbox_spell152_offering"]
-size = Vector2(100.0, 132.0)
-
-[sub_resource type="RectangleShape2D" id="hitbox_spell152_bowl"]
-size = Vector2(88.0, 60.0)
-
-[sub_resource type="RectangleShape2D" id="hitbox_spell152_kneeling_woman"]
-size = Vector2(156.0, 292.0)
-
 [sub_resource type="RectangleShape2D" id="hitbox_spell152_seated_man"]
 size = Vector2(176.0, 276.0)
-
-[sub_resource type="RectangleShape2D" id="hitbox_spell154_sun_disc"]
-size = Vector2(92.0, 156.0)
 
 [sub_resource type="RectangleShape2D" id="hitbox_spell154_sky"]
 size = Vector2(392.0, 60.0)
 
-[sub_resource type="RectangleShape2D" id="hitbox_spell154_mummy"]
-size = Vector2(320.0, 68.0)
-
 [sub_resource type="RectangleShape2D" id="hitbox_spell154_bier"]
 size = Vector2(456.0, 340.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell151de_mummy_left_beard"]
+size = Vector2(44.0, 44.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell151de_mummy_right_beard"]
+size = Vector2(36.0, 40.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell154_sun_ray"]
+size = Vector2(88.0, 92.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell152_stream"]
+size = Vector2(56.0, 120.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell152_water_jar"]
+size = Vector2(48.0, 108.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell152_bowl"]
+size = Vector2(92.0, 52.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell152_kneeling_woman"]
+size = Vector2(184.0, 292.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell154_sun_disc"]
+size = Vector2(92.0, 84.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell154_mummy"]
+size = Vector2(320.0, 76.0)
 
 [node name="Prologue" type="Node2D"]
 script = ExtResource("level")
@@ -181,16 +197,18 @@ metadata/stage = "152"
 metadata/stage = "154"
 
 [node name="spell151ab_mummy_left" type="Sprite2D" parent="Figures/Spell151ab"]
-position = Vector2(1459.5, 383)
+position = Vector2(1929.5, 388.5)
 texture = ExtResource("spell151ab_mummy_left")
 metadata/registry_id = "spell151ab_mummy_left"
 metadata/source_layer_id = "2094"
+metadata/solved_position = Vector2(1459.5, 383)
 
 [node name="spell151ab_mummy_right" type="Sprite2D" parent="Figures/Spell151ab"]
-position = Vector2(1929.5, 388.5)
+position = Vector2(1459.5, 383)
 texture = ExtResource("spell151ab_mummy_right")
 metadata/registry_id = "spell151ab_mummy_right"
 metadata/source_layer_id = "2095"
+metadata/solved_position = Vector2(1929.5, 388.5)
 
 [node name="spell151ab_anubis" type="Sprite2D" parent="Figures/Spell151ab"]
 position = Vector2(1662.5, 384)
@@ -258,26 +276,48 @@ texture = ExtResource("spell151de_anubis")
 metadata/registry_id = "spell151de_anubis"
 metadata/source_layer_id = "2106"
 
+[node name="spell151de_mummy_left_beard" type="Sprite2D" parent="Figures/Spell151de"]
+position = Vector2(260, 2392)
+texture = ExtResource("spell151de_mummy_left_beard")
+metadata/registry_id = "spell151de_mummy_left_beard"
+metadata/source_layer_id = "2147"
+metadata/solved_position = Vector2(1477.5, 2467)
+
+[node name="spell151de_mummy_right_beard" type="Sprite2D" parent="Figures/Spell151de"]
+position = Vector2(620, 2487)
+texture = ExtResource("spell151de_mummy_right_beard")
+metadata/registry_id = "spell151de_mummy_right_beard"
+metadata/source_layer_id = "2148"
+metadata/solved_position = Vector2(1929, 2482.5)
+
 [node name="spell151de_shrine" type="Sprite2D" parent="Figures/Spell151de"]
 position = Vector2(1715.5, 2624.5)
 texture = ExtResource("spell151de_shrine")
 metadata/registry_id = "spell151de_shrine"
 metadata/source_layer_id = "2107"
 
-[node name="spell152_offering" type="Sprite2D" parent="Figures/Spell152"]
-position = Vector2(1082.5, 2435)
-texture = ExtResource("spell152_offering")
-metadata/registry_id = "spell152_offering"
+[node name="spell152_water_jar" type="Sprite2D" parent="Figures/Spell152"]
+position = Vector2(1690, 2585)
+texture = ExtResource("spell152_water_jar")
+metadata/registry_id = "spell152_water_jar"
 metadata/source_layer_id = "2110"
+metadata/solved_position = Vector2(1055.5, 2422.5)
+
+[node name="spell152_stream" type="Sprite2D" parent="Figures/Spell152"]
+visible = false
+position = Vector2(1096, 2438)
+texture = ExtResource("spell152_stream")
+metadata/registry_id = "spell152_stream"
+metadata/source_layer_id = "2150"
 
 [node name="spell152_bowl" type="Sprite2D" parent="Figures/Spell152"]
-position = Vector2(1041.5, 2575)
+position = Vector2(1041.0, 2570.5)
 texture = ExtResource("spell152_bowl")
 metadata/registry_id = "spell152_bowl"
 metadata/source_layer_id = "2111"
 
 [node name="spell152_kneeling_woman" type="Sprite2D" parent="Figures/Spell152"]
-position = Vector2(973.5, 2557.5)
+position = Vector2(988.5, 2557.5)
 texture = ExtResource("spell152_kneeling_woman")
 metadata/registry_id = "spell152_kneeling_woman"
 metadata/source_layer_id = "2112"
@@ -289,7 +329,7 @@ metadata/registry_id = "spell152_seated_man"
 metadata/source_layer_id = "2113"
 
 [node name="spell154_sun_disc" type="Sprite2D" parent="Figures/Spell154"]
-position = Vector2(438.5, 2431)
+position = Vector2(438.5, 2394.5)
 texture = ExtResource("spell154_sun_disc")
 metadata/registry_id = "spell154_sun_disc"
 metadata/source_layer_id = "2116"
@@ -301,7 +341,8 @@ metadata/registry_id = "spell154_sky"
 metadata/source_layer_id = "2117"
 
 [node name="spell154_mummy" type="Sprite2D" parent="Figures/Spell154"]
-position = Vector2(422, 2501)
+position = Vector2(421.0, 2504.5)
+scale = Vector2(-1, 1)
 texture = ExtResource("spell154_mummy")
 metadata/registry_id = "spell154_mummy"
 metadata/source_layer_id = "2118"
@@ -311,6 +352,13 @@ position = Vector2(424, 2533.5)
 texture = ExtResource("spell154_bier")
 metadata/registry_id = "spell154_bier"
 metadata/source_layer_id = "2119"
+
+[node name="spell154_sun_ray" type="Sprite2D" parent="Figures/Spell154"]
+position = Vector2(436.5, 2380)
+texture = ExtResource("spell154_sun_ray")
+metadata/registry_id = "spell154_sun_ray"
+metadata/source_layer_id = "2149"
+metadata/solved_position = Vector2(436.5, 2463.5)
 
 [node name="Avatar" type="Node2D" parent="."]
 position = Vector2(1901, 526)
@@ -492,7 +540,7 @@ script = ExtResource("hud")
 [node name="Hitboxes" type="Node2D" parent="."]
 
 [node name="spell151ab_mummy_left" type="Area2D" parent="Hitboxes"]
-position = Vector2(1460.0, 383.0)
+position = Vector2(1930.0, 388.5)
 collision_layer = 0
 collision_mask = 0
 monitoring = false
@@ -504,7 +552,7 @@ shape = SubResource("hitbox_spell151ab_mummy_left")
 debug_color = Color(0.35, 0.75, 0.9, 0.3)
 
 [node name="spell151ab_mummy_right" type="Area2D" parent="Hitboxes"]
-position = Vector2(1929.0, 390.0)
+position = Vector2(1459.0, 384.5)
 collision_layer = 0
 collision_mask = 0
 monitoring = false
@@ -659,42 +707,6 @@ metadata/registry_id = "spell151de_shrine"
 shape = SubResource("hitbox_spell151de_shrine")
 debug_color = Color(0.35, 0.75, 0.9, 0.3)
 
-[node name="spell152_offering" type="Area2D" parent="Hitboxes"]
-position = Vector2(1083.0, 2436.0)
-collision_layer = 0
-collision_mask = 0
-monitoring = false
-monitorable = false
-metadata/registry_id = "spell152_offering"
-
-[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell152_offering"]
-shape = SubResource("hitbox_spell152_offering")
-debug_color = Color(0.35, 0.75, 0.9, 0.3)
-
-[node name="spell152_bowl" type="Area2D" parent="Hitboxes"]
-position = Vector2(1041.0, 2575.0)
-collision_layer = 0
-collision_mask = 0
-monitoring = false
-monitorable = false
-metadata/registry_id = "spell152_bowl"
-
-[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell152_bowl"]
-shape = SubResource("hitbox_spell152_bowl")
-debug_color = Color(0.35, 0.75, 0.9, 0.3)
-
-[node name="spell152_kneeling_woman" type="Area2D" parent="Hitboxes"]
-position = Vector2(975.0, 2559.0)
-collision_layer = 0
-collision_mask = 0
-monitoring = false
-monitorable = false
-metadata/registry_id = "spell152_kneeling_woman"
-
-[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell152_kneeling_woman"]
-shape = SubResource("hitbox_spell152_kneeling_woman")
-debug_color = Color(0.35, 0.75, 0.9, 0.3)
-
 [node name="spell152_seated_man" type="Area2D" parent="Hitboxes"]
 position = Vector2(1170.0, 2570.0)
 collision_layer = 0
@@ -705,18 +717,6 @@ metadata/registry_id = "spell152_seated_man"
 
 [node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell152_seated_man"]
 shape = SubResource("hitbox_spell152_seated_man")
-debug_color = Color(0.35, 0.75, 0.9, 0.3)
-
-[node name="spell154_sun_disc" type="Area2D" parent="Hitboxes"]
-position = Vector2(439.0, 2432.0)
-collision_layer = 0
-collision_mask = 0
-monitoring = false
-monitorable = false
-metadata/registry_id = "spell154_sun_disc"
-
-[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell154_sun_disc"]
-shape = SubResource("hitbox_spell154_sun_disc")
 debug_color = Color(0.35, 0.75, 0.9, 0.3)
 
 [node name="spell154_sky" type="Area2D" parent="Hitboxes"]
@@ -731,18 +731,6 @@ metadata/registry_id = "spell154_sky"
 shape = SubResource("hitbox_spell154_sky")
 debug_color = Color(0.35, 0.75, 0.9, 0.3)
 
-[node name="spell154_mummy" type="Area2D" parent="Hitboxes"]
-position = Vector2(422.0, 2502.0)
-collision_layer = 0
-collision_mask = 0
-monitoring = false
-monitorable = false
-metadata/registry_id = "spell154_mummy"
-
-[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell154_mummy"]
-shape = SubResource("hitbox_spell154_mummy")
-debug_color = Color(0.35, 0.75, 0.9, 0.3)
-
 [node name="spell154_bier" type="Area2D" parent="Hitboxes"]
 position = Vector2(424.0, 2534.0)
 collision_layer = 0
@@ -753,4 +741,112 @@ metadata/registry_id = "spell154_bier"
 
 [node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell154_bier"]
 shape = SubResource("hitbox_spell154_bier")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell151de_mummy_left_beard" type="Area2D" parent="Hitboxes"]
+position = Vector2(260.5, 2393.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell151de_mummy_left_beard"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell151de_mummy_left_beard"]
+shape = SubResource("hitbox_spell151de_mummy_left_beard")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell151de_mummy_right_beard" type="Area2D" parent="Hitboxes"]
+position = Vector2(620.0, 2487.5)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell151de_mummy_right_beard"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell151de_mummy_right_beard"]
+shape = SubResource("hitbox_spell151de_mummy_right_beard")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell154_sun_ray" type="Area2D" parent="Hitboxes"]
+position = Vector2(438.0, 2381.5)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell154_sun_ray"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell154_sun_ray"]
+shape = SubResource("hitbox_spell154_sun_ray")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell152_stream" type="Area2D" parent="Hitboxes"]
+position = Vector2(1096.0, 2439.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell152_stream"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell152_stream"]
+shape = SubResource("hitbox_spell152_stream")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell152_water_jar" type="Area2D" parent="Hitboxes"]
+position = Vector2(1691.5, 2586.5)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell152_water_jar"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell152_water_jar"]
+shape = SubResource("hitbox_spell152_water_jar")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell152_bowl" type="Area2D" parent="Hitboxes"]
+position = Vector2(1042.0, 2572.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell152_bowl"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell152_bowl"]
+shape = SubResource("hitbox_spell152_bowl")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell152_kneeling_woman" type="Area2D" parent="Hitboxes"]
+position = Vector2(989.0, 2559.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell152_kneeling_woman"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell152_kneeling_woman"]
+shape = SubResource("hitbox_spell152_kneeling_woman")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell154_sun_disc" type="Area2D" parent="Hitboxes"]
+position = Vector2(439.0, 2396.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell154_sun_disc"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell154_sun_disc"]
+shape = SubResource("hitbox_spell154_sun_disc")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell154_mummy" type="Area2D" parent="Hitboxes"]
+position = Vector2(420.0, 2506.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell154_mummy"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell154_mummy"]
+shape = SubResource("hitbox_spell154_mummy")
 debug_color = Color(0.35, 0.75, 0.9, 0.3)

@@ -22,7 +22,7 @@ Writes, under godot/ (or DIR/godot with --into, to check the tool without touchi
                                               ground rule
   scenes/prologue.tscn                        written only when it does not exist (placement edited in Godot survives)
 
-Scene coordinates are canvas pixels less ORIGIN. A stage's strip node sits at its source rectangle; level.json
+Rectangles are saved-frame pixels (canvas plus CANVAS_SHIFT); scene coordinates are those less ORIGIN. A stage's strip node sits at its source rectangle; level.json
 holds each stage's geometry in its strip's own pixels. The avatar is the procession's, drawn facing left.
 """
 import hashlib
@@ -44,7 +44,11 @@ SOURCE = 'art/guardingbody151-154.mdp'
 DRAWING = 'Folder2067'
 SCALE = 1.5
 MARGIN = 30
-ORIGIN = (391, 509)          # canvas pixel at the scene's (0, 0): 30 px up and left of the drawing
+ORIGIN = (391, 509)          # saved-frame pixel at the scene's (0, 0): 30 px up and left of the drawing
+# The MDP was re-saved (2026-11-30) with its canvas moved by this much: a layer now at canvas (x, y) sat at
+# (x + 391, y + 509) before. Rectangles are written in that saved frame, so level.json and the scene keep their
+# numbers; the canvas arrays are sliced with canvas coordinates (saved minus CANVAS_SHIFT).
+CANVAS_SHIFT = (391, 509)
 STRIP_LAYERS = ('text', 'toptext', 'horizont', 'vertical')
 # The procession's framing (procession.gd VIEW_TOP and level.json view_height): the rows from 490 above the ground to
 # 175 below it. Every stage shows as many, so the avatar and camera are the same size as there.
@@ -77,12 +81,17 @@ FIGURES = {
                                'A figure wrapped like a mummy stands upright at the right of the shrine, its face showing.'),
     ('151de', 'anubis'): ('anubis', 'Anubis', 'Anubis, as a jackal, lies on top of a shrine with his tail hanging down.'),
     ('151de', 'shrine'): ('shrine', 'Shrine', 'A low shrine with a panelled front stands on four legs.'),
-    ('152', 'offering'): ('offering', 'Offering', 'An offering is held up between the two figures.'),
+    ('151de', 'mummy left beard'): ('mummy_left_beard', 'Beard', ''),
+    ('151de', 'mummy right beard'): ('mummy_right_beard', 'Beard', ''),
+    ('152', 'water'): ('water_jar', 'Water jar', ''),   # id 2110: the 2026-11-30 re-save replaced the offering with this jar
+    ('152', 'stream'): ('stream', 'Stream', ''),
     ('152', 'bowl'): ('bowl', 'Bowl', 'A shallow bowl at the kneeling woman\'s knees.'),
     ('152', 'kneeling woman'): ('kneeling_woman', 'Kneeling woman', 'A woman kneels and reaches up toward the seated man.'),
     ('152', 'seated man'): ('seated_man', 'Seated man', 'A man sits on a low seat, facing the kneeling woman.'),
     ('154', 'sun disk'): ('sun_disc', 'Sun disc', 'The sun disc hangs above the body on a short stem.'),
+    ('154', 'sun'): ('sun_disc', 'Sun disc', 'The sun disc hangs above the body on a short stem.'),   # the same layer (id 2116), renamed in the 2026-11-30 re-save
     ('154', 'sky'): ('sky', 'Sky', 'The sign of the sky stretches over the bier.'),
+    ('154', 'sun ray'): ('sun_ray', 'Sun ray', ''),
     ('154', 'mummy'): ('mummy', 'Mummy', 'The wrapped body lies on its back on the bier.'),
     ('154', 'bier'): ('bier', 'Lion bier', 'A bier shaped like a lion, its head at one end and its tail curled up at the other.'),
 }
@@ -90,6 +99,27 @@ TITLE = 'Guarding the Body'
 INTRO_TITLE = 'Prologue: Guarding the Body'
 INTRO_BODY = ('The body is laid out in its burial chamber, and must be guarded before it is carried to the tomb.\n\n'
               'Walk [b]right to left[/b] with [←] [→] or click the papyrus.')
+
+
+def saved(x0, y0, x1, y1):
+    """A canvas rectangle as the saved frame's source_rect."""
+    return dict(x=x0 + CANVAS_SHIFT[0], y=y0 + CANVAS_SHIFT[1], w=x1 - x0, h=y1 - y0)
+
+
+def crop(alpha, y0, y1, x0, x1):
+    """alpha[y0:y1, x0:x1], with the rows or columns past the canvas edge left empty (the re-saved canvas is
+    shorter than a strip's margin at the bottom of 152 and 154)."""
+    out = np.zeros((y1 - y0, x1 - x0), alpha.dtype)
+    ys, xs = max(0, y0), max(0, x0)
+    ye, xe = min(alpha.shape[0], y1), min(alpha.shape[1], x1)
+    if ye > ys and xe > xs:
+        out[ys - y0:ye - y0, xs - x0:xe - x0] = alpha[ys:ye, xs:xe]
+    return out
+
+
+def canvas(rect):
+    """A saved-frame source_rect back as (x, y) canvas pixels."""
+    return rect['x'] - CANVAS_SHIFT[0], rect['y'] - CANVAS_SHIFT[1]
 
 
 def sha(path):
@@ -154,7 +184,7 @@ def export(src, out):
                 fid = f'spell{key}_{thing}'
                 save_ink(alpha[y0:y1, x0:x1], out, fid)
                 figures[fid] = dict(stage=key, name=title, description=text, source_layer_id=layer['id'],
-                                    source_rect=dict(x=x0, y=y0, w=x1 - x0, h=y1 - y0))
+                                    source_rect=saved(x0, y0, x1, y1))
                 everything = np.maximum(everything, alpha)
                 continue
             raw = name in ('horizont', 'vertical')
@@ -167,14 +197,14 @@ def export(src, out):
         everything = np.maximum(everything, strip)
         x0, y0, x1, y1 = bbox(strip)
         x0, y0, x1, y1 = x0 - MARGIN, y0 - MARGIN, x1 + MARGIN, y1 + MARGIN
-        save_ink(strip[y0:y1, x0:x1], out, f'strip{key}')
+        save_ink(crop(strip, y0, y1, x0, x1), out, f'strip{key}')
         # The frame: the vertical double lines (two runs each side), and the double rule each vignette stands on.
         cols = runs(np.nonzero(rules_v.mean(0) > 0.1)[0])
         rows = runs(np.nonzero(rules_h.mean(1) > 0.1)[0])
         assert len(cols) == 4, f'{key}: vertical rules {cols}'
-        figure_bottom = max(f['source_rect']['y'] + f['source_rect']['h'] for f in figures.values() if f['stage'] == key)
+        figure_bottom = max(canvas(f['source_rect'])[1] + f['source_rect']['h'] for f in figures.values() if f['stage'] == key)
         ground = min(r[0] for r in rows if r[0] >= figure_bottom - 12)
-        stages[key] = dict(source_rect=dict(x=x0, y=y0, w=x1 - x0, h=y1 - y0), width=x1 - x0, height=y1 - y0,
+        stages[key] = dict(source_rect=saved(x0, y0, x1, y1), width=x1 - x0, height=y1 - y0,
                            ground=ground - y0, top=rows[0][0] - y0, bottom=rows[-1][1] + 1 - y0,
                            outer_left=cols[0][0] - x0, wall_left=cols[1][1] + 1 - x0,
                            wall_right=cols[2][0] - x0, outer_right=cols[3][1] + 1 - x0,
@@ -184,14 +214,16 @@ def export(src, out):
     # menu picture: 151ab from the top of its double rule to a little past its ground rule, papyrus each side
     s = stages['151ab']
     r = s['source_rect']
+    cx, cy = canvas(r)
     pad = 20
-    rows = (r['y'] + s['top'], r['y'] + s['ground'] + 22)
-    wide = np.pad(everything[:, r['x']:r['x'] + r['w']], ((0, 0), (pad, pad)))
+    rows = (cy + s['top'], cy + s['ground'] + 22)
+    wide = np.pad(everything[:, cx:cx + r['w']], ((0, 0), (pad, pad)))
     save_menu_picture('prologue', wide, rows, (0, r['w'] + 2 * pad), out.parent / 'menu')
     for key in ORDER:
-        s, r = stages[key], stages[key]['source_rect']
+        s = stages[key]
+        cx, cy = canvas(s['source_rect'])
         for side, a, b in (('left', s['outer_left'], s['wall_left']), ('right', s['wall_right'], s['outer_right'])):
-            save_ink(everything[r['y'] + s['top']:r['y'] + s['bottom'], r['x'] + a:r['x'] + b], out, f'rule{key}_{side}')
+            save_ink(everything[cy + s['top']:cy + s['bottom'], cx + a:cx + b], out, f'rule{key}_{side}')
     return stages, figures
 
 

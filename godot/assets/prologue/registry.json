@@ -123,14 +123,6 @@
    "journal": false,
    "reference": "as drawn"
   },
-  "spell152_offering": {
-   "name": "Offering",
-   "descriptions": {
-    "default": "An offering is held up between the two figures."
-   },
-   "journal": false,
-   "reference": "as drawn"
-  },
   "spell152_bowl": {
    "name": "Bowl",
    "descriptions": {
@@ -193,6 +185,46 @@
    "name": "Lion bier",
    "descriptions": {
     "default": "A bier shaped like a lion, its head at one end and its tail curled up at the other."
+   },
+   "journal": false,
+   "reference": "as drawn"
+  },
+  "spell151de_mummy_left_beard": {
+   "name": "Beard",
+   "descriptions": {
+    "default": ""
+   },
+   "journal": false,
+   "reference": "as drawn"
+  },
+  "spell151de_mummy_right_beard": {
+   "name": "Beard",
+   "descriptions": {
+    "default": ""
+   },
+   "journal": false,
+   "reference": "as drawn"
+  },
+  "spell154_sun_ray": {
+   "name": "Sun ray",
+   "descriptions": {
+    "default": ""
+   },
+   "journal": false,
+   "reference": "as drawn"
+  },
+  "spell152_stream": {
+   "name": "Stream",
+   "descriptions": {
+    "default": ""
+   },
+   "journal": false,
+   "reference": "as drawn"
+  },
+  "spell152_water_jar": {
+   "name": "Water jar",
+   "descriptions": {
+    "default": ""
    },
    "journal": false,
    "reference": "as drawn"

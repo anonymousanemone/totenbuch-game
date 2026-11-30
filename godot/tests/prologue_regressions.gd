@@ -22,6 +22,15 @@ func walk_left(scene) -> void:
 	Input.action_release("ui_left")
 
 
+## Runs the playtest action with this label (the same path the debug menu takes).
+func act(scene, label: String) -> void:
+	for action in scene.playtest_actions():
+		if action[0] == label:
+			action[1].call()
+			return
+	expect(false, "playtest action exists: " + label)
+
+
 func press(key: Key) -> void:
 	var event := InputEventKey.new()
 	event.keycode = key
@@ -46,6 +55,7 @@ func _run() -> void:
 	for dimensions in [Vector2i(1280, 720), Vector2i(800, 600)]:
 		root.size = dimensions
 		var tag := "prologue %dx%d " % [dimensions.x, dimensions.y]
+		await lessons(tag)   # first: the walk below ends the prologue, which leaves the tree paused
 		var scene = load("res://scenes/prologue.tscn").instantiate()
 		var authored: Array = scene.get_node("Figures").find_children("*", "Sprite2D", true, false)
 		root.add_child(scene)
@@ -89,6 +99,8 @@ func _run() -> void:
 			var missed: Array = []
 			for id in scene.figures:
 				var sprite: Sprite2D = scene.figures[id]
+				if not sprite.is_visible_in_tree():
+					continue   # the stream is hidden until the jar is put back
 				var image: Image = sprite.texture.get_image()
 				var found := false
 				for y in range(0, image.get_height(), 3):
@@ -104,6 +116,7 @@ func _run() -> void:
 			scene.record("spell151ab_anubis")
 			expect(scene.journal == ["spell151ab_anubis"], tag + "a figure clicked goes into the journal")
 			scene.journal.clear()
+		act(scene, "Complete swap")
 		var first: Dictionary = scene.stage("151ab")
 		var o: Vector2 = scene.origin("151ab")
 		expect(scene.part == 0 and scene.avatar.position.y == o.y + first.ground and scene.avatar.position.x < o.x + first.wall_right, tag + "he starts in 151ab, inside its right wall, on its ground")
@@ -117,6 +130,8 @@ func _run() -> void:
 		expect(is_equal_approx(scene.avatar.position.x, scene.max_x()) and scene.max_x() < o.x + first.wall_right, tag + "151ab's right wall stops him")
 		for key in ["151c", "151de"]:
 			var before_pan: Vector2 = scene.camera.position
+			if key == "151de":
+				act(scene, "Complete mummy")
 			walk_left(scene)
 			var width: float = scene.avatar.get_node("Sprite").texture.get_width()
 			var s: Dictionary = scene.stage(key)
@@ -165,11 +180,13 @@ func _run() -> void:
 		var view: Rect2 = scene.SCROLL_CAMERA.visible_rect(scene.camera, Vector2(dimensions))
 		expect(view.end.x <= scene.level.view_right + 0.5, tag + "the camera stops at the row's right double line")
 		var actions: Array = scene.playtest_actions()
-		expect(actions.size() == 5 and actions.all(func(a): return a[0].begins_with("Setup: ")), tag + "one setup action per vignette")
+		expect(actions.slice(0, 5).all(func(a): return a[0].begins_with("Setup: stand in ")) and actions.slice(5).all(func(a): return a[0].begins_with("Setup: ") or a[0].begins_with("Complete ")), tag + "one setup action per vignette, then the lesson actions")
 		actions[4][1].call()
 		expect(scene.in_row() and scene.avatar.position.x > scene.origin("154").x and scene.avatar.position.x < scene.origin("152").x, tag + "Setup: stand in 154 puts him in 154")
 		actions[1][1].call()
 		expect(scene.part == 1, tag + "Setup: stand in 151c puts him in the column")
+		for label in ["Complete beards", "Complete balance", "Complete turn", "Complete jar", "Complete sun ray"]:
+			act(scene, label)
 		actions[4][1].call()
 		walk_left(scene)
 		expect(scene.playtest_is_finishing(), tag + "154's left wall ends the prologue")
@@ -180,3 +197,168 @@ func _run() -> void:
 	else:
 		print("FAILURES: ", failures)
 	quit(0 if failures.is_empty() else 1)
+
+
+## The lessons, each on a fresh scene: the swap, the mummy's journal entry, the beards, the balance, the turn, and the gates.
+func lessons(tag: String) -> void:
+	var balance_script = load("res://scripts/prologue/balance.gd")
+	var scene = load("res://scenes/prologue.tscn").instantiate()
+	root.add_child(scene)
+	await frames(8)
+	scene.hud.dismiss_intro()
+	scene.avatar.set_process(false)
+	var left: Sprite2D = scene.figures["spell151ab_mummy_left"]
+	var right: Sprite2D = scene.figures["spell151ab_mummy_right"]
+	var start_left := left.position
+	var home_left: Vector2 = left.get_meta("solved_position")
+	var home_right: Vector2 = right.get_meta("solved_position")
+	expect(left.position.x > right.position.x, tag + "the 151ab mummies start on the wrong sides")
+	# a drop away from the other mummy sends it back
+	scene._press("spell151ab_mummy_left", left.global_position)
+	scene._drag_motion(left.global_position + Vector2(0, -60))
+	scene._drag_release(left.global_position + Vector2(0, -300))
+	await create_timer(0.4).timeout
+	expect(not scene.swap_done and left.position.is_equal_approx(start_left), tag + "a mummy dropped away from the other slides back")
+	# a drop on the other mummy swaps them into their places and locks them
+	scene._press("spell151ab_mummy_left", left.global_position)
+	scene._drag_motion(left.global_position + Vector2(0, -60))
+	scene._drag_release(right.global_position)
+	expect(scene.swap_done and left.position.is_equal_approx(home_left) and right.position.is_equal_approx(home_right),
+		tag + "dropped on the other, the mummies swap into their places")
+	expect(scene._pieces["spell151ab_mummy_left"].locked_in_place and scene._pieces["spell151ab_mummy_right"].locked_in_place,
+		tag + "the right places lock")
+	expect("prologue.swap" in scene.journal, tag + "the swap enters the journal")
+	act(scene, "Complete swap")
+	expect(scene.journal.count("prologue.swap") == 1, tag + "Complete swap after the swap is repeat-safe")
+	# the 151c mummy's click records the mummy and the bier
+	scene.record("spell151c_mummy")
+	expect(scene.mummy_done and scene.journal.count("prologue.mummy") == 1 and "spell151c_bier" not in scene.journal,
+		tag + "the 151c mummy's click adds one journal card")
+	# beards: one at a time in hand; a drop away sends it back; on its own mummy's head it is put on
+	var bl := "spell151de_mummy_left_beard"
+	var br := "spell151de_mummy_right_beard"
+	var beard: Sprite2D = scene.figures[bl]
+	scene.record(bl)
+	expect(scene._carried == bl and scene._pieces[bl].state == MoveableObject.State.WORN, tag + "a beard clicked is taken into his hand")
+	scene.record(br)
+	expect(scene._carried == bl and scene._pieces[br].state == MoveableObject.State.WORLD, tag + "he holds one beard at a time")
+	scene._pieces[bl].follow()
+	scene._press(bl, beard.global_position)
+	scene._drag_motion(beard.global_position + Vector2(0, -80))
+	scene._drag_release(beard.global_position + Vector2(0, -300))
+	expect(scene._carried == bl and scene._pieces[bl].state == MoveableObject.State.WORN and not scene._pieces[bl].locked_in_place,
+		tag + "a beard dropped away from its mummy goes back into his hand")
+	scene._pieces[bl].follow()
+	scene._press(bl, beard.global_position)
+	scene._drag_motion(beard.global_position + Vector2(0, -80))
+	scene._drag_release(scene._head("spell151de_mummy_left").get_center())
+	expect(scene._pieces[bl].locked_in_place and scene._carried == "" and beard.position.is_equal_approx(beard.get_meta("solved_position")),
+		tag + "a beard dropped on its mummy's head is put on, where it is drawn")
+	expect(not scene.beards_done, tag + "one beard does not finish the beards lesson")
+	scene.record(br)
+	scene._pieces[br].follow()
+	var grip: Vector2 = scene.figures[br].global_position
+	scene._press(br, grip)
+	scene._drag_motion(grip + Vector2(0, -80))
+	scene._drag_release(scene._head("spell151de_mummy_right").get_center())
+	expect(scene.beards_done, tag + "both beards put on finish the beards lesson")
+	# the balance: the second Anubis starts it; the camera holds; space pushes; Esc leaves; falls lose; steady wins
+	scene.place("151de")
+	scene.record("spell151de_anubis")
+	expect(scene._minigame and not scene.avatar.keys and not scene.balance_done, tag + "the second Anubis starts the balance")
+	var space := InputEventKey.new()
+	space.keycode = KEY_SPACE
+	space.pressed = true
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	scene._balance.angle = -10.0
+	scene._balance_input(space)
+	expect(is_equal_approx(scene._balance.angle, -10.0 + balance_script.PUSH), tag + "a press of space pushes the mummy toward upright")
+	scene._balance.angle = 0.0
+	await create_timer(scene.REFOCUS + 0.2).timeout
+	var held: Vector2 = scene.camera.position
+	scene.avatar.position.x += 400.0
+	scene._update_camera(1.0)
+	expect(scene.camera.position.is_equal_approx(held), tag + "the camera holds during the balance")
+	scene._balance_input(escape)
+	await frames(2)
+	expect(not scene._minigame and scene.avatar.keys and not scene.balance_done, tag + "Esc leaves the balance without winning")
+	scene.record("spell151de_anubis")
+	scene._balance.angle = balance_script.FALL_BACK - 0.5
+	await frames(2)
+	expect(not scene._minigame and not scene.balance_done, tag + "leaning past the back limit falls and loses")
+	scene.record("spell151de_anubis")
+	scene._balance_input(space)
+	await frames(2)
+	expect(not scene._minigame and not scene.balance_done, tag + "too much push tips it past upright, and it falls forward")
+	scene.record("spell151de_anubis")
+	var steps := 0
+	while scene._minigame and steps < 4000:
+		if scene._balance.angle < -2.0:
+			scene._balance.push()
+		scene._process(0.02)
+		steps += 1
+	expect(scene.balance_done and not scene._minigame, tag + "holding it steady wins the balance")
+	# the turn: a short drag leaves the mummy as it was; past halfway it turns as drawn
+	scene.reset()
+	var mummy: Sprite2D = scene.figures["spell154_mummy"]
+	expect(mummy.scale.x < 0.0, tag + "the 154 mummy starts mirrored")
+	var c := mummy.global_position
+	scene._press("spell154_mummy", c)
+	scene._drag_motion(c + Vector2(20, 0))
+	scene._drag_release(c + Vector2(20, 0))
+	expect(mummy.scale.x < 0.0 and not scene.turn_done, tag + "a short drag leaves the mummy as it was")
+	scene._press("spell154_mummy", c)
+	scene._drag_motion(c + Vector2(400, 0))
+	scene._drag_release(c + Vector2(400, 0))
+	expect(mummy.scale.x == 1.0 and scene.turn_done, tag + "a drag past halfway turns the mummy as drawn")
+	# the jar: taken from under the second Anubis; put back in the woman's hands restores the stream
+	var jar_id := "spell152_water_jar"
+	var jar: Sprite2D = scene.figures[jar_id]
+	var stream: Sprite2D = scene.figures["spell152_stream"]
+	scene.reset()
+	scene.place("151de")
+	expect(not stream.visible and not scene.jar_done, tag + "the stream is dry until the jar is back")
+	scene.record(jar_id)
+	expect(scene._carried == jar_id and scene._pieces[jar_id].state == MoveableObject.State.WORN, tag + "the jar is taken into his hand")
+	scene._pieces[jar_id].follow()
+	var jar_grip: Vector2 = jar.global_position
+	scene._press(jar_id, jar_grip)
+	scene._drag_motion(jar_grip + Vector2(0, -80))
+	scene._drag_release(jar_grip + Vector2(0, -300))
+	expect(scene._carried == jar_id and not scene.jar_done, tag + "the jar dropped away from her hands goes back into his hand")
+	scene._pieces[jar_id].follow()
+	scene._press(jar_id, jar.global_position)
+	scene._drag_motion(jar.global_position + Vector2(0, -80))
+	scene._drag_release(jar.get_meta("solved_position"))
+	expect(scene.jar_done and stream.visible and jar.position.is_equal_approx(jar.get_meta("solved_position")),
+		tag + "the jar put back in her hands restores the stream")
+	await create_timer(scene.STREAM_TIME + 0.2).timeout
+	expect(is_equal_approx(stream.material.get_shader_parameter("reveal"), 1.0), tag + "the stream runs down the scroll")
+	# the sun ray: tucked by the disc until the turn; then dragged down to touch the mummy and lock; short drops slide back
+	scene.place("154")
+	var ray: Sprite2D = scene.figures["spell154_sun_ray"]
+	var tucked := ray.position
+	expect(not scene._press("spell154_sun_ray", ray.global_position), tag + "the sun ray cannot be dragged before the turn")
+	act(scene, "Complete turn")
+	scene._press("spell154_sun_ray", ray.global_position)
+	scene._drag_motion(ray.global_position + Vector2(0, 40))
+	scene._drag_release(ray.global_position + Vector2(0, 40))
+	await create_timer(0.4).timeout
+	expect(not scene.sun_done and ray.position.is_equal_approx(tucked), tag + "a short drop slides the sun ray back up")
+	scene._press("spell154_sun_ray", ray.global_position)
+	scene._drag_motion(ray.global_position + Vector2(0, 300))
+	scene._drag_release(ray.global_position + Vector2(0, 300))
+	expect(scene.sun_done and ray.position.is_equal_approx(ray.get_meta("solved_position")), tag + "dragged down to touch the mummy, the sun ray locks")
+	# the gates: a column vignette waits for its lesson; the row waits for all of them
+	scene.reset()
+	scene.place("151ab")
+	expect(not scene.stage_done(), tag + "151ab waits for its swap")
+	scene.place("151c")
+	expect(not scene.stage_done(), tag + "151c waits for its mummy")
+	scene.place("151de")
+	expect(not scene.stage_done(), tag + "the row waits for every lesson")
+	scene.queue_free()
+	await frames(2)
+	paused = false

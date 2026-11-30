@@ -1,0 +1,91 @@
+{
+  "messages": {},
+  "puzzles": {
+    "prologue.swap": {
+      "instructions": "",
+      "success": "",
+      "feedback": {
+        "wrong_drop": "",
+        "journal_title": "",
+        "journal_note": ""
+      },
+      "hints": {
+        "find": {
+          "default": ""
+        },
+        "phases": {}
+      }
+    },
+    "prologue.mummy": {
+      "instructions": "",
+      "success": "",
+      "feedback": {
+        "journal_title": "",
+        "journal_note": ""
+      },
+      "hints": {
+        "find": {
+          "default": ""
+        },
+        "phases": {}
+      }
+    },
+    "prologue.jar": {
+      "instructions": "",
+      "success": "",
+      "feedback": {
+        "hands_full": "",
+        "placed": "",
+        "wrong_drop": ""
+      },
+      "hints": {
+        "find": {
+          "default": ""
+        },
+        "phases": {}
+      }
+    },
+    "prologue.beards": {
+      "instructions": "",
+      "success": "",
+      "feedback": {
+        "hands_full": "",
+        "placed": "",
+        "wrong_drop": ""
+      },
+      "hints": {
+        "find": {
+          "default": ""
+        },
+        "phases": {}
+      }
+    },
+    "prologue.balance": {
+      "instructions": "",
+      "success": "",
+      "feedback": {
+        "fell_back": "",
+        "fell_forward": ""
+      },
+      "hints": {
+        "find": {
+          "default": ""
+        },
+        "phases": {}
+      }
+    },
+    "prologue.flip": {
+      "instructions": "",
+      "success": "",
+      "feedback": {
+        "wrong_drop": ""
+      },
+      "hints": {
+        "find": {
+          "default": ""
+        },
+        "phases": {}
+      }
+    }
+  }
+}

@@ -33,24 +33,14 @@
 	  },
 	  "hints": {
 		"phases": {
-		  "fight": [
-			{
-			  "level": "interpret",
-			  "text": "Better a bite than a stolen word."
-			},
-			{
-			  "level": "act",
-			  "text": "If a crocodile is about to slip past, move into its path and let it bite you instead."
-			}
-		  ],
 		  "heka": [
 			{
 			  "level": "notice",
-			  "text": "Signs above the crocodiles are flashing."
+			  "text": "Signs above the crocodiles are flashing. They give instructions."
 			},
 			{
 			  "level": "interpret",
-			  "text": "The red signs give instructions. No time to read them? Leave the fight and read them on the scroll."
+			  "text": "Better a bite than a stolen word. If a crocodile is about to slip past, move into its path and let it bite you instead."
 			},
 			{
 			  "level": "act",
@@ -74,25 +64,19 @@
 		"behind_you": "One comes from behind! [←] [→] turn you to face either way."
 	  },
 	  "hints": {
+		"find": {
+		  "default": "Look for the crocodiles that attack from both sides (spell 32).",
+		  "nearby": "Click the spear to fight."
+		},
 		"phases": {
-		  "fight": [
-			{
-			  "level": "interpret",
-			  "text": "Better a bite than a stolen word."
-			},
-			{
-			  "level": "act",
-			  "text": "If a crocodile is about to slip past, move into its path and let it bite you instead."
-			}
-		  ],
 		  "heka": [
 			{
 			  "level": "notice",
-			  "text": "Signs above the crocodiles are flashing."
+			  "text": "Signs above the crocodiles are flashing. They give instructions."
 			},
 			{
 			  "level": "interpret",
-			  "text": "The red signs give instructions. No time to read them? Leave the fight and read them on the scroll."
+			  "text": "Better a bite than a stolen word. If a crocodile is about to slip past, move into its path and let it bite you instead."
 			},
 			{
 			  "level": "act",
@@ -123,6 +107,10 @@
 		"controls": "Press [space] to attack, [↑] [↓] to move and [←] [→] to turn."
 	  },
 	  "hints": {
+		"find": {
+		  "default": "Look for the snakes lying on the ground that attack from both sides (spell 35).",
+		  "nearby": "Click the spear to fight."
+		}
 	  }
 	},
 	"dangers.e36": {
@@ -133,11 +121,15 @@
 		"controls": "Press [space] to attack and [←] [→] to turn. You cannot step."
 	  },
 	  "hints": {
+		"find": {
+		  "default": "Look for the swarm of Apshai beetles scurrying about (spell 36).",
+		  "nearby": "Click the spear to fight."
+		}
 	  }
 	},
 	"dangers.e37": {
-	  "instructions": "Spear the two Merti snakes. Press [space] to attack and [←] [→] to turn.",
-	  "success": "The two Merti snakes fall.",
+	  "instructions": "Spear the two Merety snakes. Press [space] to attack and [←] [→] to turn.",
+	  "success": "The two Merety snakes fall.",
 	  "feedback": {
 		"bitten": "%s Bitten.",
 		"provoked": "It saw the spear and sprang. Wait for its sign to flash and for it to squash down; thrust as it springs.",
@@ -147,15 +139,15 @@
 		"controls": "Press [space] to attack and [←] [→] (or [a] [d]) to turn."
 	  },
 	  "hints": {
+		"find": {
+		  "default": "Look for the Merety snake that looks away from the spear-bearer (spell 37).",
+		  "nearby": "Click the spear to fight."
+		},
 		"phases": {
 		  "fight": [
 			{
-			  "level": "act",
-			  "text": "The snake whose sign flashes red is the one that attacks."
-			},
-			{
 			  "level": "notice",
-			  "text": "Look around you for any signs of which snake is about to attack."
+			  "text": "Two signs above stand for the two snakes. The one that flashes red marks the snake about to attack."
 			}
 		  ]
 		}
@@ -165,10 +157,11 @@
 	  "instructions": "He offers the ankh and sail: life and breath.",
 	  "success": "You take the sail: the breath of life.",
 	  "feedback": {
-		"success_sail38": "You take the sail: the breath of life.",
-		"success_ankh38": "You take the ankh: life. The sail stays in his hand."
-	  },
+		},
 	  "hints": {
+		"find": {
+		  "default": "Look for the figure offering the ankh and the sail, life and breath (spell 38)."
+		}
 	  }
 	},
 	"dangers.e39": {
@@ -188,11 +181,15 @@
 		"at_wall": "Your back is to the wall: nowhere left to hop."
 	  },
 	  "hints": {
+		"find": {
+		  "default": "Look for Apep, the great serpent crossing the road (spell 39).",
+		  "nearby": "Click the spear to fight."
+		},
 		"phases": {
 		  "fight": [
 			{
-			  "level": "act",
-			  "text": "Hop back from a big wave, then forward again."
+			  "level": "interpret",
+			  "text": "Not every wave warrants a thrust. Dodge on big waves."
 			}
 		  ]
 		}
@@ -210,6 +207,10 @@
 		"controls": "Press [space] to attack and [←] [→] to step."
 	  },
 	  "hints": {
+		"find": {
+		  "default": "Look for the Eater of the Ass, the snake sliding along a donkey's back (spell 40).",
+		  "nearby": "Click the spear to fight."
+		}
 	  }
 	},
 	"dangers.e41": {
@@ -222,11 +223,15 @@
 		"late": "It bit before you struck."
 	  },
 	  "hints": {
+		"find": {
+		  "default": "Look for the bound sheaf of grain with a snake hidden inside (spell 41).",
+		  "nearby": "Click the spear to fight."
+		},
 		"phases": {
 		  "fight": [
 			{
 			  "level": "act",
-			  "text": "Lean to that band and strike."
+			  "text": "Lean to the band that shivers, then strike."
 			}
 		  ]
 		}

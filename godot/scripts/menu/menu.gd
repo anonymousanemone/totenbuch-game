@@ -22,6 +22,7 @@ var _chosen: String:
 		_map.chosen = value
 var _chosen_go: Button
 var _sound_pips: Array[ColorRect] = []
+var _bgm_pips: Array[ColorRect] = []
 var _fullscreen_value: Label
 
 
@@ -110,14 +111,8 @@ func _choose(key: String) -> void:
 
 func _build_settings() -> Control:
 	var sheet := _sheet("Settings")
-	var pips := HBoxContainer.new()
-	pips.add_theme_constant_override("separation", 4)
-	for i in 10:
-		var p := ColorRect.new()
-		p.custom_minimum_size = Vector2(12, 24)
-		pips.add_child(p)
-		_sound_pips.append(p)
-	sheet.add_child(_setting("Sound", pips, func(d): Scroll.set_sound(Scroll.sound + d)))
+	sheet.add_child(_setting("Sound", _pips(_sound_pips), func(d): Scroll.set_sound(Scroll.sound + d)))
+	sheet.add_child(_setting("BGM", _pips(_bgm_pips), func(d): Scroll.set_bgm(Scroll.bgm + d)))
 	_fullscreen_value = _label("", UI.BIG, UI.OCHRE)
 	sheet.add_child(_setting("Fullscreen", _fullscreen_value, func(_d): Scroll.set_fullscreen(not Scroll.fullscreen)))
 	sheet.add_child(_row("Controls  →", UI.INK, func(): _show(_controls)))
@@ -129,9 +124,23 @@ func _build_settings() -> Control:
 	return sheet.get_meta("page")
 
 
+## Ten pips for a 0..10 setting; they are kept in `into` so `_refresh_settings` can colour them.
+func _pips(into: Array[ColorRect]) -> HBoxContainer:
+	var pips := HBoxContainer.new()
+	pips.add_theme_constant_override("separation", 4)
+	for i in 10:
+		var p := ColorRect.new()
+		p.custom_minimum_size = Vector2(12, 24)
+		pips.add_child(p)
+		into.append(p)
+	return pips
+
+
 func _refresh_settings() -> void:
 	for i in _sound_pips.size():
 		_sound_pips[i].color = UI.OCHRE if i < Scroll.sound else Color(UI.RULE, 0.35)
+	for i in _bgm_pips.size():
+		_bgm_pips[i].color = UI.OCHRE if i < Scroll.bgm else Color(UI.RULE, 0.35)
 	_fullscreen_value.text = "On" if Scroll.fullscreen else "Off"
 
 

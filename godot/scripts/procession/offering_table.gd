@@ -452,6 +452,7 @@ func _place(id: String) -> void:
 	placed[id] = true
 	objects[id].place()
 	objects[id].lock_in_place()
+	Sound.play("procession.offering.snap")
 	var s: Sprite2D = _authored[id]
 	s.visible = true
 	UI.flash(s)
@@ -464,6 +465,8 @@ func _fall(id: String, at: Vector2, topple: bool) -> void:
 	at.x = clampf(at.x, floor_x.x + minf(half, 60.0), floor_x.y - minf(half, 60.0))
 	at.y = minf(at.y, ground - 20.0)
 	var b := _spawn(id, at, 0.0)
+	if topple:
+		Sound.play("procession.offering.topple")
 	if topple:  # it slides off the side it overhangs and turns over
 		var side := -1.0 if randf() < 0.5 else 1.0
 		b.linear_velocity = Vector2(side * 70.0, -20.0)

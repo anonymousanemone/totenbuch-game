@@ -227,7 +227,10 @@ func _process(delta: float) -> void:
 
 
 func _flow(delta: float) -> void:
+	var was := flow
 	flow = flow_at(tilt)
+	if was == Flow.NONE and flow == Flow.POUR:
+		Sound.play("procession.water")
 	match flow:
 		Flow.POUR:
 			progress = minf(1.0, progress + FLOW_RATE * delta)

@@ -18,6 +18,7 @@ var upturn := 1.0           ## the figure's vertical scale, about its middle: -1
 var _target = null          ## float or null
 var _on_arrive := Callable()
 var _walk_time := 0.0
+var _step := -1             ## which footfall the walk is on, for the rustle
 
 ## The figure is drawn opaque, filled with the papyrus (figure.gdshader).
 const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
@@ -92,6 +93,12 @@ func _process(delta: float) -> void:
 
 	if moving:
 		_walk_time += delta
+		var step := int(_walk_time * BOB_RATE / PI)     # one footfall per bob
+		if step != _step and is_visible_in_tree():
+			Sound.play("walk.step")
+		_step = step
+	else:
+		_step = -1
 	# mirror the figure when it walks the other way from how it is drawn
 	sprite.flip_h = facing != drawn_facing
 	sprite.position.y = -absf(sin(_walk_time * BOB_RATE)) * bob_height if moving else 0.0

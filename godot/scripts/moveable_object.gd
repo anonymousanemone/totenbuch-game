@@ -55,6 +55,10 @@ func _change(next: State) -> void:
 	var previous := state
 	state = next
 	state_changed.emit(previous, state)
+	if next == State.HELD and previous != State.HELD:
+		Sound.play("object.pickup")
+	elif previous == State.HELD and next != State.HELD:
+		Sound.play("object.drop")
 
 func _apply(parent: Node, pose: Transform2D, drawing_order: int) -> void:
 	if sprite.get_parent() != parent:

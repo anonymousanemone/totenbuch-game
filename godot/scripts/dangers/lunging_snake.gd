@@ -28,6 +28,7 @@ const SNAKE_TAIL := preload("res://scripts/dangers/snake_tail.gdshader")
 
 
 func _lunge_start(e: Dictionary) -> void:
+	Sound.play("dangers.hiss")
 	# close up: from the caption banner to just under the ground, centred between him and the snake
 	var mid_x: float = (game.actors[e.spear].get_meta("home").x + game.actors[e.foe].get_meta("home").x) / 2.0 - float(e.rest) * game.unit
 	game._arena_setup(e, false, [e.foe], {"y1": game.ground + 24.0 * game.unit, "x": mid_x})

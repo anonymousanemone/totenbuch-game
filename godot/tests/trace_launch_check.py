@@ -3,6 +3,8 @@
 import json
 import os
 from pathlib import Path
+import resource
+import signal
 import subprocess
 import tempfile
 import time
@@ -10,14 +12,20 @@ import time
 STARTED = "PLAYTEST_TRACE started "
 
 
+def limit_trace_file():
+    signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+    resource.setrlimit(resource.RLIMIT_FSIZE, (450, 450))
+
+
 def check(godot, project):
     with tempfile.TemporaryDirectory(prefix="totenbuch-trace-launch-") as home:
         base = [godot, "--headless", "--path", str(project)]
 
-        def launch(*args):
+        def launch(*args, file_limit=False):
             result = subprocess.run(
                 [*base, *args], env={**os.environ, "HOME": home}, capture_output=True,
                 text=True, timeout=30, start_new_session=True,
+                preexec_fn=limit_trace_file if file_limit else None,
             )
             errors = [
                 line for line in result.stderr.splitlines()
@@ -45,6 +53,14 @@ def check(godot, project):
         assert header["started_utc"].endswith("Z") and header["unlock_all"], header
         assert header["restored"] == [] and header["open_road"] is False, header
         print("PASS opt-in direct launch announces a complete trace with build and save fields")
+
+        output = launch("--quit-after", "3", "--", "--playtest-trace", file_limit=True)
+        signal_line = next(line for line in output.splitlines() if line.startswith(STARTED))
+        limited_path = Path(json.loads(signal_line[len(STARTED):])["path"])
+        limited_payload = limited_path.read_bytes()
+        assert "PLAYTEST_TRACE stopped:" in output and limited_payload.endswith(b"\n")
+        assert [json.loads(line)["event"] for line in limited_payload.splitlines()] == ["header"], limited_payload
+        print("PASS a short write after the header rolls back to a complete prefix and stops capture")
 
         output = launch(
             "--quit-after", "3", "--", "--playtest-trace",

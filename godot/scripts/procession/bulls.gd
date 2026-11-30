@@ -130,9 +130,9 @@ func enter() -> void:
 
 
 func leave() -> void:
-	TRACE.attempt_end("quit", {}, "procession.bulls")
 	if held != "":
 		release(Vector2.INF)
+	TRACE.attempt_end("quit", {}, "procession.bulls")
 	active = false
 
 
@@ -184,13 +184,14 @@ func release(p: Vector2) -> void:
 			var on := p != Vector2.INF and at.distance_to(_right) <= SNAP
 			var canceled := p == Vector2.INF
 			TRACE.drag_finish(plumes_object.id, get_global_mouse_position() if canceled else p,
-				"" if canceled else "plumed_ox", "placed" if on else "restored", canceled)
+				"" if canceled else "plumed_ox" if on else "sacrifice", "placed" if on else "restored", canceled)
 			_set_plumes_on(on)
 			if on:
 				_once("crowned", "Scribe", PUZZLES.text("procession.bulls", "feedback", "plumes_restored"))
 		"calf":
 			_calf.scale.x = 1.0 if _calf.scale.x > 0.0 and p != Vector2.INF else _turn_from
 			if calf_turned():
+				Sound.play("procession.calf.turn")
 				_once("turned", "Scribe", PUZZLES.text("procession.bulls", "feedback", "calf_turned"))
 	_check()
 

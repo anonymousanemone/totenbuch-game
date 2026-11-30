@@ -1,7 +1,7 @@
 ## Hauling the mummy's sledge (plate II, spells 1-15): keep the beat the ox-driver calls.
 ##
 ## The ox-driver walks in front with his whip raised. It is drawn back and comes down on every
-## beat, and his call sounds. Press on the beat (Space, Shift or a click) and the hauler leans
+## beat, and his call sounds. Press on the beat (Space or a click) and the hauler leans
 ## into the rope, the ox heaves, and the whole train (the ox, the driver, the hauler, the censer
 ## priest and the sledge) gains a step. A press off the beat lets the rope go slack and the
 ## sledge slips back; a beat let pass, and the bier stops. Taking up the rope opens the vignette
@@ -99,6 +99,7 @@ func reset() -> void:
 	active = false
 	done = false
 	phase = Phase.IDLE
+	Sound.duck(0.0)
 	offset = 0.0
 	target = 0.0
 	_cover.visible = false
@@ -144,6 +145,7 @@ func start() -> void:
 		return
 	TRACE.attempt_open("procession.haul")
 	active = true
+	Sound.duck(-14.0)
 	_shy_t = 0.0             # taken up mid-shudder: the rope is still at once
 	_rope.rotation = 0.0
 	_nodes.haul_hauler.visible = true
@@ -277,6 +279,7 @@ func _close(won: bool) -> void:
 func _closed(won: bool) -> void:
 	_cover.visible = false
 	active = false
+	Sound.duck(0.0)
 	_nodes.haul_hauler.visible = won
 	phase = Phase.IDLE
 	offset = 0.0

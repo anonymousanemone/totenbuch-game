@@ -121,6 +121,19 @@ func _run() -> void:
 	level.end_fight()
 	expect(rows(path, "attempt_end").back().outcome == "win", "finishing the Dangers rules records a win")
 	level.take(level.ENCOUNTERS.filter(func(entry): return entry.id == "e38")[0], "ankh38")
+	var ankh: MoveableObject = level.objects["ankh38"]
+	level._object_press = ankh
+	level._object_press_screen = Vector2.ZERO
+	var item_motion := InputEventMouseMotion.new()
+	item_motion.position = Vector2(20.0, 0.0)
+	level._carried_item_input(item_motion)
+	var cancel_drag := InputEventAction.new()
+	cancel_drag.action = "ui_cancel"
+	cancel_drag.pressed = true
+	level._carried_item_input(cancel_drag)
+	var ankh_cancel: Dictionary = rows(path, "drag_cancel").back()
+	expect(ankh_cancel.piece == "ankh38" and ankh_cancel.result == "restored",
+		"Dangers carried-item drag cancellation records recovery")
 	var endless: Dictionary = level.ENCOUNTERS.filter(func(entry): return entry.id == "e39")[0]
 	level.start_fight(endless)
 	level._update_fight(0.01)
@@ -169,8 +182,12 @@ func _run() -> void:
 		"Prologue debug travel marks the run")
 	progress.restored.erase("prologue")
 	var before := rows(path, "level_finish").size()
+	var samples_before_debug := rows(path, "position_sample").size()
 	root.push_input(press(KEY_T))
 	var menu: DebugMenu = progress.get_child(0)
+	TRACE.explore(10.0, level.avatar.position, level._trace_can_explore())
+	expect(rows(path, "position_sample").size() == samples_before_debug,
+		"the open debug menu suspends exploration sampling")
 	menu._entries.get_child(-1).pressed.emit()
 	await scene_changed
 	await process_frame
@@ -213,31 +230,115 @@ func _run() -> void:
 	expect(offerings.drop_at(target) == "toppled", "the blocked drop follows normal recovery")
 	var releases := rows(path, "drag_release")
 	var drags := rows(path, "drag_start")
-	expect(releases.size() == 1 and releases[0].result == "toppled" and releases[0].target == blocked
-		and releases[0].drag_id == drags[0].drag_id and releases[0].start == drags[0].start
-		and releases[0].end.x == target.x and releases[0].end.y == target.y,
+	var blocked_release: Dictionary = releases.filter(func(row): return row.piece == blocked).back()
+	var blocked_drag: Dictionary = drags.filter(func(row): return row.piece == blocked).back()
+	expect(blocked_release.result == "toppled" and blocked_release.target == blocked
+		and blocked_release.drag_id == blocked_drag.drag_id and blocked_release.start == blocked_drag.start
+		and blocked_release.end.x == target.x and blocked_release.end.y == target.y,
 		"the blocked drop records its piece, target, positions and result")
 	offerings._hold(blocked, "floor")
 	level.leave_table()
-	var cancels := rows(path, "drag_cancel")
+	var cancels := rows(path, "drag_cancel").filter(func(row): return row.piece == blocked)
 	expect(cancels.size() == 1 and cancels[0].result == "restored" and cancels[0].target == "floor",
 		"leaving the rite records recovery as a drag cancellation")
+	var offering_end: Dictionary = rows(path, "attempt_end").filter(func(row): return row.puzzle == "procession.offerings").back()
+	expect(cancels[0].seq < offering_end.seq, "the offering-table drag closes before its attempt")
+
+	for pole in level.POLES:
+		level.slot[pole] = level.SLOTS[pole].home
+	level.slot["pole1"] = "emb_e2"
+	level.slot["pole2"] = "emb_e1"
+	level.solved.t2 = false
+	level._render()
+	level.in_standards = true
+	TRACE.attempt_open("procession.standards")
+	TRACE.attempt_live("procession.standards")
+	level.act_slot("pole2")
+	TRACE.drag_start("emb_e1", Vector2(10.0, 20.0))
+	var pole_drop: Vector2 = level.sprite_rects[level.SLOTS["pole1"].home].get_center()
+	level._drop_standard(pole_drop)
+	var standard_release: Dictionary = rows(path, "drag_release").back()
+	var standard_end: Dictionary = rows(path, "attempt_end").filter(func(row): return row.puzzle == "procession.standards").back()
+	expect(standard_release.target == "pole1" and standard_release.result == "placed"
+		and standard_release.seq < standard_end.seq,
+		"the winning standards release is recorded before its attempt ends")
+
+	level.bulls.enter()
+	var plumes_origin: Vector2 = level.bulls._wrong
+	level.bulls.press("plumes", plumes_origin)
+	level.bulls.release(plumes_origin + Vector2(1000.0, 0.0))
+	var plumes_release: Dictionary = rows(path, "drag_release").back()
+	expect(plumes_release.target == "sacrifice" and plumes_release.result == "restored",
+		"a missed plumes drop records its actual recovery target")
+	level.bulls.press("plumes", plumes_origin)
+	level.bulls.leave()
+	var bulls_cancel: Dictionary = rows(path, "drag_cancel").back()
+	var bulls_end: Dictionary = rows(path, "attempt_end").filter(func(row): return row.puzzle == "procession.bulls").back()
+	expect(bulls_cancel.seq < bulls_end.seq, "the bulls drag closes before its attempt")
+	level.bulls.enter()
+	level.bulls.press("plumes", plumes_origin)
+	level.bulls.release(level.bulls._right)
+	plumes_release = rows(path, "drag_release").back()
+	expect(plumes_release.target == "plumed_ox" and plumes_release.result == "placed",
+		"a successful plumes drag records the ox as its target")
+	level.bulls.leave()
 
 	change_scene_to_file("res://scenes/survival.tscn")
 	await scene_changed
 	await process_frame
 	level = current_scene
 	level.hud.dismiss_intro()
+	var ready_before_view: bool = level._ready_done
+	var mode_before_view = level.mode
+	var scroll = root.get_node("Scroll")
+	var viewing_before: bool = scroll.viewing
+	var keys_before_view: bool = level.avatar.keys
+	scroll.viewing = true
+	level._ready_done = false
+	level.mode = level.Mode.WALK
+	level.avatar.keys = true
+	TRACE.open_visit("survival", true, level)
+	var samples_before_view := rows(path, "position_sample").size()
+	level._process(10.0)
+	expect(rows(path, "position_sample").size() == samples_before_view + 1
+		and rows(path, "position_sample").back().mode == "view",
+		"Survival View samples exploration before its rites initialize")
+	level.mode = level.Mode.MUMMY
+	level._process(10.0)
+	expect(rows(path, "position_sample").size() == samples_before_view + 1,
+		"Survival minigames suspend exploration sampling in View")
+	level.mode = level.Mode.WALK
+	level.avatar.keys = false
+	level._process(10.0)
+	expect(rows(path, "position_sample").size() == samples_before_view + 1,
+		"Survival View still suspends sampling when walking is disabled")
+	scroll.viewing = viewing_before
+	level._ready_done = ready_before_view
+	level.mode = mode_before_view
+	level.avatar.keys = keys_before_view
+	TRACE.open_visit("survival", false, level)
 	var description_count := rows(path, "description").size()
 	level.record("spell47_bird_shrine")
 	var descriptions := rows(path, "description")
 	expect(descriptions.size() == description_count + 1 and descriptions.back().entry == "spell47_bird_shrine",
 		"the augmented shrine description records one entry")
+	level.breaths.give_sail(level.pieces.spell54_sail.texture)
+	var sail: MoveableObject = level.breaths.carried.back()
+	level.breaths.start_drag(sail, sail.sprite.global_position)
+	level.breaths.drag(Vector2(-1000.0, -1000.0))
+	level.breaths.drop(Vector2(-1000.0, -1000.0))
+	var breath_release: Dictionary = rows(path, "drag_release").back()
+	expect(breath_release.piece == "breath_sign" and breath_release.target == "avatar"
+		and breath_release.result == "restored", "a Survival breath drag records recovery outside a hand")
 	level.tables.start(52)
 	level.tables.leave()
 	var table_end: Dictionary = rows(path, "attempt_end").back()
 	expect(table_end.puzzle == "survival.52" and table_end.outcome == "canceled",
 		"leaving Survival's seat before the rules start cancels the attempt")
+	var walk_mode = level.mode
+	level.mode = level.Mode.MUMMY
+	expect(not level._trace_can_explore(), "Survival minigame modes suspend exploration sampling")
+	level.mode = walk_mode
 	level.hud._restart()
 	level.hud.dismiss_intro()
 	Engine.time_scale = 8.0
@@ -295,11 +396,40 @@ func _run() -> void:
 	Engine.time_scale = 1.0
 	var water_lives := rows(path, "attempt_live").filter(func(row): return row.puzzle == "survival.59")
 	expect(water_lives.size() == 1, "spell 59 replay does not re-emit live")
+	var first_59_id: int = water_lives.back().attempt_id
+	level.avatar.position.x = level.VIGNETTE_59.y + 1.0
+	level._crossings(level.avatar.position.x)
+	var spell59_ends := rows(path, "attempt_end").filter(func(row): return row.puzzle == "survival.59")
+	expect(not spell59_ends.is_empty() and spell59_ends.back().attempt_id == first_59_id
+		and spell59_ends.back().outcome == "quit",
+		"walking out of spell 59 ends its live attempt as quit")
+	level.avatar.position.x = (level.VIGNETTE_59.x + level.VIGNETTE_59.y) / 2.0
+	level._crossings(level.avatar.position.x)
+	Engine.time_scale = 8.0
+	await create_timer(sequence_time + 0.3).timeout
+	Engine.time_scale = 1.0
+	var second_59_id: int = rows(path, "attempt_live").filter(func(row): return row.puzzle == "survival.59").back().attempt_id
+	for line in level.LINE_ORDER:
+		level._line59(line)
+	spell59_ends = rows(path, "attempt_end").filter(func(row): return row.puzzle == "survival.59")
+	expect(not spell59_ends.is_empty() and spell59_ends.back().attempt_id == second_59_id
+		and spell59_ends.back().outcome == "win",
+		"solving spell 59 ends its live attempt as win")
+	level.hud._restart()
+	level.hud.dismiss_intro()
+	level.avatar.position.x = (level.VIGNETTE_59.x + level.VIGNETTE_59.y) / 2.0
+	level._crossings(level.avatar.position.x)
+	Engine.time_scale = 8.0
+	await create_timer(sequence_time + 0.3).timeout
+	Engine.time_scale = 1.0
 	var last_visit := int(rows(path, "visit_open").back().visit_id)
+	TRACE.drag_start("exit_probe", Vector2(4.0, 5.0))
 	trace._exit_tree()
-	var tail := rows(path).slice(-3)
-	expect(tail[0].event == "attempt_end" and tail[0].outcome == "quit" and tail[1].event == "visit_end"
-		and tail[1].visit_id == last_visit and tail[2].event == "terminal", "clean process exit closes attempt and visit before the terminal row")
+	var tail := rows(path).slice(-4)
+	expect(tail[0].event == "drag_cancel" and tail[0].piece == "exit_probe"
+		and tail[1].event == "attempt_end" and tail[1].outcome == "quit" and tail[2].event == "visit_end"
+		and tail[2].visit_id == last_visit and tail[3].event == "terminal",
+		"clean process exit closes the drag, attempt and visit before the terminal row")
 	var previous := FileAccess.get_file_as_string(path)
 	expect(not TRACE.start(path, id) and FileAccess.get_file_as_string(path) == previous,
 		"capture refuses to replace an existing trace")

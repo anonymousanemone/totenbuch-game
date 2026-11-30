@@ -90,6 +90,7 @@ func give_sail(texture: Texture2D, from := Vector2.INF) -> void:
 		_restack()
 		return
 	flying.append(obj)
+	Sound.play("survival.sail_fly")
 	s.global_position = from
 	s.z_index = FLIGHT_Z
 	var t := obj.create_tween()
@@ -190,6 +191,7 @@ func drop(point := Vector2.INF) -> void:
 	obj.lock_in_place()
 	carried.erase(obj)
 	filled[hand] = true
+	Sound.play("survival.sail_fill")
 	piece.visible = true
 	piece.modulate.a = 0.0
 	var t: Tween = piece.create_tween()

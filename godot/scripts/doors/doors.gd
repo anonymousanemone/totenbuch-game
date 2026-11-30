@@ -67,6 +67,7 @@ func shut() -> void:
 ## The door swings open; then the light comes through it and the scene is done.
 func open() -> void:
 	opened = true
+	Sound.play("doors.creak")
 	avatar.stop()
 	avatar.keys = false
 	pieces.visible = true
@@ -77,6 +78,7 @@ func open() -> void:
 	_tween.tween_method(_show_frame, 0.0, float(last), OPEN_TIME)
 	_tween.tween_interval(WAIT)
 	_tween.tween_callback(func(): _light.visible = true)
+	_tween.tween_callback(func(): Sound.play("doors.shimmer"))
 	_tween.tween_method(func(v): _set_light(v, 0.0), 0.0, 1.0, RAYS).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
 	_tween.tween_method(func(v): _set_light(1.0, v), 0.0, 1.0, FLOOD).set_ease(Tween.EASE_IN)
 	_tween.tween_interval(0.4)

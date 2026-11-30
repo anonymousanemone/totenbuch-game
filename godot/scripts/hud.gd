@@ -54,6 +54,7 @@ var _flash: Tween              ## a success line turning green and back
 
 ## cfg keys: title, journal_hint, intro_title, intro_body, outro_title.
 func setup(level: Node, cfg: Dictionary) -> void:
+	Sound.play("level.enter")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_level = level
 	_trace_open_visit()
@@ -221,6 +222,7 @@ func _show_line(who: String, text: String, category: String) -> void:
 
 ## The line just said is a success: it turns green and back to ink, in time with the success glow.
 func flash_success() -> void:
+	Sound.play("success")
 	var tint := func(c: Color) -> void: _say.add_theme_color_override("default_color", c)
 	_flash = create_tween()
 	_flash.tween_method(tint, UI.INK, UI.SUCCESS_INK, UI.SUCCESS_IN).set_trans(Tween.TRANS_SINE)
@@ -309,6 +311,7 @@ func add_journal_entry(label: String, note: String, tex: Texture2D, count: int, 
 
 
 func show_outro(body: String) -> void:
+	Sound.play("level.complete")
 	var next := Scroll.next_built(_level.scene_file_path.get_file().get_basename())
 	var destination: String = "Next: [b]%s[/b]." % next.title if not next.is_empty() else "Return to the scroll."
 	_outro_text.text = _keys(body + "\n\n" + destination)
@@ -321,6 +324,7 @@ func show_outro(body: String) -> void:
 func toggle_journal(open := not _journal_page.visible) -> void:
 	if _journal_page.visible != open:
 		TRACE.click("journal", "hud")
+		Sound.play("journal.open" if open else "journal.close")
 		TRACE.event("journal", {"open": open})
 	_journal_page.visible = open
 	_sync_pause()
@@ -356,6 +360,7 @@ func _menu() -> void:
 
 func _hint() -> void:
 	TRACE.click("hint", "hud")
+	Sound.play("hint")
 	TRACE.event("hint_request", {"puzzle_action": true})
 	hint_pressed.emit()
 

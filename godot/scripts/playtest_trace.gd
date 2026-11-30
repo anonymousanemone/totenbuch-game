@@ -165,6 +165,7 @@ static func close_visit(reason: String) -> void:
 
 
 static func click(target: String, target_class: String, puzzle_action := false) -> void:
+	Sound.play("ui.click")    # every click that is not only a walk is recorded here, so it taps
 	_exploration_seconds = 0.0
 	event("click", {"target": target, "class": target_class, "puzzle_action": puzzle_action})
 

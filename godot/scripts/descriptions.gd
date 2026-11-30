@@ -53,6 +53,7 @@ func remember(id: String, hud: CanvasLayer, journal: Array[String], image: Textu
 		return
 	if id not in journal:
 		journal.append(id)
+		Sound.play("journal.entry")
 	var content := line(id, variant, spoken)
 	hud.add_journal_entry(entries[id].name, content.text, image, journal.size(), total,
 		key(id), content.speaker)

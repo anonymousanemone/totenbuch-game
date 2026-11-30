@@ -1,0 +1,310 @@
+"""Synthesise the game's first sound effects (pure Python, no third-party packages).
+
+Writes mono 16-bit WAVs into godot/assets/audio/sfx/. A file that already exists is never overwritten,
+because a sound may since have been replaced or approved; pass --force to redo one, or the names to
+redo only those:
+
+    python3 .claude/skills/make-sound/make_sounds.py                 # only what is missing
+    python3 .claude/skills/make-sound/make_sounds.py --force tap      # redo tap.wav
+"""
+
+import math
+import random
+import struct
+import sys
+import wave
+from pathlib import Path
+
+RATE = 44100
+OUT = Path(__file__).resolve().parents[3] / "godot" / "assets" / "audio" / "sfx"
+
+
+def lowpass(x, cutoff):
+    a = 1.0 - math.exp(-2.0 * math.pi * cutoff / RATE)
+    y, out = 0.0, []
+    for v in x:
+        y += a * (v - y)
+        out.append(y)
+    return out
+
+
+def highpass(x, cutoff):
+    return [v - w for v, w in zip(x, lowpass(x, cutoff))]
+
+
+def normalise(x, peak):
+    top = max(abs(v) for v in x) or 1.0
+    return [v * peak / top for v in x]
+
+
+def fade_edges(x, seconds=0.008):
+    n = int(RATE * seconds)
+    for i in range(min(n, len(x))):
+        k = i / n
+        x[i] *= k
+        x[-1 - i] *= k
+    return x
+
+
+def save(name, samples):
+    OUT.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(OUT / name), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        w.writeframes(b"".join(struct.pack("<h", int(max(-1.0, min(1.0, v)) * 32767)) for v in samples))
+
+
+def tap():
+    """A soft finger tap on wood: a short falling tone and a speck of noise."""
+    rng = random.Random(7)
+    n = int(RATE * 0.10)
+    out = []
+    for i in range(n):
+        t = i / RATE
+        phase = 380 * t + 320 * (1 - math.exp(-t * 40)) / 40     # falls from 700 Hz to 380 Hz
+        tone = math.sin(2 * math.pi * phase)
+        click = rng.uniform(-1.0, 1.0) * math.exp(-t * 700)
+        out.append((tone * 0.8 + click * 0.35) * math.exp(-t * 55))
+    return fade_edges(normalise(out, 0.5), 0.004)
+
+
+def bell_note(freq, length, partials):
+    out = [0.0] * int(RATE * length)
+    for ratio, amp, decay in partials:
+        for i in range(len(out)):
+            t = i / RATE
+            out[i] += amp * math.sin(2 * math.pi * freq * ratio * t) * math.exp(-t * decay)
+    return out
+
+
+def bell_success():
+    """Two soft bronze-bell strokes, the second a fifth above: a small rising chime."""
+    partials = [(0.5, 0.35, 2.4), (1.0, 1.0, 3.0), (1.2, 0.45, 3.8), (1.5, 0.3, 4.4),
+                (2.0, 0.35, 4.8), (2.76, 0.25, 6.5), (4.1, 0.12, 10.0)]
+    first = bell_note(660.0, 1.7, partials)
+    second = bell_note(990.0, 1.7, partials)
+    out = [0.0] * int(RATE * 1.7)
+    for i, v in enumerate(first):
+        out[i] += v
+    gap = int(RATE * 0.16)
+    for i in range(len(out) - gap):
+        out[gap + i] += second[i] * 0.85
+    out = [v * min(1.0, i / (RATE * 0.004)) for i, v in enumerate(out)]
+    return fade_edges(normalise(out, 0.5), 0.03)
+
+
+SOUNDS = {
+    "tap.wav": tap,
+    "bell_success.wav": bell_success,
+}
+
+
+# ---------------------------------------------------------------- the rest of the sounds
+
+def noise(seconds, seed):
+    rng = random.Random(seed)
+    return [rng.uniform(-1.0, 1.0) for _ in range(int(RATE * seconds))]
+
+
+def shaped(x, attack, decay, power=1.0):
+    """Multiply by an envelope: a linear attack, then an exponential fall (decay per second)."""
+    out = []
+    for i, v in enumerate(x):
+        t = i / RATE
+        a = min(1.0, t / attack) if attack > 0 else 1.0
+        out.append(v * a * math.exp(-t * decay) ** power)
+    return out
+
+
+def swell(x, peak_at=0.5, power=1.5):
+    """A rise and fall over the whole length (peak_at as a fraction of it)."""
+    n = len(x)
+    out = []
+    for i, v in enumerate(x):
+        k = i / n
+        k = k / peak_at if k < peak_at else (1 - k) / (1 - peak_at)
+        out.append(v * max(0.0, k) ** power)
+    return out
+
+
+def band(x, low, high):
+    return lowpass(highpass(x, low), high)
+
+
+def tone(freq, seconds, decay, glide=0.0):
+    """A sine that dies away; `glide` is the fraction of the pitch it falls by."""
+    out = []
+    phase = 0.0
+    for i in range(int(RATE * seconds)):
+        t = i / RATE
+        phase += 2 * math.pi * freq * (1 - glide * min(1.0, t / seconds)) / RATE
+        out.append(math.sin(phase) * math.exp(-t * decay))
+    return out
+
+
+def mix(*parts):
+    n = max(len(p) for p in parts)
+    return [sum(p[i] for p in parts if i < len(p)) for i in range(n)]
+
+
+def delayed(x, seconds, gain=1.0):
+    return [0.0] * int(RATE * seconds) + [v * gain for v in x]
+
+
+def pluck(freq, seconds, seed=3):
+    """A plucked string (Karplus-Strong): a lyre note."""
+    rng = random.Random(seed)
+    n = int(RATE / freq)
+    ring = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    out = []
+    for i in range(int(RATE * seconds)):
+        v = ring[i % n]
+        ring[i % n] = 0.4985 * (v + ring[(i + 1) % n])
+        out.append(v)
+    return out
+
+
+def paper(seconds, seed):
+    return fade_edges(normalise(swell(band(noise(seconds, seed), 1500, 6500), 0.45, 1.2), 0.5), 0.02)
+
+
+def thud(freq, seconds, decay):
+    body = tone(freq, seconds, decay, 0.4)
+    knock = shaped(lowpass(noise(seconds, 5), 900), 0.0, 60)
+    return fade_edges(normalise(mix(body, [v * 0.5 for v in knock]), 0.5), 0.004)
+
+
+def clack(freq):
+    wood = tone(freq, 0.12, 45, 0.2)
+    tick = shaped(band(noise(0.12, 8), 1500, 5000), 0.0, 120)
+    return fade_edges(normalise(mix(wood, [v * 0.7 for v in tick]), 0.5), 0.003)
+
+
+def whoosh(seconds, low, high, seed, peak_at=0.4):
+    return fade_edges(normalise(swell(band(noise(seconds, seed), low, high), peak_at, 1.3), 0.5), 0.02)
+
+
+def chip(seed):
+    tick = shaped(band(noise(0.08, seed), 1800, 7000), 0.0, 90)
+    ring = tone(1450 + 90 * seed, 0.08, 70)
+    return fade_edges(normalise(mix(tick, [v * 0.4 for v in ring]), 0.5), 0.002)
+
+
+def wet(seconds, seed, low, high, drops):
+    """Running water: bandpassed noise with a flicker of rising bubbles."""
+    base = band(noise(seconds, seed), low, high)
+    rng = random.Random(seed)
+    out = [v * (0.5 + 0.5 * math.sin(2 * math.pi * 7 * i / RATE)) for i, v in enumerate(base)]
+    for _ in range(drops):
+        at = rng.uniform(0.0, seconds - 0.1)
+        bubble = tone(rng.uniform(500, 1300), 0.07, 45, -0.8)
+        for i, v in enumerate(bubble):
+            j = int(at * RATE) + i
+            if j < len(out):
+                out[j] += v * 0.35
+    return out
+
+
+def hint_bell():
+    partials = [(1.0, 1.0, 2.2), (2.0, 0.4, 3.0), (2.76, 0.3, 4.0), (4.1, 0.1, 7.0)]
+    return fade_edges(normalise(bell_note(330.0, 1.8, partials), 0.5), 0.03)
+
+
+def complete():
+    notes = [pluck(f, 1.6, i) for i, f in enumerate((392.0, 494.0, 587.0, 784.0))]
+    out = []
+    for i, n in enumerate(notes):
+        out = mix(out, delayed(n, 0.16 * i, 1.0)) if out else n
+    bell = delayed(bell_note(784.0, 1.6, [(1.0, 1.0, 3.0), (2.0, 0.3, 4.5), (2.76, 0.2, 6.0)]), 0.5, 0.5)
+    return fade_edges(normalise(mix(out, bell), 0.5), 0.04)
+
+
+def kneel():
+    cloth = swell(lowpass(noise(0.5, 13), 900), 0.35, 1.4)
+    rustle = swell(band(noise(0.5, 14), 1200, 4500), 0.3, 1.5)
+    return fade_edges(normalise(mix(cloth, [v * 0.5 for v in rustle]), 0.5), 0.03)
+
+
+def shimmer():
+    parts = [delayed(tone(f, 1.6, 2.2), 0.06 * i, 0.5) for i, f in enumerate((880.0, 1175.0, 1568.0, 1976.0, 2349.0))]
+    return fade_edges(normalise(swell(mix(*parts), 0.3, 1.0), 0.45), 0.05)
+
+
+def creak():
+    n = int(RATE * 1.2)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / RATE
+        freq = 70 + 25 * math.sin(2 * math.pi * 3.2 * t) + 18 * t
+        phase += 2 * math.pi * freq / RATE
+        out.append((math.sin(phase) + 0.5 * math.sin(2.02 * phase) + 0.3 * math.sin(3.1 * phase)) * math.sin(math.pi * t / 1.2) ** 0.8)
+    grit = swell(band(noise(1.2, 21), 300, 1500), 0.5, 1.0)
+    return fade_edges(normalise(mix(out, [v * 0.35 for v in grit]), 0.5), 0.05)
+
+
+def scuttle():
+    rng = random.Random(31)
+    out = [0.0] * int(RATE * 0.6)
+    for k in range(14):
+        at = int((k * 0.04 + rng.uniform(0, 0.012)) * RATE)
+        for i, v in enumerate(chip(rng.randint(1, 5))):
+            if at + i < len(out):
+                out[at + i] += v * rng.uniform(0.4, 1.0)
+    return normalise(out, 0.45)
+
+
+NEW_SOUNDS = {
+    "unroll.wav": lambda: paper(0.9, 41),
+    "paper.wav": lambda: paper(0.35, 43),
+    "scratch.wav": lambda: fade_edges(normalise(swell(band(noise(0.3, 47), 2500, 8000), 0.5, 0.6), 0.45), 0.01),
+    "complete.wav": complete,
+    "pickup.wav": lambda: fade_edges(normalise(mix(swell(band(noise(0.18, 51), 900, 4000), 0.3, 1.3), [v * 0.3 for v in tone(420, 0.18, 25, -0.3)]), 0.5), 0.01),
+    "drop.wav": lambda: thud(150.0, 0.22, 22),
+    "thud.wav": lambda: thud(95.0, 0.4, 12),
+    "hint.wav": hint_bell,
+    "clack.wav": lambda: clack(420.0),
+    "topple.wav": lambda: fade_edges(normalise(mix(clack(300.0), delayed(clack(360.0), 0.11, 0.7), delayed(clack(260.0), 0.23, 0.5), delayed(clack(330.0), 0.34, 0.35)), 0.5), 0.003),
+    "water.wav": lambda: fade_edges(normalise(wet(1.6, 61, 700, 4200, 18), 0.4), 0.06),
+    "chip_1.wav": lambda: chip(1),
+    "chip_2.wav": lambda: chip(2),
+    "chip_3.wav": lambda: chip(3),
+    "kneel.wav": kneel,
+    "thrust.wav": lambda: whoosh(0.22, 700, 5000, 67, 0.35),
+    "hit.wav": lambda: thud(180.0, 0.18, 30),
+    "snap.wav": lambda: fade_edges(normalise(mix(clack(220.0), delayed(clack(260.0), 0.07, 0.8)), 0.5), 0.003),
+    "hiss.wav": lambda: whoosh(0.8, 3500, 9000, 71, 0.3),
+    "scuttle.wav": scuttle,
+    "rumble.wav": lambda: fade_edges(normalise(swell(lowpass(noise(1.6, 73), 160), 0.4, 1.0), 0.5), 0.1),
+    "expand.wav": lambda: whoosh(0.7, 200, 2500, 79, 0.55),
+    "catch.wav": lambda: clack(560.0),
+    "plop.wav": lambda: fade_edges(normalise(mix(tone(300, 0.18, 22, -0.9), [v * 0.3 for v in shaped(lowpass(noise(0.18, 83), 700), 0, 40)]), 0.5), 0.004),
+    "sign_lost.wav": lambda: fade_edges(normalise(bell_note(196.0, 1.4, [(1.0, 1.0, 3.2), (2.0, 0.4, 4.4), (2.76, 0.25, 6.0)]), 0.5), 0.03),
+    "wind.wav": lambda: whoosh(1.0, 400, 3200, 89, 0.5),
+    "fill.wav": lambda: fade_edges(normalise(mix(shaped(band(noise(0.25, 91), 600, 3500), 0.0, 22), [v * 0.4 for v in tone(260, 0.25, 18, 0.3)]), 0.5), 0.005),
+    "splash.wav": lambda: fade_edges(normalise(mix(swell(band(noise(0.9, 97), 600, 5500), 0.2, 1.2), wet(0.9, 98, 900, 3000, 10)), 0.45), 0.04),
+    "creak.wav": creak,
+    "shimmer.wav": shimmer,
+}
+SOUNDS.update(NEW_SOUNDS)
+
+
+
+def main(argv):
+    force = "--force" in argv
+    names = [a if a.endswith(".wav") else a + ".wav" for a in argv if not a.startswith("--")]
+    unknown = [n for n in names if n not in SOUNDS]
+    if unknown:
+        sys.exit("Unknown sound: " + ", ".join(unknown) + ". Known: " + ", ".join(SOUNDS))
+    for name, make in SOUNDS.items():
+        if names and name not in names:
+            continue
+        if (OUT / name).exists() and not (force and (not names or name in names)):
+            print("kept   ", name)
+            continue
+        save(name, make())
+        print("written", name)
+
+
+main(sys.argv[1:])

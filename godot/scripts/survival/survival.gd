@@ -610,7 +610,7 @@ func _update_camera(delta: float) -> void:
 
 
 func _trace_can_explore() -> bool:
-	return _ready_done and mode == Mode.WALK and super._trace_can_explore()
+	return (Scroll.viewing or _ready_done) and mode == Mode.WALK and super._trace_can_explore()
 
 
 func _process(delta: float) -> void:
@@ -1326,6 +1326,7 @@ func _start57() -> void:
 	widen.open(57)
 	_set_stream(pieces.spell57_stream, 1.0)
 	_bending = true
+	Sound.play("survival.water")
 	_trace_lifting = false
 	TRACE.attempt_live("survival.57")
 	hud.say_instructions("Scribe", _hints.message("survival.bend"), "minigame", func(): return mode == Mode.WATER57)

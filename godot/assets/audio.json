@@ -1,0 +1,241 @@
+{
+  "bgm": {
+    "volume_db": -2.0,
+    "tracks": {
+      "default": "bgm/seikilos.ogg"
+    }
+  },
+  "sounds": {
+    "walk.step": {
+      "files": [
+        "sfx/walk_grass_1.wav",
+        "sfx/walk_grass_2.wav"
+      ],
+      "volume_db": -3.0,
+      "pitch_jitter": 0.1
+    },
+    "ui.click": {
+      "files": [
+        "sfx/tap.wav"
+      ],
+      "volume_db": -6.0,
+      "pitch_jitter": 0.06,
+      "cooldown": 0.08
+    },
+    "success": {
+      "files": [
+        "sfx/bell_success.wav"
+      ],
+      "volume_db": -4.0
+    },
+    "level.enter": {
+      "files": [
+        "sfx/unroll.wav"
+      ],
+      "volume_db": -14.0
+    },
+    "level.complete": {
+      "files": [
+        "sfx/complete.wav"
+      ],
+      "volume_db": -6.0
+    },
+    "journal.open": {
+      "files": [
+        "sfx/paper.wav"
+      ],
+      "volume_db": -14.0
+    },
+    "journal.close": {
+      "files": [
+        "sfx/paper.wav"
+      ],
+      "volume_db": -16.0
+    },
+    "journal.entry": {
+      "files": [
+        "sfx/scratch.wav"
+      ],
+      "volume_db": -14.0
+    },
+    "object.pickup": {
+      "files": [
+        "sfx/pickup.wav"
+      ],
+      "volume_db": -12.0,
+      "pitch_jitter": 0.05
+    },
+    "object.drop": {
+      "files": [
+        "sfx/drop.wav"
+      ],
+      "volume_db": -10.0,
+      "pitch_jitter": 0.05
+    },
+    "hint": {
+      "files": [
+        "sfx/hint.wav"
+      ],
+      "volume_db": -8.0
+    },
+    "fail": {
+      "files": [
+        "sfx/thud.wav"
+      ],
+      "volume_db": -8.0
+    },
+    "procession.offering.snap": {
+      "files": [
+        "sfx/clack.wav"
+      ],
+      "volume_db": -8.0,
+      "pitch_jitter": 0.05
+    },
+    "procession.offering.topple": {
+      "files": [
+        "sfx/topple.wav"
+      ],
+      "volume_db": -8.0
+    },
+    "procession.mouth.chip": {
+      "files": [
+        "sfx/chip_1.wav",
+        "sfx/chip_2.wav",
+        "sfx/chip_3.wav"
+      ],
+      "volume_db": -10.0,
+      "pitch_jitter": 0.05
+    },
+    "procession.mouth.open": {
+      "files": [
+        "sfx/shimmer.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "procession.water": {
+      "files": [
+        "sfx/water.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "procession.calf.turn": {
+      "files": [
+        "sfx/pickup.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "procession.kneel": {
+      "files": [
+        "sfx/kneel.wav"
+      ],
+      "volume_db": -10.0
+    },
+    "dangers.expand": {
+      "files": [
+        "sfx/expand.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "dangers.thrust": {
+      "files": [
+        "sfx/thrust.wav"
+      ],
+      "volume_db": -10.0,
+      "pitch_jitter": 0.05
+    },
+    "dangers.hit": {
+      "files": [
+        "sfx/hit.wav"
+      ],
+      "volume_db": -8.0,
+      "pitch_jitter": 0.05,
+      "cooldown": 0.1
+    },
+    "dangers.bitten": {
+      "files": [
+        "sfx/snap.wav"
+      ],
+      "volume_db": -8.0,
+      "cooldown": 0.1
+    },
+    "dangers.hiss": {
+      "files": [
+        "sfx/hiss.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "dangers.scuttle": {
+      "files": [
+        "sfx/scuttle.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "dangers.rumble": {
+      "files": [
+        "sfx/rumble.wav"
+      ],
+      "volume_db": -10.0
+    },
+    "survival.catch": {
+      "files": [
+        "sfx/catch.wav"
+      ],
+      "volume_db": -8.0,
+      "pitch_jitter": 0.05
+    },
+    "survival.plop": {
+      "files": [
+        "sfx/plop.wav"
+      ],
+      "volume_db": -10.0
+    },
+    "survival.sign_lost": {
+      "files": [
+        "sfx/sign_lost.wav"
+      ],
+      "volume_db": -8.0
+    },
+    "survival.sail_fly": {
+      "files": [
+        "sfx/wind.wav"
+      ],
+      "volume_db": -14.0
+    },
+    "survival.sail_fill": {
+      "files": [
+        "sfx/fill.wav"
+      ],
+      "volume_db": -10.0
+    },
+    "survival.water": {
+      "files": [
+        "sfx/water.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "field.splash": {
+      "files": [
+        "sfx/splash.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "doors.creak": {
+      "files": [
+        "sfx/creak.wav"
+      ],
+      "volume_db": -8.0
+    },
+    "doors.shimmer": {
+      "files": [
+        "sfx/shimmer.wav"
+      ],
+      "volume_db": -10.0
+    },
+    "prologue.descend": {
+      "files": [
+        "sfx/unroll.wav"
+      ],
+      "volume_db": -14.0
+    }
+  }
+}

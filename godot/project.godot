@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.7")
 
 [autoload]
 
+Audio="*res://scripts/audio.gd"
 Scroll="*res://scripts/scroll.gd"
 PlaytestTrace="*res://scripts/playtest_trace.gd"
 

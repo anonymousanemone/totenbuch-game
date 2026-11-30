@@ -49,6 +49,7 @@ def main():
     suites.append(("debug_menu", ["--script", "res://tests/debug_menu_regressions.gd"], "DEBUG MENU REGRESSIONS OK"))
     suites.append(("view_mode", ["--script", "res://tests/view_mode_regressions.gd"], "VIEW MODE REGRESSIONS OK"))
     suites.append(("playtest_trace", ["--script", "res://tests/playtest_trace_regressions.gd"], "PLAYTEST TRACE REGRESSIONS OK"))
+    suites.append(("audio", ["--script", "res://tests/audio_regressions.gd"], "AUDIO REGRESSIONS OK"))
     # These also occur in the committed baseline. The sampler diagnostic is specific
     # to compiling the existing glow shader with Godot's headless dummy renderer.
     baseline_diagnostics = (

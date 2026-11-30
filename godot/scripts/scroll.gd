@@ -59,6 +59,7 @@ var restored: Array[String] = []
 var viewing := false              ## the open scene is a restored scroll to walk and read: no puzzles
 var unlock_all := OS.is_debug_build()   ## every built scene can be played and viewed, whatever is restored
 var sound := 7                    ## 0..10
+var bgm := 7                      ## 0..10: the BGM's own volume, under Sound
 var fullscreen := false
 
 
@@ -69,6 +70,7 @@ func _ready() -> void:
 	if cfg.load(SAVE) == OK:
 		restored.assign(cfg.get_value("progress", "restored", []))
 		sound = cfg.get_value("settings", "sound", sound)
+		bgm = cfg.get_value("settings", "bgm", bgm)
 		fullscreen = cfg.get_value("settings", "fullscreen", fullscreen)
 	_apply()
 
@@ -137,6 +139,12 @@ func set_sound(value: int) -> void:
 	_save()
 
 
+func set_bgm(value: int) -> void:
+	bgm = clampi(value, 0, 10)
+	_apply()
+	_save()
+
+
 func set_fullscreen(on: bool) -> void:
 	fullscreen = on
 	_apply()
@@ -151,6 +159,9 @@ func begin_again() -> void:
 
 func _apply() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(sound / 10.0))
+	var bgm_bus := AudioServer.get_bus_index("BGM")
+	if bgm_bus != -1:
+		AudioServer.set_bus_volume_db(bgm_bus, linear_to_db(bgm / 10.0))
 	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.window_get_mode() != mode:
 		DisplayServer.window_set_mode(mode)
@@ -160,6 +171,7 @@ func _save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("progress", "restored", restored)
 	cfg.set_value("settings", "sound", sound)
+	cfg.set_value("settings", "bgm", bgm)
 	cfg.set_value("settings", "fullscreen", fullscreen)
 	cfg.save(SAVE)
 

@@ -320,6 +320,7 @@ func kneel(avatar: CanvasItem) -> void:
 	if kneeling:
 		return
 	kneeling = true
+	Sound.play("procession.kneel")
 	_kneeler.visible = true
 	_kneeler.modulate.a = 0.0
 	_light.visible = true

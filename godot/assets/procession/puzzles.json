@@ -24,16 +24,9 @@
       },
       "hints": {
         "find": {
-          "default": "Walk left to the stalled bier. Speak with the ox-driver beside the ox.",
-          "right": "Walk right to the stalled bier. Speak with the ox-driver beside the ox."
+          "default": "Look for the stalled bier and the ox-driver with his raised whip."
         },
         "phases": {
-          "pull": [
-            {
-              "level": "act",
-              "text": "Heave with [space] as the whip falls. Too early or late makes the bier slip back."
-            }
-          ]
         }
       }
     },
@@ -49,11 +42,14 @@
         "standard_placed": "You set %s at %s."
       },
       "hints": {
+        "find": {
+          "default": "Look for the eight standard-bearers, each carrying a pole topped with an emblem."
+        },
         "phases": {
           "sort": [
             {
               "level": "notice",
-              "text": "The priest with two plumes reads the order. He stands beyond the offering table."
+              "text": "The lector with plumes stands beyond the offering table. Click him and watch."
             },
             {
               "level": "act",
@@ -72,7 +68,7 @@
       },
       "hints": {
         "find": {
-          "default": "Click the collapsed offering table to begin rebuilding it."
+          "default": "Look for the collapsed offering table, with the lector priest beside it."
         },
         "phases": {
           "build": [
@@ -98,15 +94,13 @@
       "feedback": {
         "success_swapped": "He takes his goose, letting the bread loaf fall.",
         "success_carrying": "He carries his goose with joy and purpose.",
-        "goose_refuses": "He clings to his goose, refusing to give it up again.",
         "holding_loaf": "Odd that he's holding bread.",
         "instructions_empty": "He stares forlornly at his empty hands.",
-        "wrong_item": "This doesn't belong in his arms.",
-        "loaf_returned": "He takes the loaf back unhappily."
+        "wrong_item": "This doesn't belong in his arms."
       },
       "hints": {
         "find": {
-          "default": "The goose-bearer holds a loaf. Take it, then find his goose among the fallen offerings.",
+          "default": "Look for the goose-bearer, standing with a loaf in his hands.",
           "empty": "His arms are empty. He carried a goose; it must be among the fallen offerings."
         },
         "phases": {
@@ -123,21 +117,17 @@
       },
       "hints": {
         "find": {
-          "default": "Find the priest with a jar above a kneeling woman. Click him to pour the water."
+          "default": "Look for the priest holding a round jar above a kneeling woman."
         },
         "phases": {
           "pour": [
             {
               "level": "notice",
-              "text": "Too high only drips; drooped too far, the water splashes short. Keep the stream on its faint guide."
+              "text": "Watch the faint line arching over Anubis and the mummy: the stream must follow it."
             },
             {
               "level": "interpret",
-              "text": "His arm droops faster or slower from moment to moment: watch it, and lift as it sinks."
-            },
-            {
-              "level": "act",
-              "text": "Hold [space] to lift his drooping arm; let go to let it sink."
+              "text": "His arm sags unevenly: too high only drips, too low gushes onto the woman's hands."
             }
           ]
         }
@@ -152,7 +142,7 @@
       },
       "hints": {
         "find": {
-          "default": "Something is wrong with the bulls near the sacrifice. Click one of them."
+          "default": "Look for the three animals by the sacrifice: a calf and two bulls."
         },
         "phases": {
           "calf": [
@@ -168,7 +158,7 @@
           "plumes": [
             {
               "level": "notice",
-              "text": "Look at which way each animal faces, and what each one wears."
+              "text": "Look at what each animal wears."
             },
             {
               "level": "act",
@@ -183,13 +173,12 @@
       "success": "The words are back over Ra. They read:",
       "feedback": {
         "success_opened": "You touch the adze to the mummy's mouth. Its mouth opens, and words come out.",
-        "adze_taken": "You take the adze from the low table: a hooked blade on a long handle.",
         "words_taken": "You take up the words.",
         "left_carving": "We can try his face again when you are ready."
       },
       "hints": {
         "find": {
-          "default": "Take the hooked adze beside the obelisks and touch the mummy's mouth.",
+          "default": "Look for the hooked adze lying on a small stand beside the two obelisks.",
           "adze": "Touch the adze to the mummy that Anubis holds upright.",
           "words": "Carry the words above the mummy to Ra, at the far left."
         },
@@ -197,7 +186,7 @@
           "carve": [
             {
               "level": "act",
-              "text": "Click rather than drag; touch the adze tip within the faint eye and mouth to finish them. [esc] steps away."
+              "text": "Touch the tip of the adze to the mummy's eyes and mouth and click to carve them."
             }
           ],
           "words": [
@@ -221,14 +210,10 @@
       },
       "hints": {
         "find": {
-          "default": "The stela beside Ra shows the missing offering stand."
+          "default": "Look for the round-topped stela by the tomb: the missing offering stand shows on its face."
         },
         "phases": {
           "collect": [
-            {
-              "level": "notice",
-              "text": "The stela beside Ra shows the missing offering stand."
-            },
             {
               "level": "act",
               "text": "Look behind the women mourners, on the bier, and on the offering pile for its three pieces."

@@ -303,22 +303,26 @@ notes themselves out of the trace.
 
 #### Worked example from the desktop dry run
 
-Selected fields from Dangers visit 3 and the end of the same run:
+Selected events across the run, including Dangers visit 3 and its ending:
 
 | Seq | Elapsed ms | Event | Recorded fields |
 | --- | ---: | --- | --- |
+| 12 | 17387 | `click` | `women_mourners`, figure |
+| 13 | 18286 | `description` | `women_mourners` |
 | 23 | 45887 | `click` | `spear31`, puzzle affordance, puzzle action |
 | 24 | 45887 | `attempt_open` | Attempt 1, `e31` |
 | 25 | 46703 | `attempt_live` | Attempt 1 |
 | 26 | 48488 | `puzzle_action` | `e31`, thrust |
 | 29 | 55472 | `attempt_end` | Attempt 1, quit, 8769 ms |
+| 30 | 60416 | `click` | `caption_e31`, caption |
 | 31 | 60417 | `description` | `caption_e31` |
 | 70 | 110518 | `terminal` | `window_close` |
 
-**Observer summary.** The first content target was the spear and the click
-began the fight. The first thrust followed 1.79 seconds after the rules went
-live. The attempt ended in a quit after 8.77 seconds. No Hint request or
-delivery was recorded. The caption was read after the fight, and no figure
-description was shown before the first action. The trace cannot establish
-what the tester noticed without clicking, why they quit, or whether the
-level could be restored unaided.
+**Observer summary.** The first content click targeted the mourners in
+Procession, and their description was shown before any puzzle action. In
+Dangers, the spear was the first puzzle target and its click began the fight.
+The first thrust followed 1.79 seconds after the rules went live. The attempt
+ended in a quit after 8.77 seconds. No Hint request or delivery was recorded.
+The caption was shown after the fight. The trace cannot establish what the
+tester noticed without clicking, why they quit, or whether the level could be
+restored unaided.

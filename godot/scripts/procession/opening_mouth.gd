@@ -267,6 +267,7 @@ func touch() -> void:
 
 
 func _speak() -> void:
+	Sound.play("procession.mouth.open")
 	TRACE.attempt_end("win", {}, "procession.opening_mouth")
 	active = false
 	phase = Phase.SPOKEN
@@ -415,6 +416,7 @@ func strike(point: Vector2) -> bool:
 	if chosen < 0:
 		return false
 	_progress[chosen] = minf(_progress[chosen] + CHIP_STEP, _curves[chosen].get_baked_length())
+	Sound.play("procession.mouth.chip")
 	_refresh_face()
 	if _progress.size() == _curves.size() and range(_curves.size()).all(stroke_done):
 		_speak()

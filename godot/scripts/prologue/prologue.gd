@@ -175,6 +175,7 @@ func stage_done() -> bool:
 ## The camera glides down to the next vignette before the avatar walks through its right wall.
 func descend() -> void:
 	_changing = true
+	Sound.play("prologue.descend")
 	avatar.stop()
 	avatar.keys = false
 	part += 1

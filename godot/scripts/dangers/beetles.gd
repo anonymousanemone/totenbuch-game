@@ -23,6 +23,7 @@ const ROACH_SWARM := 120       ## how many beetles fill the screen when the figh
 
 
 func _roach_start(e: Dictionary) -> void:
+	Sound.play("dangers.scuttle")
 	game._arena_setup(e, true, [e.foe])
 	var full: Rect2 = game.fight.full
 	# he stands in the middle of the opened vignette, his spear point at its middle height

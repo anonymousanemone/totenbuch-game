@@ -56,7 +56,7 @@ func _run() -> void:
 		expect(menu.size == Vector2(dimensions) and map.size == Vector2(dimensions), tag + "pages fit the game viewport")
 		expect(inside(title.get_node("Frame/Center/Content")), tag + "title artwork and four buttons fit")
 		var buttons: GridContainer = title.get_node("Frame/Center/Content/Buttons")
-		expect(buttons.get_child_count() == 4 and buttons.get_node("Play").pressed.get_connections().size() == 1,
+		expect(buttons.get_child_count() == 4 and buttons.get_node("Play").pressed.get_connections().filter(func(c): return c.callable.get_object() != root.get_node("Audio")).size() == 1,
 			tag + "saved title has four connected actions")
 		buttons.get_node("TheScroll").pressed.emit()
 		await frames()

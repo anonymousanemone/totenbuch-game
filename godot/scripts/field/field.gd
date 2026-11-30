@@ -135,6 +135,7 @@ func cross(step: int) -> bool:
 	if _crossing or target < 0 or target >= level.lanes.size():
 		return false
 	lane = target
+	Sound.play("field.splash")
 	_crossing = true
 	avatar.stop()
 	avatar.keys = false

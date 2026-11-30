@@ -47,6 +47,7 @@ var _sheets := {}        ## the bearer's sheet texture -> its Image
 
 
 func _creep_start(e: Dictionary) -> void:
+	Sound.play("dangers.hiss")
 	game._arena_setup(e, true, [e.foe])
 	game.fight.health = game.CROC_HEALTH
 	game.fight.clock = 0.0

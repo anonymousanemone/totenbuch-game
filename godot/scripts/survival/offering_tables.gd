@@ -353,6 +353,7 @@ static func _to_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
 ## 53: a caught part lands on the cup and rests there a moment (moving with it), then falls to its drawn
 ## place on the table (_land).
 func _place(f: Dictionary) -> void:
+	Sound.play("survival.catch")
 	var cup: Sprite2D = game.pieces.spell53_hand
 	g.placed.append(f.kind)
 	if not g.has("landing"):
@@ -408,6 +409,8 @@ func _hurt() -> void:
 	if not g.playing:
 		return
 	g.flesh -= 1
+	Sound.play("survival.plop")
+	Sound.play("survival.sign_lost")
 	var r: Dictionary = rigs[g.sp]
 	var t: Tween = r.body.create_tween()
 	t.tween_property(r.body, "modulate", UI.inked(UI.RED), 0.15)
@@ -438,6 +441,7 @@ func _place_flesh() -> void:
 ## The last flesh sign: the game is lost, and a was-sceptre with it; it starts again. With none left
 ## he dies at his seat.
 func _lose() -> void:
+	Sound.play("fail")
 	_trace_end("failure")
 	game.hud.end_instructions()
 	g.playing = false

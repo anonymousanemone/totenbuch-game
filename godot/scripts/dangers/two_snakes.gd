@@ -29,6 +29,7 @@ const TWIN_BOT_AIM := 0.0       ## (--croc-bot) thrusts this long after the mome
 
 
 func _twin_start(e: Dictionary) -> void:
+	Sound.play("dangers.hiss")
 	var bearer: Node2D = game.actors[e.spear]
 	game._arena_setup(e, true, [e.foe] + e.signs, {"y1": game.ground + 24.0 * game.unit, "x": bearer.get_meta("home").x})
 	game.fight.stand = bearer.get_meta("home")          # he stays where he is drawn: his point is on the snake

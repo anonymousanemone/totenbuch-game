@@ -377,10 +377,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if in_standards:    # with the standard-bearers: drag the standards; a click never walks you off
 		_standards_input(event)
 		return
-	if haul.active:     # holding the rope: Space, Shift or a click pulls; Esc lets go
+	if haul.active:     # holding the rope: Space or a click pulls; Esc lets go
 		if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.TAKE_PLACE):
 			haul.quit()
-		elif event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_SHIFT]:
+		elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
 			haul.press()
 		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			haul.press(true)
@@ -489,10 +489,10 @@ func _carried_input(event: InputEvent) -> bool:
 				else:
 					_object_press.cancel_hold()
 					if _object_press == mouth.adze_object and mouth.back_rect().has_point(drop):
-						TRACE.drag_finish(_object_press.id, drop, "offering_stand", "restored_to_stand")
+						TRACE.drag_finish(_object_press.id, drop, "offering_stand", "approach")
 						walk_then(avatar.reach(mouth.back_rect()), put_back)   # set back on its stand
 					elif mouth.mummy_rect().has_point(drop):
-						TRACE.drag_finish(_object_press.id, drop, "anubis_and_the_mummy", "carve")
+						TRACE.drag_finish(_object_press.id, drop, "anubis_and_the_mummy", "approach")
 						enter_mouth()
 					else:
 						TRACE.drag_finish(_object_press.id, drop, "avatar", "restored")
@@ -953,9 +953,9 @@ func _table_now() -> void:
 func leave_table() -> void:
 	if not in_table:
 		return
-	TRACE.attempt_end("quit", {}, "procession.offerings")
 	if offerings.holding() != "":
 		offerings.put_back()
+	TRACE.attempt_end("quit", {}, "procession.offerings")
 	_drag_from = Vector2.INF
 	in_table = false
 	_set_hover({})
@@ -1173,6 +1173,7 @@ func act_slot(id: String) -> void:
 		say_game("Scribe", PUZZLES.text("procession.standards", "feedback", "standard_taken") % [NAMES[here], s.label])
 	else:
 		if kind_of(held) != s.kind:
+			Sound.play("fail")
 			say_game("Scribe", PUZZLES.text("procession.standards", "feedback", "wrong_pole") % [_cap(NAMES[held]), s.label])
 			return
 		slot[id] = held
@@ -1237,8 +1238,8 @@ func _drop_standard(p: Vector2) -> void:
 		put_back(true)
 		TRACE.drag_finish(piece, p, id, "restored")
 	else:
+		TRACE.drag_finish(piece, p, id, "placed")
 		act_slot(id)
-		TRACE.drag_finish(piece, p, id, "placed" if held == "" else "blocked")
 
 
 ## Where a standard sits on its pole (sprite px): the bottom of its middle part, where it meets the

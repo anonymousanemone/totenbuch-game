@@ -51,6 +51,7 @@ const APEP_MARK := 10.0         ## radius of the red mark under the point: a cre
 
 
 func _apep_start(e: Dictionary) -> void:
+	Sound.play("dangers.rumble")
 	# close up: from the caption banner to just under the ground, the whole vignette across and room
 	# behind him to hop back and for Apep to advance `room` times
 	var s = game.span(e)

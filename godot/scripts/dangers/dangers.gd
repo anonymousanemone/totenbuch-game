@@ -945,6 +945,7 @@ func start_fight(e: Dictionary) -> void:
 	TRACE.attempt_open(e.id)
 	_kill_fight_tweens()
 	_session += 1
+	Sound.play("dangers.expand")
 	avatar.stop()
 	avatar.visible = false
 	_follow_items()
@@ -1020,6 +1021,8 @@ func leave_fight() -> void:
 	if fight.is_empty() or fight.get("closing", false):
 		return
 	_trace_fight_end("failure" if fight.get("lost", false) else "quit")
+	if fight.get("lost", false):
+		Sound.play("fail")
 	hud.end_instructions()
 	_kill_fight_tweens()
 	_life_clue_hold = 0.0
@@ -1613,6 +1616,7 @@ func _croc_thrust(player := false) -> void:
 	if player:
 		TRACE.action(fight.e.id, "thrust")
 	fight.thrust = 0.0
+	Sound.play("dangers.thrust")
 	fight.struck = false
 	fight.last_thrust = fight.get("clock", 0.0)
 	if fight.tut == "thrust":
@@ -1837,6 +1841,7 @@ func _bite(key: String) -> void:
 
 
 func _damage_shake() -> void:
+	Sound.play("dangers.bitten")
 	var t := _fight_tween()
 	for i in 6:
 		t.tween_property(camera, "offset", Vector2(randf_range(-6, 6), randf_range(-4, 4)) * unit, 0.04)
@@ -1860,6 +1865,7 @@ func actor_rect(n: String) -> Rect2:
 
 ## Struck: it flushes red and fades back, as the bearer does when bitten.
 func _hurt(n: CanvasItem) -> void:
+	Sound.play("dangers.hit")
 	var previous: Tween = n.get_meta("hurt_tween") if n.has_meta("hurt_tween") else null
 	if previous and previous.is_valid():
 		previous.kill()

@@ -36,7 +36,7 @@
 | 11 | Check syllabus G2 requirements (first playable, extension artifact, manifest fields) | Producer | 8 | To do |
 | 12 | Build the first playable for the chosen experiment (`build-levels`, `splice-plates`) | Tech Lead, Art Lead | 10 | Done: the first playable is the existing Procession; no new level |
 | 13 | Extend regression tests to cover the new play; keep `run_tests.py` green | QA | 12 | Done 2026-11-29: 26 suites pass in CI (Export workflow on 5cfba8b) |
-| 14 | Write the missing role skills worth having (Producer, QA, BI, Release; Configuration Document Section 2) | Tech Lead | 3, 11 | To do |
+| 14 | Write the role skills worth having (QA report, release check; Producer and BI are the student's; Configuration Document Section 2) | Tech Lead | 3, 11 | To do |
 | 15 | Recruit at least one external player; run and log the first playtest (GDF 5.9) | Design Lead, QA, BI | 12 | Done 2026-11-29: P01 played Procession and Dangers; Playtest Log |
 | 16 | Revise the level from the findings and record the finding-to-change link | Design Lead | 15 | In progress: the sprint and an easier Apep (E39) are made (2026-11-29, committed in a599c9b, tests pass); a second player has not checked them; links in the Playtest Log |
 | 17 | Decide delivery format for playtesters (desktop export or web) and test that someone else can run it | Publishing and Release | 12 | Partly done: the web export is built and a CI-built zip is the pre-release `g2-g3-prototype`; a second person's run is not yet checked |

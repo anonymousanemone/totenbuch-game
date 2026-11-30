@@ -1,6 +1,6 @@
 ---
 name: team-design
-description: "The design lead specifies how the game plays: actions, rules, progression, balance, and the experience those are meant to produce. Current phase: Production planning and feasibility checks."
+description: "The design lead specifies how the game plays: actions, rules, progression, balance, and the experience those are meant to produce. Current phase: G3 Production."
 tools: "Read, Grep, Glob, Edit, Write"
 ---
 

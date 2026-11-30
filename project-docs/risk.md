@@ -8,7 +8,7 @@
 - **Genre / Mechanics, Medium (unchanged).** The first external playtest used the core loop end to end. It was one coached player, so it neither raises nor lowers the rating. New risk 7 records the coaching.
 - **Timeline, High (unchanged).** Production still runs only Dec 1–5.
 - **Business / Audience, Medium (unchanged).** One player is not enough to move it.
-- **Register.** Risks 5 to 7 now each name a trigger and an action. Two risks are new: 8 (Alpha slips) and 9 (the game-agent exceeds its cap).
+- **Register.** Risks 5 to 7 now each name a trigger and an action. Four risks are new: 8 (Alpha slips), 9 (the game-agent exceeds its cap), 10 (text and hints at Beta) and 11 (playtest fixes at Gold).
 
 **Evidence used.**
 
@@ -48,3 +48,5 @@
 | 7 | If players need coaching to start a puzzle, the hypothesis that players who look before acting solve without hints cannot be tested. | 2026-11-29: P01 was coached in five places (Standards, the goose step, Haul, the offerings table, the Eater of the Ass fight) and did not see the faint bread marks | Medium / High: one player, five places | Design Lead, QA | Make the bread marks and the ass's head readable; play the next session with no coaching | If the Dec 4 player is coached in any of the five places again, record each moment in the Playtest Log, keep that fix open as a Beta defect, and report the hypothesis as not supported for that puzzle | Open; the Dec 4 external playtest |
 | 8 | If Alpha (Dec 2) slips, there is no time left to fix, playtest and package before G4. | Alpha check on Dec 2 fails: a suite fails, or an in-scope feature is not playable. Production runs only Dec 1–5 | High / Medium: the Prologue lessons and Survival's two puzzles are still unbuilt | Producer | Build the Prologue lessons and Survival's puzzles first; run the suites at Alpha | Use the plan's fallbacks: ship the Prologue walk-only at Alpha; cut Survival's two new puzzles at Beta | Open; the Alpha check, Dec 2 |
 | 9 | If the game-agent run exceeds its cap, its report is lost or the evaluation costs more than planned. | A run passes 5 minutes or USD 0.50. The Sonnet trial cost USD 0.294 against a USD 0.25 cap and stopped | Low / Medium: one trial, and the cap is now doubled | Tech Lead | Caps of 5 minutes and USD 0.50, no retries, enforced by `tools/run_game_agent.py`; `tools/check_report.py` validates the output | `tools/run_game_agent.py` publishes the scripted baseline labelled "BASELINE ONLY" instead of the report | Watching; each game-agent run |
+| 10 | If text and hints aren't done by Beta, the content cannot be locked. | The Beta check (Fri Dec 4) fails: content is not complete and locked | Medium / Medium | Producer | — | — | Open; the Beta check, Dec 4 |
+| 11 | If playtest fixes don't finish by Gold, there are no spare days before G4. | Playtest fixes still open on Sat Dec 5; G4 is Mon Dec 7 | Medium / High | Producer | — | — | Open; the Gold check, Dec 5 |

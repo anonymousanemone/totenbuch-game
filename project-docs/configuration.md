@@ -7,7 +7,7 @@
 - **Game agent position: about the game.** The game-agent is a telemetry analyst for desktop playtest traces (Section 4).
 - **game-agent.** Budgets set 2026-11-30: 5 minutes and USD 0.50 per run, a baseline-only fallback, and an output check (`tools/run_game_agent.py`, `tools/check_report.py`). It now has a scripted baseline (`tools/trace_summary.py`) and one live evaluation, on Sonnet 5.5: USD 0.294 against a USD 0.25 cap, so it stopped. The per-run cap is now USD 0.50. [Evaluation](telemetry/2026-11-29-game-agent-sonnet-evaluation.md)
 - **export-agent.** Added for review builds (web and desktop).
-- **CI.** `.github/workflows/` now holds the course `final.yml`, the by-hand `export.yml` (runs the 26 suites, then exports) and `tests.yml` (`Game tests`), which runs the suites on every pull request and push to `main`. `tests.yml` was pushed 2026-11-29. Its first run, on GitHub's hosted runner, did not start because of a billing block, so it now uses the course runner like `final.yml`. It has not passed yet: its latest run (2026-11-30) passed 25 of 26 suites, and `dangers` exceeded the 60-second limit per suite in `godot/tests/run_tests.py`. `Final` failed the same day because the generated team files were stale after the handoff decisions were filled in; they are re-rendered (`python -m team render`) and the next push checks them.
+- **CI.** `.github/workflows/` now holds the course `final.yml`, the by-hand `export.yml` (runs the 26 suites, then exports) and `tests.yml` (`Game tests`), which runs the suites on every pull request and push to `main`. `tests.yml` was pushed 2026-11-29. Its first run, on GitHub's hosted runner, did not start because of a billing block, so it now uses the course runner like `final.yml`. The limit per suite in `godot/tests/run_tests.py` is now 180 seconds. All checks pass: `Game tests` (all 26 suites) and `Final` both passed on the push of 2026-11-30.
 - **Handoff.** The 2026-11-22 Tech Lead to QA note carries the student decision.
 
 Describes how production work is delegated to agents and where their configuration lives. Tags: **[Exists]** the artifact is in the repo, **[Planned]** not yet written, **[Open]**. The about-the-game agent has a live evaluation record in §4.
@@ -90,5 +90,5 @@ Position: About the game. The telemetry analyst reviews desktop playtest traces 
 
 1. Is a production-skill plugin enough for the extension artifact?
 2. Model and spending limits per agent session. Set for the `game-agent` (Sonnet, USD 0.50 per run); open for the others.
-3. CI: `Game tests` runs `run_tests.py` on the course runner. How long should a suite be allowed (now 60 seconds, which `dangers` exceeds there)?
+3. CI: `Game tests` runs `run_tests.py` on the course runner and passes. Is 180 seconds per suite the right limit?
 4. Which new role skills (QA report, release check) are worth writing versus using the coding agent directly? Producer and BI are the student's.

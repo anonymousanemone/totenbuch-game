@@ -302,7 +302,7 @@
    "file": "handoffs/2026-11-22-tech-to-qa-grouped-nodes.md",
    "from": "tech",
    "kind": "",
-   "routed": false,
+   "routed": true,
    "to": "qa"
   },
   {
@@ -408,7 +408,7 @@
    "title": "Publishing and Release"
   }
  ],
- "rendered_on": "2026-11-29",
+ "rendered_on": "2026-11-30",
  "roles": {
   "art": {
    "docs": [

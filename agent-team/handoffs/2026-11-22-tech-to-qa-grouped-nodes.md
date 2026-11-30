@@ -19,3 +19,4 @@ Build: the working tree (uncommitted). Walk Dangers and the Procession and hover
 Frames of each hover in a 1280 × 720 SubViewport. The Procession journal now counts two fewer entries. Not run: Cosmos, Walk, Field, Gates, Survival and Mouth suites, which these changes do not touch.
 
 ## Student decision
+Decided 2026-11-22 (`project-docs/decision-log.md`, "sprites grouped in nodes share a highlight and one entry"): sprites moved into a node share a highlight and one description (the Dangers crocodiles, the donkey and its snake, the sheaf and its snake, and the Procession canopy and chest haulers). Keep the carried thing's description and drop the man's. It is now the project rule "Grouped and locked parts" in `AGENTS.md`.

@@ -2,6 +2,11 @@
 saved scene. The MDP is only read, and checked unchanged at the end.
 
     python .claude/skills/build-levels/build_prologue.py [--into DIR]
+    python .claude/skills/build-levels/build_prologue.py --captions [--into DIR]
+
+`--captions` writes only the caption sprites (CAPTIONS: each stage's `text` and `toptext` layer, which stay in the
+strip too) and their `level.json` figure entries; nothing else is touched. Their scene nodes and registry entries are
+added by hand (hitboxes.gd draws their boxes).
 
 The drawing is the visible folder `Folder2067`; each folder in it is one stage, laid out as on the plate: 151ab,
 151c and 151de stacked in one column (top to bottom), and 152 and 154 to the left of 151de on its ground. In a stage
@@ -95,6 +100,19 @@ FIGURES = {
     ('154', 'mummy'): ('mummy', 'Mummy', 'The wrapped body lies on its back on the bier.'),
     ('154', 'bier'): ('bier', 'Lion bier', 'A bier shaped like a lion, its head at one end and its tail curled up at the other.'),
 }
+# Captions: stage, layer id -> id. A caption is the ink of a text layer, laid over the same ink in the strip.
+CAPTIONS = {
+    ('151ab', '2093'): 'spell151ab_caption',
+    ('151c', '2098'): 'spell151c_caption',
+    ('151de', '2103'): 'spell151de_caption',
+    ('151de', '2144'): 'spell151de_caption_2',     # the text in 151de's nested `151ab` folder, under its ground
+    ('152', '2108'): 'spell152_caption_title',
+    ('152', '2109'): 'spell152_caption',
+    ('154', '2114'): 'spell154_caption_title',
+    ('154', '2115'): 'spell154_caption',
+}
+# Stages whose camera rows sit higher than the procession's framing (ABOVE_GROUND) puts them, by this many px.
+VIEW_RAISE = {'151c': 100}
 TITLE = 'Guarding the Body'
 INTRO_TITLE = 'Prologue: Guarding the Body'
 INTRO_BODY = ('The body is laid out in its burial chamber, and must be guarded before it is carried to the tomb.\n\n'
@@ -208,7 +226,8 @@ def export(src, out):
                            ground=ground - y0, top=rows[0][0] - y0, bottom=rows[-1][1] + 1 - y0,
                            outer_left=cols[0][0] - x0, wall_left=cols[1][1] + 1 - x0,
                            wall_right=cols[2][0] - x0, outer_right=cols[3][1] + 1 - x0,
-                           view_top=ground - ABOVE_GROUND - y0, view_height=ground + BELOW_GROUND - y0)
+                           view_top=ground - ABOVE_GROUND - y0 - VIEW_RAISE.get(key, 0),
+                           view_height=ground + BELOW_GROUND - y0 - VIEW_RAISE.get(key, 0))
         print(f'{key}: strip {x1 - x0}x{y1 - y0} at ({x0}, {y0}); ground row {ground}; '
               f'walls {cols[1][1] + 1}–{cols[2][0]}.')
     # menu picture: 151ab from the top of its double rule to a little past its ground rule, papyrus each side
@@ -225,6 +244,24 @@ def export(src, out):
         for side, a, b in (('left', s['outer_left'], s['wall_left']), ('right', s['wall_right'], s['outer_right'])):
             save_ink(everything[cy + s['top']:cy + s['bottom'], cx + a:cx + b], out, f'rule{key}_{side}')
     return stages, figures
+
+
+def export_captions(src, out):
+    """Only the caption sprites, and their figure entries added to the existing level.json."""
+    level_path = out / 'level.json'
+    level = json.loads(level_path.read_text())
+    for key in ORDER:
+        for layer, _ in src.visible(src.stages[key]):
+            cid = CAPTIONS.get((key, layer['id']))
+            if cid is None:
+                continue
+            alpha = src.ink(layer)
+            x0, y0, x1, y1 = bbox(alpha)
+            save_ink(alpha[y0:y1, x0:x1], out, cid)
+            level['figures'][cid] = dict(stage=key, source_layer_id=layer['id'], source_rect=saved(x0, y0, x1, y1))
+            print(f'{cid}: {x1 - x0}x{y1 - y0} at saved ({x0 + CANVAS_SHIFT[0]}, {y0 + CANVAS_SHIFT[1]})')
+    assert all(c in level['figures'] for c in CAPTIONS.values()), 'a caption layer is missing'
+    level_path.write_text(json.dumps(level, indent=1, ensure_ascii=False) + '\n')
 
 
 def scene_xy(rect):
@@ -328,6 +365,14 @@ def main(argv):
     digest = sha(source)
     src = Source(source)
     out = base / 'godot/assets/prologue'
+    if '--captions' in argv:
+        if base != ROOT:
+            out.mkdir(parents=True, exist_ok=True)
+            (out / 'level.json').write_text((ROOT / 'godot/assets/prologue/level.json').read_text())
+        export_captions(src, out)
+        assert sha(source) == digest
+        print('MDP unchanged.')
+        return
     stages, figures = export(src, out)
     row = [stages[k] for k in ROW]
     left = min(s['source_rect']['x'] + s['outer_left'] for s in row) - ORIGIN[0]

@@ -1,6 +1,6 @@
 {
  "source": "art/guardingbody151-154.mdp",
- "sha256": "0fd91a6ab0056ac03068c4101bca247a8a0361329457f7890a0967ee9ab5d3f2",
+ "sha256": "2bdcb1f06916f3ba233c6ee8726d74b214608cb494f0da1e77b51635393f104b",
  "origin": [
   391,
   509
@@ -66,8 +66,8 @@
    "wall_left": 50,
    "wall_right": 721,
    "outer_right": 741,
-   "view_top": 417,
-   "view_height": 1082
+   "view_top": 317,
+   "view_height": 982
   },
   "151de": {
    "source_rect": {
@@ -386,6 +386,86 @@
     "y": 2877,
     "w": 448,
     "h": 331
+   }
+  },
+  "spell151ab_caption": {
+   "stage": "151ab",
+   "source_layer_id": "2093",
+   "source_rect": {
+    "x": 1755,
+    "y": 1065,
+    "w": 659,
+    "h": 425
+   }
+  },
+  "spell151c_caption": {
+   "stage": "151c",
+   "source_layer_id": "2098",
+   "source_rect": {
+    "x": 1750,
+    "y": 1536,
+    "w": 669,
+    "h": 561
+   }
+  },
+  "spell151de_caption": {
+   "stage": "151de",
+   "source_layer_id": "2103",
+   "source_rect": {
+    "x": 1764,
+    "y": 2419,
+    "w": 650,
+    "h": 410
+   }
+  },
+  "spell151de_caption_2": {
+   "stage": "151de",
+   "source_layer_id": "2144",
+   "source_rect": {
+    "x": 1759,
+    "y": 3237,
+    "w": 659,
+    "h": 425
+   }
+  },
+  "spell152_caption_title": {
+   "stage": "152",
+   "source_layer_id": "2108",
+   "source_rect": {
+    "x": 1208,
+    "y": 2735,
+    "w": 497,
+    "h": 110
+   }
+  },
+  "spell152_caption": {
+   "stage": "152",
+   "source_layer_id": "2109",
+   "source_rect": {
+    "x": 1186,
+    "y": 3222,
+    "w": 542,
+    "h": 670
+   }
+  },
+  "spell154_caption_title": {
+   "stage": "154",
+   "source_layer_id": "2114",
+   "source_rect": {
+    "x": 670,
+    "y": 2737,
+    "w": 462,
+    "h": 102
+   }
+  },
+  "spell154_caption": {
+   "stage": "154",
+   "source_layer_id": "2115",
+   "source_rect": {
+    "x": 449,
+    "y": 3221,
+    "w": 712,
+    "h": 671
    }
   }
  },

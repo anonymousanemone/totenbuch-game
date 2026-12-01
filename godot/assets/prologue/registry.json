@@ -1,10 +1,13 @@
 {
- "references": {},
+ "references": {
+  "Davis 1894": "Davis, C. H. S. The Egyptian Book of the Dead: The Most Ancient and the Most Important of the Extant Religious Texts of Ancient Egypt. New York and London: G. P. Putnam's Sons, 1894. (English version of Pierret's French translation of P. Turin 1791.) https://sites.dlib.nyu.edu/viewer/books/ifa_egypt000060"
+ },
  "entries": {
   "spell151ab_mummy_left": {
    "name": "Mummiform figure",
    "descriptions": {
-    "default": "A figure wrapped like a mummy stands upright beside the shrine, its face showing."
+    "default": "A figure wrapped like a mummy stands upright beside the shrine, its face showing.",
+    "wrong_sides": "Hmm, oddly, they face away from each other."
    },
    "journal": false,
    "reference": "as drawn"
@@ -12,7 +15,8 @@
   "spell151ab_mummy_right": {
    "name": "Mummiform figure",
    "descriptions": {
-    "default": "A figure wrapped like a mummy stands upright beside the shrine, its face showing."
+    "default": "A figure wrapped like a mummy stands upright beside the shrine, its face showing.",
+    "wrong_sides": "Hmm, oddly, they face away from each other."
    },
    "journal": false,
    "reference": "as drawn"
@@ -25,17 +29,12 @@
    "journal": true,
    "journal_card": {
     "title": "Anubis at the shrine",
-    "related_figures": ["spell151ab_shrine", "spell151ab_mummy_left", "spell151ab_mummy_right"],
+    "related_figures": [
+     "spell151ab_mummy_left",
+     "spell151ab_mummy_right"
+    ],
     "note": "Anubis lies as a jackal on the shrine, with a wrapped figure on either side."
    },
-   "reference": "as drawn"
-  },
-  "spell151ab_shrine": {
-   "name": "Shrine",
-   "descriptions": {
-    "default": "A low shrine with a panelled front stands on four legs."
-   },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell151c_nephthys": {
@@ -62,7 +61,11 @@
    "journal": true,
    "journal_card": {
     "title": "Isis and Nephthys at the bier",
-    "related_figures": ["spell151c_nephthys", "spell151c_mummy", "spell151c_bier"],
+    "related_figures": [
+     "spell151c_nephthys",
+     "spell151c_mummy",
+     "spell151c_bier"
+    ],
     "note": "Isis and Nephthys kneel facing the mummy, one at its head and one at its feet."
    },
    "reference": "as drawn"
@@ -94,7 +97,8 @@
   "spell151de_mummy_left": {
    "name": "Mummiform figure",
    "descriptions": {
-    "default": "A figure wrapped like a mummy stands upright at the left of the shrine, its face showing."
+    "default": "A figure wrapped like a mummy stands upright at the left of the shrine, its face showing.",
+    "no_beard": "Something looks off…"
    },
    "journal": false,
    "reference": "as drawn"
@@ -102,7 +106,8 @@
   "spell151de_mummy_right": {
    "name": "Mummiform figure",
    "descriptions": {
-    "default": "A figure wrapped like a mummy stands upright at the right of the shrine, its face showing."
+    "default": "A figure wrapped like a mummy stands upright at the right of the shrine, its face showing.",
+    "no_beard": "Something looks off…"
    },
    "journal": false,
    "reference": "as drawn"
@@ -139,7 +144,10 @@
    "journal": true,
    "journal_card": {
     "title": "The woman with the water jar",
-    "related_figures": ["spell152_bowl", "spell152_seated_man"],
+    "related_figures": [
+     "spell152_bowl",
+     "spell152_seated_man"
+    ],
     "note": "A kneeling woman holds up a water jar, and water pours to the seated man's hand."
    },
    "reference": "as drawn"
@@ -176,7 +184,10 @@
    "journal": true,
    "journal_card": {
     "title": "The mummy beneath the sun",
-    "related_figures": ["spell154_bier", "spell154_sun_disc"],
+    "related_figures": [
+     "spell154_bier",
+     "spell154_sun_disc"
+    ],
     "note": "The mummy lies on a lion-shaped bier beneath the sun disc."
    },
    "reference": "as drawn"
@@ -228,6 +239,70 @@
    },
    "journal": false,
    "reference": "as drawn"
+  },
+  "spell151ab_caption": {
+   "name": "Spell 151",
+   "descriptions": {
+    "default": "Words of the chief of his mountain: the dead man's fatal hour is turned back, and he is protected."
+   },
+   "journal": false,
+   "reference": "Davis 1894; placement is my reading"
+  },
+  "spell151c_caption": {
+   "name": "Spell 151",
+   "descriptions": {
+    "default": "Isis comes with the winds to give him breath. Anubis sets his hands on him to make him live. Nephthys watches over him."
+   },
+   "journal": false,
+   "reference": "Davis 1894; placement is my reading"
+  },
+  "spell151de_caption": {
+   "name": "Spell 151",
+   "descriptions": {
+    "default": "Words of the one who drives out the sands: he goes ahead on his way to protect the dead man."
+   },
+   "journal": false,
+   "reference": "Davis 1894; placement is my reading"
+  },
+  "spell151de_caption_2": {
+   "name": "Spell 151",
+   "descriptions": {
+    "default": "Words of the chief of his mountain: the dead man's fatal hour is turned back, and he is protected."
+   },
+   "journal": false,
+   "reference": "Davis 1894; the same text as 151ab's caption, drawn again here"
+  },
+  "spell152_caption_title": {
+   "name": "Spell 152",
+   "descriptions": {
+    "default": "A chapter about building a dwelling on earth."
+   },
+   "journal": false,
+   "reference": "Davis 1894"
+  },
+  "spell152_caption": {
+   "name": "Spell 152",
+   "descriptions": {
+    "default": "Anubis calls the dead man, who builds his dwelling on earth, its foundations in Heliopolis. The sycamore of Nut brings him food and cool shade."
+   },
+   "journal": false,
+   "reference": "Davis 1894"
+  },
+  "spell154_caption_title": {
+   "name": "Spell 154",
+   "descriptions": {
+    "default": "A chapter about not letting the body decay."
+   },
+   "journal": false,
+   "reference": "Davis 1894"
+  },
+  "spell154_caption": {
+   "name": "Spell 154",
+   "descriptions": {
+    "default": "\"This my body is not decomposed. I am intact.\" The dead man asks Tmu, lord of the winds, to shape his body so that it never rots."
+   },
+   "journal": false,
+   "reference": "Davis 1894"
   }
  }
 }

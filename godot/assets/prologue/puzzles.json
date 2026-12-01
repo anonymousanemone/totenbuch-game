@@ -1,5 +1,11 @@
 {
-  "messages": {},
+  "messages": {
+    "prologue.intro": "The body is laid out in its burial chamber, and must be guarded before it is carried to the tomb.\n\nWalk [b]right to left[/b] with [←] [→] or click the papyrus. Click anything that glows to read about it. Press hint when you are stuck.",
+    "prologue.tutorial.walk": "Walk left: [←] [→], or click the papyrus.",
+    "prologue.tutorial.read": "Figures that glow under the pointer can be read. Click one to read about it.",
+    "prologue.tutorial.hint": "If you are stuck, press hint. Each press tells you a little more. Try it now.",
+    "prologue.tutorial.sprint": "The way on is long. Double-tap [←] and hold the second tap to sprint."
+  },
   "puzzles": {
     "prologue.swap": {
       "instructions": "Set each figure on its own side of the shrine. Drag one onto the other to swap their places.",
@@ -13,7 +19,22 @@
         "find": {
           "default": "Look for two wrapped figures standing beside a jackal's shrine."
         },
-        "phases": {}
+        "phases": {
+          "swap": [
+            {
+              "level": "notice",
+              "text": "Look at which way the two wrapped figures face, and where Anubis lies."
+            },
+            {
+              "level": "interpret",
+              "text": "They face away from Anubis. On each other's side, each would look toward him."
+            },
+            {
+              "level": "act",
+              "text": "Press one figure, drag it onto the other and let go to swap them."
+            }
+          ]
+        }
       }
     },
     "prologue.mummy": {
@@ -42,7 +63,22 @@
         "find": {
           "default": "Look for a small water jar lying beneath a jackal on a shrine."
         },
-        "phases": {}
+        "phases": {
+          "jar": [
+            {
+              "level": "notice",
+              "text": "Look beneath the jackal on the shrine: something lies under its chest."
+            },
+            {
+              "level": "interpret",
+              "text": "The kneeling woman, further left, reaches up to the seated man without her jar."
+            },
+            {
+              "level": "act",
+              "text": "Click the jar to pick it up, walk left and drag it onto the woman's hands."
+            }
+          ]
+        }
       }
     },
     "prologue.beards": {
@@ -50,6 +86,7 @@
       "success": "Both figures wear their beards.",
       "feedback": {
         "hands_full": "Your hands are full.",
+        "both": "You carry both beards. Drag each onto the figure it belongs to.",
         "placed": "The beard is fastened on.",
         "wrong_drop": "The beard does not belong there."
       },
@@ -57,7 +94,22 @@
         "find": {
           "default": "Look for two narrow false beards lying on a lion bier."
         },
-        "phases": {}
+        "phases": {
+          "beards": [
+            {
+              "level": "notice",
+              "text": "Think back to the two wrapped figures beside the first jackal. What did they wear?"
+            },
+            {
+              "level": "interpret",
+              "text": "The first pair wore false beards. These two do not."
+            },
+            {
+              "level": "act",
+              "text": "The beards lie on the lion bier to the left. Click one to pick it up, then drag it onto a head. You can carry both."
+            }
+          ]
+        }
       }
     },
     "prologue.balance": {
@@ -71,20 +123,48 @@
         "find": {
           "default": "Look for a jackal lying on a shrine between two wrapped figures."
         },
-        "phases": {}
+        "phases": {
+          "balance": [
+            {
+              "level": "notice",
+              "text": "Watch the two wrapped figures beside this jackal: one keeps swaying."
+            },
+            {
+              "level": "interpret",
+              "text": "It leans back, away from Anubis. A push toward him steadies it, but too hard and it falls forward."
+            },
+            {
+              "level": "act",
+              "text": "Click the swaying figure, then tap [space] in small pushes until it stands steady."
+            }
+          ]
+        }
       }
     },
     "prologue.flip": {
       "instructions": "Turn the mummy round: press it and drag sideways.",
       "success": "The body lies as drawn, with the rays of the sun upon it.",
-      "feedback": {
-        "wrong_drop": "The rays do not reach the body."
-      },
+      "feedback": {},
       "hints": {
         "find": {
           "default": "Look for the wrapped body lying on a lion bier beneath the sun disc."
         },
-        "phases": {}
+        "phases": {
+          "turn": [
+            {
+              "level": "notice",
+              "text": "Think back to the body on the first lion bier. Does this one lie the same way?"
+            },
+            {
+              "level": "interpret",
+              "text": "This body lies the opposite way round from the first one."
+            },
+            {
+              "level": "act",
+              "text": "Click the body, then press it and drag sideways across it to turn it round."
+            }
+          ]
+        }
       }
     }
   }

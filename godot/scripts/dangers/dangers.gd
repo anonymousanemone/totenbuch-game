@@ -92,11 +92,7 @@ var rng := RandomNumberGenerator.new()
 var _time := 0.0
 var _roach_need := -1     ## dev: overrides the number of beetles when set (ROACH_NEED)
 var _instant := false     ## the autotest skips the crocodile vignette's opening and closing
-var _arena: Node2D        ## the opened-out crocodile vignette, between the strip and the actors
-var _arena_cover: ColorRect
-var _arena_lines: Node2D
-var _band_cover: ColorRect    ## papyrus over the caption band inside the fight's frame
-var _caption_art: Sprite2D    ## the fight's caption, drawn again where the frame shows it
+var arena                 ## the opened-out vignette, between the strip and the actors (vignette_frame.gd)
 var _strip_img: Image         ## the strip, read once to find where a caption's ink lies
 var heka_known := false        ## the player has clicked a flashing heka sign
 const FLESH_PATH := "res://assets/dangers/figures/flesh.png"   ## the flesh sign that counts his health (supplied, not cut)
@@ -176,27 +172,9 @@ func _ready() -> void:
 			sp.texture = at
 		_bearer_pose(nm, 0.0)
 	overlay.draw.connect(_draw_overlay)
-	_arena = Node2D.new()
-	add_child(_arena)
-	move_child(_arena, $Pieces.get_index())
-	_arena_cover = ColorRect.new()
-	_arena_cover.material = $Papyrus.material
-	_arena_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_arena.add_child(_arena_cover)
-	_band_cover = ColorRect.new()
-	_band_cover.material = $Papyrus.material
-	_band_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_arena.add_child(_band_cover)
-	_caption_art = Sprite2D.new()
-	_caption_art.centered = false
-	_caption_art.texture = AtlasTexture.new()
-	(_caption_art.texture as AtlasTexture).atlas = $Strip.texture
-	_arena.add_child(_caption_art)
-	_arena_lines = Node2D.new()
-	_arena.add_child(_arena_lines)
-	_arena_lines.draw.connect(_draw_arena_lines)
+	arena = VIGNETTE_FRAME.new(self, $Strip.texture, $Papyrus.material)
+	move_child(arena.node, $Pieces.get_index())
 	avatar.bumped.connect(_on_bumped)
-	_arena.visible = false
 	hud.setup(self, {
 		"title": "Dangers on the Road",
 		"journal_hint": "Each creature you overcome is recorded here.",
@@ -1197,7 +1175,8 @@ const THRUST_DOWN := 0.5        ## (Apep, the Merety snakes) the point strikes o
 var RED_CROC := UI.inked(UI.RED)   ## red crocodiles, heka word and spear
 var HURT := RED_CROC               ## the bearer's body when bitten
 const DISSOLVE := preload("res://scripts/dangers/dissolve.gdshader")
-const FRAME_GAP := 8.0          ## between the two lines of a double line, as drawn (plate px)
+const VIGNETTE_FRAME := preload("res://scripts/vignette_frame.gd")
+const FRAME_GAP := VIGNETTE_FRAME.FRAME_GAP
 
 
 ## The opened-out vignette every fight uses: its frame (the double lines round the picture and the
@@ -1205,8 +1184,8 @@ const FRAME_GAP := 8.0          ## between the two lines of a double line, as dr
 ## while walking; the caption moves to the middle of the band, at the size it has while walking
 ## (the wide fights, crocodiles and beetles, zoom out and it shrinks with them).
 ## Everything else steps out of the way. The frame is worked out on the screen
-## (`fight.frame0`, as drawn, to `fight.frame1`, opened out) and drawn into the world each frame
-## (_place_frame). `both`: he stands in the middle and can turn (else the double line behind him
+## (`fight.frame0`, as drawn, to `fight.frame1`, opened out, by vignette_frame.gd) and drawn into
+## the world each frame (_place_frame). `both`: he stands in the middle and can turn (else the double line behind him
 ## stays where it is drawn). `keep`: actors that stay. `view`: for a close fight, the lowest row
 ## to show (`y1`) and the x to centre on (`x`, or the right-hand edge, `right`), and at most `z`
 ## zoom; empty = a wide fight, the whole height of the scroll.
@@ -1222,11 +1201,10 @@ func _arena_setup(e: Dictionary, both: bool, keep: Array, view := {}) -> void:
 	# the frame on the screen: as drawn, under the camera you walk with ...
 	var z0 := camera.zoom.x
 	var c0 := camera.position
-	var on0 := func(p: Vector2) -> Vector2: return (p - c0) * z0 + vp / 2.0
 	fight.cam0 = {"z": z0, "x": c0.x, "y": c0.y}
-	fight.line = lw * z0                                          # every line keeps its walking thickness
-	fight.gap = (lw + FRAME_GAP) * z0                             # from one of a double line to the other
-	var top_y: float = on0.call(Vector2(0.0, float(cap[0]) - lw)).y   # the band's top line stays put
+	var cell := _caption_rect(e).grow_individual(-2.0, 0.0, -2.0, 0.0)   # (not the edge of the lines beside it)
+	arena.as_drawn(fight, Vector2(s.x - 2.0 * lw - FRAME_GAP, s.y + 2.0 * lw + FRAME_GAP), cap, rules, cell)
+	var top_y: float = fight.frame0.top                           # the band's top line stays put
 	var bot_y: float = vp.y - bottom - hud.tag_reach() - 4.0      # clear of the speaker's tag
 	var wide := view.is_empty()
 	# ... and opened out, with the zoom that fits the picture between the band and the bottom
@@ -1236,22 +1214,13 @@ func _arena_setup(e: Dictionary, both: bool, keep: Array, view := {}) -> void:
 		z = (vp.y - top - bottom - 10.0) / level.height
 		rule_y = top_y + fight.line + (float(cap[1]) - float(cap[0])) * z
 	else:        # close: the caption as while walking; the picture down to `y1`
-		rule_y = on0.call(Vector2(0.0, float(cap[1]))).y
+		rule_y = fight.frame0.rule
 		z = (bot_y - fight.line - fight.gap - rule_y - fight.line) / (float(view.y1) - band_top)
 		if view.has("z"):        # no closer than this, so the fight keeps its width
 			z = minf(z, view.z)
 	var vis_w: float = vp.x / z
 	var cx := (s.x + s.y) / 2.0
-	var cell := _caption_rect(e).grow_individual(-2.0, 0.0, -2.0, 0.0)   # (not the edge of the lines beside it)
-	var ink := _caption_ink(cell)
-	var s1: float = z if wide else z0
-	fight.frame0 = {"l": on0.call(Vector2(s.x - 2.0 * lw - FRAME_GAP, 0.0)).x, "r": on0.call(Vector2(s.y + 2.0 * lw + FRAME_GAP, 0.0)).x,
-		"top": top_y, "rule": on0.call(Vector2(0.0, float(cap[1]))).y, "bot": on0.call(Vector2(0.0, rules[-1][1])).y,
-		"cap": on0.call(cell.position), "s": z0}
-	fight.frame1 = {"l": 0.0, "r": vp.x, "top": top_y, "rule": rule_y, "bot": bot_y,
-		"cap": Vector2(vp.x / 2.0 - ((ink.x + ink.y) / 2.0 - cell.position.x) * s1, top_y + fight.line), "s": s1}
-	(_caption_art.texture as AtlasTexture).region = cell
-	fight.cell = cell
+	arena.opened(fight, rule_y, bot_y, z if wide else z0, _caption_ink(cell))
 	fight.signs = _caption_signs(e)
 	fight.both = both
 	if not wide:
@@ -1294,7 +1263,7 @@ func _arena_setup(e: Dictionary, both: bool, keep: Array, view := {}) -> void:
 	for nm in actors:
 		if actors[nm].visible and not nm in items and not nm in keep and nm != e.spear and nm != e.spear + "_pole" and not nm in _heka_words(e.id):
 			fight.hidden.append(nm)
-	_arena.visible = true
+	arena.show(fight)
 	actors[e.spear + "_pole"].visible = true
 
 
@@ -1675,89 +1644,24 @@ func _crocs_cleanup() -> void:
 	for nm in [fight.e.spear, fight.e.spear + "_pole"]:
 		_picture(actors[nm]).flip_h = false
 		_picture(actors[nm]).material = null
-	_arena.visible = false
+	arena.hide()
 
 
-## The fight's frame on the screen now: from as drawn (open 0) to the edges of the screen (open 1),
-## easing as the camera does. l, r: its outer edges; top: the band's top line; rule: the line under
-## the caption; bot: the bottom of the lower bottom line; cap, s: the caption's top-left and scale.
-func _frame_now() -> Dictionary:
-	var a: Dictionary = fight.frame0
-	var b: Dictionary = fight.frame1
-	var o: float = smoothstep(0.0, 1.0, fight.open)
-	var out := {}
-	for key in a:
-		out[key] = lerp(a[key], b[key], o)
-	return out
-
-
-## A rect on the screen, in the world under the camera now.
-func _to_world(r: Rect2) -> Rect2:
-	var vp := get_viewport_rect().size
-	var z := camera.zoom.x
-	return Rect2(camera.position + (r.position - vp / 2.0) / z, r.size / z)
-
-
-## Draw the fight's frame where it is now: papyrus inside it (over the band and the picture), the
-## caption (and its signs that are sprites) where the band shows it, and the lines redrawn.
+## Draw the fight's frame where it is now (vignette_frame.gd), with the caption's signs that are
+## sprites of their own where the band shows the caption.
 func _place_frame() -> void:
-	var f := _frame_now()
-	var side: float = fight.gap + fight.line
-	# (from the top of the screen: what lies above the band's line is covered too)
-	var band := _to_world(Rect2(f.l, 0.0, f.r - f.l, f.rule))
-	_band_cover.position = band.position
-	_band_cover.size = band.size
-	# the picture's papyrus runs under the lines too (the gap between a double line, and everything
-	# below the frame down to the HUD), so nothing of the strip or its neighbours shows round it
-	var ar := _to_world(Rect2(f.l, f.rule, f.r - f.l, get_viewport_rect().size.y - f.rule))
-	_arena_cover.position = ar.position
-	_arena_cover.size = ar.size
-	var at := _to_world(Rect2(f.cap, Vector2.ZERO)).position
-	var k: float = f.s / camera.zoom.x
-	_caption_art.position = at
-	_caption_art.scale = Vector2(k, k)
+	var p: Dictionary = arena.place()
 	if not (fight.kind == "crocs" and fight.lost):   # (a crocodile carries the heka word off)
 		var cell: Rect2 = fight.cell
 		for nm in fight.signs:
 			var a: Node2D = actors[nm]
-			a.position = at + (a.get_meta("home") - cell.position) * k
-			a.scale = Vector2(k, k)
-	_arena_lines.queue_redraw()
+			a.position = p.at + (a.get_meta("home") - cell.position) * p.k
+			a.scale = Vector2(p.k, p.k)
 
 
-func _draw_arena_lines() -> void:
-	if fight.is_empty() or not fight.kind in ARENA_FIGHTS:
-		return
-	var f := _frame_now()
-	var lw: float = fight.line
-	var gap: float = fight.gap
-	var w: float = f.r - f.l
-	var rects := [Rect2(f.l, f.top, w, lw), Rect2(f.l, f.rule, w, lw), Rect2(f.l, f.bot - lw, w, lw), Rect2(f.l, f.bot - lw - gap, w, lw)]
-	for x in [f.l, f.l + gap, f.r - lw, f.r - lw - gap]:
-		rects.append(Rect2(x, f.top, lw, f.bot - f.top))
-	for r in rects:
-		_arena_lines.draw_rect(_to_world(r), UI.INK)
-
-
-## Where a caption's ink lies across its cell (strip x, from, to): it is centred by that.
+## Where a caption's ink lies across its cell (strip x, from, to), its signs that are sprites included.
 func _caption_ink(cell: Rect2) -> Vector2:
-	if _strip_img == null:
-		_strip_img = $Strip.texture.get_image()
-		if _strip_img.is_compressed():
-			_strip_img.decompress()
-	var x0 := int(cell.end.x)
-	var x1 := int(cell.position.x)
-	for x in range(int(cell.position.x), int(cell.end.x)):
-		for y in range(int(cell.position.y) + 2, int(cell.end.y) - 2, 2):
-			if _strip_img.get_pixel(x, y).a > 0.4:
-				x0 = mini(x0, x)
-				x1 = maxi(x1, x + 1)
-				break
-	for nm in _caption_signs_in(cell):      # signs that are sprites of their own are not in the strip
-		var r := actor_rect(nm)
-		x0 = mini(x0, int(r.position.x))
-		x1 = maxi(x1, int(r.end.x))
-	return Vector2(x0, x1) if x1 > x0 else Vector2(cell.position.x, cell.end.x)
+	return arena.caption_ink(cell, _caption_signs_in(cell).map(func(nm): return actor_rect(nm)))
 
 
 const ROACH_FREEZE := 0.5      ## the pause after a catch, to show it
@@ -2028,10 +1932,18 @@ func _draw_flesh_health() -> void:
 		head = _donkey_head_world()
 	var fs := _flesh_tex.get_size() * (1.0 if fight.cam.z < fight.cam0.z else FLESH_CLOSE)
 	var shift: float = 0.0 if fight.kind == "donkey" else FLESH_SHIFT * fight.facing
-	var left: float = head.x + shift - (health * fs.x + (health - 1) * FLESH_GAP) / 2.0
+	for r in flesh_rects(health, head + Vector2(shift, 0.0), fs):
+		overlay.draw_texture_rect(_flesh_tex, r, false, Color(UI.RED, fight.open))
+
+
+## Where `health` flesh signs of size `fs` stand: in a row centred over `head` (the top of his head),
+## FLESH_GAP apart and FLESH_LIFT above it. Shared with Survival's minigames (flesh_signs.gd).
+static func flesh_rects(health: int, head: Vector2, fs: Vector2) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var left: float = head.x - (health * fs.x + (health - 1) * FLESH_GAP) / 2.0
 	for i in health:
-		var at := Vector2(left + i * (fs.x + FLESH_GAP), head.y - FLESH_LIFT - fs.y)
-		overlay.draw_texture_rect(_flesh_tex, Rect2(at, fs), false, Color(UI.RED, fight.open))
+		out.append(Rect2(Vector2(left + i * (fs.x + FLESH_GAP), head.y - FLESH_LIFT - fs.y), fs))
+	return out
 
 
 ## The top of the bearer's head in the arena (world): his picture's head point, turned with him.

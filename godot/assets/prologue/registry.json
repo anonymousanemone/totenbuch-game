@@ -4,7 +4,7 @@
   "spell151ab_mummy_left": {
    "name": "Mummiform figure",
    "descriptions": {
-    "default": "A figure wrapped like a mummy stands upright at the left of the shrine, its face showing."
+    "default": "A figure wrapped like a mummy stands upright beside the shrine, its face showing."
    },
    "journal": false,
    "reference": "as drawn"
@@ -12,7 +12,7 @@
   "spell151ab_mummy_right": {
    "name": "Mummiform figure",
    "descriptions": {
-    "default": "A figure wrapped like a mummy stands upright at the right of the shrine, its face showing."
+    "default": "A figure wrapped like a mummy stands upright beside the shrine, its face showing."
    },
    "journal": false,
    "reference": "as drawn"
@@ -41,7 +41,7 @@
   "spell151c_nephthys": {
    "name": "Nephthys",
    "descriptions": {
-    "default": "A goddess kneels at one end of the bier, the sign of her name on her head."
+    "default": "A goddess kneels at the head of the bier, the sign of her name on her head."
    },
    "journal": false,
    "reference": "as drawn"
@@ -57,7 +57,7 @@
   "spell151c_isis": {
    "name": "Isis",
    "descriptions": {
-    "default": "A goddess kneels at one end of the bier, the sign of her name on her head."
+    "default": "A goddess kneels at the foot of the bier, the sign of her name on her head."
    },
    "journal": true,
    "journal_card": {
@@ -126,7 +126,7 @@
   "spell152_bowl": {
    "name": "Bowl",
    "descriptions": {
-    "default": "A shallow bowl at the kneeling woman's knees."
+    "default": "A shallow bowl of offerings in the kneeling woman's lower hand."
    },
    "journal": false,
    "reference": "as drawn"
@@ -138,9 +138,9 @@
    },
    "journal": true,
    "journal_card": {
-    "title": "The woman with the cup",
+    "title": "The woman with the water jar",
     "related_figures": ["spell152_bowl", "spell152_seated_man"],
-    "note": "A kneeling woman holds up a cup to a seated man."
+    "note": "A kneeling woman holds up a water jar, and water pours to the seated man's hand."
    },
    "reference": "as drawn"
   },
@@ -192,7 +192,7 @@
   "spell151de_mummy_left_beard": {
    "name": "Beard",
    "descriptions": {
-    "default": ""
+    "default": "A narrow false beard that curves to a hooked tip."
    },
    "journal": false,
    "reference": "as drawn"
@@ -200,7 +200,7 @@
   "spell151de_mummy_right_beard": {
    "name": "Beard",
    "descriptions": {
-    "default": ""
+    "default": "A narrow false beard that curves to a hooked tip."
    },
    "journal": false,
    "reference": "as drawn"
@@ -208,7 +208,7 @@
   "spell154_sun_ray": {
    "name": "Sun ray",
    "descriptions": {
-    "default": ""
+    "default": "Three lines of light, the rays of the sun."
    },
    "journal": false,
    "reference": "as drawn"
@@ -216,7 +216,7 @@
   "spell152_stream": {
    "name": "Stream",
    "descriptions": {
-    "default": ""
+    "default": "A stream of water arcs from the jar to the seated man's hand."
    },
    "journal": false,
    "reference": "as drawn"
@@ -224,7 +224,7 @@
   "spell152_water_jar": {
    "name": "Water jar",
    "descriptions": {
-    "default": ""
+    "default": "A small water jar on a narrow foot."
    },
    "journal": false,
    "reference": "as drawn"

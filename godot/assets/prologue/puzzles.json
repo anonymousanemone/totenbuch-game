@@ -2,87 +2,87 @@
   "messages": {},
   "puzzles": {
     "prologue.swap": {
-      "instructions": "",
-      "success": "",
+      "instructions": "Set each figure on its own side of the shrine. Drag one onto the other to swap their places.",
+      "success": "Each figure stands on its own side of the shrine.",
       "feedback": {
-        "wrong_drop": "",
-        "journal_title": "",
-        "journal_note": ""
+        "wrong_drop": "The figure slides back to where it stood.",
+        "journal_title": "Anubis between two figures",
+        "journal_note": "Anubis lies on the shrine, with a mummiform figure on each side."
       },
       "hints": {
         "find": {
-          "default": ""
+          "default": "Look for two wrapped figures standing beside a jackal's shrine."
         },
         "phases": {}
       }
     },
     "prologue.mummy": {
-      "instructions": "",
-      "success": "",
+      "instructions": "Click the body on the bier to read about it and record it.",
+      "success": "You record the body on the bier in the Journal.",
       "feedback": {
-        "journal_title": "",
-        "journal_note": ""
+        "journal_title": "The mummy on the lion bier",
+        "journal_note": "The wrapped body lies on its back on a bier shaped like a lion."
       },
       "hints": {
         "find": {
-          "default": ""
+          "default": "Look for the wrapped body lying on a lion-shaped bier."
         },
         "phases": {}
       }
     },
     "prologue.jar": {
-      "instructions": "",
-      "success": "",
+      "instructions": "You carry the water jar. Drag it from your hand to where it belongs.",
+      "success": "Water runs from the jar to the seated man's hand.",
       "feedback": {
-        "hands_full": "",
-        "placed": "",
-        "wrong_drop": ""
+        "hands_full": "Your hands are full.",
+        "placed": "The jar is back in the woman's hands.",
+        "wrong_drop": "The jar does not belong there."
       },
       "hints": {
         "find": {
-          "default": ""
+          "default": "Look for a small water jar lying beneath a jackal on a shrine."
         },
         "phases": {}
       }
     },
     "prologue.beards": {
-      "instructions": "",
-      "success": "",
+      "instructions": "You carry the beard. Drag it from your hand onto the figure it belongs to.",
+      "success": "Both figures wear their beards.",
       "feedback": {
-        "hands_full": "",
-        "placed": "",
-        "wrong_drop": ""
+        "hands_full": "Your hands are full.",
+        "placed": "The beard is fastened on.",
+        "wrong_drop": "The beard does not belong there."
       },
       "hints": {
         "find": {
-          "default": ""
+          "default": "Look for two narrow false beards lying on a lion bier."
         },
         "phases": {}
       }
     },
     "prologue.balance": {
-      "instructions": "",
-      "success": "",
+      "instructions": "Keep the figure upright. Tap [space] to push it back toward Anubis; [esc] leaves.",
+      "success": "The figure stands upright and steady.",
       "feedback": {
-        "fell_back": "",
-        "fell_forward": ""
+        "fell_back": "The figure falls backward, away from Anubis.",
+        "fell_forward": "The figure falls forward, toward Anubis."
       },
       "hints": {
         "find": {
-          "default": ""
+          "default": "Look for a jackal lying on a shrine between two wrapped figures."
         },
         "phases": {}
       }
     },
     "prologue.flip": {
-      "instructions": "",
-      "success": "",
+      "instructions": "Turn the mummy round: press it and drag sideways.",
+      "success": "The body lies as drawn, with the rays of the sun upon it.",
       "feedback": {
-        "wrong_drop": ""
+        "wrong_drop": "The rays do not reach the body."
       },
       "hints": {
         "find": {
-          "default": ""
+          "default": "Look for the wrapped body lying on a lion bier beneath the sun disc."
         },
         "phases": {}
       }

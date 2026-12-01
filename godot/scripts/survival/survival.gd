@@ -45,7 +45,7 @@ const PLAYED := ["spell44_staff_bearer", "spell46_staff_bearer",
 	"spell48_walking_man", "spell49_staff_bearer", "spell50_walking_man", "spell51_walking_man"]
 const PLAYED_PIECES := ["spell44_head", "spell51_head"]
 ## Figures with drawings cut out of them (_parts): hit, glowed and read as one.
-const PARTED := ["spell45_mummy", "spell52_seated_man", "spell53_seated_man"]
+const PARTED := ["spell45_mummy", "spell50_mound", "spell52_seated_man", "spell53_seated_man"]
 const DISSOLVE := preload("res://scripts/dangers/dissolve.gdshader")
 const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
 const FIGURE_SHADER := preload("res://scripts/figure.gdshader")
@@ -53,6 +53,14 @@ const PAD := 2
 const TABLES := preload("res://scripts/survival/offering_tables.gd")
 const BREATHS := preload("res://scripts/survival/breaths.gd")
 const WIDEN := preload("res://scripts/survival/widen.gd")
+const FIRE63 := preload("res://scripts/survival/fire63.gd")
+const BLOCKS50 := preload("res://scripts/survival/blocks50.gd")
+const VIGNETTE_FRAME := preload("res://scripts/vignette_frame.gd")
+const DANGERS := preload("res://scripts/dangers/dangers.gd")
+## The strip's rules (under the caption band, the ground rule, the line under it) and its caption band, as
+## Dangers' level.json lists its own: the two strips are drawn alike.
+const RULES := [[180.0, 186.0], [526.0, 532.0], [540.0, 546.0]]
+const CAPTION := [50.0, 180.0]
 
 ## The sceptres behind him (relative to the avatar's carrying frame, his sprite's position), one
 ## pose per sceptre: as laid out on a copy of the 43 avatar in the editor.
@@ -120,7 +128,7 @@ const LINE_ORDER := ["spell59_mw1", "spell59_mw4", "spell59_mw2", "spell59_mw5",
 const FLASH := 0.45
 const FLASH_GAP := 0.15
 
-enum Mode { WALK, SCENE, FLIP, WATER57, SEATED59, TABLE, MUMMY }
+enum Mode { WALK, SCENE, FLIP, WATER57, SEATED59, TABLE, MUMMY, FIRE63, BLOCKS50 }
 
 var pieces := {}                 ## piece key -> saved Sprite2D
 var mode := Mode.WALK
@@ -166,6 +174,11 @@ var _ready_done := false
 var tables = TABLES.new(self)    ## 52, 53: the seated man at his altar
 var breaths = BREATHS.new(self)  ## 54–62: the sails for the seven raised hands
 var widen = WIDEN.new(self)      ## a minigame's vignette opens out a little (widen.gd)
+var fire = FIRE63.new(self)      ## 63: the fire dodge at the libation man's place (fire63.gd)
+var blocks = BLOCKS50.new(self)  ## 50: the execution blocks (blocks50.gd)
+var arena                        ## 50, 63: the vignette opened out across the screen, as in Dangers (vignette_frame.gd)
+var arena_state := {}            ## its state while it is open (empty when not)
+var _arena_tween: Tween
 var _press_at := Vector2.INF     ## where a drag of a carried sail began (a click reads it)
 
 
@@ -272,6 +285,10 @@ func _setup_rites() -> void:
 	_head_at = pieces.spell45_mummy_head.position
 	tables.setup()
 	widen.setup()
+	arena = VIGNETTE_FRAME.new(self, $Strip.texture, $Papyrus.material)
+	move_child(arena.node, $Figures.get_index())
+	fire.setup()
+	blocks.setup()
 
 
 # ---------------------------------------------------------------- restart and death
@@ -341,6 +358,9 @@ func _restart() -> void:
 	for key in LINE_ORDER:
 		pieces[key].modulate = Color.WHITE
 	tables.reset()
+	fire.reset()
+	blocks.reset()
+	_arena_done()
 	widen.close(true)
 	_set_look(_look_at(avatar.position.x))
 	_update_splice()
@@ -566,6 +586,12 @@ func _dress_texture(sprite: Sprite2D, texture: Texture2D) -> void:
 
 ## Near a splice line he is drawn in two halves: what has passed it in the new look.
 func _update_splice() -> void:
+	if mode == Mode.BLOCKS50:       # before the blocks he is the 50 man, whole, wherever he stands among them
+		if _look != "50":
+			_set_look("50")
+		_splice.visible = false
+		(avatar.sprite.material as ShaderMaterial).set_shader_parameter("clip_min", -1e9)
+		return
 	var x: float = avatar.position.x
 	var line := 0.0
 	for l in ([] if not gate_used else [SPLICE_49_50, SPLICE_50_51]):
@@ -593,13 +619,13 @@ func _update_splice() -> void:
 
 # ---------------------------------------------------------------- each frame
 
-var _camera_lock := {}           ## in a minigame (57, 52, 53): the view, held still
+var _camera_lock := {}           ## in a minigame (57, 52, 53, 50, 63): the view, held still
 
 
 ## In a minigame the view stays where it was when it began (minigame view, AGENTS.md): it no
 ## longer follows him or refits as the messages change the HUD's height.
 func _update_camera(delta: float) -> void:
-	if not _ready_done or (tables.g.is_empty() and mode != Mode.WATER57 and mode != Mode.MUMMY):
+	if not _ready_done or not _in_minigame_view():
 		_camera_lock = {}
 		super._update_camera(delta)
 		return
@@ -607,6 +633,93 @@ func _update_camera(delta: float) -> void:
 		_camera_lock = {"zoom": camera.zoom, "y": camera.position.y, "x": camera.position.x}
 	camera.zoom = _camera_lock.zoom
 	camera.position = Vector2(_camera_lock.x, _camera_lock.y)
+
+
+func _in_minigame_view() -> bool:
+	return not tables.g.is_empty() or not arena_state.is_empty() \
+		or mode in [Mode.WATER57, Mode.MUMMY, Mode.FIRE63, Mode.BLOCKS50]
+
+
+# ---------------------------------------------------------------- 50, 63: the vignette opened out
+
+## A minigame's vignette opens out across the screen as the Dangers fights' do (vignette_frame.gd): its frame
+## moves out to the edges of the screen, its foot down to the bottom of the screen (the floor drops away), and the
+## caption to the middle of the band, at the walking zoom, so every
+## drawing keeps its size; everything else fades, and the view moves once to centre the vignette. `outer`: the
+## outer edges of its double lines (strip x); `keep`: the Figures nodes that stay (the game's own); `signs`: the
+## caption's sprites (unscaled, uncentred), carried with it.
+func open_arena(outer: Vector2, keep: Array, signs: Array) -> void:
+	var lw: float = RULES[0][1] - RULES[0][0]
+	var inner: float = 2.0 * lw + VIGNETTE_FRAME.FRAME_GAP + 2.0     # (not the edge of the lines beside it)
+	var cell := Rect2(outer.x + inner, CAPTION[0], outer.y - outer.x - 2.0 * inner, CAPTION[1] - CAPTION[0])
+	var st := {"open": 0.0, "signs": signs, "homes": signs.map(func(n): return n.position), "hidden": [],
+		"cam": Vector2(camera.position.x, (outer.x + outer.y) / 2.0)}
+	arena.as_drawn(st, outer, CAPTION, RULES, cell)
+	var ink: Vector2 = arena.caption_ink(cell, signs.map(func(n): return Rect2(n.position + n.get_rect().position, n.get_rect().size)))
+	# the floor drops away as in Dangers: the foot double line moves down to just clear of the speaker's tag
+	var bot: float = get_viewport_rect().size.y - hud.bottom_height() - hud.tag_reach() - 4.0
+	arena.opened(st, st.frame0.rule, bot, camera.zoom.x, ink)
+	_camera_lock = {"zoom": camera.zoom, "x": camera.position.x, "y": camera.position.y}
+	for n in $Figures.get_children() + [$Foreground, $SpliceLines]:
+		if not n in keep and n.visible:
+			st.hidden.append(n)
+	arena_state = st
+	arena.show(st)
+	_arena_animate(1.0, Callable())
+
+
+## The vignette closes back as drawn, then `then` (he stands on the scroll again).
+func close_arena(then := Callable()) -> void:
+	if arena_state.is_empty():
+		if then.is_valid():
+			then.call()
+		return
+	_arena_animate(0.0, func():
+		_arena_done()
+		if then.is_valid():
+			then.call())
+
+
+## At once as drawn (starting over).
+func _arena_done() -> void:
+	if _arena_tween:
+		_arena_tween.kill()
+	if arena_state.is_empty():
+		return
+	for n in arena_state.hidden:
+		n.modulate.a = 1.0
+	for i in arena_state.signs.size():
+		arena_state.signs[i].position = arena_state.homes[i]
+	arena.hide()
+	arena_state = {}
+
+
+func _arena_animate(to: float, then: Callable) -> void:
+	if _arena_tween:
+		_arena_tween.kill()
+	_arena_tween = create_tween()
+	_arena_tween.tween_method(_arena_open, float(arena_state.open), to, DANGERS.CROC_OPEN * absf(to - float(arena_state.open)))
+	if then.is_valid():
+		_arena_tween.tween_callback(then)
+
+
+func _arena_open(k: float) -> void:
+	if arena_state.is_empty():
+		return
+	arena_state.open = k
+	_camera_lock.x = lerpf(arena_state.cam.x, arena_state.cam.y, smoothstep(0.0, 1.0, k))
+	for n in arena_state.hidden:
+		n.modulate.a = 1.0 - k
+
+
+## Each frame, once the camera has moved: the frame where it is now, the caption's sprites with it.
+func _place_arena() -> void:
+	if arena_state.is_empty():
+		return
+	var p: Dictionary = arena.place()
+	var cell: Rect2 = arena_state.cell
+	for i in arena_state.signs.size():
+		arena_state.signs[i].position = p.at + (arena_state.homes[i] - cell.position) * p.k
 
 
 func _trace_can_explore() -> bool:
@@ -626,6 +739,9 @@ func _process(delta: float) -> void:
 		_rock45(delta)
 	_move_drops(delta)
 	tables.process(delta)
+	fire.process(delta)
+	blocks.process(delta)
+	_place_arena()
 	# 47: the seat sign pulses red until the dwelling is claimed
 	var pulse := 0.0 if claimed or not gate_used else 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 5.0)
 	pieces.spell47_seat.modulate = Color.WHITE.lerp(UI.inked(UI.RED), pulse)
@@ -690,6 +806,11 @@ func _pick(point: Vector2) -> String:
 			return "#spell52_altar"
 		if not _solved.has(53) and _descriptions.hit(pieces.spell53_offering_table, point):
 			return "#spell53_offering_table"
+		# the two games lie beyond the gate: before it is used, their figures are only read
+		if gate_used and not _solved.has(63) and _descriptions.hit(figures.spell63_water, point):
+			return "#spell63_water"
+		if gate_used and not _solved.has(50) and _special_sprites("#spell50_mound").any(func(s): return _descriptions.hit(s, point)):
+			return "#spell50_mound"
 		if not _solved.has(57) and _descriptions.hit(pieces.spell57_stream, point):
 			return "#water57"
 		if _in_59 and not _solved.has(59) and not _sequence_busy:
@@ -713,6 +834,8 @@ func _pick_figure(point: Vector2) -> String:
 func _parts(id: String) -> Array:
 	if id == "spell45_mummy":
 		return [pieces.spell45_mummy_body, pieces.spell45_mummy_head, pieces.spell45_arm]
+	if id == "spell50_mound":
+		return [pieces.spell50_knife]
 	var hips := get_node_or_null("Figures/Spell%s/Hips" % id.substr(5, 2))
 	return hips.find_children("*", "Sprite2D", true, false) if hips else []
 
@@ -762,6 +885,10 @@ func _special_sprites(id: String) -> Array:
 			return [pieces.spell52_chair]
 		"#seat53":
 			return [pieces.spell53_chair]
+		"#spell63_water":
+			return [figures.spell63_water]
+		"#spell50_mound":
+			return [figures.spell50_mound, pieces.spell50_knife]
 		"#flip":
 			return []
 		"#claim":
@@ -796,6 +923,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				_leave45()
 			else:
 				_mummy_input(event)
+			return
+		Mode.FIRE63:
+			fire.input(event)
+			return
+		Mode.BLOCKS50:
+			blocks.input(event)
 			return
 		Mode.SCENE:
 			return
@@ -867,6 +1000,10 @@ func _use(id: String, point: Vector2) -> void:
 			hud.say("Scribe", _hints.message("survival.altar52"))
 		"#spell53_offering_table":
 			hud.say("Scribe", _hints.message("survival.altar53"))
+		"#spell63_water":
+			walk_then(fire.HOME_X, fire.start)
+		"#spell50_mound":
+			walk_then(blocks.centre(blocks.START), blocks.start)
 		"#seat52", "#seat53":
 			var sp := int(id.trim_prefix("#seat"))
 			var chair: Dictionary = level.pieces["spell%d_chair" % sp]
@@ -930,6 +1067,9 @@ func _respawn47() -> void:
 	_sequence_busy = false
 	_clear_dark()
 	tables.reset()
+	fire.reset()
+	blocks.reset()
+	_arena_done()
 	widen.close(true)
 	var x: float = RESPAWN_X
 	_mend_avatar()
@@ -1523,3 +1663,36 @@ func _stand59() -> void:
 	_descriptions.show("breath_sign", hud)
 	var it: Dictionary = level.pieces.spell59_chair
 	_stand_at(it.x + it.w + HALF)
+
+
+# ---------------------------------------------------------------- debug playtest (the debug menu, T)
+
+func playtest_actions() -> Array:
+	return [
+		["Setup: fire dodge (63)", debug_setup63],
+		["Complete fire dodge (63)", fire.debug_complete],
+		["Setup: execution blocks (50)", debug_setup50],
+		["Complete execution blocks (50)", blocks.debug_complete],
+	]
+
+
+## Setup: he stands at the libation man's place (past the gate, as the dev jump does) and the game begins.
+func debug_setup63() -> void:
+	if mode != Mode.WALK or _solved.has(63):
+		return
+	gate_used = true
+	avatar.min_x = min_x()
+	avatar.position.x = fire.HOME_X
+	_was_x = avatar.position.x
+	fire.start()
+
+
+## Setup: he stands before the middle execution block (past the gate) and the game begins.
+func debug_setup50() -> void:
+	if mode != Mode.WALK or _solved.has(50):
+		return
+	gate_used = true
+	avatar.min_x = min_x()
+	avatar.position.x = blocks.centre(blocks.START)
+	_was_x = avatar.position.x
+	blocks.start()

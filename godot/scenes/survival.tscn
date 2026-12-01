@@ -45,6 +45,7 @@
 [ext_resource type="Texture2D" uid="uid://b1i448treh6vi" path="res://assets/survival/figures/spell49_staff_bearer.png" id="spell49_staff_bearer"]
 [ext_resource type="Texture2D" uid="uid://bdstuta1vub3x" path="res://assets/survival/figures/spell50_caption_1046.png" id="spell50_caption_1046"]
 [ext_resource type="Texture2D" uid="uid://cg7o6drhmqj1g" path="res://assets/survival/figures/spell50_mound.png" id="spell50_mound"]
+[ext_resource type="Texture2D" path="res://assets/survival/figures/spell50_knife.png" id="spell50_knife"]
 [ext_resource type="Texture2D" uid="uid://cwobfc6kt7f7h" path="res://assets/survival/figures/spell50_walking_man.png" id="spell50_walking_man"]
 [ext_resource type="Texture2D" uid="uid://cdlfxakip4o7q" path="res://assets/survival/figures/spell51_caption_1047.png" id="spell51_caption_1047"]
 [ext_resource type="Texture2D" uid="uid://cc85pr6htmtfs" path="res://assets/survival/figures/spell51_head.png" id="spell51_head"]
@@ -511,6 +512,12 @@ position = Vector2(5956, 204)
 texture = ExtResource("spell50_mound")
 centered = false
 metadata/registry_id = "spell50_mound"
+
+[node name="spell50_knife" type="Sprite2D" parent="Figures/Spell50"]
+position = Vector2(5983, 204)
+texture = ExtResource("spell50_knife")
+centered = false
+metadata/piece_id = "spell50_knife"
 
 [node name="Spell51" type="Node2D" parent="Figures" unique_id=828085593]
 

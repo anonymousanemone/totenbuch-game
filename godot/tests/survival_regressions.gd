@@ -83,7 +83,8 @@ func _run() -> void:
 				var found := false
 				for y in range(0, image.get_height(), 5):
 					for x in range(0, image.get_width(), 5):
-						if image.get_pixel(x, y).a > 0.5 and scene._pick(sprite.to_global(Vector2(x, y))) == id:
+						# the figures that start a game (63, 50) pick as their entry, "#" + id, until they are solved
+						if image.get_pixel(x, y).a > 0.5 and scene._pick(sprite.to_global(Vector2(x, y))) in [id, "#" + id]:
 							found = true
 							break
 					if found:

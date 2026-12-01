@@ -1,10 +1,10 @@
 {
  "messages": {
-  "survival.intro": "Explore the scroll of food, water and breath as it is drawn.\n\nWalk [b]right to left[/b] with [←] [→] or click the papyrus. Click a figure to walk up to it and read its description. Open the Journal with [j].",
+  "survival.intro": "Explore the scroll of food, water and breath.\n\nWalk [b]right to left[/b] with [←] [→] or click the papyrus. Click a figure to walk up to it and read its description. Open the Journal with [j].",
   "survival.altar52": "Click the chair to sit and keep the loaves clean.",
   "survival.altar53": "Click the chair to sit and catch the falling loaves.",
-  "survival.left45": "He steps back to the black door and takes back his was-sceptre.",
-  "survival.explore": "Walk with [←] [→] or click the papyrus. Click a glowing figure to look; the whole scroll is open to explore.",
+  "survival.left45": "He steps back to the gate and takes back his was-sceptre.",
+  "survival.explore": "Walk with [←] [→] or click the papyrus. Click a glowing figure to look.",
   "survival.start": "Walk left through the scroll of food, water and breath. Click a figure to look, or open the Journal to read what you have seen.",
   "survival.dwelling": "Please claim your rightful seat so you may return to your dwelling.",
   "survival.claimed": "The dwelling is his. Should he die, he returns here.",
@@ -21,7 +21,13 @@
   "survival.catch53": "Bread and filth fall. Catch the loaves in the cup, never the filth: [←] [→] move his hand; [esc] gets up.",
   "survival.table_lost": "The offerings are fouled. A was-sceptre is lost, and the meal begins again.",
   "survival.covered52": "The loaves stay clean. He eats no excrement.",
-  "survival.heaped53": "The altar is heaped with bread. He drinks nothing fetid."
+  "survival.heaped53": "The altar is heaped with bread. He drinks nothing fetid.",
+  "survival.fire63": "Fire bursts out to his left or right. Press [←] [→] to step out of its way and live through eight bursts. [esc] leaves.",
+  "survival.fire63_won": "The fire passes him by. He drinks water and is not dried up by flame.",
+  "survival.fire63_lost": "The flame dries him up. A was-sceptre is lost, and the libation begins again.",
+  "survival.blocks50": "Knives fall on every block but one. Press [←] [→] to step one block and stand on the safe one. Four rounds; [esc] leaves.",
+  "survival.blocks50_won": "The knives miss him. The gods fasten the bones of his neck, so that he never comes to the block.",
+  "survival.blocks50_lost": "The knife takes his head. A was-sceptre is lost, and the blocks begin again."
  },
  "puzzles": {}
 }

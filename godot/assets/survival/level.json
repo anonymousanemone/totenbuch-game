@@ -1,6 +1,6 @@
 {
  "source": "art/survival43-63.mdp",
- "sha256": "b8aa3d14fb956f0028a1584425812af4dbfe7bd827ad9e586eee8ed674b20bfa",
+ "sha256": "85ea4004c595fddcd67d884e57c9eaf06da71a9f78c1ac8e3d98f91aca013531",
  "width": 9094,
  "height": 1500,
  "ground": 534,
@@ -898,6 +898,14 @@
    "h": 5,
    "figure": "spell45_mummy",
    "source_layer": 1167
+  },
+  "spell50_knife": {
+   "x": 5983,
+   "y": 204,
+   "w": 144,
+   "h": 67,
+   "figure": "spell50_mound",
+   "source_layer": 1166
   }
  },
  "avatars": {

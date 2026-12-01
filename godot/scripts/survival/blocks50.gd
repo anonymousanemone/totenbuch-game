@@ -1,0 +1,468 @@
+## Spell 50's execution blocks. The vignette opens out across the screen as the Dangers fights' do (survival.gd
+## `open_arena`), at the walking zoom, and the drawn block stands five times in a row, at its drawn size and height;
+## he stands before the middle one. The block is the mound as drawn without its knife; the knife is its own piece
+## (`spell50_knife`), which rests on the mound while walking and is put away with it in the game. Four rounds: a
+## light red shadow gathers at the base of every block but one, and `SHADOW` s later the knives drop on the doomed
+## ones, from above the screen, past his feet, fading out below the ground. [←] [→] step him one block. A knife on his block costs a flesh sign (flesh_signs.gd, as Dangers draws his health); with the last one
+## the game is lost, a was-sceptre with it, the knife cuts his head off and the game begins again. With none left he
+## dies. Four rounds survived win it. [esc] leaves.
+## Timings and sizes are in the constants below.
+extends RefCounted
+
+const TRACE := preload("res://scripts/playtest_trace.gd")
+const MINIGAME_VIEW := preload("res://scripts/minigame_view.gd")
+const FLESH_SIGNS := preload("res://scripts/survival/flesh_signs.gd")
+const PUZZLE := "survival.50"
+const FIGURE := "spell50_mound"
+const LOOK := "50"                ## he is drawn as the 50 man for the whole game
+const FLESH := 3                  ## flesh signs (lives) per game
+const ROUNDS := 4
+const BLOCKS := 5
+const START := 2                  ## the block he stands before to begin (the middle one)
+const BLOCK_GAP := 14.0           ## strip px between blocks
+const OUTER := Vector2(5699.0, 6233.0)   ## the vignette: the outer edges of its two double lines (strip x)
+const CENTRE := 5966.0            ## the vignette's centre (strip x): the middle block's centre
+const KNIFE_PIECE := "spell50_knife"   ## the knife, cut out on its own in the .mdp
+const NECK := 56.0                ## px from the top of the 50 man's picture down to his neck, where the knife cuts
+const SHADOW := 1.5               ## s the shadow takes to fall on each doomed block before the knives drop
+const KNIFE_FALL := 0.6           ## s a knife takes from above the screen to KNIFE_PAST below his feet (falling faster)
+const KNIFE_PAST := 110.0         ## px past his feet a knife falls, fading out as it goes below them
+const ROUND_REST := 1.0           ## s between a round's knives and the next shadow
+const STEP_TIME := 0.15           ## s he takes to step one block
+const ROLL := 36.0                ## px the cut head rolls along the ground
+const HOP := 16.0                 ## px it hops up on the way
+const CUT_TIME := 2.3             ## s from the cut to the game's end (or its start again)
+const SHADE := Color(0.71, 0.36, 0.24, 0.7)    ## the shadow at full: UI red, light (this opaque at its middle)
+const SHADE_SIZE := Vector2(0.9, 16.0)   ## the shadow's ellipse: a share of the block's width, and px high (resting on the ground)
+const SHADOW_SHADER := """shader_type canvas_item;
+uniform vec4 tint : source_color;
+void fragment() {
+	float d = length(UV * 2.0 - 1.0);
+	COLOR = vec4(tint.rgb, tint.a * COLOR.a * (1.0 - smoothstep(0.45, 1.0, d)));
+}
+"""
+
+var game
+var g := {}                       ## the game being played (empty when none)
+var picks_to_come: Array = []     ## the next safe blocks (0..4) to use before random ones (tests)
+var _token := 0                   ## bumped when a game ends: a timer of an older game does nothing
+var _blocks: Array[Sprite2D] = []
+var _shadows: Array[ColorRect] = []   ## a narrow ellipse at the base of each block, behind it (alpha: how far it has gathered)
+var _knives: Array[Sprite2D] = []
+var _flesh: Array[Sprite2D] = []
+var _cut_parts: Array[Sprite2D] = []  ## the knife and his cut head and body, while the cut plays
+var _pitch := 0.0
+var _hidden: Array[CanvasItem] = []   ## the vignette's own figures put away for the game (the mound, the walking man)
+var _move: Tween
+var _shade: Tween
+var _falls: Array[Tween] = []     ## the knives falling now
+
+
+func _init(level) -> void:
+	game = level
+
+
+func setup() -> void:
+	var mound: Sprite2D = game.figures[FIGURE]
+	var size := mound.texture.get_size()
+	var foot: float = game.level.figures[FIGURE].y + game.level.figures[FIGURE].h   # the block's base (strip y)
+	var shade := ShaderMaterial.new()
+	shade.shader = Shader.new()
+	shade.shader.code = SHADOW_SHADER
+	shade.set_shader_parameter("tint", SHADE)
+	_pitch = size.x + BLOCK_GAP
+	for i in BLOCKS:
+		var shadow := ColorRect.new()         # under the block's drawing
+		shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		shadow.material = shade
+		shadow.size = Vector2(size.x * SHADE_SIZE.x, SHADE_SIZE.y)
+		shadow.position = Vector2(centre(i) - shadow.size.x / 2.0, foot - SHADE_SIZE.y)
+		shadow.modulate.a = 0.0
+		shadow.visible = false
+		mound.get_parent().add_child(shadow)
+		_shadows.append(shadow)
+		var block := Sprite2D.new()           # as drawn, behind him (with the mound, under the figures)
+		block.texture = mound.texture
+		block.centered = false
+		block.position = Vector2(centre(i) - size.x / 2.0, mound.position.y)
+		block.visible = false
+		mound.get_parent().add_child(block)
+		_blocks.append(block)
+		var knife := Sprite2D.new()           # in front of him
+		knife.texture = game.pieces[KNIFE_PIECE].texture
+		knife.centered = false
+		knife.z_index = 1
+		knife.visible = false
+		game.add_child(knife)
+		_knives.append(knife)
+	_flesh = FLESH_SIGNS.make(game, FLESH, 2)
+
+
+## The middle of block `i` (strip x).
+func centre(i: int) -> float:
+	return CENTRE + (i - START) * _pitch
+
+
+## He stands before the middle block and the game begins; the vignette opens out and the view moves once to frame it.
+func start() -> void:
+	if not g.is_empty() or game.mode != game.Mode.WALK or game._solved.has(50):
+		return
+	TRACE.attempt_open(PUZZLE)
+	game.mode = game.Mode.BLOCKS50
+	game._set_hover("")
+	game.avatar.keys = false
+	game.avatar.stop()
+	game.avatar.upturn = 1.0
+	game._set_look(LOOK)
+	var mound: Sprite2D = game.figures[FIGURE]
+	_hidden.clear()
+	for n in mound.get_parent().get_children():
+		if n is Sprite2D and n.visible and (n.has_meta("registry_id") or n.has_meta("piece_id")) and not String(n.name).contains("caption"):
+			n.visible = false
+			_hidden.append(n)
+	var captions := mound.get_parent().get_children().filter(func(n): return n is Sprite2D and String(n.name).contains("caption"))
+	game.open_arena(OUTER, [mound.get_parent()], captions)
+	_begin()
+	TRACE.attempt_live(PUZZLE)
+	game.hud.say_instructions("Scribe", game._hints.message("survival.blocks50"), "minigame", Callable(self, "_active"))
+
+
+func process(delta: float) -> void:
+	if g.is_empty():
+		return
+	_show()
+	if not g.playing:
+		return
+	g.timer -= delta
+	if g.timer > 0.0:
+		return
+	match g.phase:
+		"shadow":
+			_knives_fall()
+		"knives":
+			_resolve()
+		"rest":
+			_next_round()
+
+
+## [←] or [→]: he steps one block that way.
+func step(dir: int) -> void:
+	if g.is_empty() or not g.playing:
+		return
+	var to := clampi(g.index + dir, 0, BLOCKS - 1)
+	if to == g.index:
+		return
+	g.index = to
+	TRACE.action(PUZZLE, "step_left" if dir < 0 else "step_right")
+	_slide(centre(to))
+
+
+func input(event: InputEvent) -> void:
+	if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.TAKE_PLACE):
+		leave()
+	elif event.is_action_pressed("ui_left"):
+		step(-1)
+	elif event.is_action_pressed("ui_right"):
+		step(1)
+
+
+## [esc]: he steps back from the blocks; the game is not kept. Not while the cut plays.
+func leave() -> void:
+	if g.is_empty() or g.animating:
+		return
+	TRACE.attempt_end("quit", {"rounds": g.round, "hits": g.hits}, PUZZLE)
+	game.hud.end_instructions()
+	var at := centre(g.index)
+	_leave_view(func(): game._stand_at(at))
+
+
+## As at the start of the level: no game, the mound whole.
+func reset() -> void:
+	if not g.is_empty():
+		TRACE.attempt_end("quit", {}, PUZZLE)
+	_token += 1
+	g = {}
+	_clear_visuals()
+
+
+## Debug playtest: the game is won at once.
+func debug_complete() -> void:
+	if not g.is_empty() and g.playing:
+		_win()
+
+
+func _active() -> bool:
+	return not g.is_empty() and game.mode == game.Mode.BLOCKS50
+
+
+func _begin() -> void:
+	g = {"playing": true, "animating": false, "flesh": FLESH, "hits": 0, "round": 0, "index": START,
+		"safe": 0, "phase": "shadow", "timer": 0.0}
+	for block in _blocks:
+		block.visible = true
+	_slide(centre(START))
+	_new_round()
+
+
+## A round: the shadow falls on every block but the safe one.
+func _new_round() -> void:
+	g.safe = _pick_safe()
+	g.phase = "shadow"
+	g.timer = SHADOW
+	if _shade:
+		_shade.kill()
+	_unshade()
+	_shade = game.create_tween().set_parallel(true)
+	for i in BLOCKS:
+		if i != g.safe:
+			_shade.tween_property(_shadows[i], "modulate:a", 1.0, SHADOW)
+
+
+## The knives drop on the doomed blocks; the round is decided as they pass his feet.
+func _knives_fall() -> void:
+	g.phase = "knives"
+	g.timer = _fall_until(_feet())
+	for i in BLOCKS:
+		if i != g.safe:
+			_fall(_knives[i], centre(i))
+
+
+## A knife falls from above the screen, centred on `x`, through to KNIFE_PAST below his feet, fading out below them.
+func _fall(knife: Sprite2D, x: float) -> void:
+	var from := _knife_from()
+	var feet := _feet()
+	var to := feet + KNIFE_PAST
+	knife.position = Vector2(x - knife.texture.get_width() / 2.0, from)
+	knife.modulate.a = 1.0
+	knife.visible = true
+	var t: Tween = game.create_tween()
+	_falls.append(t)
+	t.tween_method(func(p: float):
+		var y := lerpf(from, to, p * p)
+		knife.position.y = y
+		knife.modulate.a = clampf(1.0 - (y - feet) / KNIFE_PAST, 0.0, 1.0), 0.0, 1.0, KNIFE_FALL)
+	t.tween_callback(func(): knife.visible = false)
+
+
+## The knives have passed his feet: a knife on his block costs a flesh sign, and the round rests (they fall on).
+func _resolve() -> void:
+	_unshade()
+	if g.index != g.safe:
+		_hurt()
+	if g.playing:
+		g.phase = "rest"
+		g.timer = ROUND_REST
+
+
+func _hurt() -> void:
+	g.flesh -= 1
+	g.hits += 1
+	TRACE.action(PUZZLE, "knife_hit")
+	Sound.play("survival.plop")
+	Sound.play("survival.sign_lost")
+	var t: Tween = game.avatar.create_tween()
+	t.tween_property(game.avatar, "modulate", UI.inked(UI.RED), 0.15)
+	t.tween_property(game.avatar, "modulate", Color.WHITE, 0.4)
+	if g.flesh <= 0:
+		_lose()
+
+
+func _next_round() -> void:
+	g.round += 1
+	if g.round >= ROUNDS:
+		_win()
+	else:
+		_new_round()
+
+
+## The last flesh sign: the knife cuts his head off where he stands. With a was-sceptre to lose, the game begins again;
+## with none left he dies.
+func _lose() -> void:
+	TRACE.attempt_end("failure", {"rounds": g.round, "hits": g.hits}, PUZZLE)
+	Sound.play("fail")
+	g.playing = false
+	g.animating = true
+	game.hud.end_instructions()
+	_hide_round()
+	var lost: bool = game._lose_sceptre() != null
+	if lost:
+		game.hud.say("Scribe", game._hints.message("survival.blocks50_lost"))
+	var avatar: Node2D = game.avatar
+	var sprite: Sprite2D = avatar.sprite
+	var size := sprite.texture.get_size()
+	var top := avatar.position + sprite.position + sprite.offset - size / 2.0
+	var facing: int = avatar.facing
+	var token := _token
+	# the knife that took the last flesh sign has just passed through him: his head is off
+	var t: Tween = game.create_tween()
+	t.tween_callback(func():
+		if token == _token:
+			_cut(top, facing))
+	t.tween_interval(CUT_TIME)
+	t.tween_callback(func():
+		if token == _token:
+			_after_cut(lost))
+
+
+## His head comes off at the neck and rolls along the ground the way he faced; his body crumbles.
+func _cut(top: Vector2, facing: int) -> void:
+	var sprite: Sprite2D = game.avatar.sprite
+	game.avatar.visible = false
+	for knife in _cut_parts:
+		knife.queue_free()
+	_cut_parts.clear()
+	# his plain picture (the 50 man as drawn, not the papyrus-filled mask), where the mask's padding sits round it
+	var plain: Texture2D = game.LOOKS[LOOK]
+	var plain_size := plain.get_size()
+	var at := top + Vector2(game.PAD, game.PAD)
+	var head := _part(plain, Rect2(0.0, 0.0, plain_size.x, NECK), at, sprite.flip_h)
+	var body := _part(plain, Rect2(0.0, NECK, plain_size.x, plain_size.y - NECK), at + Vector2(0.0, NECK), sprite.flip_h)
+	var rest := head.position
+	var t: Tween = game.create_tween()
+	t.tween_method(func(p: float): head.position = rest + Vector2(facing * ROLL * p, -HOP * 4.0 * p * (1.0 - p)), 0.0, 1.0, 0.5)
+	t.parallel().tween_property(head, "rotation", 1.6 * -facing, 0.5)
+	t.tween_callback(func(): game._crumble(body))
+	t.tween_interval(0.4)
+	t.tween_callback(func(): game._crumble(head))
+
+
+func _after_cut(lost: bool) -> void:
+	g.animating = false
+	if lost:
+		_again()
+		return
+	_token += 1
+	g = {}
+	_clear_visuals()
+	game.mode = game.Mode.SCENE
+	game.hud.say("Scribe", game._hints.message("survival.died"))
+	game._after_death()
+
+
+## A was-sceptre lost: he is whole again and the game begins from the first round.
+func _again() -> void:
+	game._mend_avatar()
+	game.avatar.modulate = Color.WHITE
+	TRACE.attempt_open(PUZZLE)
+	_begin()
+	TRACE.attempt_live(PUZZLE)
+	game.hud.set_instructions("Scribe", game._hints.message("survival.blocks50"), "minigame", Callable(self, "_active"))
+
+
+func _win() -> void:
+	TRACE.attempt_end("win", {"flesh": g.flesh, "hits": g.hits}, PUZZLE)
+	game._solved[50] = true
+	game.hud.end_instructions()
+	var at := centre(g.index)
+	game.hud.say("Scribe", game._hints.message("survival.blocks50_won"))
+	game.hud.flash_success()
+	_leave_view(func():
+		UI.success_flash(game.figures[FIGURE])
+		game._stand_at(at))
+
+
+## Ends the game's view: the blocks gone, the vignette closes, the mound is drawn as before and `then`.
+func _leave_view(then: Callable) -> void:
+	_token += 1
+	g = {}
+	_clear_visuals()
+	game.mode = game.Mode.SCENE
+	game.close_arena(then)
+
+
+func _clear_visuals() -> void:
+	if _shade:
+		_shade.kill()
+		_shade = null
+	if _move:
+		_move.kill()
+		_move = null
+	for block in _blocks:
+		block.visible = false
+		block.modulate = Color.WHITE
+	_unshade()
+	for t in _falls:
+		t.kill()
+	_falls.clear()
+	for knife in _knives:
+		knife.visible = false
+	for sign in _flesh:
+		sign.visible = false
+	for part in _cut_parts:
+		part.queue_free()
+	_cut_parts.clear()
+	for n in _hidden:
+		n.visible = true
+	_hidden.clear()
+
+
+func _hide_round() -> void:
+	if _shade:
+		_shade.kill()
+		_shade = null
+	for block in _blocks:
+		block.modulate = Color.WHITE
+	_unshade()
+
+
+func _show() -> void:
+	FLESH_SIGNS.place(_flesh, g.flesh, _head())
+
+
+## A piece of a plain picture (a region of it), as a sprite of its own, over the figures: plain ink, so that it can crumble.
+func _part(texture: Texture2D, rect: Rect2, at: Vector2, flipped: bool) -> Sprite2D:
+	var part := Sprite2D.new()
+	part.texture = texture
+	part.centered = false
+	part.region_enabled = true
+	part.region_rect = rect
+	part.position = at
+	part.flip_h = flipped
+	part.z_index = 1
+	game.add_child(part)
+	_cut_parts.append(part)
+	return part
+
+
+## The knives start just above the top of the screen (the view holds still in the game) ...
+func _knife_from() -> float:
+	var vp: Vector2 = game.get_viewport_rect().size
+	var cam: Camera2D = game.camera
+	return cam.position.y - vp.y / 2.0 / cam.zoom.y - _knives[0].texture.get_height()
+
+
+## ... and pass his feet (the ground he stands on) ...
+func _feet() -> float:
+	return game.avatar.position.y
+
+
+## ... this many s into their fall (they fall faster as they go: y runs as the square of the time).
+func _fall_until(y: float) -> float:
+	var from := _knife_from()
+	return KNIFE_FALL * sqrt(clampf((y - from) / (_feet() + KNIFE_PAST - from), 0.0, 1.0))
+
+
+## No shadow on any block (each round begins so, and the knives take them away).
+func _unshade() -> void:
+	for i in _shadows.size():
+		_shadows[i].modulate.a = 0.0
+		_shadows[i].visible = not g.is_empty() and _blocks[i].visible
+
+
+func _slide(x: float) -> void:
+	if _move:
+		_move.kill()
+	if absf(x - game.avatar.position.x) > 0.5:
+		game.avatar.facing = 1 if x > game.avatar.position.x else -1
+	_move = game.create_tween()
+	_move.tween_property(game.avatar, "position:x", x, STEP_TIME).set_trans(Tween.TRANS_SINE)
+
+
+func _pick_safe() -> int:
+	if not picks_to_come.is_empty():
+		return picks_to_come.pop_front()
+	return randi() % BLOCKS
+
+
+func _head() -> Vector2:
+	return Vector2(game.avatar.position.x, game.avatar.position.y - game.avatar.sprite.texture.get_height())

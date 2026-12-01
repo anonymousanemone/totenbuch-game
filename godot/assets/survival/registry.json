@@ -7,7 +7,7 @@
   "spell47_bird_shrine": {
    "name": "Pylon and birds",
    "descriptions": {
-    "default": "A pylon gate stands between the benu heron (the phoenix) and a hawk with a human head, the ba. The deceased claims his dwelling: \"The dwelling of Tmu, Lord of Heliopolis, is my dwelling.\""
+    "default": "A pylon stands between the benu heron and the ba. \"The dwelling of Tmu, Lord of Heliopolis, is my dwelling.\""
    },
    "journal": true,
    "journal_card": {
@@ -269,7 +269,7 @@
   "spell57_tree": {
    "name": "Sycamore goddess",
    "descriptions": {
-    "default": "From inside a sycamore, a hidden goddess pours water onto the hands of the bowing deceased and holds out a tray of food."
+    "default": "From a sycamore, a hidden goddess holds out food and water to the bowing deceased."
    },
    "journal": true,
    "journal_card": {

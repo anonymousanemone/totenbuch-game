@@ -7,6 +7,7 @@
 extends "res://scripts/walk/walk.gd"
 
 const MINIGAME_VIEW := preload("res://scripts/minigame_view.gd")
+const STREAM := preload("res://scripts/water_stream.gd")
 
 # Frame lines and vignettes, in strip px.
 const SPLICE_43_44 := 8641.5     ## the door turns black once he has passed this (he stays the worshipper)
@@ -45,7 +46,7 @@ const PLAYED := ["spell44_staff_bearer", "spell46_staff_bearer",
 	"spell48_walking_man", "spell49_staff_bearer", "spell50_walking_man", "spell51_walking_man"]
 const PLAYED_PIECES := ["spell44_head", "spell51_head"]
 ## Figures with drawings cut out of them (_parts): hit, glowed and read as one.
-const PARTED := ["spell45_mummy", "spell50_mound", "spell52_seated_man", "spell53_seated_man"]
+const PARTED := ["spell45_mummy", "spell50_mound", "spell52_seated_man", "spell53_seated_man", "spell63_water"]
 const DISSOLVE := preload("res://scripts/dangers/dissolve.gdshader")
 const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
 const FIGURE_SHADER := preload("res://scripts/figure.gdshader")
@@ -350,11 +351,11 @@ func _restart() -> void:
 	pieces.spell57_man.visible = true
 	pieces.spell57_man.modulate = Color.WHITE
 	_set_tray(0.0)
-	_set_stream(pieces.spell57_stream, 0.15)
+	STREAM.set_share(pieces.spell57_stream, 0.15)
 	# 59: the chair is empty and no water flows
 	pieces.spell59_seated_man.visible = false
 	pieces.spell59_seated_man.modulate = Color.WHITE
-	_set_stream(pieces.spell59_stream, 0.0)
+	STREAM.set_share(pieces.spell59_stream, 0.0)
 	for key in LINE_ORDER:
 		pieces[key].modulate = Color.WHITE
 	tables.reset()
@@ -586,9 +587,10 @@ func _dress_texture(sprite: Sprite2D, texture: Texture2D) -> void:
 
 ## Near a splice line he is drawn in two halves: what has passed it in the new look.
 func _update_splice() -> void:
-	if mode == Mode.BLOCKS50:       # before the blocks he is the 50 man, whole, wherever he stands among them
-		if _look != "50":
-			_set_look("50")
+	if mode == Mode.BLOCKS50 or mode == Mode.FIRE63:   # in the games he is the man of the picture, whole, wherever he stands
+		var look: String = blocks.LOOK if mode == Mode.BLOCKS50 else fire.LOOK
+		if _look != look:
+			_set_look(look)
 		_splice.visible = false
 		(avatar.sprite.material as ShaderMaterial).set_shader_parameter("clip_min", -1e9)
 		return
@@ -807,7 +809,7 @@ func _pick(point: Vector2) -> String:
 		if not _solved.has(53) and _descriptions.hit(pieces.spell53_offering_table, point):
 			return "#spell53_offering_table"
 		# the two games lie beyond the gate: before it is used, their figures are only read
-		if gate_used and not _solved.has(63) and _descriptions.hit(figures.spell63_water, point):
+		if gate_used and not _solved.has(63) and fire.pots_hit(point):
 			return "#spell63_water"
 		if gate_used and not _solved.has(50) and _special_sprites("#spell50_mound").any(func(s): return _descriptions.hit(s, point)):
 			return "#spell50_mound"
@@ -825,7 +827,8 @@ func _pick(point: Vector2) -> String:
 ## under a text column.
 func _pick_figure(point: Vector2) -> String:
 	for id in PARTED:
-		if figures[id].is_visible_in_tree() and _parts(id).any(func(s): return _descriptions.hit(s, point)):
+		# (63's man may be away from his picture while its pieces stay)
+		if (figures[id].is_visible_in_tree() or id == "spell63_water") and _parts(id).any(func(s): return _descriptions.hit(s, point)):
 			return id
 	return super._pick(point)
 
@@ -836,6 +839,8 @@ func _parts(id: String) -> Array:
 		return [pieces.spell45_mummy_body, pieces.spell45_mummy_head, pieces.spell45_arm]
 	if id == "spell50_mound":
 		return [pieces.spell50_knife]
+	if id == "spell63_water":         # its heading, fire, pots and streams, cut apart for the fire game (63)
+		return fire.pieces().filter(func(p): return p.visible) if _ready_done else []
 	var hips := get_node_or_null("Figures/Spell%s/Hips" % id.substr(5, 2))
 	return hips.find_children("*", "Sprite2D", true, false) if hips else []
 
@@ -886,7 +891,7 @@ func _special_sprites(id: String) -> Array:
 		"#seat53":
 			return [pieces.spell53_chair]
 		"#spell63_water":
-			return [figures.spell63_water]
+			return fire.pots()
 		"#spell50_mound":
 			return [figures.spell50_mound, pieces.spell50_knife]
 		"#flip":
@@ -1001,7 +1006,7 @@ func _use(id: String, point: Vector2) -> void:
 		"#spell53_offering_table":
 			hud.say("Scribe", _hints.message("survival.altar53"))
 		"#spell63_water":
-			walk_then(fire.HOME_X, fire.start)
+			walk_then(fire.place(1), fire.start)
 		"#spell50_mound":
 			walk_then(blocks.centre(blocks.START), blocks.start)
 		"#seat52", "#seat53":
@@ -1433,13 +1438,6 @@ func _eat_filth() -> void:
 
 # ---------------------------------------------------------------- 57: catching the water
 
-func _set_stream(sprite: Sprite2D, share: float) -> void:
-	sprite.region_enabled = true
-	var size := sprite.texture.get_size()
-	sprite.region_rect = Rect2(0, 0, size.x, size.y * clampf(share, 0.0, 1.0))
-	sprite.visible = share > 0.0
-
-
 ## The tray comes out of the tree from where its hand is drawn: its tip first.
 func _set_tray(share: float) -> void:
 	var sprite: Sprite2D = pieces.spell57_tray
@@ -1464,7 +1462,7 @@ func _start57() -> void:
 	_bend_v = 0.0
 	_set_bend(0.0)
 	widen.open(57)
-	_set_stream(pieces.spell57_stream, 1.0)
+	STREAM.set_share(pieces.spell57_stream, 1.0)
 	_bending = true
 	Sound.play("survival.water")
 	_trace_lifting = false
@@ -1564,7 +1562,7 @@ func _solve57() -> void:
 
 func _leave57() -> void:
 	TRACE.attempt_end("quit", {}, "survival.57")
-	_set_stream(pieces.spell57_stream, 0.15)
+	STREAM.set_share(pieces.spell57_stream, 0.15)
 	_end57(0.2)
 
 
@@ -1646,7 +1644,7 @@ func _solve59() -> void:
 	var stream: Sprite2D = pieces.spell59_stream
 	var man: Sprite2D = pieces.spell59_seated_man
 	var t := create_tween()
-	t.tween_method(func(v: float): _set_stream(stream, v), 0.0, 1.0, 1.2)
+	STREAM.run(t, stream)
 	t.tween_property(avatar, "modulate:a", 0.0, 0.4)
 	man.visible = true
 	man.modulate.a = 0.0
@@ -1682,7 +1680,7 @@ func debug_setup63() -> void:
 		return
 	gate_used = true
 	avatar.min_x = min_x()
-	avatar.position.x = fire.HOME_X
+	avatar.position.x = fire.place(1)
 	_was_x = avatar.position.x
 	fire.start()
 

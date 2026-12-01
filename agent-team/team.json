@@ -384,6 +384,46 @@
    "kind": "",
    "routed": true,
    "to": "qa"
+  },
+  {
+   "column": "prototype",
+   "file": "handoffs/2026-11-30-student-to-tech.md",
+   "from": "student",
+   "kind": "",
+   "routed": true,
+   "to": "tech"
+  },
+  {
+   "column": "prototype",
+   "file": "handoffs/2026-11-30-tech-to-producer.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "producer"
+  },
+  {
+   "column": "prototype",
+   "file": "handoffs/2026-11-30-tech-to-qa-survival-minigames.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "prototype",
+   "file": "handoffs/2026-11-30-tech-to-qa.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "prototype",
+   "file": "handoffs/2026-11-30-tech-to-release.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "release"
   }
  ],
  "others": [

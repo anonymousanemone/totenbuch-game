@@ -94,7 +94,7 @@ func _run() -> void:
 			expect(missed.is_empty(), "every figure has independently pickable ink: %s" % [missed])
 			expect(scene._pick(Vector2(-100.0, -100.0)) == "", "empty papyrus does not select a figure")
 			scene._set_hover("spell43_osiris")
-			expect(is_instance_valid(scene._glow) and scene._glow.get_parent() == scene.figures.spell43_osiris, "hover uses the shared glow on the saved sprite")
+			expect(scene._glows.size() == 1 and is_instance_valid(scene._glows[0]) and scene._glows[0].get_parent() == scene.figures.spell43_osiris, "hover uses the shared glow on the saved sprite")
 			scene._set_hover("")
 		var id := "spell43_osiris"
 		scene.walk_then(scene.min_x(), func(): scene.record(id))

@@ -1,6 +1,6 @@
 {
  "source": "art/survival43-63.mdp",
- "sha256": "85ea4004c595fddcd67d884e57c9eaf06da71a9f78c1ac8e3d98f91aca013531",
+ "sha256": "9740b7c379b8e5cc45be62c3d7c57555946f8ec27f45acb7af61a612bf3e8822",
  "width": 9094,
  "height": 1500,
  "ground": 534,
@@ -906,6 +906,54 @@
    "h": 67,
    "figure": "spell50_mound",
    "source_layer": 1166
+  },
+  "spell63_caption": {
+   "x": 54,
+   "y": 55,
+   "w": 482,
+   "h": 114,
+   "figure": "spell63_water",
+   "source_layer": 1168
+  },
+  "spell63_fire": {
+   "x": 186,
+   "y": 203,
+   "w": 156,
+   "h": 326,
+   "figure": "spell63_water",
+   "source_layer": 1169
+  },
+  "spell63_pot2": {
+   "x": 401,
+   "y": 269,
+   "w": 34,
+   "h": 25,
+   "figure": "spell63_water",
+   "source_layer": 1170
+  },
+  "spell63_pot1": {
+   "x": 365,
+   "y": 266,
+   "w": 37,
+   "h": 30,
+   "figure": "spell63_water",
+   "source_layer": 1171
+  },
+  "spell63_stream2": {
+   "x": 399,
+   "y": 281,
+   "w": 1080,
+   "h": 251,
+   "figure": "spell63_water",
+   "source_layer": 1172
+  },
+  "spell63_stream1": {
+   "x": 359,
+   "y": 288,
+   "w": 10,
+   "h": 244,
+   "figure": "spell63_water",
+   "source_layer": 1173
   }
  },
  "avatars": {

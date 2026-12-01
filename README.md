@@ -225,9 +225,9 @@ resulting game state, and what happens on a repeat click or after leaving and
 returning. Keep reproducible bugs in the level regression suite. Use the cold
 playtest workflow for what a first-time player can infer from the screen.
 
-`godot/tests/step_driver.gd` keeps the game running in a window and takes one action at a time, for the
-cold-tester playtests of the `playtest` skill. `godot/tests/step.py` is its client; each call is one
-action and prints one JSON line.
+`godot/tests/step_driver.gd` keeps the game running in a window and takes one action at a time, for
+reaching and reproducing a state (`small-fixes`, QA). Cold playtests use the playtest agent instead (below).
+`godot/tests/step.py` is its client; each call is one action and prints one JSON line.
 
 ```bash
 python3 godot/tests/step.py start --level=procession   # opens the game; also --view --fresh --size=800x600 --port=N --out=DIR
@@ -250,6 +250,34 @@ python3 godot/tests/step.py stop
   `--fresh` starts with nothing restored. Without `--level=` it starts at the title page.
 - The window is not redrawn while the driver waits, so it may look frozen between actions.
 - One driver per port; start another with `--port=` and give each `step.py` call the same `--port=N` before the command.
+
+### Run the playtest agent
+
+The `playtest-agent` subagent (`.claude/agents/playtest-agent.md`) plays the web release in the built-in
+browser as a cold first-time player. Its only tools are the browser pane and writing its own notes, so it
+cannot read code, JSON or design documents. It records a playtrace through the game's own Record session.
+
+1. Export the review web build: `python3 tools/playtest_agent_web.py export`. It goes to
+   `$TMPDIR/totenbuch-playtest-web/`, outside the repository, and plays the levels in `levels_review.json`.
+   A dirty tree goes into the build and its trace header says so.
+2. Start the agent, giving it only a player (Reader, Skimmer, Clicker, Wrong-first, Returner) and, if wanted,
+   which card on the map to play, e.g. "Reader; play The Funeral Procession". Never pass ids, file contents,
+   hints, answers or an earlier run's findings. Run each player as its own new agent; for a small change the
+   Reader and one other are enough. The agent starts the `playtest-web` server itself
+   (`.claude/launch.json`, `tools/playtest_agent_web.py serve`).
+3. When it finishes, the trace is `project-docs/telemetry/playtraces/playtest-agent-trace-<run id>.jsonl`
+   (the server saves it when the game hands over a trace, never overwriting one) and its think-aloud log
+   and report are `playtest-agent-notes-<run id>.md` beside it. Pacing and timing come from the trace:
+   read it with `tools/trace_summary.py` or the `game-agent`.
+
+Then the calling session, which knows the design, explains each finding: severity (*stuck*, *confused*,
+*friction*, *note*), cause (missing text, text gone too soon, text naming something not visible, art that
+does not look interactive, a refusal that does not explain, no completion signal, pacing), whether it was
+intended, and a suggested fix it does not apply. It asks the student, with `AskUserQuestion`, about every
+stuck finding, fairness judgment, unclear intent, design-level fix and contradiction of something the
+student stated, and lists everything else it decided (players run or skipped, severities, merged or dropped
+findings, browser artefacts). No fix is applied without the student's answer, and each fix is played again
+by a new agent.
 
 ### Record an observed playtest
 

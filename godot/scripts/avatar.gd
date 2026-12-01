@@ -28,6 +28,7 @@ var _step := -1             ## which footfall the walk is on, for the rustle
 var _last_arrow := KEY_NONE
 var _last_arrow_ms := 0
 var _sprint_arrow := KEY_NONE
+var sprinted := false       ## he has sprinted at least once (the Prologue's tutorial waits for it)
 
 ## The figure is drawn opaque, filled with the papyrus (figure.gdshader).
 const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
@@ -116,6 +117,7 @@ func _process(delta: float) -> void:
 		var arrow := KEY_RIGHT if axis > 0.0 else KEY_LEFT
 		if _sprint_arrow == arrow and Input.is_key_pressed(arrow):
 			pace = SPRINT_MULTIPLIER
+			sprinted = true
 		position.x = clampf(position.x + axis * speed * pace * delta, min_x, max_x)
 		facing = 1 if axis > 0.0 else -1
 		moving = true

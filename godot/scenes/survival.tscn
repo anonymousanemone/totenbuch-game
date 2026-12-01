@@ -117,6 +117,12 @@
 [ext_resource type="Texture2D" uid="uid://qjswq0djbrik" path="res://assets/survival/figures/spell62_caption_1053.png" id="spell62_caption_1053"]
 [ext_resource type="Texture2D" uid="uid://c133h3vcvopxh" path="res://assets/survival/figures/spell62_sail.png" id="spell62_sail"]
 [ext_resource type="Texture2D" uid="uid://c4mx2xmlwf4sb" path="res://assets/survival/figures/spell63_water.png" id="spell63_water"]
+[ext_resource type="Texture2D" path="res://assets/survival/figures/spell63_caption.png" id="spell63_caption"]
+[ext_resource type="Texture2D" path="res://assets/survival/figures/spell63_fire.png" id="spell63_fire"]
+[ext_resource type="Texture2D" path="res://assets/survival/figures/spell63_stream1.png" id="spell63_stream1"]
+[ext_resource type="Texture2D" path="res://assets/survival/figures/spell63_stream2.png" id="spell63_stream2"]
+[ext_resource type="Texture2D" path="res://assets/survival/figures/spell63_pot1.png" id="spell63_pot1"]
+[ext_resource type="Texture2D" path="res://assets/survival/figures/spell63_pot2.png" id="spell63_pot2"]
 [ext_resource type="Texture2D" uid="uid://cuxtfkbwwywl3" path="res://assets/survival/figures/strip.png" id="strip"]
 
 [sub_resource type="ShaderMaterial" id="paper"]
@@ -1018,6 +1024,42 @@ position = Vector2(54, 55)
 texture = ExtResource("spell63_water")
 centered = false
 metadata/registry_id = "spell63_water"
+
+[node name="spell63_caption" type="Sprite2D" parent="Figures/Spell63"]
+position = Vector2(54, 55)
+texture = ExtResource("spell63_caption")
+centered = false
+metadata/piece_id = "spell63_caption"
+
+[node name="spell63_fire" type="Sprite2D" parent="Figures/Spell63"]
+position = Vector2(186, 203)
+texture = ExtResource("spell63_fire")
+centered = false
+metadata/piece_id = "spell63_fire"
+
+[node name="spell63_stream1" type="Sprite2D" parent="Figures/Spell63"]
+position = Vector2(359, 288)
+texture = ExtResource("spell63_stream1")
+centered = false
+metadata/piece_id = "spell63_stream1"
+
+[node name="spell63_stream2" type="Sprite2D" parent="Figures/Spell63"]
+position = Vector2(399, 281)
+texture = ExtResource("spell63_stream2")
+centered = false
+metadata/piece_id = "spell63_stream2"
+
+[node name="spell63_pot1" type="Sprite2D" parent="Figures/Spell63"]
+position = Vector2(365, 266)
+texture = ExtResource("spell63_pot1")
+centered = false
+metadata/piece_id = "spell63_pot1"
+
+[node name="spell63_pot2" type="Sprite2D" parent="Figures/Spell63"]
+position = Vector2(401, 269)
+texture = ExtResource("spell63_pot2")
+centered = false
+metadata/piece_id = "spell63_pot2"
 
 [node name="Avatar" type="Node2D" parent="." unique_id=172270628]
 position = Vector2(9000, 534)

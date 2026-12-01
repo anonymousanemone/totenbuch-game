@@ -83,7 +83,7 @@ func _run() -> void:
 		expect(missed.is_empty(), "every shown gate and god is separately pickable, hidden adorers are not: %s" % [missed])
 		var id := "spell146_p65_5_figure"
 		scene._set_hover(id)
-		expect(is_instance_valid(scene._glow), "hover uses shared glow")
+		expect(not scene._glows.is_empty() and is_instance_valid(scene._glows[0]), "hover uses shared glow")
 		scene.walk_then(5200, scene.record.bind(id))
 		scene.avatar._process(100.0)
 		scene.avatar._process(0.1)

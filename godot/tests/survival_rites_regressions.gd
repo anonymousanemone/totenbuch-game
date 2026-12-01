@@ -856,7 +856,7 @@ func _run() -> void:
 			var screen: Vector2 = lv.get_canvas_transform() * point
 			viewport.push_input(motion(screen))
 			var glows: Array = lv._special_glows.map(func(g): return g.get_parent())
-			var glowed_whole: bool = lv._hover == id and is_instance_valid(lv._glow) and lv._glow.get_parent() == figure \
+			var glowed_whole: bool = lv._hover == id and lv._glows.size() == 1 and is_instance_valid(lv._glows[0]) and lv._glows[0].get_parent() == figure \
 				and case[1].all(func(q): return q == figure or q in glows)
 			expect(glowed_whole, "%s: hovering %s lights the whole figure" % [id, piece.name])
 			viewport.push_input(motion(screen))
@@ -869,7 +869,7 @@ func _run() -> void:
 			lv.avatar.position.x = at.x
 			lv._was_x = at.x
 		viewport.push_input(motion(lv.get_canvas_transform() * (at + Vector2(0.0, -400.0))))
-		expect(lv._hover == "" and lv._special_glows.is_empty() and not is_instance_valid(lv._glow), "%s: moving off the figure puts every glow out" % [id])
+		expect(lv._hover == "" and lv._special_glows.is_empty() and lv._glows.is_empty(), "%s: moving off the figure puts every glow out" % [id])
 	viewport.queue_free()
 	await frames()
 

@@ -119,7 +119,7 @@ New artwork drawn from scratch; procedural levels; multiplayer.
 
 ## 15. Playtest plan (Initial)
 
-**Test question.** Do players look before acting? The planned protocol is one external player per build on a level they have not seen, with think-aloud and no coaching. The `playtest` skill and step driver support cold-tester runs. Desktop trace logging captured the November 29 session.
+**Test question.** Do players look before acting? The planned protocol is one external player per build on a level they have not seen, with think-aloud and no coaching. The `playtest-agent` subagent runs cold-tester playtests on the web release and records a trace for each. Desktop trace logging captured the November 29 session.
 
 **G2/G3 evidence.** The November 29 desktop session captured an external player in Procession and Dangers, including where they used hints and where the author took over. The log records the observed procedure and remaining questions. [Initial Playtest Log](playtest-log.md)
 

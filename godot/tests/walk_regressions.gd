@@ -70,7 +70,7 @@ func _run() -> void:
 				expect(scene._pick(Vector2(-100.0, -100.0)) == "", tag + "empty papyrus does not select a figure")
 				var first: String = scene.figures.keys()[0]
 				scene._set_hover(first)
-				expect(is_instance_valid(scene._glow) and scene._glow.get_parent() == scene.figures[first], tag + "hover uses the shared glow on the saved sprite")
+				expect(scene._glows.size() == 1 and is_instance_valid(scene._glows[0]) and scene._glows[0].get_parent() == scene.figures[first], tag + "hover uses the shared glow on the saved sprite")
 				scene._set_hover("")
 				var columns: Array = scene.level.columns.keys()
 				if scene.has_node("Foreground"):

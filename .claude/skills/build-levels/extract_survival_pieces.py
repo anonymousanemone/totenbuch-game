@@ -76,6 +76,12 @@ PIECES = {
     1120: ('spell54_sail', 'spell54_breath'),
     1121: ('spell58_sail', 'spell58_drinking'),
     1155: ('spell58_nw', 'spell58_drinking'),
+    1168: ('spell63_caption', 'spell63_water'),
+    1169: ('spell63_fire', 'spell63_water'),
+    1170: ('spell63_pot2', 'spell63_water'),
+    1171: ('spell63_pot1', 'spell63_water'),
+    1172: ('spell63_stream2', 'spell63_water'),
+    1173: ('spell63_stream1', 'spell63_water'),
 }
 # One layer holding several separate marks, cut into one piece per mark (left to right, split where
 # there is a gap in the ink of more than SPLIT_GAP px): layer id -> key prefix. These lie over drawing

@@ -133,7 +133,7 @@ QA checks what the game does against what it should do, reproduces failures so s
 You read `AGENTS.md`, the Configuration Document (`project-docs/configuration.md`), the game, the test results, the Notion Totenbuch Tasks rows with Role `QA` or Category `Bug`, and the handoff notes addressed to you.
 Use the project skills in `.claude/skills/`, reading the matching one before you start:
 - `check-features` for every check: sort details into stated, precedent and assumed, draw the interaction grid for the area, check text coverage, capture and look at frames, compare with the sibling, and report in its format.
-- `playtest` for cold first-time-player runs of a level, puzzle or text change, bringing back only the decisions that need the student.
+- The `playtest-agent` subagent for cold first-time-player runs of a level, puzzle or text change (README.md, "Run the playtest agent"): it plays the web release with no access to code; you explain its findings from the design and bring back only the decisions that need the student.
 - `write-hints-instructions` section 6 to judge a puzzle's instructions (enough, not revealing, true) and hints (helpful, not too revealing, graded) during checks and playtests; report, never rewrite.
 - `small-fixes` to know what a fix claims: when tech hands you a fix (`tech-to-qa` note), check every word of the student's request against what now happens, the regression test, the neighbours, and that no wording was changed by tech.
 - `write-notion` before any Notion write, and `log-decisions` at the end of every session that changed anything.

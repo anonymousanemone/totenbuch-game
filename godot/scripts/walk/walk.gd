@@ -21,11 +21,12 @@ const VIEW_TOP := SCROLL_CAMERA.VIEW_TOP
 
 var _descriptions
 var level: Dictionary
-var figures := {}             ## stable ID -> saved Sprite2D
+var figures := {}             ## stable ID -> saved Sprite2D (the first, where several drawings share the ID)
+var _drawings := {}           ## stable ID -> every saved Sprite2D that carries it
 var journal: Array[String] = []
 var _hints = preload("res://scripts/puzzles.gd").new()
 var _hover := ""
-var _glow: Sprite2D
+var _glows: Array[Sprite2D] = []
 var _start := Vector2.ZERO
 var _unit := 1.5
 
@@ -46,8 +47,9 @@ func _ready() -> void:
 		if not node.has_meta("registry_id"):
 			continue
 		var id: String = node.get_meta("registry_id")
-		assert(not figures.has(id), "Duplicate figure ID: " + id)
-		figures[id] = node
+		if not figures.has(id):
+			figures[id] = node
+		_drawings[id] = _drawings.get(id, []) + [node]
 	if only_present_entries:
 		for id in _descriptions.entries.keys():
 			if not figures.has(id):
@@ -113,9 +115,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			walk_then(point.x)
 		else:
 			TRACE.click(id, _descriptions.target_class(id))
-			var bounds: Rect2 = figures[id].global_transform * figures[id].get_rect()
-			var destination: float = avatar.reach(bounds)
-			walk_then(destination, record.bind(id))
+			walk_then(avatar.reach(bounds(id)), record.bind(id))
 
 
 func walk_then(x: float, then := Callable()) -> void:
@@ -132,20 +132,37 @@ func _pick(point: Vector2) -> String:
 	var ids: Array = figures.keys()
 	ids.reverse()
 	for id in ids:
-		if _descriptions.hit(figures[id], point):
+		if drawings(id).any(func(sprite): return _descriptions.hit(sprite, point)):
 			return id
 	return ""
+
+
+## The drawings that are one thing: those the scene keeps together under one registry ID (a figure and its stand).
+## They glow together and answer one click.
+func drawings(id: String) -> Array:
+	return _drawings.get(id, [figures[id]])
+
+
+## Where the thing with this ID is drawn, all its drawings together (world px).
+func bounds(id: String) -> Rect2:
+	var out := Rect2()
+	for sprite: Sprite2D in drawings(id):
+		var r := sprite.global_transform * sprite.get_rect()
+		out = r if out.size == Vector2.ZERO else out.merge(r)
+	return out
 
 
 func _set_hover(id: String) -> void:
 	if id == _hover:
 		return
 	_hover = id
-	if is_instance_valid(_glow):
-		_glow.queue_free()
-		_glow = null
+	for g in _glows:
+		if is_instance_valid(g):
+			g.queue_free()
+	_glows.clear()
 	if id != "":
-		_glow = UI.hover_glow(figures[id])
+		for sprite: Sprite2D in drawings(id):
+			_glows.append(UI.hover_glow(sprite))
 	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if id != "" else Input.CURSOR_ARROW)
 
 

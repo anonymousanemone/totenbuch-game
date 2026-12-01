@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "playtest-web",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["tools/playtest_agent_web.py", "serve", "--port", "8765"],
+      "port": 8765
+    }
+  ]
+}

@@ -34,9 +34,8 @@ const STELA_INK := Color.WHITE   ## the pattern on the stela: plain ink, as draw
 const IMPRINT_FADE := 1.5    ## s for the imprint to go once the stand stands
 const SNAP := 35.0           ## how near its place a piece must be carried to go on, without letting go
 const KNEEL := 0.8           ## s for you to sink into the adorer's place
-const RAYS := 1.6            ## s for the light to spread from the two suns ...
-const FLOOD := 0.9           ## ... and to fill the screen
 const LIGHT := preload("res://scripts/procession/light.gdshader")
+const LIGHT_FLOOD := preload("res://scripts/light_flood.gd")
 ## Where each piece sits on you, from your feet (strip px, you facing left as drawn): its centre,
 ## turn (rad), scale and whether it is mirrored. Posed in the editor on a copy of the avatar
 ## (2026-10-15).
@@ -60,9 +59,7 @@ var _nodes := {}                  ## piece -> Sprite2D (centred)
 var _avatar: Node2D
 var _imprint: Node2D
 var _kneeler: Sprite2D
-var _light: ColorRect
-var _light_layer: CanvasLayer
-var _turn := 0.0
+var _light
 var _tween: Tween
 var _base_clue: Sprite2D
 var _base_clue_tween: Tween
@@ -91,16 +88,9 @@ func setup(level: Dictionary, nodes: Dictionary, avatar: Node2D) -> void:
 	add_child(_base_clue)
 	_imprint = nodes.stela_imprint
 	_kneeler = nodes.kneeler
-	_light_layer = CanvasLayer.new()
-	_light_layer.layer = 100      # over the HUD too
-	add_child(_light_layer)
-	_light = ColorRect.new()
-	_light.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_light.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var mat := ShaderMaterial.new()
-	mat.shader = LIGHT
-	_light.material = mat
-	_light_layer.add_child(_light)
+	_light = LIGHT_FLOOD.new(LIGHT)   # from Ra's disc and the new sun
+	_light.points = func(): return {"sun_a": Vector2(_data.ra_disc[0], _data.ra_disc[1]), "sun_b": _rects.sun.get_center()}
+	add_child(_light)
 
 
 func reset() -> void:
@@ -118,8 +108,7 @@ func reset() -> void:
 	_imprint.modulate = STELA_INK
 	_kneeler.visible = false
 	_kneeler.modulate.a = 1.0
-	_light.visible = false
-	_set_light(0.0, 0.0)
+	_light.off()
 
 
 ## Viewing: the stand, sun and lotus before Ra and the adorer kneeling to him, as drawn.
@@ -323,8 +312,7 @@ func kneel(avatar: CanvasItem) -> void:
 	Sound.play("procession.kneel")
 	_kneeler.visible = true
 	_kneeler.modulate.a = 0.0
-	_light.visible = true
-	_set_light(0.0, 0.0)
+	_light.on()
 	if instant:
 		avatar.visible = false
 		_kneeler.modulate.a = 1.0
@@ -334,8 +322,7 @@ func kneel(avatar: CanvasItem) -> void:
 	_tween.tween_property(avatar, "modulate:a", 0.0, KNEEL)
 	_tween.parallel().tween_property(_kneeler, "modulate:a", 1.0, KNEEL)
 	_tween.tween_interval(0.2)
-	_tween.tween_method(func(v): _set_light(v, 0.0), 0.0, 1.0, RAYS).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
-	_tween.tween_method(func(v): _set_light(1.0, v), 0.0, 1.0, FLOOD).set_ease(Tween.EASE_IN)
+	_light.swell(_tween)
 	_tween.tween_interval(0.4)
 	_tween.tween_callback(ended.emit)
 
@@ -365,26 +352,8 @@ func _fade_imprint() -> void:
 	t.tween_callback(func(): _imprint.visible = false)
 
 
-func _set_light(spread: float, flood: float) -> void:
-	var mat := _light.material as ShaderMaterial
-	mat.set_shader_parameter("spread", spread)
-	mat.set_shader_parameter("flood", flood)
-
-
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	_follow()
-	if not _light.visible:
-		return
-	_turn += delta
-	# the two suns, where they are on screen now
-	var vp := get_viewport_rect().size
-	var to_screen := get_viewport().get_canvas_transform()
-	var mat := _light.material as ShaderMaterial
-	var ra: Array = _data.ra_disc
-	mat.set_shader_parameter("sun_a", to_screen * Vector2(ra[0], ra[1]) / vp)
-	mat.set_shader_parameter("sun_b", to_screen * _rects.sun.get_center() / vp)
-	mat.set_shader_parameter("aspect", vp.x / vp.y)
-	mat.set_shader_parameter("turn", _turn)
 
 
 func _cap(s: String) -> String:

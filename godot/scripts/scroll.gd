@@ -63,6 +63,7 @@ const SCENES := [
 var restored: Array[String] = []
 var viewing := false              ## the open scene is a restored scroll to walk and read: no puzzles
 var unlock_all := OS.is_debug_build()   ## every made scene can be played and viewed, whatever is restored
+var tutorial := true              ## the Prologue points the player at what to use; debug builds can turn it off (T menu)
 var playable: Array[String] = []  ## the keys of the levels to play; any other made scene is view-only
 var has_list := false             ## false: no list, so every made scene is playable
 var finish_screen := false        ## the list asks for a finish screen after the last built level

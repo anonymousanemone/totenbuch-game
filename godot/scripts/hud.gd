@@ -23,7 +23,9 @@ const OVERLAY_W := 900.0      ## the intro and outro cards' text, at most this w
 
 ## Keys are written in brackets ("hold [shift]"); these are shown as written, not read as BBCode
 ## tags ("[s]" would otherwise start a strikethrough).
-const KEY_NAMES := ["space", "shift", "esc", "←", "→", "↑", "↓", "w", "a", "s", "d"]
+const FOCUS_PAD := 10.0       ## px the tutorial's ring stands off what it points at
+const FOCUS_PULSE := 0.5      ## s for the ring to fade down, and again to come back
+const KEY_NAMES :=["space", "shift", "esc", "←", "→", "↑", "↓", "w", "a", "s", "d"]
 
 var _level: Node
 var _cfg: Dictionary
@@ -50,6 +52,12 @@ var _description_item: MoveableObject
 var _instructions := {}
 var _showing_instructions := false
 var _flash: Tween              ## a success line turning green and back
+var _hint_box: Control         ## the Hint button with its word
+var _focus_target := ""        ## the part of the strip the tutorial points at: "hint" or "line"
+var _forced := false           ## the rest of the screen is dimmed and blocked until `release_focus`
+var _focus_ring: Panel
+var _focus_dims: Array[ColorRect] = []
+var _focus_tween: Tween
 
 
 ## cfg keys: title, journal_hint, intro_title, intro_body, outro_title.
@@ -104,7 +112,83 @@ func bottom_height() -> float:
 
 
 func is_blocking() -> bool:
-	return _intro.visible or _outro.visible or _journal_page.visible
+	return _intro.visible or _outro.visible or _journal_page.visible or _forced
+
+
+## The tutorial points at one part of the strip with a pulsing ring: "hint" (the Hint button) or "line" (what is said).
+## Forced, the rest of the screen is dimmed and blocked, and the game waits, until `release_focus`.
+func focus(target: String, force := false) -> void:
+	release_focus()
+	_focus_target = target
+	_forced = force
+	_focus_ring = Panel.new()
+	_focus_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ring := StyleBoxFlat.new()
+	ring.draw_center = false
+	ring.border_color = UI.TAG
+	ring.set_border_width_all(4)
+	_focus_ring.add_theme_stylebox_override("panel", ring)
+	_root.add_child(_focus_ring)
+	if force:
+		for i in 4:
+			var dim := ColorRect.new()
+			dim.color = Color(UI.DIM, 0.72)
+			dim.mouse_filter = Control.MOUSE_FILTER_STOP
+			_root.add_child(dim)
+			_focus_dims.append(dim)
+	_focus_tween = create_tween().set_loops()
+	_focus_tween.tween_property(_focus_ring, "modulate:a", 0.3, FOCUS_PULSE)
+	_focus_tween.tween_property(_focus_ring, "modulate:a", 1.0, FOCUS_PULSE)
+	_layout_focus()
+	_sync_pause()
+
+
+func release_focus() -> void:
+	if _focus_tween != null:
+		_focus_tween.kill()
+		_focus_tween = null
+	if _focus_ring != null:
+		_focus_ring.queue_free()
+		_focus_ring = null
+	for dim in _focus_dims:
+		dim.queue_free()
+	_focus_dims.clear()
+	var was_forced := _forced
+	_focus_target = ""
+	_forced = false
+	if was_forced:
+		_sync_pause()
+
+
+func is_focused() -> bool:
+	return _focus_target != ""
+
+
+## What the ring stands round, and where the dimmed screen has its hole.
+func _focus_rect() -> Rect2:
+	var rect := _hint_box.get_global_rect() if _focus_target == "hint" else _say.get_global_rect()
+	return rect.grow(FOCUS_PAD)
+
+
+func _layout_focus() -> void:
+	if _focus_ring == null:
+		return
+	var target := _focus_rect()
+	_focus_ring.position = target.position
+	_focus_ring.size = target.size
+	if _focus_dims.is_empty():
+		return
+	var hole := target.merge(_say.get_global_rect().grow(FOCUS_PAD))   # what it says stays readable
+	var screen := _root.get_global_rect()
+	var cuts := [
+		Rect2(screen.position, Vector2(screen.size.x, hole.position.y - screen.position.y)),
+		Rect2(Vector2(screen.position.x, hole.end.y), Vector2(screen.size.x, screen.end.y - hole.end.y)),
+		Rect2(Vector2(screen.position.x, hole.position.y), Vector2(hole.position.x - screen.position.x, hole.size.y)),
+		Rect2(Vector2(hole.end.x, hole.position.y), Vector2(screen.end.x - hole.end.x, hole.size.y)),
+	]
+	for i in 4:
+		_focus_dims[i].position = cuts[i].position
+		_focus_dims[i].size = cuts[i].size.max(Vector2.ZERO)
 
 
 func dismiss_intro() -> void:
@@ -113,6 +197,7 @@ func dismiss_intro() -> void:
 
 
 func reset_view() -> void:
+	release_focus()
 	_revision += 1
 	_instructions.clear()
 	_show_line("", "", "default")
@@ -186,6 +271,7 @@ func _finish_expiry() -> void:
 
 
 func _process(_delta: float) -> void:
+	_layout_focus()
 	if not _instructions.is_empty() and (not _instructions.active.is_valid() or not _instructions.active.call()):
 		end_instructions()
 
@@ -456,7 +542,8 @@ func _build_strip() -> void:
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 16)
 	buttons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	buttons.add_child(_labelled_button("hint", "hint", "Hint", _hint))
+	_hint_box = _labelled_button("hint", "hint", "Hint", _hint)
+	buttons.add_child(_hint_box)
 	row.add_child(buttons)
 
 	# the speaker's tag sits on the band

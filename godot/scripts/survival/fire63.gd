@@ -1,50 +1,58 @@
-## Spell 63's fire dodge, at the libation man's place. The vignette opens out across the screen as the Dangers
-## fights' do (survival.gd `open_arena`), at the walking zoom, so everything keeps its drawn size. The avatar stands
-## where the man is drawn, with the two nw-pots of the picture held out before him as the man holds them; the
-## heading moves with the caption band and the rest of the picture is covered by the game. The tall
-## fire sign flickers, then lunges at him from his left or his right. The pot on the fire's side drips and the other
-## pours steady, so the side is seen before the fire lands. [←] [→] step him to the lane on the steady side. A landing
-## that reaches him costs a flesh sign (flesh_signs.gd, as Dangers draws his health); with the last one the game is lost
-## and a was-sceptre with it, and with none left he dies. Eight lunges win it. [esc] leaves.
+## Spell 63's fire dodge. The libation man (the figure `spell63_water`) is not in the picture: only its pieces
+## cut in the .mdp are, the heading, the tall fire sign, the streams and his two nw-pots, held in the air where
+## he holds them. Clicking the pots walks the avatar to the
+## man's place, and he becomes the man (the man's own drawing, pots in hand). The vignette opens out across the
+## screen as the Dangers fights' do (survival.gd `open_arena`), at the walking zoom, so everything keeps its drawn
+## size. The fire sign stays on its stand: it flickers, turns its tail to its left or its right, and lashes over
+## to that side, bent from its foot. He stands on one side of the flame or the other, facing it; [←] [→] step
+## him across. The pot on the fire's side (on the screen) drips and the other pours steady, so the side is seen
+## before the fire lands. A lash on his side costs a flesh sign (flesh_signs.gd, as Dangers draws his health);
+## with the last one the game is lost and a was-sceptre with it, and with none left he dies. Eight lashes win
+## it, and the picture is whole again. [esc] leaves.
 ## Timings are in the constants below.
 extends RefCounted
 
 const TRACE := preload("res://scripts/playtest_trace.gd")
 const MINIGAME_VIEW := preload("res://scripts/minigame_view.gd")
 const FLESH_SIGNS := preload("res://scripts/survival/flesh_signs.gd")
+const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
 const PUZZLE := "survival.63"
 const FIGURE := "spell63_water"
+const LOOK := "63"                ## he is drawn as the libation man for the whole game
 
 const FLESH := 3                  ## flesh signs (lives) per game
-const BURSTS := 8                 ## lunges to win
-const HOME_X := 459.0             ## the libation man's place (strip x): where he stands to begin
+const BURSTS := 8                 ## lashes to win
 const OUTER := Vector2(30.0, 565.0)   ## the vignette: the outer edges of its two double lines (strip x)
-const LANES := [309.0, 609.0]     ## the two lanes he steps between, left then right (strip x), 150 px either side of home
-const LAND := 90.0                ## a lunge lands this far either side of home (strip px)
-const REACH := 120.0              ## a lunge that lands this near him (strip px) burns him
-const FIRE_RECT := Rect2(133, 149, 155, 325)   ## the tall fire sign in the picture (px)
-const HEAD_RECT := Rect2(0, 0, 482, 113)       ## the heading above the figure, which stays as drawn (px)
-const POT_RECTS := [Rect2(320, 210, 27, 35), Rect2(348, 210, 28, 35)]   ## the two bowls, left then right (px)
-## The pots' middles from the middle of the top of the man as drawn (his ink runs x 350-470 from y 191 in the
-## picture; the pots' middles are at 333.5 and 362, y 227.5): held out before him, mirrored when he turns.
-const POTS_AT := [Vector2(-76.5, 36.5), Vector2(-48.0, 36.5)]
-const WARN := 1.2                 ## s the fire flickers before each lunge
-const FIRST_GAP := 2.5            ## s from the start to the first lunge
-const GAP_STEP := 0.1             ## s less between lunges for each one before ...
+## The picture's pieces (level.json "pieces", cut in the .mdp from the Spell 63 folder)
+const CAPTION := "spell63_caption"
+const FIRE := "spell63_fire"
+const POTS := ["spell63_pot1", "spell63_pot2"]
+const STREAMS := ["spell63_stream1", "spell63_stream2"]
+const STAND_AFTER := 565.0       ## where he stands once the game ends (strip x): at the vignette's right line, clear of the pots
+const BEND_REACH := 190.0         ## px the flame's tip swings to its side at the full lash: over his place there
+const BEND_ROWS := 16             ## rows the flame is bent in (more: a smoother curve)
+const RIPPLE := 6.0               ## px the flame ripples across while it lashes
+const WARN := 1.2                 ## s the fire flickers (its tail turned to the side) before each lash
+const FIRST_GAP := 2.5            ## s from the start to the first lash
+const GAP_STEP := 0.1             ## s less between lashes for each one before ...
 const GAP_FLOOR := 1.8            ## ... and never less than this
-const LUNGE := 0.12               ## s the fire takes to land
-const RETURN := 0.35              ## s it takes to draw back
-const DODGE_TIME := 0.18          ## s he takes to step to a lane
+const LASH := 0.15                ## s the flame takes to bend over
+const HOLD := 0.2                 ## s it stays bent over
+const RETURN := 0.35              ## s it takes to stand up again
+const DODGE_TIME := 0.3           ## s he takes to step across the fire
 const DRIP_EVERY := 0.12          ## s between drips from the pot on the fire's side
 const DRIP_FALL := 500.0          ## px/s² the drips fall at
 const RESTART := 1.6              ## s after a lost game (a sceptre taken) before it begins again
 
 var game
 var g := {}                       ## the game being played (empty when none)
-var sides_to_come: Array = []     ## the next lunge sides (-1 left, 1 right) to use before random ones (tests)
+var sides_to_come: Array = []     ## the next lash sides (-1 left, 1 right) to use before random ones (tests)
+var home_x := 0.0                 ## his place on the fire's right, where the man is drawn (strip x: the middle of his look)
+var fire_axis := 0.0              ## the fire sign's middle (strip x); his place on its left mirrors home_x about it
+var _pot_offsets: Array = []      ## each pot's middle from home_x (strip px, as drawn: facing left)
+var _pots_y := 0.0                ## the pots' bases (strip y), where the water leaves them
 var _token := 0                   ## bumped when a game ends: a timer of an older game does nothing
-var _fire: Sprite2D
-var _pots: Array[Sprite2D] = []
+var _fire: Polygon2D              ## the fire sign, bent from its foot while it lashes
 var _flesh: Array[Sprite2D] = []
 var _layer: Node2D                ## the pours, drawn over the figures
 var _drips: Array = []            ## {pos, vel, life} off the fire-side pot
@@ -58,32 +66,64 @@ func _init(level) -> void:
 
 func setup() -> void:
 	var figure: Sprite2D = game.figures[FIGURE]
-	_fire = Sprite2D.new()
-	_fire.texture = figure.texture
-	_fire.centered = false
-	_fire.region_enabled = true
-	_fire.region_rect = FIRE_RECT
+	var sign: Sprite2D = game.pieces[FIRE]
+	fire_axis = sign.position.x + sign.texture.get_width() / 2.0
+	# his look: the man with his two pots, put together as drawn and cut to their ink
+	var parts: Array[Sprite2D] = [figure, game.pieces[POTS[0]], game.pieces[POTS[1]]]
+	var bounds := Rect2(figure.position, figure.texture.get_size())
+	for part in parts:
+		bounds = bounds.merge(Rect2(part.position, part.texture.get_size()))
+	var whole := Image.create(int(bounds.size.x), int(bounds.size.y), false, Image.FORMAT_RGBA8)
+	for part in parts:
+		var image: Image = part.texture.get_image()
+		if image.is_compressed():
+			image.decompress()
+		image.convert(Image.FORMAT_RGBA8)
+		whole.blend_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), Vector2i(part.position - bounds.position))
+	var ink := whole.get_used_rect()
+	game._masked[LOOK] = FIGURE_MASK.create_texture(ImageTexture.create_from_image(whole.get_region(ink)), game.PAD)
+	home_x = bounds.position.x + ink.get_center().x
+	_pot_offsets = POTS.map(func(key): return (game.pieces[key] as Sprite2D).position.x + (game.pieces[key] as Sprite2D).texture.get_width() / 2.0 - home_x)
+	_pots_y = POTS.map(func(key): return (game.pieces[key] as Sprite2D).position.y + (game.pieces[key] as Sprite2D).texture.get_height()).max()
+	_fire = Polygon2D.new()
+	_fire.texture = sign.texture
 	_fire.z_index = 1
 	_fire.visible = false
+	var polygons: Array = []
+	for i in BEND_ROWS - 1:
+		polygons.append(PackedInt32Array([2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2]))
+	_fire.polygons = polygons
 	game.add_child(_fire)
-	for rect in POT_RECTS:
-		var pot := Sprite2D.new()
-		pot.texture = figure.texture
-		pot.centered = false
-		pot.region_enabled = true
-		pot.region_rect = rect
-		pot.z_index = 1
-		pot.visible = false
-		game.add_child(pot)
-		_pots.append(pot)
 	_layer = Node2D.new()
 	_layer.z_index = 1
 	_layer.draw.connect(_draw_pours)
 	game.add_child(_layer)
 	_flesh = FLESH_SIGNS.make(game, FLESH, 10)
+	_dress_picture()
 
 
-## He takes his place (the walk has brought him there) and the game begins; the view moves once to frame it.
+## His two places, facing the fire: 0 on its left, 1 on its right (strip x).
+func place(lane: int) -> float:
+	return home_x if lane == 1 else 2.0 * fire_axis - home_x
+
+
+## The pots in the air (while the man is away from the picture).
+func pots() -> Array:
+	return POTS.map(func(key): return game.pieces[key])
+
+
+## The pieces of the picture (the man is the figure itself): they glow and read with him.
+func pieces() -> Array:
+	return ([CAPTION, FIRE] + POTS + STREAMS).map(func(key): return game.pieces[key])
+
+
+## A point on the pots in the air.
+func pots_hit(point: Vector2) -> bool:
+	return pots().any(func(p): return game._descriptions.hit(p, point))
+
+
+## He takes his place (the walk has brought him there), becomes the man, and the game begins; the view moves
+## once to frame it.
 func start() -> void:
 	if not g.is_empty() or game.mode != game.Mode.WALK or game._solved.has(63):
 		return
@@ -93,10 +133,11 @@ func start() -> void:
 	game.avatar.keys = false
 	game.avatar.stop()
 	game.avatar.upturn = 1.0
+	game._set_look(LOOK)
 	var figure: Sprite2D = game.figures[FIGURE]
-	figure.region_enabled = true
-	figure.region_rect = HEAD_RECT
-	game.open_arena(OUTER, [figure.get_parent()], [figure])
+	for part in pots() + STREAMS.map(func(key): return game.pieces[key]) + [game.pieces[FIRE]]:
+		part.visible = false              # the pots are in his hands; the water pours as the game says; the fire lashes
+	game.open_arena(OUTER, [figure.get_parent()], [game.pieces[CAPTION]])
 	_begin()
 	TRACE.attempt_live(PUZZLE)
 	game.hud.say_instructions("Scribe", game._hints.message("survival.fire63"), "minigame", Callable(self, "_active"))
@@ -112,11 +153,12 @@ func process(delta: float) -> void:
 				if g.clock >= g.next - WARN:
 					g.phase = "warn"
 					g.side = _side()
+					g.turned = g.side
 			"warn":
 				if g.clock >= g.next:
 					_strike()
 			"struck":
-				if g.clock >= g.strike + LUNGE + RETURN:
+				if g.clock >= g.strike + LASH + HOLD + RETURN:
 					if g.lunges >= BURSTS:
 						_win()
 						return
@@ -125,13 +167,13 @@ func process(delta: float) -> void:
 	_show()
 
 
-## [←] or [→]: he steps to the lane on that side of the place (not again into the lane he is in).
+## [←] or [→]: he steps across to that side of the fire (not again to the side he is on).
 func dodge(lane: int) -> void:
 	if g.is_empty() or not g.playing or g.lane == lane:
 		return
 	g.lane = lane
 	TRACE.action(PUZZLE, "dodge_left" if lane == 0 else "dodge_right")
-	_go(LANES[lane])
+	_go(lane)
 
 
 func input(event: InputEvent) -> void:
@@ -143,17 +185,16 @@ func input(event: InputEvent) -> void:
 		dodge(1)
 
 
-## [esc]: he steps out of the place; the game is not kept.
+## [esc]: he steps out of the place; the game is not kept, and the man is away from the picture again.
 func leave() -> void:
 	if g.is_empty():
 		return
 	TRACE.attempt_end("quit", {"lunges": g.lunges}, PUZZLE)
 	game.hud.end_instructions()
-	var at: float = g.at
-	_leave_view(func(): game._stand_at(at))
+	_leave_view(func(): game._stand_at(STAND_AFTER))
 
 
-## As at the start of the level: no game, the figure whole.
+## As at the start of the level: no game, the man away from the picture.
 func reset() -> void:
 	if not g.is_empty():
 		TRACE.attempt_end("quit", {}, PUZZLE)
@@ -176,18 +217,18 @@ func _active() -> bool:
 
 
 func _begin() -> void:
-	g = {"playing": true, "flesh": FLESH, "lunges": 0, "lane": -1, "at": HOME_X, "clock": 0.0,
-		"next": _gap(1), "phase": "wait", "side": 0, "strike": -1000.0}
-	_go(HOME_X)
+	g = {"playing": true, "flesh": FLESH, "lunges": 0, "lane": 1, "clock": 0.0,
+		"next": _gap(1), "phase": "wait", "side": 0, "turned": -1, "strike": -1000.0}
+	_go(1)
 
 
-## The next lunge: the fire flickers and the pots tell its side; it lands `LAND` px either side of his place.
+## The next lash: the flame bends over to `g.side`; he is burnt if he stands on that side.
 func _strike() -> void:
 	g.phase = "struck"
 	g.strike = g.clock
 	g.lunges += 1
 	g.next += _gap(g.lunges + 1)
-	if absf(g.at - (HOME_X + g.side * LAND)) < REACH:
+	if (g.side < 0) == (g.lane == 0):
 		_hurt()
 
 
@@ -236,15 +277,15 @@ func _win() -> void:
 	TRACE.attempt_end("win", {"flesh": g.flesh, "lunges": g.lunges}, PUZZLE)
 	game._solved[63] = true
 	game.hud.end_instructions()
-	var at: float = g.at
 	game.hud.say("Scribe", game._hints.message("survival.fire63_won"))
 	game.hud.flash_success()
 	_leave_view(func():
 		UI.success_flash(game.figures[FIGURE])
-		game._stand_at(at))
+		game._stand_at(STAND_AFTER))
 
 
-## Ends the game's view: the pictures of the game go, the vignette closes, the figure is whole again and `then`.
+## Ends the game's view: the pictures of the game go, the vignette closes, the picture is shown again (whole
+## once the game is won) and `then`.
 func _leave_view(then: Callable) -> void:
 	_token += 1
 	g = {}
@@ -254,53 +295,68 @@ func _leave_view(then: Callable) -> void:
 	_clear_visuals(false)
 	game.mode = game.Mode.SCENE
 	game.close_arena(func():
-		(game.figures[FIGURE] as Sprite2D).region_enabled = false
+		_dress_picture()
 		then.call())
 
 
 func _clear_visuals(whole := true) -> void:
 	if whole:
-		(game.figures[FIGURE] as Sprite2D).region_enabled = false
+		_dress_picture()
 	_fire.visible = false
-	for pot in _pots:
-		pot.visible = false
 	for sign in _flesh:
 		sign.visible = false
 	_drips.clear()
 	_layer.queue_redraw()
 
 
-## Each frame: the fire's place (out to the landing and back), the pots at his hands, the flesh over his head.
+## The picture outside the game: without the man, his pots in the air, until the game is won; then as drawn.
+func _dress_picture() -> void:
+	game.figures[FIGURE].visible = game._solved.has(63)
+	for part in pieces():
+		part.visible = true
+
+
+## Each frame: the flame (turned to its side, bent over while it lashes), and the flesh over his head.
 func _show() -> void:
 	if g.is_empty():
 		return
 	_fire.visible = g.playing
-	var figure: Sprite2D = game.figures[FIGURE]
-	var rest := figure.position + FIRE_RECT.position
-	var land := Vector2(HOME_X + g.side * LAND - FIRE_RECT.size.x / 2.0, rest.y)
-	_fire.position = rest.lerp(land, _fire_share())
 	_fire.modulate = Color.WHITE if g.phase != "warn" else Color.WHITE.lerp(UI.inked(UI.RED), 0.5 + 0.5 * sin(g.clock * 30.0))
-	var head := _head()
-	var facing: int = game.avatar.facing
-	for i in _pots.size():
-		var size: Vector2 = POT_RECTS[i].size
-		var off: Vector2 = POTS_AT[i]
-		var centre := head + Vector2(off.x * -facing, off.y)
-		_pots[i].position = centre - size / 2.0
-		_pots[i].flip_h = facing > 0
-		_pots[i].visible = g.playing
-	FLESH_SIGNS.place(_flesh, g.flesh, head)
+	var sign: Sprite2D = game.pieces[FIRE]
+	var size := sign.texture.get_size()
+	var top := sign.position
+	var bend := _bend()
+	var turned_right: bool = g.turned > 0      # as drawn its tail hangs to its left
+	var points := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for i in BEND_ROWS:
+		var t := float(i) / float(BEND_ROWS - 1)   # 0 at the tip, 1 at the foot
+		var up := 1.0 - t
+		var dx: float = g.side * BEND_REACH * bend * up * up + RIPPLE * bend * up * sin(g.clock * 40.0 + t * 6.0)
+		var y := top.y + t * size.y
+		points.append(Vector2(top.x + dx, y))
+		points.append(Vector2(top.x + size.x + dx, y))
+		var v := t * size.y
+		var u0 := size.x if turned_right else 0.0
+		var u1 := 0.0 if turned_right else size.x
+		uvs.append(Vector2(u0, v))
+		uvs.append(Vector2(u1, v))
+	_fire.polygon = points
+	_fire.uv = uvs
+	FLESH_SIGNS.place(_flesh, g.flesh, _head())
 	_layer.queue_redraw()
 
 
-## How far the fire has come out towards him: 0 at rest, 1 when it lands, back to 0 as it draws back.
-func _fire_share() -> float:
+## How far the flame is bent over: 0 standing, 1 at the full lash, back to 0 as it stands up again.
+func _bend() -> float:
 	var t: float = g.clock - g.strike
-	if t < 0.0 or t >= LUNGE + RETURN:
+	if t < 0.0 or t >= LASH + HOLD + RETURN:
 		return 0.0
-	if t < LUNGE:
-		return t / LUNGE
-	return 1.0 - (t - LUNGE) / RETURN
+	if t < LASH:
+		return t / LASH
+	if t < LASH + HOLD:
+		return 1.0
+	return 1.0 - (t - LASH - HOLD) / RETURN
 
 
 func _pouring() -> bool:
@@ -332,24 +388,29 @@ func _draw_pours() -> void:
 		_layer.draw_circle(d.pos, 1.8, UI.INK)
 
 
+## The pot on the fire's side of the screen: 0 the left one on the screen, 1 the right one (whichever hand holds it).
 func _fire_pot() -> int:
 	return 0 if g.side < 0 else 1
 
 
+## The base of the pot `i` on the screen (0 left, 1 right), in his hands where he stands now (strip px).
 func _pot_base(i: int) -> Vector2:
-	var pot := _pots[i]
-	return pot.position + Vector2(POT_RECTS[i].size.x / 2.0, POT_RECTS[i].size.y)
+	var mirror := -1.0 if game.avatar.facing > 0 else 1.0   # drawn facing left
+	var xs: Array = _pot_offsets.map(func(dx): return game.avatar.position.x + dx * mirror)
+	xs.sort()
+	return Vector2(xs[i], _pots_y)
 
 
-## He steps to `x`: the lane he is in is kept at once, the picture follows (and he faces the way he goes).
-func _go(x: float) -> void:
-	g.at = x
+## He steps across to his place on side `lane`, facing the way he goes, and turns to face the fire there.
+func _go(lane: int) -> void:
+	var x := place(lane)
 	if absf(x - game.avatar.position.x) > 0.5:
 		game.avatar.facing = 1 if x > game.avatar.position.x else -1
 	if _move:
 		_move.kill()
 	_move = game.create_tween()
 	_move.tween_property(game.avatar, "position:x", x, DODGE_TIME).set_trans(Tween.TRANS_SINE)
+	_move.tween_callback(func(): game.avatar.facing = 1 if lane == 0 else -1)
 
 
 func _side() -> int:
@@ -358,7 +419,7 @@ func _side() -> int:
 	return 1 if randf() < 0.5 else -1
 
 
-## The gap before lunge `n` (from the one before it, or from the start for the first).
+## The gap before lash `n` (from the one before it, or from the start for the first).
 func _gap(n: int) -> float:
 	return maxf(GAP_FLOOR, FIRST_GAP - GAP_STEP * (n - 1))
 

@@ -236,6 +236,18 @@
         "sfx/unroll.wav"
       ],
       "volume_db": -14.0
+    },
+    "prologue.shine": {
+      "files": [
+        "sfx/shimmer.wav"
+      ],
+      "volume_db": -10.0
+    },
+    "prologue.water": {
+      "files": [
+        "sfx/water.wav"
+      ],
+      "volume_db": -12.0
     }
   }
 }

@@ -197,7 +197,7 @@
   "spell49_caption_1042": {
    "name": "Spell 49",
    "descriptions": {
-    "default": "A chapter about going out against one's foes in the Netherworld. Its text is the same as chapter 11."
+    "default": "A chapter about going out against one's foes in the Netherworld."
    },
    "journal": false,
    "reference": "Davis 1894"
@@ -205,7 +205,7 @@
   "spell48_caption_1041": {
    "name": "Spell 48",
    "descriptions": {
-    "default": "A chapter about going out with the gift of the word being truth. Its text is the same as chapter 10."
+    "default": "A chapter about going out with the gift of the word being truth."
    },
    "journal": false,
    "reference": "Davis 1894"

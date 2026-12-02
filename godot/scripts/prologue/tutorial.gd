@@ -111,14 +111,10 @@ func _line_active(line: String) -> bool:
 	return step == line
 
 
+## The ending waits while the Hint step is on. It no longer forces the Hint button before the ending if it was never
+## pressed (deactivated by the author, 2026-12-02).
 func hint_before_ending() -> bool:
-	if step in ["hint", "hold"]:
-		return true
-	if not Scroll.tutorial or hint_seen:
-		return false
-	_sprint_done = true
-	_begin("hint")
-	return true
+	return step in ["hint", "hold"]
 
 
 func finish_sprint() -> void:

@@ -12,6 +12,17 @@ func frames(count := 4) -> void:
 		await process_frame
 
 
+## The balance has begun: waits for the camera and the picture of the screen sweep, then he walks round to his place.
+func walk_round(scene) -> void:
+	for i in 600:
+		if scene.avatar.is_walking() or scene._balance_phase != "enter":
+			break
+		await process_frame
+	for i in 80:
+		scene.avatar._process(0.1)
+	await frames(2)
+
+
 ## Walk left with the keyboard until he stops at the left limit (and pushes on it once).
 func walk_left(scene) -> void:
 	Input.action_press("ui_left")
@@ -59,6 +70,8 @@ func _run() -> void:
 		await lessons(tag)   # first: the walk below ends the prologue, which leaves the tree paused
 		await hints(tag)
 		await tutorial(tag)
+		await tutorial_off(tag)
+		await balance_sweep(tag)
 		await notes(tag)
 		var scene = load("res://scenes/prologue.tscn").instantiate()
 		var authored: Array = scene.get_node("Figures").find_children("*", "Sprite2D", true, false)
@@ -213,8 +226,13 @@ func _run() -> void:
 		for i in 200:
 			scene.avatar._process(0.05)
 		await frames(2)
-		expect(is_equal_approx(scene.avatar.position.x, scene.bier_head_x()) and scene._light.rect.visible,
-			tag + "he walks to the head of 154's bier and the sun shines")
+		expect(is_equal_approx(scene.avatar.position.x, scene.bier_head_x()), tag + "he walks to the head of 154's bier")
+		var ending_rays: Array = scene.drawings(scene.RAY)
+		expect(ending_rays.all(func(ray): return ray.visible and ray.material is ShaderMaterial and ray.material.shader == scene.RAY_REVEAL) and not scene._light.rect.visible,
+			tag + "the rays start to show, from the top down, before the light")
+		await create_timer(scene.RAY_REVEAL_TIME + 0.15).timeout
+		expect(ending_rays.all(func(ray): return ray.visible and ray.material == null) and scene._light.rect.visible,
+			tag + "the rays are opaque, then the sun shines")
 		await create_timer(scene.LIGHT_FLOOD.RAYS / 2.0).timeout
 		var points: Dictionary = scene._sun_points()
 		expect(points.sun_b.y > points.sun_a.y + 10.0, tag + "the light runs down the rays from the disc")
@@ -274,7 +292,13 @@ func lessons(tag: String) -> void:
 	var br := "spell151de_mummy_right_beard"
 	var beard: Sprite2D = scene.figures[bl]
 	scene.record("spell151de_mummy_right")
-	expect(scene.hud._text == scene._descriptions.text("spell151de_mummy_right", "no_beard"), tag + "a still mummy without its beard looks off")
+	expect(scene._minigame and scene._balance_phase == "enter", tag + "a mummiform can be played without its beard put back")
+	scene._end_minigame()
+	scene.avatar.keys = true
+	scene.balance_done = true
+	scene.record("spell151de_mummy_right")
+	expect(scene.hud._text == scene._descriptions.text("spell151de_mummy_right", "no_beard"), tag + "once the balance is steady, a mummy without its beard looks off")
+	scene.balance_done = false
 	scene.record(bl)
 	expect(scene._carried == [bl] and scene._pieces[bl].state == MoveableObject.State.WORN, tag + "a beard clicked is taken into his hand")
 	expect(scene.hud._text == scene.PUZZLES.text("prologue.beards", "feedback", "pick_first"), tag + "picking up the first beard says what he finds")
@@ -356,16 +380,17 @@ func lessons(tag: String) -> void:
 	expect(scene._minigame and scene._balance_phase == "enter" and not scene.avatar.keys and not scene.balance_done and scene._push_goal == scene.PUSH,
 		tag + "clicking the right mummiform starts the balance: the line goes out and he goes behind the left one")
 	expect(scene.min_x() == min_before - scene.PUSH, tag + "and he may walk as far left as the line has gone")
-	await create_timer(scene.PUSH_TIME + 0.2).timeout
-	expect(is_equal_approx(scene._push_amount, scene.PUSH) and scene._push_line.visible, tag + "the left double line is out, over 152's end")
-	for i in 80:
-		scene.avatar._process(0.1)
-	await frames(2)
+	await create_timer(scene.PUSH_TIME + 0.4).timeout
+	expect(is_equal_approx(scene._push_amount, scene.PUSH) and scene._push_line.visible, tag + "the picture left of the double line has swept out")
+	await walk_round(scene)
 	var left_edge: float = scene._pivot.global_position.x - scene.figures[scene.LEANING].texture.get_width() / 2.0
 	expect(scene._balance_phase == "play" and scene.avatar.position.x < left_edge and scene.avatar.facing == 1 and scene._bar.visible,
 		tag + "he stands left of the left mummiform, facing Anubis, and the bar is up")
 	var shrine_lines: Sprite2D = scene._shrine_lines
 	var bar_area := Rect2(scene._bar.global_position - scene._bar.size / 2.0, scene._bar.size)
+	var shrine_body: Sprite2D = scene.figures["spell151de_shrine"]
+	expect(scene._bar.get_parent() == shrine_body.get_parent() and scene._bar.get_index() < shrine_body.get_index() and scene._bar.z_index == shrine_body.z_index,
+		tag + "the bar is drawn behind the shrine's ink, so its frame is not cut off by it")
 	expect(not shrine_lines.visible and scene._descriptions.sprite_bounds(shrine_lines).encloses(bar_area),
 		tag + "the shrine's front lines are gone and the bar stands in the blank area they leave")
 	expect(scene._balance.mummy() == 0 and is_instance_valid(scene._balance_glow) and scene._balance_glow.get_parent() == scene.figures[scene.LEANING],
@@ -387,7 +412,7 @@ func lessons(tag: String) -> void:
 			expect(b.amplitude(0) < loud and b.level[0] < b.START_LEVEL and b.level[1] == b.START_LEVEL, tag + "a good press calms the rocking of the one it was for")
 		if round < 5:
 			expect(b.outcome == "", tag + "a good press does not end the game")
-	expect(seen == [[0, 0.30], [1, 0.30], [0, 0.20], [1, 0.20], [0, 0.12], [1, 0.12]], tag + "the turns alternate and the coloured part shrinks: %s" % [seen])
+	expect(seen == [[0, b.SIZES[0]], [1, b.SIZES[0]], [0, b.SIZES[1]], [1, b.SIZES[1]], [0, b.SIZES[2]], [1, b.SIZES[2]]], tag + "the turns alternate and the coloured part shrinks: %s" % [seen])
 	await frames(3)
 	expect(shrine_lines.visible, tag + "the shrine's lines are back when the game is over")
 	expect(scene.balance_done and not scene._minigame, tag + "six good presses win the balance")
@@ -401,9 +426,7 @@ func lessons(tag: String) -> void:
 	# Esc leaves; a wrong press and a long wait make the one whose turn it is fall; a fallen one cannot be played until it is up
 	for case in ["esc", "wrong", "idle"]:
 		scene.record(scene.RIGHT_MUMMY if case == "wrong" else scene.LEANING)
-		for i in 80:
-			scene.avatar._process(0.1)
-		await frames(2)
+		await walk_round(scene)
 		expect(scene._balance_phase == "play", tag + case + ": the game is on")
 		match case:
 			"esc":
@@ -436,8 +459,10 @@ func lessons(tag: String) -> void:
 	scene.reset()
 	var mummy: Sprite2D = scene.figures["spell154_mummy"]
 	var rays: Array = scene.drawings(scene.RAY)
-	expect(rays.size() == 2 and rays.all(func(ray): return ray.visible and ray.get_index() < mummy.get_index()),
+	expect(rays.size() == 2 and rays.all(func(ray): return ray.get_index() < mummy.get_index()),
 		tag + "both rays share one hotspot and are behind the unturned mummy")
+	expect(rays.all(func(ray): return not ray.visible and not scene._descriptions.hit(ray, ray.global_position)),
+		tag + "and they are not drawn, or hit, until the ending")
 	var material := mummy.material as ShaderMaterial
 	expect(material != null and material.shader == scene.FIGURE_SHADER and material.get_shader_parameter("use_carry_mask"),
 		tag + "the mummy's silhouette covers the rays")
@@ -451,8 +476,8 @@ func lessons(tag: String) -> void:
 	scene._drag_motion(c + Vector2(400, 0))
 	scene._drag_release(c + Vector2(400, 0))
 	expect(mummy.scale.x == 1.0 and scene.turn_done, tag + "a drag past halfway turns the mummy as drawn")
-	expect(rays.all(func(ray): return ray.visible and ray.get_index() < mummy.get_index()),
-		tag + "both rays stay visible behind the turned mummy")
+	expect(rays.all(func(ray): return not ray.visible and ray.get_index() < mummy.get_index()),
+		tag + "turning the mummy does not show them")
 	# the jar: taken from under the second Anubis; put back in the woman's hands restores the stream
 	var jar_id := "spell152_water_jar"
 	var jar: Sprite2D = scene.figures[jar_id]
@@ -672,8 +697,20 @@ func tutorial(tag: String) -> void:
 	while not scene.read_any and waited < 8.0:
 		await create_timer(0.1).timeout
 		waited += 0.1
-	expect(scene.read_any and scene.bounds(scene.read_target).grow_individual(4.0, 0.0, 4.0, 0.0).has_point(Vector2(scene.avatar.position.x, scene.bounds(scene.read_target).get_center().y)),
-		tag + "he stops in front of it and reads it on arrival")
+	var clear := func(id: String) -> bool:      # his body does not overlap the figure: he stands beside it, not over it
+		var body: Rect2 = scene.avatar.sprite.get_global_transform() * scene.avatar.sprite.get_rect()
+		var figure: Rect2 = scene.bounds(id)
+		return body.end.x <= figure.position.x or body.position.x >= figure.end.x
+	expect(scene.read_any and clear.call(scene.read_target), tag + "he stops beside it, clear of it, and reads it on arrival")
+	tutorial.set_process(false)      # its timers are stepped by hand below
+	# standing in front of a figure, he steps aside to read it
+	scene.avatar.position.x = scene.bounds(scene.read_target).get_center().x
+	scene._click(scene.read_target)
+	waited = 0.0
+	while scene.avatar.is_walking() and waited < 8.0:
+		await create_timer(0.1).timeout
+		waited += 0.1
+	expect(not scene.avatar.is_walking() and clear.call(scene.read_target), tag + "standing in front of a figure, he steps aside rather than stay over it")
 	await frames(2)
 	expect(tutorial.step == "pause" and not hud.is_focused() and tutorial.scene_locked and hud._text != scene.PUZZLES.message("prologue.tutorial.goal"),
 		tag + "the lit figure read: the dark fades away, its description is left on the strip, the scene locked")
@@ -811,9 +848,8 @@ func tutorial(tag: String) -> void:
 	# the balance's tutorial step: once he is in place the game waits, dark except the strip with its instructions,
 	# until the first [space] (which only lifts the pause: it is not a press of the game)
 	scene._balance_begin()
-	for i in 80:
-		scene.avatar._process(0.1)
-	await frames(3)
+	await walk_round(scene)
+	await frames(1)
 	var line_then: float = scene._balance.line
 	expect(scene._balance_wait and hud.is_focused() and hud._text == scene.PUZZLES.text("prologue.balance", "instructions"),
 		tag + "the balance starts paused, with the instructions on the strip")
@@ -834,3 +870,136 @@ func tutorial(tag: String) -> void:
 	scene.queue_free()
 	await frames(2)
 	root.get_node("Scroll").tutorial = false
+
+
+## Turning the tutorial off, from any of its steps, gives him the screen back: nothing is dark, locked or forced, and he
+## walks and clicks as ever. With no tutorial the Hint step is not forced before the ending either.
+func tutorial_off(tag: String) -> void:
+	for state in ["walk", "read", "pause", "goal", "combine", "hint", "sprint", "balance", "jar"]:
+		var where: String = tag + "tutorial off from the " + state + " step: "
+		root.get_node("Scroll").tutorial = true
+		var scene = load("res://scenes/prologue.tscn").instantiate()
+		root.add_child(scene)
+		await frames(4)
+		scene.hud.dismiss_intro()
+		var tutorial = scene._tutorial
+		tutorial.set_process(false)
+		match state:
+			"pause":
+				tutorial.step = "pause"
+				tutorial.scene_locked = true
+			"balance":
+				scene.place("151de")
+				scene.record(scene.RIGHT_MUMMY)
+				await walk_round(scene)
+				await frames(2)
+			"jar":
+				scene.place("151de")
+				scene.start_jar_tutorial()
+				scene._update_jar_tutorial(scene.JAR_NOTICE_DELAY + 0.1)
+			"walk":
+				pass
+			_:
+				tutorial._begin(state)
+		await frames(2)
+		act(scene, "Tutorial: on")
+		await frames(3)
+		expect(not root.get_node("Scroll").tutorial and tutorial.step == "" and not tutorial.scene_locked, where + "the tutorial is over")
+		expect(not scene.hud.is_focused() and not scene.hud.is_blocking() and not root.get_tree().paused, where + "nothing is dark, forced or paused")
+		expect(scene._jar_help == "" and not scene._balance_wait, where + "no lesson of its is waiting")
+		if state != "balance":
+			expect(scene.avatar.keys, where + "the arrow keys work")
+			var x: float = scene.avatar.position.x
+			scene.walk_then(maxf(scene.min_x(), x - 150.0))
+			scene.avatar._process(2.0)
+			expect(absf(scene.avatar.position.x - x) > 10.0, where + "and a click walks him")
+		await create_timer(scene.hud.FOCUS_FADE + 0.2).timeout
+		expect(not scene.hud._focus_world.visible if scene.hud._focus_world != null else true, where + "the dark has gone")
+		if state == "hint":
+			expect(not scene._tutorial.hint_before_ending(), where + "and the ending does not wait for a Hint")
+		scene.queue_free()
+		await frames(2)
+	root.get_node("Scroll").tutorial = true
+	var hinting = load("res://scenes/prologue.tscn").instantiate()
+	root.add_child(hinting)
+	await frames(3)
+	hinting._tutorial.step = ""
+	expect(not hinting._tutorial.hint_before_ending(), tag + "the ending does not force a Hint that was never pressed")
+	hinting._tutorial.step = "hint"
+	expect(hinting._tutorial.hint_before_ending(), tag + "but it waits while the Hint step is on")
+	hinting._tutorial.step = ""
+	hinting.queue_free()
+	await frames(2)
+	root.get_node("Scroll").tutorial = false
+
+
+## The balance's screen sweep and its fall: the camera does not move while the picture slides out; only the picture
+## between the top rules and the ground rule moves (the gap is papyrus with the caption rule across it); he stands well
+## clear of the left mummiform; and a mummiform that falls goes the way it swayed until the ground or something stops it.
+func balance_sweep(tag: String) -> void:
+	root.get_node("Scroll").tutorial = false
+	var scene = load("res://scenes/prologue.tscn").instantiate()
+	root.add_child(scene)
+	await frames(8)
+	scene.hud.dismiss_intro()
+	scene.place("151de")
+	await frames(3)
+	scene.record(scene.LEANING)
+	expect(scene._minigame and scene._push_goal == scene.PUSH and scene._push_amount == 0.0, tag + "the sweep waits for the camera and the picture, then starts")
+	while scene._push_amount <= 0.0 and scene._minigame:
+		await process_frame
+	var held: Vector2 = scene.camera.position
+	while scene._push_amount < scene.PUSH and scene._minigame:
+		await process_frame
+	expect(scene.camera.position == held, tag + "the camera does not move while the picture sweeps out")
+	var line = scene._push_line
+	var left: float = scene.get_node("Foreground/Frame151de/Left").global_position.x
+	var rules: float = scene.origin("152").y
+	expect(is_equal_approx(line.picture.position.x, line._home.x - scene.PUSH) or line.picture.texture == null,
+		tag + "the picture of the view to the left of the line has slid left")
+	expect(line._gaps.size() == 2 and not line.has_method("_draw_lines"), tag + "nothing is redrawn: no rule is extended")
+	expect(is_equal_approx(line._gaps[0].position.x, left + line.DOUBLE - scene.PUSH) and is_equal_approx(line._gaps[0].size.x, scene.PUSH),
+		tag + "the gap it leaves is as wide as the sweep, up to where the line was")
+	expect(is_equal_approx(line._gaps[0].position.y, rules + 50.0) and is_equal_approx(line._gaps[1].position.y + line._gaps[1].size.y, scene.ground()),
+		tag + "and runs from under the top rules to the ground rule, which stay put")
+	expect(is_equal_approx(line._rule.position.y, rules + 164.0) and is_equal_approx(line._rule.region_rect.size.x, scene.PUSH),
+		tag + "the rule under the captions runs across it")
+	await walk_round(scene)
+	var mummy: Rect2 = scene.bounds(scene.LEANING)
+	var body: Rect2 = scene.avatar.sprite.get_global_transform() * scene.avatar.sprite.get_rect()
+	expect(scene._balance_phase == "play" and mummy.position.x - body.end.x >= scene.STAND_GAP - 1.0, tag + "he stands %s px clear of the left mummiform" % scene.STAND_GAP)
+	scene._balance.quit()
+	await frames(3)
+	# the fall
+	scene._reset_balance()
+	await frames(2)
+	scene.avatar.position.x = scene._stand_x()
+	var home: Dictionary = scene._pivot_home.duplicate()
+	var left_pivot: Node2D = scene._pivot
+	var right_pivot: Node2D = scene._pivots[scene.RIGHT_MUMMY]
+	var wait: float = scene.FALL_TIME * 2.5 + 0.3
+	scene._fall_over(left_pivot, 1.0)
+	await create_timer(wait).timeout
+	var against_shrine := rad_to_deg(left_pivot.rotation)
+	expect(against_shrine > 25.0 and against_shrine < 60.0 and scene._fall.is_running(), tag + "swaying to the right, the left one falls on, past where it used to stop, until it hits the shrine (%.0f degrees)" % against_shrine)
+	await create_timer(scene.FALLEN_REST + scene.RISE + 0.3).timeout
+	expect(absf(left_pivot.rotation) < 0.2 and left_pivot.position.is_equal_approx(home[scene.LEANING]), tag + "then it stands up where it was")
+	scene._fall_over(left_pivot, -1.0)
+	await create_timer(wait).timeout
+	var against_him := -rad_to_deg(left_pivot.rotation)
+	expect(against_him > 3.0 and against_him < 30.0, tag + "swaying to the left it hits him, standing behind it (%.0f degrees)" % against_him)
+	await create_timer(scene.FALLEN_REST + scene.RISE + 0.3).timeout
+	scene.avatar.position.x = scene.min_x()
+	scene._fall_over(left_pivot, -1.0)
+	await create_timer(scene.FALL_TIME * 2.1 + 0.3).timeout
+	expect(-rad_to_deg(left_pivot.rotation) > 80.0 and left_pivot.position.y < home[scene.LEANING].y,
+		tag + "with nothing in the way it falls flat on the ground, tipping about its foot")
+	await create_timer(scene.FALLEN_REST + scene.RISE + 0.3).timeout
+	scene._fall_over(right_pivot, 1.0)
+	await create_timer(wait).timeout
+	var against_frame := rad_to_deg(right_pivot.rotation)
+	expect(against_frame > 3.0 and against_frame < 30.0, tag + "the right one swaying right hits the frame (%.0f degrees)" % against_frame)
+	await create_timer(scene.FALLEN_REST + scene.RISE + 0.3).timeout
+	expect(absf(right_pivot.rotation) < 0.2 and right_pivot.position.is_equal_approx(home[scene.RIGHT_MUMMY]), tag + "and stands up again")
+	scene.queue_free()
+	await frames(2)

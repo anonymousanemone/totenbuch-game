@@ -5,9 +5,9 @@
 ## rocking grows; every good press lowers it. The values are provisional and await the author's tuning.
 extends RefCounted
 
-const SIZES := [0.30, 0.20, 0.12]   ## the coloured part's width as a share of the bar: large, medium, small
-const LINE_WIDTH := 0.04            ## the line's own width as a share of the bar (the line itself is drawn this wide)
-const SPEED := 1.1                  ## bars a second the line travels
+const SIZES := [0.24, 0.18, 0.12]   ## the coloured part's width as a share of the bar: large, medium, small
+const LINE_WIDTH := 0.02            ## the line's own width as a share of the bar (the line itself is drawn this wide)
+const SPEED := 1.2                  ## bars a second the line travels
 const IDLE_LIMIT := 5.0             ## s without a press before the mummiform whose turn it is falls
 const START_LEVEL := 0.5            ## how much each mummiform rocks at the start: 0 still, 1 about to fall
 const STEP := 0.15                  ## how much a good press lowers the rocking of the mummiform it was for

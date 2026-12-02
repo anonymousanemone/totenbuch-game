@@ -307,7 +307,7 @@ func _input(event: InputEvent) -> void:
 	if _jar_help in ["pick", "place"]:
 		_jar_tutorial_input(event)
 		return
-	if _tutorial.scene_locked or (_tutorial.step == "combine" and hud.is_focused()):   # the scene cannot be clicked yet
+	if _tutorial.scene_locked:   # the scene cannot be clicked yet
 		if event is InputEventMouseButton or event is InputEventMouseMotion:
 			get_viewport().set_input_as_handled()
 		return
@@ -426,9 +426,13 @@ func _update_jar_tutorial(delta: float) -> void:
 			hud.say_instructions("Scribe", PUZZLES.message("prologue.tutorial.jar"), "default", func(): return _jar_help == "pick")
 			hud.focus()
 	if _jar_help == "pick":
-		hud.set_focus_world([get_canvas_transform() * bounds(JAR)], avatar.sprite)    # he stays visible
+		hud.set_focus_world([spotlight(JAR)], avatar.sprite)    # he stays visible
 	elif _jar_help == "place":
-		hud.set_focus_world([get_canvas_transform() * bounds(WOMAN), get_canvas_transform() * bounds(JAR)], avatar.sprite)
+		hud.set_focus_world([spotlight(WOMAN), spotlight(JAR)], avatar.sprite)
+
+
+func spotlight(id: String) -> TextureRect:
+	return figures[JAR].get_node("Spotlight") if id == JAR else $Spotlights.get_node(id)
 
 
 ## The camera moves once to show the jar and the woman, and holds there until the lesson is done.

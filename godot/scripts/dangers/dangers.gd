@@ -573,7 +573,7 @@ func _caption_rect(e: Dictionary) -> Rect2:
 
 
 ## A caption glows like the creatures: the strip's drawing in its frame, and those of its signs
-## that are sprites of their own (the heka words, spell 37's snake signs).
+## that are sprites of their own (the heka words and snake signs).
 func _set_caption_hover(e: Dictionary) -> void:
 	if e == _caption:
 		return
@@ -1177,6 +1177,10 @@ var HURT := RED_CROC               ## the bearer's body when bitten
 const DISSOLVE := preload("res://scripts/dangers/dissolve.gdshader")
 const VIGNETTE_FRAME := preload("res://scripts/vignette_frame.gd")
 const FRAME_GAP := VIGNETTE_FRAME.FRAME_GAP
+
+
+func _sign_flash() -> Color:
+	return Color.WHITE.lerp(RED_CROC, 0.5 + 0.5 * sin(_time * 10.0))
 
 
 ## The opened-out vignette every fight uses: its frame (the double lines round the picture and the

@@ -7,15 +7,13 @@ saved scene. The MDP is only read, and checked unchanged at the end.
 
 `--figures` writes only the named figures' sprites (ids as in `level.json`, e.g. spell151de_shrine) and updates or adds
 their `level.json` entries (source layer and rectangle); nothing else is touched.
-`--captions` writes only the caption sprites in CAPTIONS and their `level.json` entries. The three 151c captions
-are separate figure layers and its `textlines` stays in the strip. The other captions stay in their strips too.
-Their scene nodes and registry entries are added by hand (hitboxes.gd draws their boxes).
+`--captions` writes only the seven caption sprites in CAPTIONS and their `level.json` entries.
+Bottom text, including the repeated 151ab text under 151de, stays in the strips without sprites or registry entries.
 
 The drawing is the visible folder `Folder2067`; each folder in it is one stage, laid out as on the plate: 151ab,
 151c and 151de stacked in one column (top to bottom), and 152 and 154 to the left of 151de on its ground. In a stage
-folder every layer but the names in STRIP_LAYERS is a figure. The strip layers and any folder inside
-(151de holds a copy of 151ab's text block) are the stage's strip. The hidden
-folders (`separated`, `guidelines`) and layers (`pl75`) stay out.
+folder the caption IDs identify the interactive captions. The strip layers and any folder inside form the
+stage's strip. The hidden folders (`separated`, `guidelines`) and layers (`pl75`) stay out.
 
 Writes, under godot/ (or DIR/godot with --into, to check the tool without touching the repository):
 
@@ -57,7 +55,7 @@ ORIGIN = (391, 509)          # saved-frame pixel at the scene's (0, 0): 30 px up
 # (x + 391, y + 509) before. Rectangles are written in that saved frame, so level.json and the scene keep their
 # numbers; the canvas arrays are sliced with canvas coordinates (saved minus CANVAS_SHIFT).
 CANVAS_SHIFT = (391, 509)
-STRIP_LAYERS = ('text', 'toptext', 'textlines', 'horizont', 'vertical')
+STRIP_LAYERS = ('text', 'toptext', 'textlines', '151ab bottomtext', 'horizont', 'vertical')
 # The procession's framing (procession.gd VIEW_TOP and level.json view_height): the rows from 490 above the ground to
 # 175 below it. Every stage shows as many, so the avatar and camera are the same size as there.
 ABOVE_GROUND = 490
@@ -83,9 +81,6 @@ FIGURES = {
     ('151c', 'isis ball'): ('isis_ball', 'Round sign', 'A small round sign rests on the ground in front of Isis.'),
     ('151c', 'mummy'): ('mummy', 'Mummy', 'The wrapped body lies on its back on the bier.'),
     ('151c', 'bier'): ('bier', 'Lion bier', 'A bier shaped like a lion, its head at one end and its tail curled up at the other.'),
-    ('151c', 'nepthys text'): ('caption_nephthys', 'Spell 151', ''),
-    ('151c', 'mummy text'): ('caption', 'Spell 151', ''),
-    ('151c', 'isis text'): ('caption_isis', 'Spell 151', ''),
     ('151de', 'mummy left'): ('mummy_left', 'Mummiform figure',
                               'A figure wrapped like a mummy stands upright at the left of the shrine, its face showing.'),
     ('151de', 'mummy right'): ('mummy_right', 'Mummiform figure',
@@ -115,11 +110,8 @@ CAPTIONS = {
     ('151c', '2153'): 'spell151c_caption',
     ('151c', '2152'): 'spell151c_caption_isis',
     ('151de', '2103'): 'spell151de_caption',
-    ('151de', '2144'): 'spell151de_caption_2',     # the text in 151de's nested `151ab` folder, under its ground
     ('152', '2108'): 'spell152_caption_title',
-    ('152', '2109'): 'spell152_caption',
     ('154', '2114'): 'spell154_caption_title',
-    ('154', '2115'): 'spell154_caption',
 }
 # Stages whose camera rows sit higher than the procession's framing (ABOVE_GROUND) puts them, by this many px.
 VIEW_RAISE = {'151c': 100}
@@ -204,12 +196,16 @@ def export(src, out):
         rules_v = np.zeros_like(everything, bool)
         for layer, direct in src.visible(folder):
             name = layer['name']
-            if direct and name not in STRIP_LAYERS:
-                assert (key, name) in FIGURES, f'{key}: no figure entry for layer {name!r}'
-                thing, title, text = FIGURES[key, name]
+            caption = CAPTIONS.get((key, layer['id']))
+            if caption or (direct and name not in STRIP_LAYERS):
+                if caption:
+                    fid, title, text = caption, f'Spell {key[:3]}', ''
+                else:
+                    assert (key, name) in FIGURES, f'{key}: no figure entry for layer {name!r}'
+                    thing, title, text = FIGURES[key, name]
+                    fid = f'spell{key}_{thing}'
                 alpha = src.ink(layer)
                 x0, y0, x1, y1 = bbox(alpha)
-                fid = f'spell{key}_{thing}'
                 save_ink(alpha[y0:y1, x0:x1], out, fid)
                 figures[fid] = dict(stage=key, name=title, description=text, source_layer_id=layer['id'],
                                     source_rect=saved(x0, y0, x1, y1))
@@ -260,6 +256,7 @@ def export_captions(src, out):
     """Only the caption sprites, and their figure entries added to the existing level.json."""
     level_path = out / 'level.json'
     level = json.loads(level_path.read_text())
+    done = set()
     for key in ORDER:
         for layer, _ in src.visible(src.stages[key]):
             cid = CAPTIONS.get((key, layer['id']))
@@ -269,8 +266,9 @@ def export_captions(src, out):
             x0, y0, x1, y1 = bbox(alpha)
             save_ink(alpha[y0:y1, x0:x1], out, cid)
             level['figures'][cid] = dict(stage=key, source_layer_id=layer['id'], source_rect=saved(x0, y0, x1, y1))
+            done.add(cid)
             print(f'{cid}: {x1 - x0}x{y1 - y0} at saved ({x0 + CANVAS_SHIFT[0]}, {y0 + CANVAS_SHIFT[1]})')
-    assert all(c in level['figures'] for c in CAPTIONS.values()), 'a caption layer is missing'
+    assert done == set(CAPTIONS.values()), f'no visible layer for {sorted(set(CAPTIONS.values()) - done)}'
     level_path.write_text(json.dumps(level, indent=1, ensure_ascii=False) + '\n')
 
 
@@ -282,10 +280,10 @@ def export_figures(src, out, ids):
     for key in ORDER:
         for layer, direct in src.visible(src.stages[key]):
             name = layer['name']
-            if not direct or name in STRIP_LAYERS or (key, name) not in FIGURES:
-                continue
-            fid = f'spell{key}_{FIGURES[key, name][0]}'
-            if fid not in ids:
+            fid = CAPTIONS.get((key, layer['id']))
+            if fid is None and direct and (key, name) in FIGURES:
+                fid = f'spell{key}_{FIGURES[key, name][0]}'
+            if fid is None or fid not in ids:
                 continue
             alpha = src.ink(layer)
             x0, y0, x1, y1 = bbox(alpha)

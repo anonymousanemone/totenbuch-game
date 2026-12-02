@@ -662,15 +662,19 @@ func tutorial(tag: String) -> void:
 	scene.read_target = scene.SWAP[1]
 	scene.record(scene.read_target)
 	await frames(2)
-	expect(tutorial.step == "pause" and not hud.is_focused() and tutorial.scene_locked, tag + "the lit figure read: its description is left on the strip for a moment, the scene locked")
+	expect(tutorial.step == "pause" and hud.is_focused() and tutorial.scene_locked and hud._text != scene.PUZZLES.message("prologue.tutorial.goal"),
+		tag + "the lit figure read: the dark stays, its description is left on the strip for a moment, the scene locked")
+	tutorial.set_process(false)
+	await create_timer(hud.FOCUS_FADE + 0.2).timeout
+	var dark_mat: ShaderMaterial = hud._focus_world.material
+	expect(dark_mat.get_shader_parameter("spot") == 0.0 and hud._focus_world.visible and dark_mat.get_shader_parameter("fade") == 1.0,
+		tag + "the spotlight fades out and the whole screen is dark")
 	tutorial._process(tutorial.READ_PAUSE - 0.1)
-	expect(tutorial.step == "pause", tag + "the clues line waits %s s" % tutorial.READ_PAUSE)
+	expect(tutorial.step == "pause", tag + "the goal line waits %s s" % tutorial.READ_PAUSE)
 	tutorial._process(0.2)
 	await frames(2)
-	expect(tutorial.step == "combine" and hud._text == scene.PUZZLES.message("prologue.tutorial.combine") and hud.is_focused() and not hud._forced,
-		tag + "then the clues line comes, with only the strip lit")
-	expect(hud._focus_world.material.get_shader_parameter("masked") == false and hud._focus_world.material.get_shader_parameter("holes")[0] == Vector4.ZERO,
-		tag + "and everything else dark")
+	expect(tutorial.step == "goal" and hud._text == scene.PUZZLES.message("prologue.tutorial.goal") and hud.is_focused() and not hud._forced and tutorial.scene_locked,
+		tag + "then the goal line comes, the whole screen dark and the scene locked")
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
@@ -678,30 +682,34 @@ func tutorial(tag: String) -> void:
 	scene.get_viewport().push_input(click)
 	await frames(2)
 	expect(scene._drag.is_empty() and not scene.avatar.is_walking(), tag + "the scene cannot be clicked while it is dark")
-	tutorial._process(tutorial.COMBINE_LIT + 0.1)
+	tutorial._process(tutorial.GOAL_LIT - 0.1)
+	expect(hud.is_focused() and tutorial.scene_locked, tag + "it stays dark and locked for %s s" % tutorial.GOAL_LIT)
+	tutorial._process(0.2)
 	await frames(2)
-	expect(tutorial.step == "combine" and not hud.is_focused() and not tutorial.scene_locked and hud._text == scene.PUZZLES.message("prologue.tutorial.combine"),
-		tag + "after %s s the dark fades and the line stays" % tutorial.COMBINE_LIT)
-	tutorial._process(tutorial.GOAL_DELAY)
-	await frames(2)
-	expect(tutorial.step == "goal" and hud._text == scene.PUZZLES.message("prologue.tutorial.goal") and not hud.is_focused(),
-		tag + "a moment later the goal line comes, with nothing spotlighted")
+	expect(tutorial.step == "goal" and not hud.is_focused() and not tutorial.scene_locked and hud._text == scene.PUZZLES.message("prologue.tutorial.goal"),
+		tag + "then the dark fades, the scene is given back and the goal line stays")
+	tutorial._process(60.0)
+	expect(tutorial.step == "goal" and hud._text == scene.PUZZLES.message("prologue.tutorial.goal"), tag + "the goal line stays until another figure is clicked")
 	scene.record(scene.SWAP[0])
 	await frames(2)
 	tutorial._process(0.01)
-	expect(tutorial.scene_locked, tag + "two figures read: the scene is locked at once")
-	var locked_click := InputEventMouseButton.new()
-	locked_click.button_index = MOUSE_BUTTON_LEFT
-	locked_click.pressed = true
-	locked_click.position = Vector2(640, 300)
-	scene.get_viewport().push_input(locked_click)
-	await frames(2)
-	expect(scene._drag.is_empty() and not scene.avatar.is_walking(), tag + "and nothing more can be clicked or read")
-	tutorial._process(tutorial.HINT_AFTER_READ - 0.1)
-	expect(tutorial.step == "goal" and tutorial.scene_locked, tag + "the Hint step waits %s s, the screen locked" % tutorial.HINT_AFTER_READ)
+	expect(tutorial.step == "goal" and not tutorial.scene_locked and hud._text != scene.PUZZLES.message("prologue.tutorial.goal"),
+		tag + "a second figure read: its description replaces the goal line, and nothing is locked")
+	tutorial._process(tutorial.READ_PAUSE - 0.1)
+	expect(tutorial.step == "goal", tag + "the clues line waits %s s after it" % tutorial.READ_PAUSE)
 	tutorial._process(0.2)
 	await frames(2)
-	expect(not tutorial.scene_locked, tag + "the lock lifts as the Hint step starts")
+	expect(tutorial.step == "combine" and hud._text == scene.PUZZLES.message("prologue.tutorial.combine") and not hud.is_focused() and not tutorial.scene_locked,
+		tag + "then the clues line comes, with nothing dark or locked")
+	tutorial._process(tutorial.HINT_AFTER_READ * 2.0)
+	expect(tutorial.step == "combine" and not hud._forced, tag + "two figures read: the Hint step does not start however long it takes")
+	scene.record(scene.SWAP_ANUBIS)
+	await frames(2)
+	tutorial._process(tutorial.HINT_AFTER_READ - 0.1)
+	expect(tutorial.step == "combine" and not tutorial.scene_locked, tag + "all three read: the Hint step waits %s s, nothing locked" % tutorial.HINT_AFTER_READ)
+	tutorial._process(0.2)
+	await frames(2)
+	expect(not tutorial.scene_locked, tag + "the Hint step starts unlocked")
 	expect(tutorial.step == "hint" and hud._forced and hud.is_blocking() and root.get_tree().paused and hud._text == scene.PUZZLES.message("prologue.tutorial.hint"),
 		tag + "then the Hint step stops the game and says to press hint")
 	expect(not hint_button.disabled and hud._hint_flash != null, tag + "Hint can be pressed and flashes red")
@@ -716,6 +724,7 @@ func tutorial(tag: String) -> void:
 	await create_timer(tutorial.HINT_HOLD * 0.5 + 0.3).timeout
 	expect(tutorial.step == "" and not hud.is_focused() and not hud.is_blocking() and not root.get_tree().paused,
 		tag + "then the dark fades and the game is given back")
+	tutorial.set_process(true)
 	scene._solve_swap()
 	await frames(2)
 	expect(tutorial.step == "", tag + "the swap solved: the tutorial's lines are over")

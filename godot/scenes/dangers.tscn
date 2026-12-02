@@ -22,6 +22,9 @@
 [ext_resource type="Texture2D" uid="uid://r5iadpjru7tp" path="res://assets/dangers/figures/glyph37_left.png" id="actor_22"]
 [ext_resource type="Texture2D" uid="uid://csd0iguc44gjx" path="res://assets/dangers/figures/glyph37_right.png" id="actor_23"]
 [ext_resource type="Texture2D" uid="uid://cgc6th4k1we7k" path="res://assets/dangers/figures/apep.png" id="actor_25"]
+[ext_resource type="Texture2D" path="res://assets/dangers/figures/glyph39_small.png" id="actor_glyph39_small"]
+[ext_resource type="Texture2D" path="res://assets/dangers/figures/glyph39_medium.png" id="actor_glyph39_medium"]
+[ext_resource type="Texture2D" path="res://assets/dangers/figures/glyph39_large.png" id="actor_glyph39_large"]
 [ext_resource type="Texture2D" uid="uid://dm28p612b20te" path="res://assets/dangers/figures/snake40.png" id="actor_27"]
 [ext_resource type="Texture2D" uid="uid://co4y4wt26sg2u" path="res://assets/dangers/figures/donkey40.png" id="actor_30"]
 [ext_resource type="Texture2D" uid="uid://s8q4vq2npg63" path="res://assets/dangers/figures/bundle41.png" id="actor_31"]
@@ -559,6 +562,36 @@ centered = false
 offset = Vector2(-168, -385)
 metadata/actor_id = "spear39_pole"
 metadata/size = Vector2(228, 340)
+
+[node name="small_sign" type="Sprite2D" parent="Pieces/Spell39"]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(1819, 141)
+texture = ExtResource("actor_glyph39_small")
+centered = false
+offset = Vector2(-21, -39)
+metadata/actor_id = "glyph39_small"
+metadata/source_layer_id = "1148"
+metadata/size = Vector2(42, 39)
+
+[node name="medium_sign" type="Sprite2D" parent="Pieces/Spell39"]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(1854, 140)
+texture = ExtResource("actor_glyph39_medium")
+centered = false
+offset = Vector2(-14, -39)
+metadata/actor_id = "glyph39_medium"
+metadata/source_layer_id = "1149"
+metadata/size = Vector2(28, 39)
+
+[node name="large_sign" type="Sprite2D" parent="Pieces/Spell39"]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(1887, 140)
+texture = ExtResource("actor_glyph39_large")
+centered = false
+offset = Vector2(-19, -42)
+metadata/actor_id = "glyph39_large"
+metadata/source_layer_id = "1147"
+metadata/size = Vector2(38, 42)
 
 [node name="Spell40" type="Node" parent="Pieces" unique_id=1429942516]
 

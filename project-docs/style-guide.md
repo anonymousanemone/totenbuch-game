@@ -102,3 +102,4 @@ Scenes also write the palette out by hand: about 80 ink rectangles (`#2e1d10`), 
 | Exception | Where | Approved |
 |---|---|---|
 | Adze tool controls at 50% scale during carving | Procession, opening of the mouth | AGENTS.md |
+| Retain grayscale detail as ink opacity | Three icons in `art/icons.png` and the Journal and Hint cuts in `godot/assets/ui/` | 2026-12-01 |

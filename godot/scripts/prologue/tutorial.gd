@@ -5,12 +5,14 @@
 ##   walk    the avatar is lit; WALK_LIT s after he starts walking the dark fades away
 ##   settle  the walk line stays on the strip; SETTLE s after he started walking the read step begins
 ##   read    an ellipse round the highlighted mummiform must be clicked
-##   pause   READ_PAUSE s with that description on the strip, the scene locked
-##   combine the clues line: everything else is dark and cannot be clicked for COMBINE_LIT s
-##   goal    GOAL_DELAY s after the dark fades, the goal line, with nothing lit
-##   hint    once two of the three 151ab figures (the mummiforms and Anubis) are read, the scene is locked (nothing more can be
-##           clicked or read) for HINT_AFTER_READ s, then forced: the Hint button flashes red and is the only thing that
-##           can be pressed
+##   pause   the first figure is read: the lit part fades out but the screen stays dark; READ_PAUSE s with that description
+##           on the strip, the scene locked
+##   goal    the goal line, the whole screen dark and the scene locked for GOAL_LIT s, then the dark fades; the line stays
+##           until another figure is clicked
+##   combine the second of the three 151ab figures (the mummiforms and Anubis) is read, and READ_PAUSE s later the clues line
+##           comes; it stays (a description shows over it, then it returns) until the Hint step
+##   hint    once all three 151ab figures are read and HINT_AFTER_READ s have passed (nothing is locked), the Hint step is
+##           forced: the Hint button flashes red and is the only thing that can be pressed
 ##   hold    the hint is on the strip and the dark stays another HINT_HOLD s, so it is read; then the dark fades
 ##   sprint  on the row (151de, 152, 154) the avatar and the line are lit until he sprints; then the jar lesson's tutorial begins
 ## `Scroll.tutorial` turns it all off (debug builds toggle it from the T menu). Its lines are in puzzles.json.
@@ -21,11 +23,10 @@ const MOVED := 8.0            ## px he moves before he counts as walking
 const WALK_LIT := 0.5         ## s after he starts walking that the avatar stays lit
 const SETTLE := 2.0           ## s after he starts walking before the read step starts
 const READ_PAUSE := 1.5       ## s the first description is alone on the strip before the clues line
-const COMBINE_LIT := 3.5      ## s the clues line is alone lit, and the scene cannot be clicked
-const GOAL_DELAY := 1.0       ## s after the clues line's dark fades before the goal line
-const HINT_AFTER_READ := 2.0  ## s the scene is locked after the second of the three figures is read, before the Hint step
+const GOAL_LIT := 4.0         ## s the goal line is alone lit, the whole screen dark and the scene cannot be clicked
+const HINT_AFTER_READ := 7.0  ## s after the third of the three figures is read before the Hint step
 const HINT_HOLD := 2.0        ## s the dark stays after Hint is pressed
-const LIT_STEPS := ["walk", "read", "hint", "combine", "sprint"]   ## the steps that darken the screen
+const LIT_STEPS := ["walk", "read", "hint", "goal", "sprint"]   ## the steps that darken the screen
 const WHO := "Scribe"
 
 var step := ""                ## "walk", "settle", "read", "pause", "combine", "goal", "hint", "hold", "sprint", or "" between steps and when done
@@ -36,8 +37,9 @@ var _waited := 0.0
 var _moving := false
 var hint_seen := false
 var _sprint_done := false
-var _combine_done := false
-var _hint_wait := 0.0         ## s since the second figure was read
+var _goal_done := false
+var _combine_wait := 0.0      ## s since the second figure was read
+var _hint_wait := 0.0         ## s since the third figure was read
 var scene_locked := false     ## nothing in the scene can be clicked or read for the moment
 
 
@@ -55,7 +57,8 @@ func start() -> void:
 	stop()
 	hint_seen = false
 	_sprint_done = false
-	_combine_done = false
+	_goal_done = false
+	_combine_wait = 0.0
 	_hint_wait = 0.0
 	scene_locked = false
 	if not Scroll.tutorial or Scroll.viewing:
@@ -85,13 +88,24 @@ func _begin(next: String) -> void:
 		_level.choose_read_target()
 		_level.avatar.stop()
 		_level.avatar.keys = false
-	if next == "combine":
-		_combine_done = true
-	# The walk line stays on the strip through the settle, the clues line until the goal line.
-	_hud.say_instructions(WHO, PUZZLES.message("prologue.tutorial." + next), "default",
-		func(): return step == next or (next == "walk" and step == "settle"))
+	if next == "goal":
+		_goal_done = true
+		scene_locked = true      # the whole screen is dark for GOAL_LIT s
+	# The walk line stays on the strip through the settle, the goal line until the second figure is read, the clues line
+	# until the Hint step.
+	_hud.say_instructions(WHO, PUZZLES.message("prologue.tutorial." + next), "default", _line_active.bind(next))
 	if next in LIT_STEPS:
 		_hud.focus(next == "hint")
+
+
+## Whether a step's line may be on the strip: the walk line through the settle, the goal line until a second figure is read.
+func _line_active(line: String) -> bool:
+	match line:
+		"walk":
+			return step in ["walk", "settle"]
+		"goal":
+			return step == "goal" and _level.swap_read_count() < 2
+	return step == line
 
 
 func hint_before_ending() -> bool:
@@ -110,14 +124,10 @@ func finish_sprint() -> void:
 		stop()
 
 
-## Two of the three figures are read: the scene is locked for HINT_AFTER_READ s (nothing more can be read), then the Hint
-## step starts. True when it has.
+## All three figures are read: HINT_AFTER_READ s later the Hint step starts (nothing is locked meanwhile). True when it has.
 func _maybe_hint(delta: float) -> bool:
-	if hint_seen or _level.swap_done or _level.swap_read_count() < 2:
+	if hint_seen or _level.swap_done or _level.swap_read_count() < 3:
 		return false
-	if _hint_wait == 0.0:
-		_level.clear_hover()
-	scene_locked = _hint_wait < HINT_AFTER_READ
 	_hint_wait += delta
 	if _hint_wait >= HINT_AFTER_READ and _level.tutorial_can_force():
 		_begin("hint")
@@ -157,11 +167,11 @@ func _process(delta: float) -> void:
 			if _waited >= SETTLE:
 				_begin("read")
 		"read":
-			_hud.set_focus_world([_level.get_canvas_transform() * _level.bounds(_level.read_target)])
+			_hud.set_focus_world([_level.spotlight(_level.read_target)])
 			if _level.read_any:
-				_hud.release_focus()
+				_hud.fade_spotlight()      # the lit part goes, the dark stays: the whole screen is dark
 				_level.avatar.keys = true
-				step = "" if _combine_done else "pause"
+				step = "" if _goal_done else "pause"
 				_waited = 0.0
 		"pause":
 			if _waited == 0.0:
@@ -169,19 +179,22 @@ func _process(delta: float) -> void:
 			scene_locked = true
 			_waited += delta
 			if _waited >= READ_PAUSE and _level.tutorial_can_force():
-				_begin("combine")
-		"combine":
+				_begin("goal")
+		"goal":
 			_waited += delta
-			if _waited >= COMBINE_LIT and _hud.is_focused():
+			if _waited >= GOAL_LIT and _hud.is_focused():
 				_hud.release_focus()
 			scene_locked = _hud.is_focused()
 			if _level.swap_done:
 				stop()
-			elif _waited >= COMBINE_LIT + GOAL_DELAY:
-				_begin("goal")
 			elif not _hud.is_focused():
+				if _level.swap_read_count() >= 2:
+					_combine_wait += delta
+					if _combine_wait >= READ_PAUSE and _level.tutorial_can_force():
+						_begin("combine")
+						return
 				_maybe_hint(delta)
-		"goal":
+		"combine":
 			if _level.swap_done:
 				stop()
 			else:

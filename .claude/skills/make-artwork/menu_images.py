@@ -6,6 +6,7 @@ band standing up, and a few pixel icons.
 The screenshots dir holds 1280x720 frames of the built levels (`-- --level=<key> --screenshot=...`),
 named <key>.png, plus frontispiece.png (the procession at Ra). Scenes without a screenshot are cut
 from their Lepsius plate in art/og_300dpi. Writes godot/assets/menu/ and godot/assets/ui/.
+The strip's Journal and Hint icons are authored in art/icons.png and are kept as cut.
 """
 import os, sys
 from PIL import Image, ImageOps
@@ -36,62 +37,6 @@ ICONS = {
     'ankh': ["..###..", ".#...#.", ".#...#.", "..#.#..", "#######", "...#...", "...#...", "...#..."],
     'back': ["...#....", "..##....", ".#######", "########", ".#######", "..##....", "...#...."],
     'settings': ["..#....", "#####.#", "..#..##", ".......", "#.#####", "##..#..", "#......"],
-}
-
-# hieroglyphs for the strip's buttons, drawn at the font's pixel size at 32 px (one dot = 2 px):
-# straight lines one dot wide, slants two dots, so both read the same weight
-SIGNS = {
-    'journal': [  # 𓏞 the scribe's palette, water pot and reed holder
-        "......#####...........##...##.",
-        ".....##...##..........#.#.#.#.",
-        "....##.....##.........#..#..#.",
-        "....#.......#..........##.##..",
-        "....#.......#...........###...",
-        "....#.......#............#....",
-        "....#.......#............####.",
-        "....#.......#............####.",
-        "....#.......#.........######..",
-        "....#.......#.......######....",
-        "....#.......#.....####...#....",
-        "....#.......#...####.....#....",
-        "##########..#..###.......#....",
-        "#........#..#.##.........#....",
-        "#..####..#.########......#....",
-        "#.##..##.#..#....#.......#....",
-        "#.#....#.#..#....#.......#....",
-        "#.#....#.#..#....#.......#....",
-        "#.##..##.#..##..##.......#....",
-        "#..####..#...####........#....",
-        "#........#...............#....",
-        "#..####..#...............#....",
-        "#.######.#...............#....",
-        "#.######.#...............#....",
-        "#.######.#...............#....",
-        "#.######.#...............#....",
-        "#..####..#...............#....",
-        "#........#...............#....",
-        "##########...............#....",
-    ],
-    'hint': [  # 𓂜 the negative arms, twice over
-        "................###................",
-        "...............##.##...............",
-        "...............##.##...............",
-        "..............##...##..............",
-        "..............##...##..............",
-        ".####........##.....##........####.",
-        "....##########.......##########....",
-        "#############.........#############",
-        "...................................",
-        "...................................",
-        "................###................",
-        "...............##.##...............",
-        "...............##.##...............",
-        "..............##...##..............",
-        "..............##...##..............",
-        ".####........##.....##........####.",
-        "....##########.......##########....",
-        "#############.........#############",
-    ],
 }
 
 # the four hint kinds as eyes, Gardiner D4 (notice), D5 (interpret), D6 (act), D7 (find): the eye of the top bar's D9 hint sign without its drops,
@@ -243,8 +188,6 @@ fit(front, (720, 420)).save(f'{MENU}/frontispiece.png')
 Image.open(f'{UI}/band_top.png').rotate(90, expand=True).save(f'{UI}/band_vertical.png')
 for name, rows in ICONS.items():
     pixels(rows).save(f'{UI}/icon_{name}.png')
-for name, rows in SIGNS.items():
-    pixels(rows, 2).save(f'{UI}/icon_{name}.png')
 for name, rows in LEVEL_EYES.items():
     pixels(rows, 1).save(f'{UI}/icon_level_{name}.png')
-print('wrote', len(BUILT) + len(PLATES), 'scene pictures, the frontispiece, the vertical band and', len(ICONS) + len(SIGNS), 'icons')
+print('wrote', len(BUILT) + len(PLATES), 'scene pictures, the frontispiece, the vertical band and', len(ICONS), 'icons')

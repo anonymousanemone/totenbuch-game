@@ -87,6 +87,7 @@ const ENCOUNTERS := [
 	# back from large ones
 	{"id": "e39", "tag": "Apep", "boxes": ["e39"], "kind": "apep", "spear": "spear39", "task": 3,
 		"foe": "apep",
+		"wave_signs": {"small": "glyph39_small", "medium": "glyph39_medium", "large": "glyph39_large"},
 		"fold": 492,             # where his body folds back (picture px)
 		"caption": [1458, 2295],
 		"need": 3,               # waves to press

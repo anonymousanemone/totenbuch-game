@@ -63,6 +63,9 @@ FROM_LAYERS = {
     "glyph38_breath": ["breath38/breath_text"],
     # 39: Apep
     "apep": ["snake39/snake4"], "spear39": ["snake39/spearer4"],
+    "glyph39_small": ["snake39/glyph snake left"],
+    "glyph39_medium": ["snake39/glyph snake mid"],
+    "glyph39_large": ["snake39/glyph snake right"],
     # 40: the snake on the donkey
     "snake40": ["snakeass40/ass snake"], "spear40": ["snakeass40/spearer"],
     # 41: the snake coiled on the sheaf

@@ -58,7 +58,6 @@ func _twin_start(e: Dictionary) -> void:
 ## to strike flashes red, and stays red until it has struck (or been struck).
 func _twin_place() -> void:
 	var k: float = game.fight.open
-	var pulse = 0.5 + 0.5 * sin(game._time * 10.0)
 	for s in game.fight.snakes:
 		var a: Node2D = s.node
 		a.position = a.get_meta("home") + Vector2(s.side * s.off * k, 0.0)
@@ -67,7 +66,7 @@ func _twin_place() -> void:
 			a.modulate.a = k
 		var glyph: Node2D = s.glyph
 		match s.phase:
-			"warn": glyph.modulate = Color.WHITE.lerp(game.RED_CROC, pulse)
+			"warn": glyph.modulate = game._sign_flash()
 			"crouch", "snap": glyph.modulate = game.RED_CROC
 			_: glyph.modulate = Color.WHITE
 

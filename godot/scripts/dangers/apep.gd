@@ -57,7 +57,7 @@ func _apep_start(e: Dictionary) -> void:
 	var s = game.span(e)
 	var room: float = (float(e.dodge) + float(e.room) * float(e.advance)) * game.unit
 	var wide: float = game.get_viewport_rect().size.x / (s.y - s.x + room)
-	game._arena_setup(e, false, [e.foe], {"y1": game.ground + 24.0 * game.unit, "x": (s.x + s.y) / 2.0, "z": wide})
+	game._arena_setup(e, false, [e.foe] + e.wave_signs.values(), {"y1": game.ground + 24.0 * game.unit, "x": (s.x + s.y) / 2.0, "z": wide})
 	game.fight.stand = game.actors[e.spear].get_meta("home")
 	game.fight.pos = game.fight.stand
 	game.fight.health = game.CROC_HEALTH
@@ -171,6 +171,8 @@ func _apep_dress(e: Dictionary) -> void:
 
 ## Undo _apep_dress.
 func _apep_undress() -> void:
+	for sign in game.fight.e.wave_signs.values():
+		game.actors[sign].self_modulate = Color(1, 1, 1, 0)
 	if not game.fight.has("apep_plain"):
 		return
 	var a: Node2D = game.actors[game.fight.e.foe]
@@ -205,13 +207,20 @@ func _apep_place() -> void:
 	a.position = a.get_meta("home") + Vector2((game.fight.adv - game.fight.shift) * k, 0.0)
 	game.fight.pos = game.fight.stand + Vector2(game.fight.adv - game.fight.shift + game.fight.hop, 0.0)
 	var arr := PackedVector4Array()
+	var lashing := {}
 	for i in APEP_WAVES:
 		if i < game.fight.waves.size():
 			var w: Dictionary = game.fight.waves[i]
 			arr.append(Vector4(w.x, w.h * w.amp, w.half, 0.0))
+			if w.s == "lash":
+				lashing[w.kind] = true
 		else:
 			arr.append(Vector4.ZERO)
 	(game._picture(a).material as ShaderMaterial).set_shader_parameter("waves", arr)
+	# The strip already shows the loops in ink. Overlay only the ones flashing now.
+	for kind in e.wave_signs:
+		var flashing: bool = lashing.has(kind) and not game.fight.get("closing", false) and not game.fight.lost
+		game.actors[e.wave_signs[kind]].self_modulate = game._sign_flash() if flashing else Color(1, 1, 1, 0)
 	# his front: its frame of the strike sheet, lifted with the body where it leaves it
 	var h: Dictionary = game.fight.head
 	var cell := Vector2(float(strike.cell[0]), float(strike.cell[1]))
@@ -697,6 +706,28 @@ func autotest(e: Dictionary, expect: Callable) -> void:
 	var md := _apep_launch("medium", slow)
 	var lg := _apep_launch("large", slow)
 	expect.call(sm.h < md.h and md.h < lg.h and lg.lash > md.lash, e.id + " small, medium and large waves, the large one lashed longer")
+	var wave_signs: Dictionary = e.wave_signs
+	expect.call(wave_signs.values().all(func(sign): return sign in game.fight.signs and sign not in game.fight.hidden),
+		e.id + " the three wave signs stay in the caption when the arena opens")
+	for kind in wave_signs:
+		game.fight.waves.clear()
+		var wave := _apep_launch(kind, slow)
+		_apep_waves(wave.lash / 2.0)
+		_apep_place()
+		expect.call(wave_signs.keys().all(func(size):
+			var tint: Color = game.actors[wave_signs[size]].self_modulate
+			return tint == game._sign_flash() if size == kind else tint.a == 0.0),
+			e.id + " only the %s wave's sign flashes during its lash" % kind)
+		_apep_waves(wave.lash)
+		_apep_place()
+		expect.call(game.actors[wave_signs[kind]].self_modulate.a == 0.0, e.id + " the %s sign returns to drawn ink after the lash" % kind)
+	game.fight.waves.clear()
+	_apep_launch("medium", slow)
+	_apep_launch("large", slow)
+	_apep_waves(md.lash)
+	_apep_place()
+	expect.call(game.actors[wave_signs.medium].self_modulate.a == 0.0 and game.actors[wave_signs.large].self_modulate == game._sign_flash(),
+		e.id + " the large sign keeps flashing after the overlapping medium lash ends")
 	# a small wave is a feint to the end: it runs under the point, no bite; a thrust on it loosens the barb
 	b0 = game.bites
 	_apep_try(INF, slow, 1.0 / 240.0, "small")

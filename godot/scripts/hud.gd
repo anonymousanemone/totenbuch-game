@@ -24,13 +24,11 @@ const OVERLAY_W := 900.0      ## the intro and outro cards' text, at most this w
 ## Keys are written in brackets ("hold [shift]"); these are shown as written, not read as BBCode
 ## tags ("[s]" would otherwise start a strikethrough).
 const FOCUS_FADE := 0.8       ## s a tutorial highlight takes to fade away once its step is done
-const FOCUS_REACH := 1.35      ## an ellipse spotlight reaches this many times past its target's half size ...
-const FOCUS_PAD := 16.0       ## ... plus this many px, so the target sits well inside it
-const FOCUS_ASPECT := 0.5     ## an ellipse is never narrower (or flatter) than this ratio of its other half size
 const HINT_FLASH := 1.25      ## s of one red pulse of the Hint button (Dangers' signs pulse at 5 rad/s)
 const FOCUS_SHADER := """shader_type canvas_item;
 uniform vec2 size_px;
-uniform vec4 holes[3];             // ellipses left unlit: centre x, centre y, half width, half height (0: none)
+uniform vec4 holes[3];             // screen centre and local half size (0: none)
+uniform vec4 hole_basis[3];        // screen offsets to local offsets, packed by column
 uniform vec4 dim : source_color;
 uniform float fade = 1.0;          // 1: fully dark, 0: gone
 uniform bool masked;               // a figure (drawn by figure.gdshader) stands above the dark: only its own outline is lit
@@ -57,8 +55,9 @@ void fragment() {
 	vec2 p = UV * size_px;
 	float lit = figure(p);
 	for (int i = 0; i < 3; i++) {
-		if (holes[i].z > 0.0) {
-			lit = max(lit, step(length((p - holes[i].xy) / holes[i].zw), 1.0));   // a hard edge
+		if (holes[i].z > 0.0 && holes[i].w > 0.0) {
+			mat2 to_local = mat2(hole_basis[i].xy, hole_basis[i].zw);
+			lit = max(lit, step(length(to_local * (p - holes[i].xy) / holes[i].zw), 1.0));   // a hard edge
 		}
 	}
 	COLOR = vec4(dim.rgb, dim.a * fade * (1.0 - lit));
@@ -186,20 +185,26 @@ func focus(force := false) -> void:
 	_sync_pause()
 
 
-## What the dark leaves lit: an ellipse round each screen rect in `rects` (up to three), and the outline of `figure`.
+
+## What the dark leaves lit: up to three scene spotlights and the outline of `figure`.
 ## It can be called while the dark is fading out.
-func set_focus_world(rects: Array = [], figure: Sprite2D = null) -> void:
+func set_focus_world(spotlights: Array = [], figure: Sprite2D = null) -> void:
 	if _focus_world == null or not _focus_world.visible:
 		return
 	var mat := _focus_world.material as ShaderMaterial
 	mat.set_shader_parameter("size_px", _root.size)
 	var holes := PackedVector4Array([Vector4.ZERO, Vector4.ZERO, Vector4.ZERO])
-	for i in mini(rects.size(), 3):
-		var rect: Rect2 = rects[i]
-		var half := rect.size * 0.5 * FOCUS_REACH + Vector2.ONE * FOCUS_PAD
-		half = Vector2(maxf(half.x, half.y * FOCUS_ASPECT), maxf(half.y, half.x * FOCUS_ASPECT))   # a tall figure is not lit in a narrow slit
-		holes[i] = Vector4(rect.get_center().x, rect.get_center().y, half.x, half.y)
+	var hole_basis := PackedVector4Array([Vector4.ZERO, Vector4.ZERO, Vector4.ZERO])
+	for i in mini(spotlights.size(), 3):
+		var spotlight: TextureRect = spotlights[i]
+		var frame := spotlight.get_global_transform_with_canvas()
+		var half := spotlight.size * 0.5
+		var center := frame * half
+		var back := frame.affine_inverse()
+		holes[i] = Vector4(center.x, center.y, half.x, half.y)
+		hole_basis[i] = Vector4(back.x.x, back.x.y, back.y.x, back.y.y)
 	mat.set_shader_parameter("holes", holes)
+	mat.set_shader_parameter("hole_basis", hole_basis)
 	_focus_figure = figure
 	mat.set_shader_parameter("masked", figure != null)
 	_follow_focus_figure()

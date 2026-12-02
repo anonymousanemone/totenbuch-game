@@ -61,6 +61,16 @@ shader = ExtResource("papyrus")
 shader_parameter/base = Color(0.906, 0.839, 0.682, 1)
 shader_parameter/fibre = Color(0.47, 0.35, 0.16, 1)
 
+[sub_resource type="Gradient" id="Gradient_spotlight"]
+offsets = PackedFloat32Array(0.98, 1)
+colors = PackedColorArray(1, 1, 1, 0.35, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_spotlight"]
+gradient = SubResource("Gradient_spotlight")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [sub_resource type="RectangleShape2D" id="hitbox_spell151ab_mummy_left"]
 size = Vector2(92, 304)
 
@@ -375,6 +385,16 @@ metadata/registry_id = "spell152_water_jar"
 metadata/source_layer_id = "2110"
 metadata/solved_position = Vector2(1055.5, 2422.5)
 
+[node name="Spotlight" type="TextureRect" parent="Figures/Spell152/spell152_water_jar" unique_id=279015954]
+visible = false
+offset_left = -55.39971
+offset_top = -59.639454
+offset_right = 58.307564
+offset_bottom = 55.61421
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_spotlight")
+expand_mode = 1
+
 [node name="spell152_stream" type="Sprite2D" parent="Figures/Spell152" unique_id=1197655281]
 visible = false
 position = Vector2(1096, 2438)
@@ -620,6 +640,38 @@ position = Vector2(1696, 418)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1957738216]
 script = ExtResource("hud")
+
+[node name="Spotlights" type="Node2D" parent="." unique_id=955495890]
+
+[node name="spell151ab_mummy_left" type="TextureRect" parent="Spotlights" unique_id=509789714]
+visible = false
+offset_left = 1833.0
+offset_top = 200.0
+offset_right = 1998.0
+offset_bottom = 553.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_spotlight")
+expand_mode = 1
+
+[node name="spell151ab_mummy_right" type="TextureRect" parent="Spotlights" unique_id=80910588]
+visible = false
+offset_left = 1384.0
+offset_top = 214.0
+offset_right = 1543.0
+offset_bottom = 563.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_spotlight")
+expand_mode = 1
+
+[node name="spell152_kneeling_woman" type="TextureRect" parent="Spotlights" unique_id=711628446]
+visible = false
+offset_left = 843.0
+offset_top = 2354.0
+offset_right = 1117.0
+offset_bottom = 2740.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_spotlight")
+expand_mode = 1
 
 [node name="Hitboxes" type="Node2D" parent="." unique_id=1955338590]
 visible = false

@@ -99,6 +99,8 @@ Three levels carry puzzles or minigames (Procession, Dangers, Survival); eight a
 
 Papyrus palette, Old Fax font, glow on clickable things, faint green success flash, reactive figures. Journal notes say what is wrong, never how to fix it. **[Built]** Audio: a background track (`bgm/seikilos.ogg`) and 36 sound effects (steps, taps, success, hints, and sounds for Procession, Dangers, Survival, the doors and the Prologue), played through `godot/assets/audio.json` and the Audio autoload; BGM and Sound volume settings (0–10) in Settings. Sources and licences: `godot/assets/audio/LICENSES.md`.
 
+**Background music: the Seikilos Epitaph.** **[Built]** The BGM is Seikilos Epitaph music. The Epitaph is a short song, melody and Greek lyrics in ancient Greek notation, carved on a tombstone pillar found at Tralles (in today's Turkey) in 1883 and dated to the 1st or 2nd century CE, the Roman period. It is generally counted as the oldest surviving complete musical composition. Its text, "While you live, shine", is about the shortness of life and the passing of time, which suits a game about death and the afterlife. It is Greek and Roman, not Egyptian, so it frames the scroll as a later world's view of the dead rather than claiming to be Egyptian music. The track in the game was generated with ChatGPT, over several rounds of modification requests (the requests themselves are not kept).
+
 ## 11. Edge cases and rules
 
 Reload mid-level, Esc during a minigame, dragging a locked piece, window resize (camera must not refit in minigame view), View mode with puzzles off. Covered by regression suites in `godot/tests/`. **[Built]** Edge cases of any new level are listed in its plan task.
@@ -107,6 +109,7 @@ Reload mid-level, Esc during a minigame, dragging a locked piece, window resize 
 
 - Lepsius, *Das Todtenbuch der Ägypter* (1842): plates, the Turin papyrus of Iufankh. Source scan in `references/lepsius_todtenbuch.pdf`.
 - C. H. S. Davis, *The Egyptian Book of the Dead* (1894): translations of captions.
+- Seikilos Epitaph (1st or 2nd century CE, found at Tralles in 1883, now in the National Museum of Denmark): the music the BGM follows (Section 10). [Wikipedia, "Seikilos epitaph"](https://en.wikipedia.org/wiki/Seikilos_epitaph).
 - Citation rules: `.claude/skills/cite-references`. Unsourced details are tracked in `TODO.md`.
 
 ## 13. Systems and boundaries

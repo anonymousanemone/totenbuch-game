@@ -223,6 +223,13 @@ func _run() -> void:
 	expect(scene._bending and scene.pieces.spell57_stream.region_rect.size.y == scene.pieces.spell57_stream.texture.get_height(), "the water flows in full")
 	scene._water57(0.5)
 	expect(scene._bend < 0.0, "let go, he bends lower")
+	var waist: Vector2 = scene._waist()
+	var carried := true
+	for drawn in [Vector2(-100, -58), Vector2(-60, -62), Vector2(-8, -28), Vector2(2, -88)]:   # a hand, the other hand, a shoulder, the head
+		for bend in [-0.7, -0.35, 0.35]:
+			var where: Vector2 = waist + drawn.rotated(bend)    # the whole upper body turns as one about the waist
+			carried = carried and scene._unbent(where, waist, bend).distance_to(waist + drawn) < 0.5
+	expect(carried, "57: his arms, hands and head all turn down with the waist, however far he bends")
 	expect(scene._drops.any(func(d): return d.kind == "fall"), "his hands out of the stream, it drips off its end")
 	var splashed := false
 	for i in 60:
@@ -873,7 +880,8 @@ func _run() -> void:
 			lv.avatar.stop()
 			viewport.push_input(click(screen))
 			arrive(lv)
-			expect(lv.journal.has(id) and lv.hud._text == lv._descriptions.text(id), "%s: clicking %s reads and records the figure" % [id, piece.name])
+			var has_card: bool = lv._descriptions.entries[id].get("journal", true)    # the registry says whether the figure gets a card
+			expect(lv.journal.has(id) == has_card and lv.hud._text == lv._descriptions.text(id), "%s: clicking %s reads the figure and records it if it has a card" % [id, piece.name])
 			lv.journal.erase(id)
 			lv.hud.say("Scribe", "(blank)")
 			lv.avatar.position.x = at.x

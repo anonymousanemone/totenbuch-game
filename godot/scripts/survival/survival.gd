@@ -1530,7 +1530,7 @@ func _move_drops(delta: float) -> void:
 ## Where a point of the bent 57 man is in his drawing as drawn (as bend.gdshader maps it).
 static func _unbent(p: Vector2, waist: Vector2, bend: float) -> Vector2:
 	var q := p - waist
-	var w := smoothstep(0.0, BEND_BAND, -q.y)
+	var w := smoothstep(0.0, BEND_BAND, q.x * sin(bend) - q.y * cos(bend))   # along his bent spine
 	return waist + q.rotated(-bend * w)
 
 

@@ -63,6 +63,7 @@ const SCENES := [
 var restored: Array[String] = []
 var viewing := false              ## the open scene is a restored scroll to walk and read: no puzzles
 var unlock_all := OS.is_debug_build()   ## every made scene can be played and viewed, whatever is restored
+var release_acts_only := OS.has_feature("release_acts_only")
 var tutorial := true              ## the Prologue points the player at what to use; debug builds can turn it off (T menu)
 var playable: Array[String] = []  ## the keys of the levels to play; any other made scene is view-only
 var has_list := false             ## false: no list, so every made scene is playable
@@ -106,9 +107,17 @@ func apply_levels(data: Dictionary) -> void:
 	open_all = has_list and data.get("open_all", false) == true
 
 
-## The scene is made, so it can at least be viewed.
+func includes_act(act: String) -> bool:
+	return not release_acts_only or act in ["Prologue", "I", "II"]
+
+
+func includes_scene(key: String) -> bool:
+	return not release_acts_only or SCENES.any(func(entry): return entry.key == key and includes_act(entry.act))
+
+
+## The scene is made and included in this build's scroll, so it can at least be viewed.
 func is_viewable(key: String) -> bool:
-	return ResourceLoader.exists(_path(key))
+	return includes_scene(key) and ResourceLoader.exists(_path(key))
 
 
 ## A built level: made, and on the playable list. Progress only ever goes to built levels.
@@ -152,6 +161,8 @@ func scene(key: String) -> Dictionary:
 ## `view`: walk the restored scroll and read it, without its puzzles (only for restored scenes).
 ## A view-only scene always opens that way, except in a build with `unlock_all`.
 func open(key: String, view := false) -> void:
+	if not includes_scene(key):
+		return
 	viewing = opens_view(key, view)
 	get_tree().paused = false
 	get_tree().change_scene_to_file(_path(key))

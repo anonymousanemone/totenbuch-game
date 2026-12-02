@@ -34,6 +34,12 @@ explicitly approves one.
   position, size, which box format, which colour role, text type (speaker line, minigame clue, hint),
   with or without a box. Show each setting's current value in plain words, so the user can say which
   one they chose ("B, narrow box, tag on the band").
+- **A parameter that keeps changing becomes a sandbox.** When the user asks to change the same
+  parameter or feature a second time (a hatch's width, a gap, an offset, a size), stop making one
+  change per request: add controls for it (sliders with the value shown in px, selects for choices) on
+  the frame, set the defaults to the last values they asked for, and let them tune it themselves. Say
+  how the control's number maps to what they see (for example, a diagonal line's width across the line
+  against across the bar).
 - **Real text.** Use lines from the level's JSON (`registry.json`, `puzzles.json`, `messages.json`),
   including the longest one, so overflow shows. Don't write new game text into a draft.
 
@@ -45,6 +51,7 @@ explicitly approves one.
    `journal-entries.html`). Don't change an existing mockup unless the user asks; make a new file.
 4. Check it at 1:1 next to a screenshot of the game: same font size, stroke weight and colours. Keep
    the screenshots in the scratchpad, not in `mockups/`.
-5. Show it to the user and go through the versions with them. Change it until they choose.
+5. Show it to the user and go through the versions with them. Change it until they choose; a
+   parameter they keep adjusting becomes a slider instead of another round of edits.
 6. Build the chosen version in Godot with the chosen settings (`ui.gd`, `hud.gd`). Take a 1280 × 720
    screenshot of the game and compare it with the draft. Report any difference.

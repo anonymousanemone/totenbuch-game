@@ -2,6 +2,7 @@
 name: team-qa
 description: "QA checks what the game does against what it should do, reproduces failures so someone else can see them, and verifies fixes. Current phase: Production, integration, testing, and release preparation."
 tools: "Read, Grep, Glob, Edit, Write, Bash"
+model: haiku
 ---
 
 # QA

@@ -451,6 +451,14 @@
   },
   {
    "column": "production",
+   "file": "handoffs/2026-12-02-tech-to-qa-dodge.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "production",
    "file": "handoffs/2026-12-02-tech-to-qa-survival-fixes.md",
    "from": "tech",
    "kind": "",

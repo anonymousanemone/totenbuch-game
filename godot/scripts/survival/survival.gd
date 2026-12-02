@@ -98,10 +98,17 @@ const MUMMY_PERIOD := 1.3        ## s for one rock forward and back
 const MUMMY_BACK := 0.3          ## share of the swing it leans back, into Anubis's hands
 const MUMMY_REACH := 14.0        ## px round the tm sign that still count as clicking it
 const DARK := 0.6                ## s for the screen to go dark or come back
-## 45: the bar that shows how steady the mummy is (it fills with ink as the swing dies down), screen px: upright, at the
-## right edge of the scene, centred between the HUD bars, one solid ink fill, no words
-const GAUGE_SIZE := Vector2(22.0, 240.0)
-const GAUGE_RIGHT := 28.0        ## px between the bar and the screen's right edge
+## 45: the bar that shows how steady the mummy is, screen px: an upright papyrus box behind Anubis's back, its ink
+## hatching rising as the swing dies down, a line along the top of the hatching, no words. Below GAUGE_DANGER of
+## steady, the frame turns red. (Drafted in mockups/mummy-steadiness-indicator.html, version B.)
+const GAUGE_SIZE := Vector2(26.0, 228.0)
+const GAUGE_BEHIND := 50.0       ## px between the bar's right edge and Anubis's back
+const GAUGE_LIFT := 8.0          ## px between the bar's foot and the ground rule
+const GAUGE_FRAME := 3           ## px, the frame's line
+const GAUGE_HATCH := 4.0         ## px, the width of a hatch line (across the line)
+const GAUGE_HATCH_GAP := 4.0     ## px, the gap between hatch lines
+const GAUGE_CAP := 3             ## px, the line along the top of the hatching
+const GAUGE_DANGER := 1.0 / 3.0  ## the frame turns red below this share of steady
 
 # 44: the black door, and what the gate does to him
 const DOOR_FADE := 1.4           ## s the black door takes to come in, as he passes 43|44
@@ -160,6 +167,7 @@ var _head_turns := PackedFloat32Array()
 var _head_tween: Tween
 var _tm_flash: Tween             ## 45: the red flash of the tm sign
 var _gauge: Control              ## 45: the steadiness bar, on screen only while he is the mummy
+var _gauge_hatch: ImageTexture   ## its hatching, made when it is first drawn
 var _dark_fade: Tween
 var _door_fade: Tween
 var _special_glows: Array[Sprite2D] = []
@@ -270,9 +278,7 @@ func _setup_rites() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = hud.layer
 	_gauge = Control.new()
-	_gauge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_gauge.offset_left = -GAUGE_RIGHT - GAUGE_SIZE.x
-	_gauge.offset_right = -GAUGE_RIGHT
+	_gauge.size = GAUGE_SIZE
 	_gauge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_gauge.visible = false
 	_gauge.draw.connect(_draw_gauge)
@@ -757,9 +763,11 @@ func _process(delta: float) -> void:
 	breaths.turn()
 	_gauge.visible = mode == Mode.MUMMY
 	if _gauge.visible:
-		var top: float = hud.top_height() + (get_viewport_rect().size.y - hud.top_height() - hud.bottom_height() - GAUGE_SIZE.y) / 2.0
-		_gauge.offset_top = top
-		_gauge.offset_bottom = top + GAUGE_SIZE.y
+		# behind Anubis's back (the left edge of his drawing), standing a little off the ground rule, in whole px
+		var to_screen := get_canvas_transform()
+		var back: float = (to_screen * figures.spell45_mummy.global_position).x
+		var ground: float = (to_screen * $Figures/Spell45/Mummy.global_position).y
+		_gauge.position = Vector2(roundf(back) - GAUGE_BEHIND - GAUGE_SIZE.x, roundf(ground) - GAUGE_LIFT - GAUGE_SIZE.y)
 		_gauge.queue_redraw()
 
 
@@ -1233,12 +1241,36 @@ func _gauge_fill() -> float:
 	return 1.0 - _gauge_share()
 
 
-## The bar: a papyrus panel with an ink border, filled with solid ink from the bottom as the mummy steadies.
+## The frame's colour: ink, red below GAUGE_DANGER of steady.
+func _gauge_frame() -> Color:
+	return UI.RED if _gauge_fill() < GAUGE_DANGER else UI.INK
+
+
+## The ink hatching, diagonal ("/") as the plates shade, as one picture the size of the bar's inside; the bar shows its
+## bottom part, so the lines hold still while it fills.
+func _gauge_hatching() -> ImageTexture:
+	var inside := Vector2i(GAUGE_SIZE) - Vector2i(2 * GAUGE_FRAME, 2 * GAUGE_FRAME)
+	var image := Image.create(inside.x, inside.y, false, Image.FORMAT_RGBA8)
+	for y in inside.y:
+		for x in inside.x:
+			var along := (x + y + 1.0) / sqrt(2.0)       # px across the lines, from the top left
+			if fposmod(along, GAUGE_HATCH + GAUGE_HATCH_GAP) < GAUGE_HATCH:
+				image.set_pixel(x, y, UI.INK)
+	return ImageTexture.create_from_image(image)
+
+
+## The bar: a papyrus box, hatching rising from its foot, a line along the top of the hatching, and the frame over it.
 func _draw_gauge() -> void:
-	_gauge.draw_style_box(UI.box(UI.PAPYRUS, UI.INK, 2, 0, 0), Rect2(Vector2.ZERO, GAUGE_SIZE))
-	var inner := Rect2(Vector2(2.0, 2.0), GAUGE_SIZE - Vector2(4.0, 4.0))
-	var height := inner.size.y * _gauge_fill()
-	_gauge.draw_rect(Rect2(inner.position.x, inner.end.y - height, inner.size.x, height), UI.INK)
+	if _gauge_hatch == null:
+		_gauge_hatch = _gauge_hatching()
+	_gauge.draw_rect(Rect2(Vector2.ZERO, GAUGE_SIZE), UI.PAPYRUS)
+	var inside := Rect2(Vector2(GAUGE_FRAME, GAUGE_FRAME), GAUGE_SIZE - Vector2(2 * GAUGE_FRAME, 2 * GAUGE_FRAME))
+	var rise := roundf(inside.size.y * _gauge_fill())
+	if rise > 0.0:
+		_gauge.draw_texture_rect_region(_gauge_hatch, Rect2(inside.position.x, inside.end.y - rise, inside.size.x, rise),
+			Rect2(0.0, inside.size.y - rise, inside.size.x, rise))
+	_gauge.draw_rect(Rect2(inside.position.x, inside.end.y - maxf(0.0, rise - GAUGE_CAP) - GAUGE_CAP, inside.size.x, GAUGE_CAP), UI.INK)
+	_gauge.draw_style_box(UI.box(Color(0, 0, 0, 0), _gauge_frame(), GAUGE_FRAME, 0, 0), Rect2(Vector2.ZERO, GAUGE_SIZE))
 
 
 func _mummy_input(event: InputEvent) -> void:

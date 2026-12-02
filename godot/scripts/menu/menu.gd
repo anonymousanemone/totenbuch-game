@@ -37,8 +37,10 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	for a in args:
 		if a.begins_with("--level="):
-			Scroll.open.call_deferred(a.trim_prefix("--level="), "--view" in args)
-			return
+			var key := a.trim_prefix("--level=")
+			if Scroll.includes_scene(key):
+				Scroll.open.call_deferred(key, "--view" in args)
+				return
 	_title = $Title
 	_map = $Scroll
 	_frontispiece = $Title/Frame/Center/Content/ArtFrame/Frontispiece

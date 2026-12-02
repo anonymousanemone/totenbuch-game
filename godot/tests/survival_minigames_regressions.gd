@@ -511,7 +511,7 @@ func _dodge(scene, tag: String) -> void:
 	var cut_crouched := false
 	var knife_x: Array = []
 	var flesh: int = blocks.g.flesh
-	while blocks.g.phase == "side":
+	while blocks.g.get("playing", false) and blocks.g.phase == "side":
 		blocks.process(0.004)
 		cut_crouched = cut_crouched or knife_on_him(scene, crouched)
 		knife_x.append(blocks._side.position.x)
@@ -529,21 +529,29 @@ func _dodge(scene, tag: String) -> void:
 	expect(blocks._side.visible and blocks._side.position.x - blocks._side_ink.end.x >= screen_right - 0.01 and blocks._side.flip_h and blocks._side.rotation < 0.0,
 		tag + "50 dodge: from the right the knife starts off the screen, its tip leading to the left")
 	flesh = blocks.g.flesh
-	while blocks.g.phase == "side":
+	var first_touch := INF
+	var cut_at := INF
+	while blocks.g.get("playing", false) and blocks.g.phase == "side":
 		blocks.process(0.004)
-		cut_standing = cut_standing or knife_on_him(scene, standing)
+		var touching := knife_on_him(scene, standing)
+		cut_standing = cut_standing or touching
+		if touching and first_touch == INF:
+			first_touch = blocks._side.position.x
+		if blocks.g.flesh < flesh and cut_at == INF:
+			cut_at = blocks._side.position.x
 	expect(cut_standing and blocks.g.flesh == flesh - 1 and blocks.g.hits == 1, tag + "50 dodge: standing, he is cut once as it crosses him, and it costs a flesh sign")
+	expect(absf(cut_at - first_touch) <= blocks.HIT_STEP + 5.0, tag + "50 dodge: the cut comes when the ink first touches him, not before (cut at %.1f, first contact %.1f)" % [cut_at, first_touch])
 
-	# released too early: still crouched when the tip arrives, but up before the tail has passed, he is cut
+	# released too early: still crouched when the tip arrives, but up while the knife is still over him, he is cut
 	blocks_until(scene, "shadow")
 	blocks.sides_to_come = [-1]
 	blocks.g.force_crouch = true
 	blocks_until(scene, "side")
 	flesh = blocks.g.flesh
 	var released := false
-	while blocks.g.phase == "side":
+	while blocks.g.get("playing", false) and blocks.g.phase == "side":
 		blocks.process(0.004)
-		if not released and blocks._side.position.x > scene.avatar.position.x:
+		if not released and blocks._side.position.x + blocks._side_ink.end.x > scene.avatar.position.x + scene.avatar.sprite.position.x - blocks._body_half:
 			blocks.g.force_crouch = false
 			released = true
 	expect(released and blocks.g.flesh == flesh - 1, tag + "50 dodge: standing up while the knife is still over him costs a flesh sign")

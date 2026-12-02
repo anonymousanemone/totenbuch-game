@@ -31,7 +31,7 @@ README = {
    Elsewhere, in a terminal inside the folder run:  python3 play_web.py
 3. Keep the terminal window open while you play. Opening index.html directly will not work.
 
-Only the scenes on the map that are not grayed out can be played; the others can be viewed.
+The map ends at Act II. Select View on a walk-only scene to explore it.
 To record a session, press Record session on the title page before you play. When you finish, or at any
 time from the title page, press Download trace; your browser saves a file named totenbuch-trace-<id>.jsonl.
 Send that file back. It holds clicks, drags, puzzle attempts and times, and nothing else. Closing the tab
@@ -43,7 +43,7 @@ Build: {commit} ({tree})
 Extract the zip and open Totenbuch.app. The app is not signed: if macOS refuses to open it, right-click it,
 choose Open, and confirm.
 
-Only the scenes on the map that are not grayed out can be played; the others can be viewed.
+The map ends at Act II. Select View on a walk-only scene to explore it.
 Press Record session on the title page before you play, then Download trace; the trace is saved as
 totenbuch-trace-<id>.jsonl in your Downloads folder. Send that file back. It holds clicks, drags, puzzle
 attempts and times, and nothing else.
@@ -53,7 +53,7 @@ Build: {commit} ({tree})
 
 Extract the zip and run Totenbuch.exe. Windows may warn that the program is unsigned: choose More info, then Run anyway.
 
-Only the scenes on the map that are not grayed out can be played; the others can be viewed.
+The map ends at Act II. Select View on a walk-only scene to explore it.
 Press Record session on the title page before you play, then Download trace; the trace is saved as
 totenbuch-trace-<id>.jsonl in your Downloads folder. Send that file back. It holds clicks, drags, puzzle
 attempts and times, and nothing else.

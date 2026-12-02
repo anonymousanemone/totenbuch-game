@@ -27,9 +27,11 @@ Each step above works in the running game at 1280 × 720 and 800 × 600, the cam
 
 ## Evidence
 
-All of those suites pass on the working tree. `survival_minigames_regressions.gd` (dodge section) checks the crouch frames, the step block, the sign flash, both sides, the knife's height by pixels (touches the standing figure, never the crouched one), the hit, the release-too-early cut, the last flesh sign, leaving, and the chance. Frames were rendered of the crouched and standing moments from the left and right.
+After QA's finding (the knife was cut by bounding box) the cut is now by overlap: the knife's ink pixels against his masked picture (his ink and the inside of his outline) in the pose he holds, tested every `HIT_STEP` px of the knife's path. Fully crouched it clears him by `SIDE_CLEAR` px; one frame up (90% crouched) the lowest ink touches his head's top row and cuts. The student accepted that a step already gliding when [shift] goes down finishes its block crouched; new steps wait.
 
-Values I chose (the author gave the rest), in `godot/scripts/survival/blocks50.gd`: `SIDE_SPEED` (line 39), `SIDE_CLEAR` (41), `CROUCH_TIME` (42), `SIGN_FLASH` (43), `SIDE_TILT` (40, measured from the drawing).
+`survival_dodge_gaps_regressions`, `survival_minigames`, `survival_fixes`, `survival_rites`, `survival`, `hint`, `caption_hit`, `camera_ends` and `levels` pass. `playtest_trace` failed once on "table retry starts a fresh live attempt" (a Procession table, not this code) and passed on two reruns; `survival_dodge_gaps` and `survival_minigames` each failed one timing-dependent check once and passed on rerun, so watch for flakiness. `survival_minigames_regressions.gd` (dodge section) checks the crouch frames, the step block, the sign flash, both sides, the knife's height by pixels, the hit and its timing against first contact, the release-too-early cut, the last flesh sign, leaving, and the chance.
+
+Values I chose (the author gave `SIDE_CHANCE` and `SIDE_WARN`), in `godot/scripts/survival/blocks50.gd`: `SIDE_SPEED` (line 39), `SIDE_TILT` (40, measured from the drawing), `SIDE_CLEAR` (41), `CROUCH_TIME` (42), `SIGN_FLASH` (43), `HIT_STEP` (44).
 
 Assets: new `godot/assets/survival/figures/spell50_sign.png` and a re-cut `spell50_caption_1046.png` (height 131 → 132 in `level.json`), the author approved this export; the dodge sheet `animation/spell50_dodge_sheet.png` is imported.
 

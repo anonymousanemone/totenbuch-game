@@ -3,6 +3,7 @@ id: qa
 title: QA
 subtitle: "Reproduce, verify fixes, cold playtests, release checks"
 gdf_role: QA
+model: haiku
 game: "Totenbuch: the Book of the Dead as a point-and-click game"
 permissions:
   tools: [read, search, edit, write, shell]

@@ -33,6 +33,7 @@ func _run() -> void:
 	_other_lists(scroll)
 	_no_debug_defaults()
 	await _map(scroll, normal)
+	await _release_map(scroll)
 	scroll.load_levels(scroll.LEVELS)
 	scroll.restored.assign(saved)
 	scroll.unlock_all = saved_unlock
@@ -166,6 +167,7 @@ func _map(scroll, normal: Array) -> void:
 	expect(not menu._chosen_go.disabled and menu._chosen_go.text.begins_with("Play") and map.chosen_view.visible, "a debug build plays a view-only level")
 	scroll.unlock_all = false
 	menu.free()
+
 	scroll.load_levels(scroll.LEVELS_REVIEW)
 	scroll.restored.assign([])
 	menu = load("res://scenes/menu.tscn").instantiate()
@@ -192,3 +194,32 @@ func _map(scroll, normal: Array) -> void:
 	await frames()
 	expect(menu._play_key() == "" and menu._title.get_node("Frame/Center/Content/Buttons/Play").disabled, "an empty list leaves Play disabled")
 	menu.free()
+
+
+func _release_map(scroll) -> void:
+	scroll.release_acts_only = true
+	for list in [scroll.LEVELS, scroll.LEVELS_REVIEW]:
+		scroll.load_levels(list)
+		scroll.restored.assign(["gates"])
+		var menu = load("res://scenes/menu.tscn").instantiate()
+		root.add_child(menu)
+		await frames()
+		var map: Control = menu._map
+		var keys: Array = map.cards.map(func(card): return card.get_meta("key"))
+		expect(keys == ["prologue", "procession", "cosmos", "councils", "mouth", "dangers", "survival"], "release map ends at Act II")
+		var acts: HBoxContainer = map.get_node("Levels/Acts")
+		var shown := acts.get_children().filter(func(node): return node.visible)
+		expect(shown.map(func(node): return str(node.name)) == ["PadRight", "CapRight", "Prologue", "Gap1", "ActI", "Gap2", "ActII", "CapLeft", "PadLeft"],
+				"release map keeps the scroll ends and only the gaps between shown acts")
+		expect(map.count.text.get_slice(" ", 2).to_int() == 7 and scroll.restored_count() == 0, "release map counts only the shown acts")
+		for key in ["cosmos", "mouth"]:
+			menu._choose(key)
+			expect(map.chosen_view.visible and map.chosen_go.disabled and scroll.opens_view(key, false), key + " keeps walk-only access")
+		menu._choose("gates")
+		expect(map.chosen == "mouth" and not scroll.can_view("gates") and not scroll.is_open("gates"), "release cannot select, view or play a later scene even with an old save")
+		expect(scroll.can_view("survival") == (list == scroll.LEVELS_REVIEW), "Survival keeps its existing access for each release")
+		menu.free()
+	scroll.viewing = false
+	scroll.open("gates", true)
+	expect(not scroll.viewing, "direct View requests cannot open a later scene in release")
+	scroll.release_acts_only = false

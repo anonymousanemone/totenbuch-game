@@ -90,9 +90,13 @@ func _run() -> void:
 	expect(scene.camera.position == cam_at, "45: the camera holds still (minigame view)")
 	var gauge: Control = scene._gauge
 	var gauge_at: Rect2 = gauge.get_global_rect()
-	var vp_size: Vector2 = scene.get_viewport_rect().size
-	expect(gauge.visible and gauge_at.size == scene.GAUGE_SIZE and gauge_at.size.y > gauge_at.size.x and is_equal_approx(gauge_at.end.x, vp_size.x - scene.GAUGE_RIGHT)
-		and gauge_at.position.y >= scene.hud.top_height() and gauge_at.end.y <= vp_size.y - scene.hud.bottom_height(), "45: while he is the mummy, the steadiness bar stands upright at the right, between the HUD bars")
+	var to_screen: Transform2D = scene.get_canvas_transform()
+	var anubis_back: float = roundf((to_screen * scene.figures.spell45_mummy.global_position).x)
+	var ground: float = roundf((to_screen * scene.get_node("Figures/Spell45/Mummy").global_position).y)
+	expect(gauge.visible and gauge_at.size == scene.GAUGE_SIZE and gauge_at.size.y > gauge_at.size.x, "45: while he is the mummy, the steadiness bar stands upright")
+	expect(is_equal_approx(gauge_at.end.x, anubis_back - scene.GAUGE_BEHIND) and is_equal_approx(gauge_at.end.y, ground - scene.GAUGE_LIFT),
+		"45: the bar stands GAUGE_BEHIND px behind Anubis's back, its foot GAUGE_LIFT px above the ground rule")
+	expect(gauge_at.position.y >= scene.hud.top_height() and gauge_at.end.y <= scene.get_viewport_rect().size.y - scene.hud.bottom_height(), "45: and between the HUD bars")
 	var swing_now: float = scene._swing
 	var shares := []
 	for v in [scene.MUMMY_STILL, (scene.MUMMY_STILL + scene.MUMMY_FALL) / 2.0, scene.MUMMY_FALL, scene.MUMMY_FALL * 2.0, swing_now]:
@@ -104,6 +108,22 @@ func _run() -> void:
 	expect(is_equal_approx(scene._gauge_fill(), 1.0), "45: the bar is full when the mummy is steady")
 	scene._swing = scene.MUMMY_FALL
 	expect(is_zero_approx(scene._gauge_fill()), "45: and empty when it is about to fall")
+	expect(scene._gauge_frame() == UI.RED, "45: with the bar empty, its frame is red")
+	scene._swing = scene.MUMMY_STILL + (scene.MUMMY_FALL - scene.MUMMY_STILL) * (1.0 - scene.GAUGE_DANGER * 0.99)
+	expect(scene._gauge_frame() == UI.RED, "45: just under a third steady, it is still red")
+	scene._swing = scene.MUMMY_STILL + (scene.MUMMY_FALL - scene.MUMMY_STILL) * (1.0 - scene.GAUGE_DANGER * 1.01)
+	expect(scene._gauge_frame() == UI.INK, "45: from a third steady up, the frame is ink")
+	scene._swing = scene.MUMMY_STILL
+	expect(scene._gauge_frame() == UI.INK, "45: and ink when it is steady")
+	var hatching: ImageTexture = scene._gauge_hatching()
+	var hatch_image := hatching.get_image()
+	var inked := 0
+	for y in hatch_image.get_height():
+		for x in hatch_image.get_width():
+			inked += 1 if hatch_image.get_pixel(x, y).a > 0.5 else 0
+	var inked_share := float(inked) / (hatch_image.get_width() * hatch_image.get_height())
+	expect(hatching.get_size() == Vector2(scene.GAUGE_SIZE) - Vector2(2 * scene.GAUGE_FRAME, 2 * scene.GAUGE_FRAME)
+		and absf(inked_share - scene.GAUGE_HATCH / (scene.GAUGE_HATCH + scene.GAUGE_HATCH_GAP)) < 0.06, "45: the hatching fills the bar's inside, its lines as wide as the gaps (about half ink)")
 	scene._swing = swing_now
 	scene._swing = swing_now + 0.05
 	var before_click: float = scene._gauge_share()

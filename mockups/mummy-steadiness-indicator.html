@@ -11,21 +11,42 @@ p.one{margin:0 0 8px}
 .ctl label{display:flex;gap:6px;align-items:center}
 .ctl button,.ctl select{font:16px OldFax;background:var(--pap);border:2px solid var(--ink);color:var(--ink);padding:2px 8px}
 .val{min-width:150px;display:inline-block}
+.nv{min-width:48px;display:inline-block}
 .ind{position:absolute;image-rendering:pixelated}
 .box{background:var(--pap);border:2px solid var(--ink);box-sizing:border-box}
 </style></head><body>
 <h1>Mummy steadiness indicator: draft</h1>
-<p>Item: <i>Add a UI indicator to the mummy stabilization so the player can see the progress</i> (Survival, spell 45). Each frame is the real minigame at 1280 x 720, 1:1. Press <b>Play</b> to run the minigame's own rule (the swing grows by itself, each click on the sign takes a little off), or drag the swing slider. Nothing here is built in Godot yet. The indicator shows only how close the swing is to <b>steady</b> (it stands still in Anubis's hands) and to <b>falling</b> (the swing is wide enough that it falls over). No words are drawn: any label wording would be Narrative and Audio's.</p>
-<p>Real values: it starts at 0.10 rad, grows 0.04 rad/s, each click takes off 0.012 rad, it falls at 0.28 rad and steadies at 0.012 rad (survival.gd MUMMY_*).</p>
+<p>Item: <i>Add a UI indicator to the mummy stabilization so the player can see the progress</i> (Survival, spell 45). Each frame is the real minigame at 1280 x 720, 1:1. The indicator is now an <b>upright bar behind Anubis's back</b>, to the left of him (the gap is a slider), about his height (ear tips to feet), that <b>fills up as the mummy gets steadier</b>: empty when it is about to fall, full when it stands still in his hands. Below the bottom third the frame’s outline turns red (UI.RED); otherwise only ink and papyrus are used. Press <b>Play</b> to run the minigame's own rule (the swing grows by itself, each click on the sign takes a little off), or drag the swing slider. Nothing here is built in Godot yet. No words are drawn: any label wording would be Narrative and Audio's.</p>
+<p>Real values: it starts at 0.10 rad, grows 0.04 rad/s, each click takes off 0.012 rad, it falls at 0.28 rad and steadies at 0.012 rad (survival.gd MUMMY_*). The picture of the mummy does not move in these frames. A is kept as it was in the first draft; the game has since gained a solid bar at the right edge of the screen (<code>_gauge</code> in survival.gd).</p>
 <div id="root"></div>
 <script>
 const FALL=0.28, STILL=0.012, START=0.10, GROW=0.04, CLICK=0.012;
+const FLOOR=446, DANGER=4/12, BACK=602;   // Anubis: ear tips y 210, back x 602, feet y 446; the bottom third is the danger zone
+const clamp=(v)=>Math.max(0,Math.min(1,v));
 const versions=[
  {id:'A',name:'A: as the game is now',one:'No indicator: the player only sees the mummy sway wider and has to guess how close it is to falling.'},
- {id:'B',name:'B: bar, steady to falling',one:'A flat bar under the top frame band: it fills from the steady end towards the falling end; the fill is stripes near the falling end so colour is not the only cue.'},
- {id:'C',name:'C: needle dial',one:'A small half dial: the needle is the swing; a green arc marks steady and a hatched red arc marks falling, so the needle shows both at once.'},
- {id:'D',name:'D: row of pips',one:'Ten square pips light from the steady end as the swing grows; the last three are hatched red. Counts like the flesh signs of 52 and 53.'}
+ {id:'B',name:'B: straight frame',one:'An upright bar behind Anubis’s back, feet to head, in the game’s ink box: it rises as the mummy steadies. Choose how it is filled (solid, hatch, diamond mesh) and whether a horizontal line caps the fill. When it is below the bottom third, the frame’s outline turns red; the fill stays ink.'},
+ {id:'C',name:'C: shaky frame',one:'B, with the frame drawn in the style of the plate’s shaky lines: the edges wobble, vary in thickness and cross a little at the corners. Same fill choices, line and red outline.'}
 ];
+const RED=(st)=>st<DANGER?'var(--red)':'var(--ink)';   // the frame's outline turns red below the bottom third
+const hatch=(c,a=135,p=8,w=4)=>`repeating-linear-gradient(${a}deg,${c} 0 ${w}px,transparent ${w}px ${p}px)`;
+// a frame of four hand-drawn-looking rules: each wobbles along its length, its two sides wander on their own (so the
+// thickness varies), and the ends overshoot a little at the corners; edges are left unsmoothed like the plate's pixels
+function shaky(W,H,fw,col){
+ let seed=7;const r=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ const edge=(x0,y0,x1,y1)=>{
+  const o0=-1-r()*2.5,o1=1+r()*2.5,len=Math.hypot(x1-x0,y1-y0),dx=(x1-x0)/len,dy=(y1-y0)/len,nx=-dy,ny=dx;
+  const n=Math.max(2,Math.round(len/4)),a=[],b=[];let wob=0;
+  for(let i=0;i<=n;i++){
+   const d=o0+(len+o1-o0)*i/n; wob=wob*0.75+(r()-.5)*1.3;
+   const cx=x0+dx*d+nx*wob,cy=y0+dy*d+ny*wob,t0=fw/2+(r()-.5)*1.4,t1=fw/2+(r()-.5)*1.4;
+   a.push((cx+nx*t0).toFixed(1)+','+(cy+ny*t0).toFixed(1));b.push((cx-nx*t1).toFixed(1)+','+(cy-ny*t1).toFixed(1));
+  }
+  return `<polygon points="${a.concat(b.reverse()).join(' ')}"/>`;
+ };
+ const h=fw/2;
+ return `<svg width="${W}" height="${H}" style="position:absolute;left:0;top:0;overflow:visible" fill="${col}" shape-rendering="crispEdges">${edge(h,h,W-h,h)}${edge(W-h,h,W-h,H-h)}${edge(W-h,H-h,h,H-h)}${edge(h,H-h,h,h)}</svg>`;
+}
 const root=document.getElementById('root');
 function mk(v){
  const w=document.createElement('div');
@@ -34,52 +55,43 @@ function mk(v){
  <div class=ctl>
  <label>Swing <input type=range min=0 max=0.3 step=0.001 value=0.1 id=s${v.id}> <span class=val id=sv${v.id}></span></label>
  <button id=p${v.id}>Play</button><button id=c${v.id}>Click the sign</button>
- ${v.id=='A'?'':`<label>Position <select id=pos${v.id}><option value=top>top of the scene, centred</option><option value=mummy>above the mummy</option><option value=strip>in the strip, left of Journal</option></select></label>
- <label>Size <select id=sz${v.id}><option value=1>1x</option><option value=2>2x</option></select></label>
- <label>Colour role <select id=col${v.id}><option value=ink>ink only</option><option value=mini>minigame green and red</option></select></label>`}
+ ${v.id=='A'?'':`<label>Behind his back <input type=range min=0 max=150 value=50 id=gp${v.id}> <span class=nv id=gpv${v.id}></span></label>
+ <label>Height <input type=range min=40 max=300 value=228 id=ht${v.id}> <span class=nv id=htv${v.id}></span></label>
+ <label>Width <input type=range min=8 max=80 value=26 id=wd${v.id}> <span class=nv id=wdv${v.id}></span></label>
+ <label>Off the floor <input type=range min=0 max=100 value=9 id=lf${v.id}> <span class=nv id=lfv${v.id}></span></label>
+ <label>Frame line <input type=range min=1 max=12 value=4 id=fw${v.id}> <span class=nv id=fwv${v.id}></span></label>
+ <label>Hatch line <input type=range min=1 max=16 value=4 id=hw${v.id}> <span class=nv id=hwv${v.id}></span></label>
+ <label>Hatch gap <input type=range min=1 max=24 value=4 id=hg${v.id}> <span class=nv id=hgv${v.id}></span></label>
+ <label>Fill <select id=fl${v.id}><option value=solid>solid</option><option value=hatch>hatch</option><option value=mesh>diamond mesh</option></select></label>
+ <label>Horizontal line <select id=cp${v.id}><option value=on selected>on</option><option value=off>off</option></select></label>`}
  </div>`;
  root.appendChild(w);
  const f=w.querySelector('.frame'),s=w.querySelector('#s'+v.id),sv=w.querySelector('#sv'+v.id);
  let ind=null;
  if(v.id!='A'){ind=document.createElement('div');ind.className='ind';f.appendChild(ind)}
- const pos=w.querySelector('#pos'+v.id),sz=w.querySelector('#sz'+v.id),col=w.querySelector('#col'+v.id);
- function words(x){ // plain words for the current swing
+ const q=(k)=>w.querySelector('#'+k+v.id),gp=q('gp'),ht=q('ht'),wd=q('wd'),lf=q('lf'),fw=q('fw'),hw=q('hw'),hg=q('hg'),fl=q('fl'),cp=q('cp');
+ function words(x){ // plain words for the current swing, as steadiness
   if(x<=STILL) return 'steady (it stands still)';
   if(x>=FALL) return 'falling';
-  const t=(x-STILL)/(FALL-STILL); return Math.round(t*100)+'% of the way to falling';
+  return Math.round((1-(x-STILL)/(FALL-STILL))*100)+'% steady';
  }
  function draw(){
   const x=parseFloat(s.value); sv.textContent=x.toFixed(3)+' rad, '+words(x);
   if(!ind) return;
-  const t=Math.max(0,Math.min(1,(x-STILL)/(FALL-STILL)));
-  const k=parseInt(sz.value), green=col.value=='mini'?'var(--mini)':'var(--ink)', red=col.value=='mini'?'var(--red)':'var(--ink)';
-  const hatch=(c)=>`repeating-linear-gradient(135deg,${c} 0 3px,transparent 3px 6px)`;
-  let h='',W=0,H=0;
-  if(v.id=='B'){W=240*k;H=22*k;
-   h=`<div class=box style="width:${W}px;height:${H}px;position:relative">
-    <div style="position:absolute;left:${2*k}px;top:${2*k}px;bottom:${2*k}px;width:${(W-4*k)*t}px;background:${t>0.7?hatch(red)+','+green:green}"></div>
-    <div style="position:absolute;left:${W*0.7}px;top:0;bottom:0;border-left:${k}px solid var(--ink)"></div>
-    <div style="position:absolute;left:${2*k}px;top:-${6*k}px;width:${2*k}px;height:${6*k}px;background:var(--ink)"></div>
-    <div style="position:absolute;right:${2*k}px;top:-${6*k}px;width:${2*k}px;height:${6*k}px;background:var(--ink);transform:skewX(-30deg)"></div></div>`;}
-  if(v.id=='C'){W=120*k;H=72*k;const ang=-90+ (t*180); // -90 = steady side (left), +90 = falling side (right)
-   const cx=W/2,cy=H-6*k,r=50*k;
-   const pt=(a,rr)=>[cx+rr*Math.sin(a*Math.PI/180),cy-rr*Math.cos(a*Math.PI/180)];
-   const arc=(a0,a1,c,wd,dash)=>{const p0=pt(a0,r),p1=pt(a1,r);return `<path d="M${p0[0]} ${p0[1]} A ${r} ${r} 0 0 1 ${p1[0]} ${p1[1]}" stroke="${c}" stroke-width="${wd}" fill="none" ${dash?`stroke-dasharray="${dash}"`:''}/>`};
-   const n=pt(ang,r-4*k);
-   h=`<div class=box style="width:${W}px;height:${H}px"><svg width=${W-4} height=${H-4} style="display:block">
-    ${arc(-90,-90+180*0.1,green,6*k)}${arc(-90+180*0.7,90,red,6*k,`${2*k} ${2*k}`)}${arc(-90,90,'var(--ink)',1.5*k)}
-    <line x1=${cx} y1=${cy} x2=${n[0]} y2=${n[1]} stroke="var(--ink)" stroke-width=${3*k}/><rect x=${cx-3*k} y=${cy-3*k} width=${6*k} height=${6*k} fill="var(--ink)"/></svg></div>`;}
-  if(v.id=='D'){const N=10,lit=Math.round(t*N);W=(N*(14*k)+(N+1)*3*k);H=24*k;
-   let pips='';for(let i=0;i<N;i++){const on=i<lit,danger=i>=N-3;
-     pips+=`<div style="width:${14*k}px;height:${14*k}px;border:${k}px solid var(--ink);box-sizing:border-box;background:${on?(danger?hatch(red)+','+green:green):'transparent'}"></div>`}
-   h=`<div class=box style="width:${W}px;height:${H}px;display:flex;gap:${3*k}px;align-items:center;padding:0 ${3*k}px">${pips}</div>`;}
-  ind.innerHTML=h;
-  const p=pos.value;
-  if(p=='top'){ind.style.left=(640-W/2)+'px';ind.style.top=(76+8*k)+'px'}
-  if(p=='mummy'){ind.style.left=(640-W/2-10)+'px';ind.style.top=(150)+'px'}
-  if(p=='strip'){ind.style.left=(1040-W)+'px';ind.style.top=(604+ (116-H)/2)+'px'}
+  const st=1-clamp((x-STILL)/(FALL-STILL));            // 1 = steady, 0 = about to fall
+  const W=+wd.value,H=+ht.value,GAP=+gp.value,LIFT=+lf.value,FW=+fw.value;
+  [['gp',GAP],['ht',H],['wd',W],['lf',LIFT],['fw',FW],['hw',+hw.value],['hg',+hg.value]].forEach(([k,n])=>q(k+'v').textContent=n+' px');
+  const L=BACK-GAP-W, TOP=FLOOR-LIFT-H;   // right edge GAP px behind his back; foot LIFT px off the floor
+  const P=+hw.value+ +hg.value, I=H-2*FW, FI=v.id=='C'?Math.max(0,FW-1):FW,   // C's fill tucks 1 px under its wobbling frame
+    ink='var(--ink)';
+  const bg=fl.value=='solid'?ink:fl.value=='hatch'?hatch(ink,135,P,+hw.value):hatch(ink,135,P,+hw.value)+','+hatch(ink,45,P,+hw.value);
+  const frame=v.id=='C'?shaky(W,H,FW,RED(st)):`<div style="position:absolute;inset:0;box-sizing:border-box;border:${FW}px solid ${RED(st)}"></div>`;
+  const h=`<div style="width:${W}px;height:${H}px;position:relative;background:var(--pap)">
+    <div style="position:absolute;left:${FI}px;right:${FI}px;bottom:${FI}px;height:${I*st}px;background:${bg}"></div>
+    ${cp.value=='on'?`<div style="position:absolute;left:${FW}px;right:${FW}px;bottom:${FW+Math.max(0,I*st-3)}px;height:3px;background:${ink}"></div>`:''}${frame}</div>`;
+  ind.innerHTML=h;ind.style.left=L+'px';ind.style.top=TOP+'px';
  }
- s.oninput=draw;[pos,sz,col].forEach(e=>e&&(e.onchange=draw));
+ s.oninput=draw;[gp,ht,wd,lf,fw,hw,hg,fl,cp].forEach(e=>e&&(e.oninput=e.onchange=draw));
  let timer=null,last=0;
  w.querySelector('#p'+v.id).onclick=function(){
   if(timer){clearInterval(timer);timer=null;this.textContent='Play';return}

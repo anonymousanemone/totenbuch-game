@@ -41,6 +41,7 @@ const SIDE_TILT := 23.0           ## degrees the knife is turned from its drawin
 const SIDE_CLEAR := 4.0           ## px the side knife passes over his head when he is fully crouched (it touches him standing)
 const CROUCH_TIME := 0.2          ## s he takes to crouch, and to stand again
 const SIGN_FLASH := 8.0           ## rad/s the sign's red pulses at (the 47 seat's pulse is 5)
+const HIT_STEP := 6.0             ## px between the knife's positions tested for touching him (finer than its lines are thick)
 const SHADOW := 1.5              ## s the shadow takes to fall on each doomed block before the knives drop
 const PRACTICE_SHADOW := 3.0
 const KNIFE_FALL := 0.6           ## s a knife takes from above the screen to KNIFE_PAST below his feet (falling faster)
@@ -68,6 +69,8 @@ var _side: Sprite2D               ## the knife flying in from the side
 var _side_ink := Rect2()          ## the knife's ink as turned about its middle, facing right: where it lies from there (px)
 var _crouch: Array[Texture2D] = []    ## him at each frame of the crouch, in his masked look (the first is standing)
 var _crouch_tops: Array[int] = []     ## the top row of his ink at each frame (his picture's rows)
+var _crouch_shapes: Array[Image] = []   ## each frame's masked picture (figure_mask.gd: red is his ink, green the inside of his outline; a knife over either touches him)
+var _side_points := PackedVector2Array()   ## each pixel of the knife's ink, from the middle of its picture (px)
 var _crouch_frame := 0
 var _body_half := 0.0             ## half the width his ink spans, from the middle of his picture (px)
 var _token := 0                  ## bumped when a game ends: a timer of an older game does nothing
@@ -126,6 +129,7 @@ func setup() -> void:
 	_side.visible = false
 	game.add_child(_side)
 	_side_ink = _turned_ink(_side.texture.get_image())
+	_side_points = _ink_points(_side.texture.get_image())
 	_flesh = FLESH_SIGNS.make(game, FLESH, 2)
 
 
@@ -142,6 +146,17 @@ func _turned_ink(image: Image) -> Rect2:
 				box = Rect2(at, Vector2.ZERO) if first else box.expand(at)
 				first = false
 	return box
+
+
+## The middle of each pixel of `image` with ink in it, from the middle of the picture.
+func _ink_points(image: Image) -> PackedVector2Array:
+	var middle := image.get_size() / 2.0
+	var points := PackedVector2Array()
+	for y in image.get_height():
+		for x in image.get_width():
+			if image.get_pixel(x, y).a > 0.25:
+				points.append(Vector2(x + 0.5, y + 0.5) - middle)
+	return points
 
 
 ## His crouch: the sheet's frames, each on the canvas of his standing picture and masked as it is. Made when the game begins.
@@ -164,11 +179,13 @@ func _load_crouch() -> void:
 	for i in int(info.frames):
 		if i == 0:
 			_crouch.append(standing)
+			_crouch_shapes.append(standing.get_image())
 			_crouch_tops.append(_top_row(picture))
 			continue
 		var frame := Image.create_empty(picture.get_width(), picture.get_height(), false, Image.FORMAT_RGBA8)
 		frame.blit_rect(sheet, Rect2i(i * int(info.w), 0, int(info.w), int(info.h)), Vector2i(int(info.x - whole.x), int(info.y - whole.y)))
 		_crouch.append(FIGURE_MASK.create_texture(ImageTexture.create_from_image(frame), game.PAD))
+		_crouch_shapes.append(_crouch[i].get_image())
 		_crouch_tops.append(_top_row(frame))
 
 
@@ -395,8 +412,10 @@ func _picture_top() -> float:
 	return _feet() - float(game.FEET_LIFT.get(LOOK, 0.0)) - float(game.level.avatars["avatar_50"].h)
 
 
-## The knife flies on; it cuts him once if any of it is over him while he is not crouched low enough.
+## The knife flies on; it cuts him once, as its ink first touches his drawing in the pose he holds. Its positions since the
+## last frame are all tried, so that a slow frame does not carry it through him.
 func _fly() -> void:
+	var from: float = _side.position.x
 	var at: float = g.from - g.side * SIDE_SPEED * (g.total - maxf(g.timer, 0.0))
 	_side.position.x = at
 	if g.hit:
@@ -405,11 +424,36 @@ func _fly() -> void:
 	if g.side > 0:
 		span = Vector2(-_side_ink.end.x, -_side_ink.position.x)
 	var me: float = game.avatar.position.x + game.avatar.sprite.position.x
-	if at + span.y < me - _body_half or at + span.x > me + _body_half:
-		return
-	if _crouch_tops[_crouch_frame] <= _side.position.y + _side_ink.end.y - _picture_top():
-		g.hit = true
-		_hurt()
+	var reach: float = _body_half + game.PAD
+	var tries := maxi(1, ceili(absf(at - from) / HIT_STEP))
+	for i in range(1, tries + 1):
+		var x := lerpf(from, at, float(i) / tries)
+		if x + span.y < me - reach or x + span.x > me + reach:
+			continue
+		if _touches_him(x, me):
+			g.hit = true
+			_hurt()
+			return
+
+
+## Whether any ink of the side knife, with its middle at `x`, is over his filled drawing (his masked picture) as it is now.
+func _touches_him(x: float, me: float) -> bool:
+	var shape: Image = _crouch_shapes[_crouch_frame]
+	var turn := Transform2D(_side.rotation, Vector2.ZERO)
+	var top: float = _picture_top() - game.PAD
+	var flipped: bool = game.avatar.sprite.flip_h
+	var width := shape.get_width()
+	for point in _side_points:
+		var at: Vector2 = turn * Vector2(-point.x if _side.flip_h else point.x, point.y)
+		var col := floori(x + at.x - me + width / 2.0)
+		var row := floori(_side.position.y + at.y - top + 0.001)    # the sliver is the float noise of a point lying exactly on a row's edge
+		if flipped:
+			col = width - 1 - col
+		if col >= 0 and col < width and row >= 0 and row < shape.get_height():
+			var pixel := shape.get_pixel(col, row)
+			if pixel.r > 0.25 or pixel.g > 0.5:
+				return true
+	return false
 
 
 ## The knife has crossed and left the screen: the round rests, and the next waits till then.

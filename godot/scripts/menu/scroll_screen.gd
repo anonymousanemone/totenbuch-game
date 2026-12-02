@@ -27,8 +27,14 @@ var cards: Array[Control] = []    ## every scene's card, in playing order
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	levels.clip_contents = true
-	for c in $Levels/Acts.find_children("*", "Control", true, false):
-		if c.has_meta("key"):
+	var acts := $Levels/Acts
+	for act in acts.get_children():
+		if act is VBoxContainer and not Scroll.includes_act(act.name.trim_prefix("Act")):
+			act.hide()
+			# The authored register puts a gap immediately before each numbered act.
+			acts.get_child(act.get_index() - 1).hide()
+	for c in acts.find_children("*", "Control", true, false):
+		if c.has_meta("key") and Scroll.includes_scene(c.get_meta("key")):
 			cards.append(c)
 	cards.sort_custom(func(a, b): return _index(a.get_meta("key")) < _index(b.get_meta("key")))
 	for button in [$Header/Row/Back, $Header/Row/Settings]:
@@ -64,7 +70,10 @@ func _index(key: String) -> int:
 
 
 func card(key: String) -> Control:
-	return cards[_index(key)]
+	for entry in cards:
+		if entry.get_meta("key") == key:
+			return entry
+	return null
 
 
 func _back() -> void:
@@ -108,11 +117,11 @@ func _wheel(event: InputEvent) -> void:
 
 ## Refresh state on the saved cards without replacing their layout or artwork; the chosen scene comes into view.
 func refresh() -> void:
-	count.text = "%d of %d scenes restored" % [Scroll.restored_count(), Scroll.SCENES.size()]
+	count.text = "%d of %d scenes restored" % [Scroll.restored_count(), cards.size()]
 	if chosen == "":
 		chosen = Scroll.current()
 		if chosen == "":
-			chosen = Scroll.SCENES[0].key
+			chosen = cards[0].get_meta("key")
 	for c in cards:
 		var key: String = c.get_meta("key")
 		var pic: TextureRect = c.get_node("Frame/Picture")
@@ -127,6 +136,8 @@ func refresh() -> void:
 
 
 func choose(key: String) -> void:
+	if card(key) == null:
+		return
 	chosen = key
 	for c in cards:
 		var frame: PanelContainer = c.get_node("Frame")

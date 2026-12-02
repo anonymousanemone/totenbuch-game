@@ -3,7 +3,10 @@ saved scene. The MDP is only read, and checked unchanged at the end.
 
     python .claude/skills/build-levels/build_prologue.py [--into DIR]
     python .claude/skills/build-levels/build_prologue.py --captions [--into DIR]
+    python .claude/skills/build-levels/build_prologue.py --figures ID [ID ...] [--into DIR]
 
+`--figures` writes only the named figures' sprites (ids as in `level.json`, e.g. spell151de_shrine) and updates or adds
+their `level.json` entries (source layer and rectangle); nothing else is touched.
 `--captions` writes only the caption sprites in CAPTIONS and their `level.json` entries. The three 151c captions
 are separate figure layers and its `textlines` stays in the strip. The other captions stay in their strips too.
 Their scene nodes and registry entries are added by hand (hitboxes.gd draws their boxes).
@@ -89,6 +92,7 @@ FIGURES = {
                                'A figure wrapped like a mummy stands upright at the right of the shrine, its face showing.'),
     ('151de', 'anubis'): ('anubis', 'Anubis', 'Anubis, as a jackal, lies on top of a shrine with his tail hanging down.'),
     ('151de', 'shrine'): ('shrine', 'Shrine', 'A low shrine with a panelled front stands on four legs.'),
+    ('151de', 'shrine lines'): ('shrine_lines', 'Shrine', 'A low shrine with a panelled front stands on four legs.'),   # the shrine's front lines, cut from `shrine` (2026-12-01 re-save)
     ('151de', 'mummy left beard'): ('mummy_left_beard', 'Beard', ''),
     ('151de', 'mummy right beard'): ('mummy_right_beard', 'Beard', ''),
     ('152', 'water'): ('water_jar', 'Water jar', ''),   # id 2110: the 2026-11-30 re-save replaced the offering with this jar
@@ -270,6 +274,29 @@ def export_captions(src, out):
     level_path.write_text(json.dumps(level, indent=1, ensure_ascii=False) + '\n')
 
 
+def export_figures(src, out, ids):
+    """Only the named figures' sprites, and their entries in the existing level.json (added if new)."""
+    level_path = out / 'level.json'
+    level = json.loads(level_path.read_text())
+    done = set()
+    for key in ORDER:
+        for layer, direct in src.visible(src.stages[key]):
+            name = layer['name']
+            if not direct or name in STRIP_LAYERS or (key, name) not in FIGURES:
+                continue
+            fid = f'spell{key}_{FIGURES[key, name][0]}'
+            if fid not in ids:
+                continue
+            alpha = src.ink(layer)
+            x0, y0, x1, y1 = bbox(alpha)
+            save_ink(alpha[y0:y1, x0:x1], out, fid)
+            level['figures'][fid] = dict(stage=key, source_layer_id=layer['id'], source_rect=saved(x0, y0, x1, y1))
+            done.add(fid)
+            print(f'{fid}: {x1 - x0}x{y1 - y0} at saved ({x0 + CANVAS_SHIFT[0]}, {y0 + CANVAS_SHIFT[1]})')
+    assert done == set(ids), f'no visible layer for {sorted(set(ids) - done)}'
+    level_path.write_text(json.dumps(level, indent=1, ensure_ascii=False) + '\n')
+
+
 def scene_xy(rect):
     return rect['x'] - ORIGIN[0], rect['y'] - ORIGIN[1]
 
@@ -371,6 +398,15 @@ def main(argv):
     digest = sha(source)
     src = Source(source)
     out = base / 'godot/assets/prologue'
+    if '--figures' in argv:
+        ids = [a for a in argv[argv.index('--figures') + 1:] if not a.startswith('--') and a != str(base)]
+        if base != ROOT:
+            out.mkdir(parents=True, exist_ok=True)
+            (out / 'level.json').write_text((ROOT / 'godot/assets/prologue/level.json').read_text())
+        export_figures(src, out, ids)
+        assert sha(source) == digest
+        print('MDP unchanged.')
+        return
     if '--captions' in argv:
         if base != ROOT:
             out.mkdir(parents=True, exist_ok=True)

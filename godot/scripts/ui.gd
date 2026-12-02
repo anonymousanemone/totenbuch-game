@@ -227,9 +227,11 @@ static func hover_glow(sprite: Sprite2D) -> Sprite2D:
 ## A success flash is on the drawing: its hover glow is hidden until the flash is over.
 static func _yield_to_flash(hover: Sprite2D, flash: Sprite2D) -> void:
 	hover.visible = false
+	var ref: WeakRef = weakref(hover)       # the hover glow may be freed before the flash is
 	flash.tree_exited.connect(func() -> void:
-		if is_instance_valid(hover):
-			hover.visible = true)
+		var glow = ref.get_ref()
+		if glow != null:
+			glow.visible = true)
 
 
 ## Add a step to tween `t` that moves glow `g`'s `strength` from `from` to `to` over `seconds`. The

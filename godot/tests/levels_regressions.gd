@@ -59,7 +59,8 @@ func _files(scroll) -> Array:
 	expect(normal.all(func(k): return k in keys), "every key on the normal list is a scene of the scroll")
 	expect(normal == ["prologue", "procession", "dangers", "survival"], "the normal game plays the prologue, Procession, Dangers and Survival")
 	scroll.load_levels(scroll.LEVELS_REVIEW)
-	expect(scroll.playable == ["procession", "dangers"] and scroll.finish_screen and scroll.record, "the review list plays Procession and Dangers, and asks for a finish screen and recording")
+	expect(scroll.playable == ["prologue", "procession", "dangers"] and scroll.finish_screen and scroll.record,
+		"the review list plays Prologue, Procession, and Dangers, and asks for a finish screen and recording")
 	scroll.load_levels("res://assets/no_such_list.json")
 	expect(not scroll.has_list and scroll.playable.is_empty() and not scroll.finish_screen, "a missing file means no list")
 	scroll.apply_levels({"finish_screen": true})
@@ -113,7 +114,9 @@ func _review_rules(scroll) -> void:
 			expect(not scroll.is_built(key) and scroll.can_view(key) and not scroll.is_open(key), "review: " + key + " is view-only")
 	expect(listed.all(scroll.is_built), "review: every listed level is built")
 	expect(scroll.current() == listed[0] and scroll.first_built() == listed[0] and scroll.is_open(listed[0]), "review: Play starts at " + listed[0])
-	expect(scroll.next_built(listed[0]).key == listed[1] and scroll.is_open(listed[1]), "review: the second level follows the first, and is open from the start")
+	for i in range(1, listed.size()):
+		expect(scroll.next_built(listed[i - 1]).key == listed[i] and scroll.is_open(listed[i]),
+			"review: %s follows %s and is open from the start" % [listed[i], listed[i - 1]])
 	expect(scroll.next_built(listed[-1]).is_empty(), "review: nothing follows the last listed level")
 	scroll.restored.assign(listed)
 	expect(scroll.current() == "" and scroll.first_built() == listed[0] and scroll.is_open(listed[0]), "review: finished, Play replays the first level")
@@ -168,14 +171,14 @@ func _map(scroll, normal: Array) -> void:
 	menu = load("res://scenes/menu.tscn").instantiate()
 	root.add_child(menu)
 	await frames()
-	expect(menu._play_key() == "procession" and not menu._title.get_node("Frame/Center/Content/Buttons/Play").disabled, "review: Play opens Procession")
+	expect(menu._play_key() == "prologue" and not menu._title.get_node("Frame/Center/Content/Buttons/Play").disabled, "review: Play opens Prologue")
 	menu._choose("prologue")
-	expect(menu._chosen_go.disabled and menu._chosen_go.text == "View only" and menu._map.chosen_view.visible, "review: the prologue is view-only")
+	expect(not menu._chosen_go.disabled and menu._chosen_go.text == "Play" and not menu._map.chosen_view.visible, "review: Prologue is playable from the map")
 	menu._choose("procession")
 	expect(not menu._chosen_go.disabled and menu._chosen_go.text == "Play", "review: Procession is playable")
-	expect(menu._map.card("prologue").get_node("Frame/Picture").self_modulate.a < 1.0 and menu._map.card("dangers").get_node("Frame/Picture").self_modulate.a == 1.0
+	expect(menu._map.card("prologue").get_node("Frame/Picture").self_modulate.a == 1.0 and menu._map.card("dangers").get_node("Frame/Picture").self_modulate.a == 1.0
 		and menu._map.card("cosmos").get_node("Frame/Picture").self_modulate.a < 1.0 and menu._map.card("procession").get_node("Frame/Picture").self_modulate.a == 1.0,
-		"review: Procession and Dangers are inked from the start, and the view-only levels are grayed")
+		"review: Prologue, Procession, and Dangers are inked from the start, and the view-only levels are grayed")
 	menu._choose("dangers")
 	expect(not menu._chosen_go.disabled and menu._chosen_go.text == "Play", "review: Dangers is playable before Procession is restored")
 	scroll.restored.assign(["procession"])

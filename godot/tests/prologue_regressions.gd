@@ -108,7 +108,7 @@ func _run() -> void:
 				var sprite: Sprite2D = scene.figures[id]
 				if not sprite.is_visible_in_tree():
 					continue   # the stream is hidden until the jar is put back
-				var pick_id: String = "spell151de_anubis" if id == "spell151de_shrine" else scene.BALLS.get(id, id)   # a part is picked as its whole
+				var pick_id: String = "spell151de_anubis" if id == scene.SHRINE else scene.BALLS.get(id, id)   # a part is picked as its whole
 				var image: Image = sprite.texture.get_image()
 				var found := false
 				for y in range(0, image.get_height(), 3):
@@ -325,60 +325,113 @@ func lessons(tag: String) -> void:
 	scene._drag_motion(grip + Vector2(0, -80))
 	scene._drag_release(scene._head("spell151de_mummy_right").get_center())
 	expect(scene.beards_done, tag + "both beards put on finish the beards lesson")
-	scene.record("spell151de_mummy_right")
-	expect(scene.hud._text == scene._descriptions.text("spell151de_mummy_right"), tag + "with its beard on, a mummy reads as drawn")
-	# the balance: the left mummy wobbles; clicking it (not Anubis) starts the game; the camera holds; space pushes;
-	# Esc leaves; falls lose; steady wins
+	# the balance (a reflex game): both mummiforms rock; clicking either (not Anubis) with both beards on opens the picture out
+	# to the left and sends him behind the left one, then the game starts; the camera holds; presses take turns left, right;
+	# a miss or a wait makes the one whose turn it is fall; Esc leaves; six good presses win
 	scene.place("151de")
 	scene._wobble_time = 0.0
 	for i in 20:
 		scene._process(0.02)
-	expect(absf(scene._pivot.rotation) > 0.01, tag + "the leaning mummy wobbles before the game")
+	var right_pivot: Node2D = scene._pivots[scene.RIGHT_MUMMY]
+	expect(absf(scene._pivot.rotation) > 0.01 and absf(right_pivot.rotation) > 0.01, tag + "both mummiforms rock before the game")
+	expect(scene.figures[scene.RIGHT_MUMMY].get_parent() == right_pivot and scene._pieces["spell151de_mummy_right_beard"].to_loc_parent == right_pivot,
+		tag + "the right one and its beard rock about its feet")
 	scene.record("spell151de_anubis")
 	expect(not scene._minigame, tag + "Anubis does not start the balance")
-	scene.record("spell151de_mummy_left")
-	expect(scene._minigame and not scene.avatar.keys and not scene.balance_done, tag + "the wobbling mummy starts the balance")
+	var lines_at: Vector2 = scene._descriptions.sprite_bounds(scene._shrine_lines).get_center()
+	expect(scene._shrine_lines.get_meta("registry_id") == scene.SHRINE and scene._pick(lines_at) == scene.ANUBIS and scene.drawings(scene.SHRINE).size() == 2,
+		tag + "the shrine's lines are part of the shrine: one registry entry, picked as Anubis")
+	scene._set_hover(scene.ANUBIS)
+	expect(scene._glows.size() == 1 and (scene._glows[0].material as ShaderMaterial).get_shader_parameter("extra_b_size").x > 0.0,
+		tag + "Anubis, his shrine and its lines glow as one")
+	scene._set_hover("")
 	var space := InputEventKey.new()
 	space.keycode = KEY_SPACE
 	space.pressed = true
 	var escape := InputEventKey.new()
 	escape.keycode = KEY_ESCAPE
 	escape.pressed = true
-	scene._balance.speed = 0.0
-	scene._balance_input(space)
-	expect(is_equal_approx(scene._balance.speed, balance_script.KICK) and scene._balance.speed < 0.0,
-		tag + "a press of Space pushes the mummy away from Anubis")
-	scene._balance.angle = 0.0
-	await create_timer(scene.REFOCUS + 0.2).timeout
+	var min_before: float = scene.min_x()
+	scene.record(scene.RIGHT_MUMMY)
+	expect(scene._minigame and scene._balance_phase == "enter" and not scene.avatar.keys and not scene.balance_done and scene._push_goal == scene.PUSH,
+		tag + "clicking the right mummiform starts the balance: the line goes out and he goes behind the left one")
+	expect(scene.min_x() == min_before - scene.PUSH, tag + "and he may walk as far left as the line has gone")
+	await create_timer(scene.PUSH_TIME + 0.2).timeout
+	expect(is_equal_approx(scene._push_amount, scene.PUSH) and scene._push_line.visible, tag + "the left double line is out, over 152's end")
+	for i in 80:
+		scene.avatar._process(0.1)
+	await frames(2)
+	var left_edge: float = scene._pivot.global_position.x - scene.figures[scene.LEANING].texture.get_width() / 2.0
+	expect(scene._balance_phase == "play" and scene.avatar.position.x < left_edge and scene.avatar.facing == 1 and scene._bar.visible,
+		tag + "he stands left of the left mummiform, facing Anubis, and the bar is up")
+	var shrine_lines: Sprite2D = scene._shrine_lines
+	var bar_area := Rect2(scene._bar.global_position - scene._bar.size / 2.0, scene._bar.size)
+	expect(not shrine_lines.visible and scene._descriptions.sprite_bounds(shrine_lines).encloses(bar_area),
+		tag + "the shrine's front lines are gone and the bar stands in the blank area they leave")
+	expect(scene._balance.mummy() == 0 and is_instance_valid(scene._balance_glow) and scene._balance_glow.get_parent() == scene.figures[scene.LEANING],
+		tag + "it is the left one's turn, and it is lit")
 	var held: Vector2 = scene.camera.position
 	scene.avatar.position.x += 400.0
 	scene._update_camera(1.0)
 	expect(scene.camera.position.is_equal_approx(held), tag + "the camera holds during the balance")
-	scene._balance_input(escape)
+	# the sizes of the coloured part: large, large, medium, medium, small, small; the turns left, right, left, right ...
+	var b = scene._balance
+	var seen: Array = []
+	for round in 6:
+		seen.append([b.mummy(), b.size()])
+		scene._balance.idle_time = 3.0
+		var loud: float = b.amplitude(b.mummy())
+		b.line = b.band_center
+		scene._balance_input(space)
+		if round == 0:
+			expect(b.amplitude(0) < loud and b.level[0] < b.START_LEVEL and b.level[1] == b.START_LEVEL, tag + "a good press calms the rocking of the one it was for")
+		if round < 5:
+			expect(b.outcome == "", tag + "a good press does not end the game")
+	expect(seen == [[0, 0.30], [1, 0.30], [0, 0.20], [1, 0.20], [0, 0.12], [1, 0.12]], tag + "the turns alternate and the coloured part shrinks: %s" % [seen])
+	await frames(3)
+	expect(shrine_lines.visible, tag + "the shrine's lines are back when the game is over")
+	expect(scene.balance_done and not scene._minigame, tag + "six good presses win the balance")
+	await create_timer(0.4).timeout
+	expect(absf(scene._pivot.rotation) < 0.01 and absf(right_pivot.rotation) < 0.01, tag + "and both mummiforms stand upright")
+	expect(scene._push_goal == 0.0, tag + "and the line comes back")
+	await create_timer(scene.PUSH_TIME + 0.2).timeout
+	expect(not scene._push_line.visible, tag + "all the way")
+	scene._reset_balance()
 	await frames(2)
-	expect(not scene._minigame and scene.avatar.keys and not scene.balance_done, tag + "Esc leaves the balance without winning")
-	for outcome in ["back", "forward"]:
-		scene.record("spell151de_mummy_left")
-		scene._balance.angle = balance_script.FALL_BACK - 0.5 if outcome == "back" else balance_script.FALL_FORWARD + 0.5
-		await frames(3)
-		expect(not scene._minigame and not scene.balance_done and scene._fall.is_running(), tag + "leaning too far " + outcome + " falls and loses")
-		scene.record("spell151de_mummy_left")
-		expect(not scene._minigame, tag + "a fallen mummy cannot be played until it is up")
-		await create_timer(scene.FALL_TIME + 0.16 + scene.FALLEN_REST + scene.RISE + 0.1).timeout
-	scene.record("spell151de_mummy_left")
-	var steps := 0
-	var last := -1.0
-	while scene._minigame and steps < 4000:
-		var b = scene._balance
-		if b.angle + 0.5 * b.speed > 2.0 and b.speed > -2.0 and steps * 0.02 - last > 0.15:
-			b.push()
-			last = steps * 0.02
-		scene._process(0.02)
-		steps += 1
-	expect(scene.balance_done and not scene._minigame, tag + "keeping it steady wins the balance")
-	scene.record("spell151de_mummy_left")
+	# Esc leaves; a wrong press and a long wait make the one whose turn it is fall; a fallen one cannot be played until it is up
+	for case in ["esc", "wrong", "idle"]:
+		scene.record(scene.RIGHT_MUMMY if case == "wrong" else scene.LEANING)
+		for i in 80:
+			scene.avatar._process(0.1)
+		await frames(2)
+		expect(scene._balance_phase == "play", tag + case + ": the game is on")
+		match case:
+			"esc":
+				scene._balance_input(escape)
+				await frames(2)
+				expect(not scene._minigame and scene.avatar.keys and not scene.balance_done and (scene._fall == null or not scene._fall.is_running()), tag + "Esc leaves the balance without winning or falling")
+			"wrong":
+				scene._balance.line = 0.0
+				scene._balance.band_center = 0.9
+				scene._balance_input(space)
+				await frames(2)
+				expect(not scene._minigame and not scene.balance_done and scene._fall.is_running() and scene._falling == scene._pivot,
+					tag + "a press outside the coloured part makes the left mummiform (whose turn it is) fall")
+				expect(scene.hud._text == scene.PUZZLES.text("prologue.balance", "feedback", "fell"), tag + "and says so")
+				scene.record(scene.LEANING)
+				expect(not scene._minigame, tag + "a fallen mummiform cannot be played until it is up")
+				await create_timer(scene.FALL_TIME + 0.16 + scene.FALLEN_REST + scene.RISE + 0.1).timeout
+			"idle":
+				scene._balance.update(scene._balance.IDLE_LIMIT + 0.1)
+				scene._process(0.02)
+				await frames(2)
+				expect(not scene._minigame and not scene.balance_done and scene._fall.is_running(), tag + "no press for %s s makes it fall too" % scene._balance.IDLE_LIMIT)
+				await create_timer(scene.FALL_TIME + 0.16 + scene.FALLEN_REST + scene.RISE + 0.1).timeout
+		await create_timer(scene.PUSH_TIME + 0.4).timeout
+	scene._solve_balance()
+	scene.record(scene.LEANING)
 	expect(not scene._minigame and scene.hud._text == scene._descriptions.text("spell151de_mummy_left"),
-		tag + "once steady, the mummy with its beard reads as drawn")
+		tag + "once steady, the mummiform with its beard reads as drawn")
 	# the turn: a short drag leaves the mummy as it was; past halfway it turns as drawn
 	scene.reset()
 	var mummy: Sprite2D = scene.figures["spell154_mummy"]
@@ -727,23 +780,27 @@ func tutorial(tag: String) -> void:
 	expect(scene.camera.position.x == held_at and scene._camera_hold > 0.0, tag + "and the camera stays put while it fades, so the dark does not slide")
 	await create_timer(hud.FOCUS_FADE + 0.2).timeout
 	expect(scene._camera_hold == 0.0, tag + "then the camera is let go")
-	# the balance's tutorial step: paused, dark except the strip with its instructions, until the first [space]
+	# the balance's tutorial step: once he is in place the game waits, dark except the strip with its instructions,
+	# until the first [space] (which only lifts the pause: it is not a press of the game)
 	scene._balance_begin()
+	for i in 80:
+		scene.avatar._process(0.1)
 	await frames(3)
-	var angle_then: float = scene._balance.angle
+	var line_then: float = scene._balance.line
 	expect(scene._balance_wait and hud.is_focused() and hud._text == scene.PUZZLES.text("prologue.balance", "instructions"),
 		tag + "the balance starts paused, with the instructions on the strip")
 	expect(hud._focus_world.material.get_shader_parameter("masked") == false and hud._focus_world.material.get_shader_parameter("holes")[0] == Vector4.ZERO,
 		tag + "and only the strip lit")
 	scene._tutorial._process(30.0)
 	await create_timer(0.3).timeout
-	expect(scene._balance.angle == angle_then and hud.is_focused(), tag + "the game does not move and the dark stays while it waits")
+	expect(scene._balance.line == line_then and hud.is_focused(), tag + "the line does not move and the dark stays while it waits")
 	var space := InputEventKey.new()
 	space.keycode = KEY_SPACE
 	space.pressed = true
 	scene._balance_input(space)
 	await frames(2)
-	expect(not scene._balance_wait and not hud.is_focused() and scene._balance.speed != 0.0, tag + "the first [space] lifts the pause and is the first push")
+	expect(not scene._balance_wait and not hud.is_focused() and scene._balance.round == 0 and scene._minigame,
+		tag + "the first [space] lifts the pause and starts the game, and is not a press of it")
 	scene._balance.quit()
 	await frames(2)
 	scene.queue_free()

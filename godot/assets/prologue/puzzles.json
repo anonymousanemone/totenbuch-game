@@ -114,11 +114,10 @@
       }
     },
     "prologue.balance": {
-      "instructions": "Keep the mummiform upright. Tap [space] to push it back from Anubis. Press [esc] to leave.",
-      "success": "The figure stands upright and steady.",
+      "instructions": "Both mummiforms are rocking. Press [space] when the line is inside the coloured bar to steady each one in turn. Press [esc] to leave.",
+      "success": "Both mummiforms stand upright and steady.",
       "feedback": {
-        "fell_back": "The figure falls backward, away from Anubis.",
-        "fell_forward": "The figure falls forward, toward Anubis."
+        "fell": "The mummiform loses its balance and falls over. Click either one to try again."
       },
       "hints": {
         "find": {
@@ -128,15 +127,15 @@
           "balance": [
             {
               "level": "notice",
-              "text": "Watch the two wrapped figures beside this jackal: one keeps swaying."
+              "text": "Look at the bar beneath Anubis: a line sweeps along it, and one part of the bar is coloured."
             },
             {
               "level": "interpret",
-              "text": "It tips toward Anubis. Push it back gently or it will fall the other way."
+              "text": "The mummiform that rocks harder is the one whose turn it is. A press with the line in the coloured part steadies it."
             },
             {
               "level": "act",
-              "text": "Click the swaying figure, then tap [space] in small pushes until it stands steady."
+              "text": "Press [space] the moment the line is inside the coloured part, and do not wait long between presses."
             }
           ]
         }

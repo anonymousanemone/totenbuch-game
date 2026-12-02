@@ -1,29 +1,37 @@
-## The balance (151de): the mummy leans toward Anubis. Space pushes it back.
-## Held within STEADY of upright, and nearly still (CALM), for HOLD seconds in a row, it wins.
-## Angles are degrees, speeds degrees a second: positive leans forward, toward Anubis; negative, away from him.
-## The values are provisional and await the author's tuning.
+## The balance (151de), a reflex game: both mummiforms rock and are unstable. A line sweeps back and forth along a bar and
+## [space] must stop it inside the coloured part of the bar. The two mummiforms take turns, left then right, three times
+## each, the coloured part smaller each time (large for each of them, then medium, then small). A press outside the
+## coloured part, or none for IDLE_LIMIT s, and the mummiform whose turn it is falls: a loss. While nothing is pressed the
+## rocking grows; every good press lowers it. The values are provisional and await the author's tuning.
 extends RefCounted
 
-const SWAY := 6.0             ## degrees it rocks toward Anubis before the game ...
-const SWAY_BACK := 0.3        ## ... and this share away from him
-const PERIOD := 1.3           ## s for one rock there and back (Survival's MUMMY_PERIOD)
-const TIP := 1.5              ## 1/s²: how much faster it tips for each degree it leans
-const PULL := 6.0             ## deg/s²: the pull toward Anubis
-const WOBBLE := 3.0           ## deg/s²: the sway that goes on in the game, over PERIOD
-const DAMP := 2.4             ## 1/s: how much the air slows it
-const KICK := -6.0            ## deg/s a press of [space] adds away from Anubis
-const FALL_BACK := -12.0      ## past this lean backward it falls: a loss
-const FALL_FORWARD := 20.0    ## past this lean forward it falls toward Anubis: a loss
-const STEADY := 4.0           ## within this of upright ...
-const CALM := 12.0            ## ... and slower than this, it counts as steady
-const HOLD := 3.0             ## seconds steady in a row to win
+const SIZES := [0.30, 0.20, 0.12]   ## the coloured part's width as a share of the bar: large, medium, small
+const LINE_WIDTH := 0.04            ## the line's own width as a share of the bar (the line itself is drawn this wide)
+const SPEED := 1.1                  ## bars a second the line travels
+const IDLE_LIMIT := 5.0             ## s without a press before the mummiform whose turn it is falls
+const START_LEVEL := 0.5            ## how much each mummiform rocks at the start: 0 still, 1 about to fall
+const STEP := 0.15                  ## how much a good press lowers the rocking of the mummiform it was for
+const WAITING := 0.6                ## the share of its level that the mummiform waiting for its turn rocks
+const MAX_DEG := 14.0               ## degrees a mummiform rocks at level 1
+const PERIOD := 1.3                 ## s for one rock there and back
+const MIN_JUMP := 0.15              ## least the coloured part moves between two rounds, as a share of the bar
+const ROUNDS := 6                   ## left, right, left, right, left, right
+const SWAY := 6.0                   ## degrees it rocks toward Anubis before the game ...
+const SWAY_BACK := 0.3              ## ... and this share away from him
 
-var angle := 0.0
-var speed := 0.0
 var active := false
-var outcome := ""             ## "" while playing; then "win", "fall_back", "fall_forward" or "quit"
+var outcome := ""                   ## "" while playing; then "win", "fail" or "quit"
+var failed := -1                    ## the mummiform that fell: 0 left, 1 right
+var cause := ""                     ## why: "wrong" (a press outside the coloured part) or "idle" (no press in time)
+var round := 0                      ## the press being asked for, 0 to ROUNDS - 1
+var line := 0.0                     ## where the line is on the bar, 0 to 1
+var band_center := 0.5              ## the coloured part's middle, 0 to 1
+var band_half := 0.15               ## and half its width
+var level := [START_LEVEL, START_LEVEL]
+var idle_time := 0.0                ## s since the last press (or the turn began)
+var _dir := 1.0
 var _time := 0.0
-var _steady := 0.0
+var _rng := RandomNumberGenerator.new()
 
 
 ## The rock before the game, at time `t` (s).
@@ -32,38 +40,96 @@ static func idle(t: float) -> float:
 	return SWAY * lean * (1.0 if lean > 0.0 else SWAY_BACK)
 
 
-## The game starts where the rock has it now.
-func start(t := 0.0) -> void:
-	angle = idle(t)
-	speed = 0.0
-	_time = t
-	_steady = 0.0
-	outcome = ""
+## Whose turn: 0 the left mummiform, 1 the right.
+func mummy() -> int:
+	return round % 2
+
+
+## The coloured part's width this round, as a share of the bar.
+func size() -> float:
+	return SIZES[mini(round / 2, SIZES.size() - 1)]
+
+
+func start() -> void:
+	_rng.randomize()
 	active = true
+	outcome = ""
+	failed = -1
+	cause = ""
+	round = 0
+	line = 0.0
+	_dir = 1.0
+	_time = 0.0
+	idle_time = 0.0
+	level = [START_LEVEL, START_LEVEL]
+	band_center = -1.0
+	_new_band()
 
 
-func push() -> void:
+func _new_band() -> void:
+	band_half = size() / 2.0
+	var last := band_center
+	for i in 8:
+		band_center = _rng.randf_range(band_half, 1.0 - band_half)
+		if last < 0.0 or absf(band_center - last) >= MIN_JUMP:
+			break
+
+
+## Whether the line is now inside the coloured part.
+func inside() -> bool:
+	return absf(line - band_center) <= band_half
+
+
+func press() -> void:
 	if not active or outcome != "":
 		return
-	speed += KICK
+	if not inside():
+		_fall("wrong")
+		return
+	var m := mummy()
+	level[m] = maxf(0.0, level[m] - STEP)
+	round += 1
+	idle_time = 0.0
+	if round >= ROUNDS:
+		outcome = "win"
+	else:
+		_new_band()
 
 
 func update(delta: float) -> void:
 	if not active or outcome != "":
 		return
 	_time += delta
-	speed += (TIP * angle + PULL - DAMP * speed + WOBBLE * sin(TAU * _time / PERIOD)) * delta
-	angle += speed * delta
-	if angle <= FALL_BACK:
-		outcome = "fall_back"
-	elif angle >= FALL_FORWARD:
-		outcome = "fall_forward"
-	elif absf(angle) <= STEADY and absf(speed) <= CALM:
-		_steady += delta
-		if _steady >= HOLD:
-			outcome = "win"
-	else:
-		_steady = 0.0
+	line += _dir * SPEED * delta
+	if line >= 1.0:
+		line = 1.0
+		_dir = -1.0
+	elif line <= 0.0:
+		line = 0.0
+		_dir = 1.0
+	idle_time += delta
+	if idle_time >= IDLE_LIMIT:
+		_fall("idle")
+
+
+func _fall(why: String) -> void:
+	outcome = "fail"
+	failed = mummy()
+	cause = why
+
+
+## How far mummiform `m` is turned now, in degrees (positive toward Anubis for the left one, away from him for the right
+## one: both rock the same way about their feet): the one whose turn it is rocks more the longer nothing is pressed.
+func rock(m: int) -> float:
+	return amplitude(m) * MAX_DEG * sin(TAU * _time / PERIOD + (PI if m == 1 else 0.0))
+
+
+## How much mummiform `m` rocks now, 0 still to 1 about to fall.
+func amplitude(m: int) -> float:
+	var amount: float = level[m]
+	if m == mummy() and outcome == "":
+		return lerpf(amount, 1.0, clampf(idle_time / IDLE_LIMIT, 0.0, 1.0))
+	return amount * WAITING
 
 
 func quit() -> void:

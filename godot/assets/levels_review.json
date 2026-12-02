@@ -1,5 +1,5 @@
 {
-	"playable": ["procession", "dangers"],
+	"playable": ["prologue", "procession", "dangers"],
 	"finish_screen": true,
 	"record": true,
 	"open_all": true

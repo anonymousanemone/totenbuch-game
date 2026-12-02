@@ -68,13 +68,20 @@ const PUT_BACK := 40.0       ## px round the jar's drawn place in the woman's ha
 const PART_OF := {"spell151de_mummy_left_beard": "spell151de_mummy_left", "spell151de_mummy_right_beard": "spell151de_mummy_right",
 	JAR: WOMAN, BOWL: WOMAN}
 const ANUBIS := "spell151de_anubis"
+const SHRINE := "spell151de_shrine"   ## drawn in two layers, the shrine and its panelled front (its lines); both carry this ID
 const BALLS := {"spell151c_isis_ball": "spell151c_isis", "spell151c_nephthys_ball": "spell151c_nephthys"}   ## each round sign is part of its goddess
-const LEANING := "spell151de_mummy_left"   ## the mummy the balance is about: the one left of Anubis, leaning away from him
+const LEANING := "spell151de_mummy_left"   ## the left of the two mummiforms the balance is about
+const RIGHT_MUMMY := "spell151de_mummy_right"   ## and the right one: both rock, each about its feet
+const PUSH := 255.0           ## px 151de's left double line is pushed out for the balance (the seated man's width, as drawn)
+const PUSH_TIME := 0.8        ## s it takes to go out, and to come back
+const STAND_GAP := 20.0       ## px between his body and the left mummiform when he stands behind it for the balance
 const MUMMY_151C := "spell151c_mummy"
 const SWAP_ENTRY := "prologue.swap"
 const HINT_PHASES := {"prologue.swap": "swap", "prologue.beards": "beards", "prologue.balance": "balance", "prologue.jar": "jar", "prologue.flip": "turn"}
 const PUZZLES := preload("res://scripts/puzzles.gd")
 const BALANCE := preload("res://scripts/prologue/balance.gd")
+const REFLEX_BAR := preload("res://scripts/prologue/reflex_bar.gd")
+const PUSH_LINE := preload("res://scripts/prologue/push_line.gd")
 const MINIGAME_VIEW := preload("res://scripts/minigame_view.gd")
 const STREAM := preload("res://scripts/water_stream.gd")
 const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
@@ -115,6 +122,16 @@ var _drag := {}               ## the press in progress: kind, id, moved, p0, ori
 var _opened := {}             ## puzzles whose attempt has opened (for the trace)
 var _balance = BALANCE.new()
 var _minigame := false        ## the balance is on: the camera holds, and the keys are the balance's
+var _balance_phase := ""      ## "enter" while the line goes out and he walks round behind the left mummiform, then "play"
+var _pivots := {}             ## the two mummiforms' registry IDs -> the node they rock about (at their feet)
+var _falling: Node2D          ## the pivot of the mummiform that is lying or getting up: the rocking leaves it be
+var _push_goal := 0.0         ## how far out the left double line is meant to be (the avatar may walk that far left)
+var _push_amount := 0.0       ## how far out it is now
+var _glow_for := -1           ## whose turn the glow is on: 0 left, 1 right
+var _push_tween: Tween
+var _push_line                ## push_line.gd: the picture opened out to the left
+var _bar                      ## reflex_bar.gd: the balance's bar
+var _balance_glow: Sprite2D   ## the soft glow on the mummiform whose turn it is
 var _framing: Tween
 var _camera_hold := 0.0       ## s the camera stays where the jar lesson held it: the dark is still fading from where it was
 var _fall: Tween              ## a fallen mummy lying and getting up; the wobble waits for it
@@ -123,9 +140,27 @@ var _light
 var _tutorial
 
 @onready var _pivot: Node2D = $Figures/Spell151de/MummyLeft
+@onready var _shrine_lines: Sprite2D = $Figures/Spell151de/spell151de_shrine_lines   ## the shrine's front lines: they go while the balance's bar stands there
+
+
+## The right mummiform rocks about its feet as the left one does (the scene has a pivot for the left only).
+func _build_right_pivot() -> void:
+	var sprite: Sprite2D = $Figures/Spell151de/spell151de_mummy_right
+	var half := sprite.texture.get_height() / 2.0
+	var pivot := Node2D.new()
+	pivot.name = "MummyRight"
+	pivot.position = sprite.position + Vector2(0.0, half)
+	var parent := sprite.get_parent()
+	parent.add_child(pivot)
+	parent.move_child(pivot, sprite.get_index())
+	sprite.reparent(pivot, false)
+	sprite.position = Vector2(0.0, -half)
+	_pivots[LEANING] = _pivot
+	_pivots[RIGHT_MUMMY] = pivot
 
 
 func _ready() -> void:
+	_build_right_pivot()
 	intro_body = PUZZLES.message("prologue.intro")
 	_tutorial = TUTORIAL.new(self, hud)
 	add_child(_tutorial)
@@ -140,6 +175,15 @@ func _ready() -> void:
 	_light = LIGHT_FLOOD.new(LIGHT)
 	_light.points = _sun_points
 	add_child(_light)
+	var left_line: Node2D = $Foreground/Frame151de/Left
+	_push_line = PUSH_LINE.new($Papyrus.material, left_line.global_position.x,
+		left_line.get_node("Papyrus").size.x, left_line.global_position.y + 808.0)
+	add_child(_push_line)
+	_bar = REFLEX_BAR.new()
+	_bar.balance = _balance
+	_bar.z_index = 8
+	_bar.visible = false
+	add_child(_bar)
 	# The avatar's sprite may sit off its node in the scene (the author's start position): that is where he starts, drawn;
 	# the node takes the offset and the sprite stands on it, so the walls, carrying and clicks agree with the drawing.
 	_start_x = avatar.position.x + avatar.sprite.position.x
@@ -197,7 +241,7 @@ func min_x() -> float:
 	var key := _key("left")
 	var x: float = origin(key).x + stage(key).wall_left
 	if in_row():
-		return x + WALL_GIVE
+		return x + WALL_GIVE - _push_goal
 	return x - OUT * avatar.get_node("Sprite").texture.get_width()
 
 
@@ -355,14 +399,9 @@ func _process(delta: float) -> void:
 	for id in CARRIED:
 		_pieces[id].worn_z_index = avatar.z_index + 5   # what he carries stays in front of him
 	if _minigame:
-		if not _balance_wait:
-			_balance.update(delta)
-		_pivot.rotation = deg_to_rad(_balance.angle)
-		if _balance.outcome != "":
-			_balance_end()
-	elif not balance_done and (_fall == null or not _fall.is_running()):
-		_wobble_time += delta
-		_pivot.rotation = deg_to_rad(BALANCE.idle(_wobble_time))
+		_balance_update(delta)
+	elif not balance_done:
+		_idle_rock(delta)
 
 
 ## The jar lesson's tutorial, started once the sprint is done (or by a click on the woman without her jar): he runs on for
@@ -648,8 +687,9 @@ func _piece(id: String) -> MoveableObject:
 	piece.setup(id, sprite)
 	piece.carriable = CARRIED.has(id)
 	var at: Vector2 = sprite.get_meta("solved_position")
-	if BEARDS.get(id) == LEANING:   # it goes on with the wobbling mummy, about its feet
-		piece.set_to_loc(_pivot, Transform2D(0.0, at - _pivot.position), piece.from_loc_z_index)
+	if BEARDS.has(id):   # it goes on with the rocking mummiform, about its feet
+		var rocker: Node2D = _pivots[BEARDS[id]]
+		piece.set_to_loc(rocker, Transform2D(0.0, at - rocker.position), piece.from_loc_z_index)
 	else:
 		piece.set_to_loc(sprite.get_parent(), Transform2D(0.0, at), piece.from_loc_z_index)
 	return piece
@@ -687,7 +727,10 @@ func _reset_lessons() -> void:
 	for id in _pieces:
 		_pieces[id].reset()
 	_figure_sprite(TURNED).scale = Vector2(-1.0, 1.0)
-	_pivot.rotation = 0.0
+	for id in _pivots:
+		_pivots[id].rotation = 0.0
+	_push_goal = 0.0
+	_set_push(0.0)
 	_hide_stream()
 
 
@@ -717,7 +760,7 @@ func _journal_puzzle(puzzle: String, picture: String) -> void:
 ## A locked part is picked as the whole it belongs to.
 func _pick(point: Vector2) -> String:
 	var id := super._pick(point)
-	if id == "spell151de_shrine":
+	if id == SHRINE:
 		return ANUBIS
 	if BALLS.has(id):
 		return BALLS[id]
@@ -732,7 +775,7 @@ func _pick(point: Vector2) -> String:
 func drawings(id: String) -> Array:
 	var out: Array = super.drawings(id)
 	if id == ANUBIS:
-		out = out + [figures.spell151de_shrine]
+		out = out + drawings(SHRINE)
 	for ball in BALLS:
 		if BALLS[ball] == id:
 			out.append(figures[ball])
@@ -765,6 +808,8 @@ func _join_part_glows() -> void:
 		var part := glow.get_parent() as Sprite2D
 		var part_id: String = part.get_meta("registry_id", "")
 		var whole_id: String = BALLS.get(part_id, "")
+		if part_id == SHRINE:
+			whole_id = ANUBIS
 		if PART_OF.has(part_id) and _pieces[part_id].locked_in_place:
 			whole_id = PART_OF[part_id]
 		if whole_id != "":
@@ -862,7 +907,7 @@ func record(id: String) -> void:
 		_swap_read[id] = true
 	if id in SWAP and not swap_done:
 		_read(id, "wrong_sides")
-	elif id == LEANING and not balance_done:
+	elif id in [LEANING, RIGHT_MUMMY] and not balance_done and beards_done:
 		if not _minigame:
 			_balance_begin()
 	elif id in BEARDS.values() and not _beard_on(id):
@@ -1098,20 +1143,44 @@ func _reset_turn() -> void:
 	_figure_sprite(TURNED).scale = Vector2(-1.0, 1.0)
 
 
-## The balance: clicking the wobbling mummy walks him to it; the camera moves once to frame the mummy and Anubis,
-## then holds until the balance ends.
+## The balance: clicking either mummiform (with both beards on) sends him round behind the left one while 151de's left
+## double line is pushed out to the left and the camera moves once to frame the opened-out picture; then the reflex
+## game starts, and the camera holds until it ends (a win, a fall, or [esc]).
 func _balance_begin() -> void:
 	if _fall != null and _fall.is_running():
 		return
 	_open("prologue.balance")
 	_minigame = true
+	_balance_phase = "enter"
 	avatar.stop()
 	avatar.keys = false
-	_balance.start(_wobble_time)
+	_balance.start()
+	_push_out(PUSH)
 	_frame_balance()
 	var instructions := PUZZLES.text("prologue.balance", "instructions")
 	if instructions != "":
 		hud.say_instructions("Scribe", instructions)
+	walk_then(_stand_x(), _balance_ready)
+
+
+## Where he stands for the game: just left of the left mummiform, in the room the pushed-out line gives.
+func _stand_x() -> float:
+	return _pivot.global_position.x - _figure_sprite(LEANING).texture.get_width() / 2.0 \
+		- avatar.sprite.texture.get_width() / 2.0 - STAND_GAP
+
+
+## He is in place: he faces Anubis, the bar appears and the line starts (after the tutorial's pause, the first time).
+func _balance_ready() -> void:
+	if not _minigame or _balance_phase != "enter":
+		return
+	avatar.facing = 1
+	_balance_phase = "play"
+	# the shrine's front lines go, and the bar stands in the blank area they leave
+	var area: Rect2 = _descriptions.sprite_bounds(_shrine_lines)
+	_shrine_lines.visible = false
+	_bar.size = area.size - Vector2.ONE * REFLEX_BAR.EDGE * 2.0
+	_bar.global_position = area.get_center()
+	_bar.visible = true
 	if Scroll.tutorial and not _balance_taught:
 		# the game waits, the screen dark except the strip with the instructions, until the first [space]
 		_balance_taught = true
@@ -1119,12 +1188,26 @@ func _balance_begin() -> void:
 		hud.focus()
 
 
+## The line goes out (to `amount`, px) or comes back, and with it how far left he may walk.
+func _push_out(amount: float) -> void:
+	_push_goal = amount
+	avatar.min_x = min_x()
+	if _push_tween != null:
+		_push_tween.kill()
+	_push_tween = create_tween()
+	_push_tween.tween_method(_set_push, _push_amount, amount, PUSH_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _set_push(amount: float) -> void:
+	_push_amount = amount
+	_push_line.set_push(amount)
+
+
 func _frame_balance() -> void:
-	var mummy := _figure_sprite(LEANING)
-	var anubis := _figure_sprite(ANUBIS)
 	var v := view()
 	var visible := get_viewport_rect().size.x / camera.zoom.x
-	var x := SCROLL_CAMERA.clamp_between((mummy.global_position.x + anubis.global_position.x) / 2.0, visible, v.left, v.right)
+	var line_left: float = $Foreground/Frame151de/Left.global_position.x - PUSH
+	var x := SCROLL_CAMERA.clamp_between((line_left + max_x() + WALL_GIVE) / 2.0, visible, v.left, v.right)
 	if _framing != null:
 		_framing.kill()
 	_framing = create_tween()
@@ -1140,51 +1223,108 @@ func _balance_input(event: InputEvent) -> void:
 		if _balance_wait:
 			_balance_wait = false
 			hud.release_focus()
-		_balance.push()
+		elif _balance_phase == "play":
+			_balance.press()
 		get_viewport().set_input_as_handled()
 	elif MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.TAKE_PLACE):
 		_balance.quit()
 		get_viewport().set_input_as_handled()
 
 
+## Each frame of the game: the line sweeps and both mummiforms rock as the game says (before it starts they rock as
+## ever), the soft glow stays on the one whose turn it is, and the bar is drawn again.
+func _balance_update(delta: float) -> void:
+	_bar.queue_redraw()
+	if _balance_phase != "play":
+		_idle_rock(delta)
+	else:
+		if not _balance_wait:
+			_balance.update(delta)
+		for id in _pivots:
+			if _pivots[id] != _resting_pivot():
+				_pivots[id].rotation = deg_to_rad(_balance.rock(0 if id == LEANING else 1))
+		if _balance.mummy() != _glow_for and _balance.outcome == "":
+			_set_balance_glow(_balance.mummy())
+	if _balance.outcome != "":
+		_balance_end()
+
+
+## Both rock before the game, the right one half a rock behind the left.
+func _idle_rock(delta: float) -> void:
+	_wobble_time += delta
+	for id in _pivots:
+		if _pivots[id] != _resting_pivot():
+			_pivots[id].rotation = deg_to_rad(BALANCE.idle(_wobble_time + (BALANCE.PERIOD / 2.0 if id == RIGHT_MUMMY else 0.0)))
+
+
+## The pivot of a mummiform that has fallen and is lying or getting up, which the rocking leaves be.
+func _resting_pivot() -> Node2D:
+	return _falling if _fall != null and _fall.is_running() else null
+
+
+func _set_balance_glow(turn: int) -> void:
+	_clear_balance_glow()
+	var id := LEANING if turn == 0 else RIGHT_MUMMY
+	_balance_glow = UI.sprite_glow(_figure_sprite(id), UI.Glow.PROCESSION)
+	for beard in BEARDS:
+		if BEARDS[beard] == id and _pieces[beard].locked_in_place:
+			UI.glow_include(_balance_glow, _figure_sprite(beard))
+	UI.glow_step(_balance_glow.create_tween(), _balance_glow, 0.0, 1.0, UI.HOVER_FADE)
+	_glow_for = turn
+
+
+func _clear_balance_glow() -> void:
+	if is_instance_valid(_balance_glow):
+		_balance_glow.queue_free()
+	_balance_glow = null
+	_glow_for = -1
+
+
 func _balance_end() -> void:
 	var outcome: String = _balance.outcome
+	var fell: Node2D = _pivots[LEANING if _balance.failed == 0 else RIGHT_MUMMY] if _balance.failed >= 0 else null
+	var side := 1.0 if fell != null and fell.rotation >= 0.0 else -1.0
 	_end_minigame()
 	avatar.keys = true
-	TRACE.attempt_end(outcome, {}, "prologue.balance")
+	TRACE.attempt_end(outcome, {"cause": _balance.cause, "round": _balance.round}, "prologue.balance")
 	match outcome:
 		"win":
 			_solve_balance()
-		"fall_back":
-			_fall_over(-1.0)
-			_say("Scribe", PUZZLES.text("prologue.balance", "feedback", "fell_back"))
-		"fall_forward":
-			_fall_over(1.0)
-			_say("Scribe", PUZZLES.text("prologue.balance", "feedback", "fell_forward"))
+		"fail":
+			_fall_over(fell, side)
+			_say("Scribe", PUZZLES.text("prologue.balance", "feedback", "fell"))
 		_:
 			_wobble_time = 0.0
 
 
-## It falls on over (`side` -1 away from Anubis, 1 toward him), comes to rest, then gets up and wobbles again.
-func _fall_over(side: float) -> void:
+## It falls on over (`side` -1 one way, 1 the other), comes to rest, then gets up and rocks as ever.
+func _fall_over(pivot: Node2D, side: float) -> void:
 	if _fall != null:
 		_fall.kill()
+	_falling = pivot
 	var rest := deg_to_rad(FALLEN * side)
 	_fall = create_tween()
-	_fall.tween_property(_pivot, "rotation", rest, FALL_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	_fall.tween_property(_pivot, "rotation", rest - 0.04 * side, 0.08)
-	_fall.tween_property(_pivot, "rotation", rest, 0.08)
+	_fall.tween_property(pivot, "rotation", rest, FALL_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_fall.tween_property(pivot, "rotation", rest - 0.04 * side, 0.08)
+	_fall.tween_property(pivot, "rotation", rest, 0.08)
 	_fall.tween_interval(FALLEN_REST)
-	_fall.tween_property(_pivot, "rotation", 0.0, RISE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_fall.tween_property(pivot, "rotation", 0.0, RISE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_fall.tween_callback(func(): _wobble_time = 0.0)
 
 
 func _end_minigame() -> void:
 	_balance.finish()
 	_minigame = false
+	_balance_phase = ""
+	_bar.visible = false
+	_shrine_lines.visible = true
+	_clear_balance_glow()
 	if _balance_wait:
 		_balance_wait = false
 		hud.release_focus()
+	_push_out(0.0)
+	if avatar.position.x < min_x():      # he comes back inside as the line does
+		walk_then(min_x() + 30.0)
 
 
 func _solve_balance() -> void:
@@ -1196,8 +1336,9 @@ func _solve_balance() -> void:
 		_fall.kill()
 	balance_done = true
 	TRACE.attempt_end("win", {}, "prologue.balance")
-	create_tween().tween_property(_pivot, "rotation", 0.0, 0.3).set_trans(Tween.TRANS_SINE)
-	UI.success_flash(_figure_sprite(LEANING))
+	for id in _pivots:
+		create_tween().tween_property(_pivots[id], "rotation", 0.0, 0.3).set_trans(Tween.TRANS_SINE)
+		UI.success_flash(_figure_sprite(id))
 	_say("Scribe", PUZZLES.text("prologue.balance", "success"))
 	_check_done()
 
@@ -1208,7 +1349,8 @@ func _reset_balance() -> void:
 		_fall.kill()
 	balance_done = false
 	_wobble_time = 0.0
-	_pivot.rotation = 0.0
+	for id in _pivots:
+		_pivots[id].rotation = 0.0
 
 
 func _playtest_balance() -> void:

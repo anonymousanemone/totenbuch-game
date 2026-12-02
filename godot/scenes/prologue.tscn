@@ -36,6 +36,7 @@
 [ext_resource type="Texture2D" uid="uid://v2fl03q8f1nx" path="res://assets/prologue/figures/spell151de_mummy_right.png" id="spell151de_mummy_right"]
 [ext_resource type="Texture2D" uid="uid://0wkuld0aa1ik" path="res://assets/prologue/figures/spell151de_mummy_right_beard.png" id="spell151de_mummy_right_beard"]
 [ext_resource type="Texture2D" uid="uid://driqg2b6wgcpt" path="res://assets/prologue/figures/spell151de_shrine.png" id="spell151de_shrine"]
+[ext_resource type="Texture2D" uid="uid://uqx4v5u0cka2" path="res://assets/prologue/figures/spell151de_shrine_lines.png" id="spell151de_shrine_lines"]
 [ext_resource type="Texture2D" uid="uid://dd3wutl26i5sg" path="res://assets/prologue/figures/spell152_bowl.png" id="spell152_bowl"]
 [ext_resource type="Texture2D" uid="uid://bsndkoa1w34oh" path="res://assets/prologue/figures/spell152_caption_title.png" id="spell152_caption_title"]
 [ext_resource type="Texture2D" uid="uid://k7n6pidc5umx" path="res://assets/prologue/figures/spell152_kneeling_woman.png" id="spell152_kneeling_woman"]
@@ -326,7 +327,7 @@ metadata/registry_id = "spell151de_mummy_right"
 metadata/source_layer_id = "2105"
 
 [node name="spell151de_anubis" type="Sprite2D" parent="Figures/Spell151de" unique_id=346053300]
-position = Vector2(1697, 2544.5)
+position = Vector2(1686, 2544.5)
 texture = ExtResource("spell151de_anubis")
 metadata/registry_id = "spell151de_anubis"
 metadata/source_layer_id = "2106"
@@ -346,10 +347,16 @@ metadata/source_layer_id = "2148"
 metadata/solved_position = Vector2(1929, 2482.5)
 
 [node name="spell151de_shrine" type="Sprite2D" parent="Figures/Spell151de" unique_id=278668835]
-position = Vector2(1715.5, 2624.5)
+position = Vector2(1714.5, 2624.5)
 texture = ExtResource("spell151de_shrine")
 metadata/registry_id = "spell151de_shrine"
 metadata/source_layer_id = "2107"
+
+[node name="spell151de_shrine_lines" type="Sprite2D" parent="Figures/Spell151de" unique_id=278668901]
+position = Vector2(1712.5, 2573)
+texture = ExtResource("spell151de_shrine_lines")
+metadata/registry_id = "spell151de_shrine"
+metadata/source_layer_id = "2156"
 
 [node name="Spell152" type="Node2D" parent="Figures" unique_id=1338785931]
 metadata/stage = "152"

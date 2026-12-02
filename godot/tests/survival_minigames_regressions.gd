@@ -175,6 +175,13 @@ func _check(dimensions: Vector2i) -> void:
 	expect(not figure.visible and scene.pieces[fire.CAPTION].visible and fire.pieces().filter(func(p): return p.visible) == [scene.pieces[fire.CAPTION]],
 		tag + "63: of the picture only the heading stays drawn")
 	expect(fire.g.phase == "wait" and fire.g.next == fire._gap(1), tag + "63: the first lunge is due after the first gap")
+	expect(fire.g.get("waiting", false) and not fire.g.playing, tag + "63: the view is open and the game waits for [enter]")
+	fire.process(5.0)
+	fire.dodge(0)
+	scene._unhandled_input(key_press(KEY_SPACE))
+	expect(fire.g.clock == 0.0 and fire.g.lane == 1 and fire.g.phase == "wait", tag + "63: before [enter] no time passes and he does not step")
+	scene._unhandled_input(key_press(KEY_ENTER))
+	expect(fire.g.playing and not fire.g.waiting, tag + "63: [enter] begins the game")
 
 	# the vignette opens out across the screen as the Dangers fights' do, at the walking zoom; then the view holds
 	await seconds(1.0)
@@ -202,6 +209,7 @@ func _check(dimensions: Vector2i) -> void:
 	scene._take_sceptres()
 	fire.sides_to_come = [-1, 1, -1, 1, -1, 1, -1, 1]
 	fire.start()
+	fire.begin_play()
 	expect(scene.mode == scene.Mode.FIRE63, tag + "63: the game starts at the place")
 	var flesh: int = fire.g.get("flesh", -9)
 	expect(burst(scene, 1) == -1 and fire.g.get("flesh", -9) == flesh, tag + "63: a lash to the left misses him on the fire's right")
@@ -247,12 +255,16 @@ func _check(dimensions: Vector2i) -> void:
 	scene.avatar.position.x = fire.place(1)
 	fire.sides_to_come = [1, 1, 1, -1, -1, -1, -1, -1]
 	fire.start()
+	fire.begin_play()
 	var sceptres: int = scene._carried.size()
 	for i in 3:
 		burst(scene, -1)                        # he stays on the fire's right: every lash to the right reaches him
 	expect(not fire.g.get("playing", true) and scene._carried.size() == sceptres - 1, tag + "63: the last flesh sign loses the game and a was-sceptre")
 	await seconds(2.2)
-	expect(scene.mode == scene.Mode.FIRE63 and fire.g.get("playing", false) and fire.g.get("flesh", -9) == fire.FLESH, tag + "63: after a loss with a sceptre the game begins again")
+	expect(scene.mode == scene.Mode.FIRE63 and fire.g.get("waiting", false) and not fire.g.get("playing", true) and fire.g.get("flesh", -9) == fire.FLESH,
+		tag + "63: after a loss with a sceptre the game starts over, and waits for [enter]")
+	fire.begin_play()
+	expect(fire.g.get("playing", false), tag + "63: [enter] begins it again")
 	scene._unhandled_input(key_press(KEY_ESCAPE))
 	await seconds(1.5)
 
@@ -263,6 +275,7 @@ func _check(dimensions: Vector2i) -> void:
 	scene.avatar.position.x = fire.place(1)
 	fire.sides_to_come = [1, 1, 1, -1, -1, -1, -1, -1]
 	fire.start()
+	fire.begin_play()
 	for i in 3:
 		burst(scene, -1)
 	expect(fire.g.is_empty() or not fire.g.get("playing", true), tag + "63: with no sceptre left, the last flesh sign ends the game")

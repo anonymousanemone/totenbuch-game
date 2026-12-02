@@ -25,7 +25,7 @@ signal said(who: String, text: String)
 signal instructed(who: String, text: String)
 signal finished
 
-enum Phase { IDLE, OPENING, PLAYING, CLOSING }
+enum Phase { IDLE, OPENING, WAITING, PLAYING, CLOSING }
 
 const BEAT := 0.9             ## s between beats
 const WINDOW := 0.17          ## s either side of a beat that a press still counts
@@ -139,7 +139,7 @@ func set_ox_home(p: Vector2) -> void:
 	_place()
 
 
-## Take up the rope: the vignette opens out and the train stands back, ready for the driver's call.
+## Take up the rope: the vignette opens out and the train stands back; the driver's call waits for [enter] (`go`).
 func start() -> void:
 	if active or done:
 		return
@@ -237,6 +237,14 @@ func _process(delta: float) -> void:
 
 
 func _begin() -> void:
+	phase = Phase.WAITING
+	clock = -OPEN
+
+
+## [enter]: the driver's call begins.
+func go() -> void:
+	if phase != Phase.WAITING:
+		return
 	phase = Phase.PLAYING
 	TRACE.attempt_live("procession.haul")
 	clock = -0.001

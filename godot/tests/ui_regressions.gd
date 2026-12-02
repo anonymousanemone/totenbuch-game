@@ -392,9 +392,15 @@ func _test_procession_scenes() -> void:
 		level._click_world(driver_ink)
 	level.avatar._process(100.0)
 	level.avatar._process(0.1)
-	var driver_journaled: bool = level._descriptions.entries["ox_driver"].get("journal", true)    # the registry says whether he gets a card
-	expect(not level.haul.active and level.journal.has("ox_driver") == driver_journaled and level.hud._text.contains(
-		level._hints.message("procession.click_rope")), "the ox-driver explains the haul without starting it")
+	expect(level.haul.active and level.haul.phase != HaulSledge.Phase.PLAYING, "clicking the ox-driver takes up the rope, and nothing begins yet")
+	level.haul._tween.custom_step(1.0)
+	expect(level.haul.phase == HaulSledge.Phase.WAITING and level.hud._text == level.PUZZLES.text("procession.haul", "instructions"),
+		"the open view waits for [enter], showing the instructions")
+	level._unhandled_input(key_press(KEY_ESCAPE))
+	level.haul._tween.custom_step(2.0)
+	level._process(0.0)
+	expect(not level.haul.active and level.avatar.visible, "[esc] leaves before [enter]")
+	level.avatar._process(100.0)
 	var hauler: Dictionary = level.hotspots.filter(func(h): return h.id == "hauler")[0]
 	var rope_ink := procession_ink(level, hauler)
 	expect(rope_ink.is_finite(), "the rope has clickable ink")
@@ -407,7 +413,11 @@ func _test_procession_scenes() -> void:
 		level.free()
 		return
 	level.haul._tween.custom_step(1.0)
-	expect(level.haul.phase == HaulSledge.Phase.PLAYING, "the hauling count-in starts after the opening without pressing Space")
+	expect(level.haul.phase == HaulSledge.Phase.WAITING, "the hauling does not start after the opening by itself")
+	level._unhandled_input(key_press(KEY_SPACE))
+	expect(level.haul.phase == HaulSledge.Phase.WAITING, "[space] does not begin it")
+	level._unhandled_input(key_press(KEY_ENTER))
+	expect(level.haul.phase == HaulSledge.Phase.PLAYING, "[enter] starts the hauling count-in")
 	level.haul.instant = true
 	level._unhandled_input(key_press(KEY_RIGHT))
 	expect(level.haul.active, "arrows keep the haul active")

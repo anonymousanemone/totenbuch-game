@@ -139,7 +139,6 @@ func start() -> void:
 		part.visible = false              # the pots are in his hands; the water pours as the game says; the fire lashes
 	game.open_arena(OUTER, [figure.get_parent()], [game.pieces[CAPTION]])
 	_begin()
-	TRACE.attempt_live(PUZZLE)
 	game.hud.say_instructions("Scribe", game._hints.message("survival.fire63"), "minigame", Callable(self, "_active"))
 
 
@@ -176,9 +175,20 @@ func dodge(lane: int) -> void:
 	_go(lane)
 
 
+## [enter]: the first burst is on its way.
+func begin_play() -> void:
+	if g.is_empty() or not g.get("waiting", false):
+		return
+	g.waiting = false
+	g.playing = true
+	TRACE.attempt_live(PUZZLE)
+
+
 func input(event: InputEvent) -> void:
 	if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.TAKE_PLACE):
 		leave()
+	elif MINIGAME_VIEW.is_begin(event):
+		begin_play()
 	elif event.is_action_pressed("ui_left"):
 		dodge(0)
 	elif event.is_action_pressed("ui_right"):
@@ -217,7 +227,7 @@ func _active() -> bool:
 
 
 func _begin() -> void:
-	g = {"playing": true, "flesh": FLESH, "lunges": 0, "lane": 1, "clock": 0.0,
+	g = {"playing": false, "waiting": true, "flesh": FLESH, "lunges": 0, "lane": 1, "clock": 0.0,
 		"next": _gap(1), "phase": "wait", "side": 0, "turned": -1, "strike": -1000.0}
 	_go(1)
 
@@ -269,7 +279,6 @@ func _lose() -> void:
 func _again() -> void:
 	TRACE.attempt_open(PUZZLE)
 	_begin()
-	TRACE.attempt_live(PUZZLE)
 	game.hud.set_instructions("Scribe", game._hints.message("survival.fire63"), "minigame", Callable(self, "_active"))
 
 

@@ -115,7 +115,7 @@ var _jar_wait := 0.0
 var _pieces := {}             ## registry ID -> MoveableObject, for the pieces the lessons move
 var _carried: Array[String] = []   ## what is in his hand: the jar, or one or both beards
 var read_any := false         ## a figure has been clicked and read (the tutorial waits for it)
-var _balance_wait := false    ## the balance's tutorial step: the game is paused until the first [space]
+var _balance_wait := false    ## the balance is in place but paused until [enter] (the first time, with the screen dark)
 var _balance_taught := false  ## the balance's tutorial has been shown
 var _bumps := 0               ## fresh pushes against 151ab's left wall before the swap is done
 var _bump_frame := -10
@@ -675,8 +675,7 @@ func _toggle_tutorial() -> void:
 	if not Scroll.tutorial:
 		# turned off: whatever lesson of the tutorial is on is over, and he walks and clicks as ever
 		_clear_jar_tutorial()
-		if _balance_wait:
-			_balance_wait = false
+		if _balance_wait:     # the dark goes; the game still waits for [enter]
 			hud.release_focus()
 		if not _minigame and not _changing and not _finishing:
 			avatar.keys = true
@@ -1270,10 +1269,10 @@ func _balance_ready() -> void:
 	_bar.size = area.size - Vector2.ONE * REFLEX_BAR.EDGE * 2.0
 	_bar.global_position = area.get_center()
 	_bar.visible = true
+	_balance_wait = true     # the game waits for [enter] each time ...
 	if Scroll.tutorial and not _balance_taught:
-		# the game waits, the screen dark except the strip with the instructions, until the first [space]
+		# ... and the first time the screen is dark except the strip with the instructions
 		_balance_taught = true
-		_balance_wait = true
 		hud.focus()
 
 
@@ -1313,11 +1312,13 @@ func balance_waiting() -> bool:
 
 
 func _balance_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
-		if _balance_wait:
+	if MINIGAME_VIEW.is_begin(event):
+		if _balance_wait and _balance_phase == "play":
 			_balance_wait = false
 			hud.release_focus()
-		elif _balance_phase == "play":
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
+		if not _balance_wait and _balance_phase == "play":
 			_balance.press()
 		get_viewport().set_input_as_handled()
 	elif MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.TAKE_PLACE):

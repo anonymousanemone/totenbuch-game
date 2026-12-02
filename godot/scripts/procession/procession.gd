@@ -381,9 +381,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if in_standards:    # with the standard-bearers: drag the standards; a click never walks you off
 		_standards_input(event)
 		return
-	if haul.active:     # holding the rope: Space or a click pulls; Esc lets go
+	if haul.active:     # the rope is taken up: Enter starts the call, then Space or a click pulls; Esc lets go
 		if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.TAKE_PLACE):
 			haul.quit()
+		elif MINIGAME_VIEW.is_begin(event):
+			haul.go()
 		elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
 			haul.press()
 		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -563,10 +565,8 @@ func _click_world(p: Vector2) -> void:
 		else:
 			enter_standards()
 	elif h.spot.id in HAUL_FIGURES and not haul.done:
-		_trace_hot_click(h.spot, h.spot.id == "hauler")
-		if h.spot.id == "ox_driver":
-			walk_then(avatar.reach(h.rect), _describe_haul.bind(h.spot))
-		elif h.spot.id == "hauler":
+		_trace_hot_click(h.spot, h.spot.id in ["hauler", "ox_driver"])
+		if h.spot.id in ["ox_driver", "hauler"]:     # the driver or the hauler: you take the hauler's place
 			var hl: Dictionary = level.sprites.haul_hauler
 			walk_then(hl.x + hl.w / 2.0, take_rope.bind(h.spot))
 		else:
@@ -1067,10 +1067,13 @@ func leave_water() -> void:
 ## At the water: hold Space to lift the priest's drooping arm.
 func _water_input(event: InputEvent) -> void:
 	var p := get_global_mouse_position()
-	if event is InputEventKey and event.keycode == KEY_SPACE and not event.echo:
-		if event.pressed:
+	if MINIGAME_VIEW.is_begin(event):
+		water.begin()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.keycode == KEY_SPACE and not event.echo:
+		if event.pressed and not water.waiting:
 			TRACE.action("procession.water", "lift")
-		water.raising = event.pressed
+		water.raising = event.pressed and not water.waiting
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion:
 		_set_hover(_pick(p))
@@ -1274,11 +1277,6 @@ func _god(piece: String) -> String:
 
 func kind_of(_piece: String) -> String:
 	return "std"
-
-
-func _describe_haul(spot: Dictionary) -> void:
-	_add_journal(spot)
-	say_game(spot.label, PUZZLES.text("procession.haul", "instructions") + " " + _hints.message("procession.click_rope"))
 
 
 ## At the hauling: take up the rope (and record the figure clicked).
@@ -1965,6 +1963,7 @@ func _maybe_run_cli() -> void:
 			_water_now()
 			_update_camera(1.0)
 			if a.begins_with("--pour="):
+				water.begin()
 				water.hold_at(a.trim_prefix("--pour=").to_float())
 		elif a == "--mouth" or a == "--open-mouth":   # dev: carve the face, or show its spoken words
 			hud.dismiss_intro()
@@ -1993,6 +1992,7 @@ func _maybe_run_cli() -> void:
 			add_child(bot)
 			var n := [0, -1]      # pulls, the last beat pulled on
 			bot.timeout.connect(func():
+				haul.go()      # (the bot presses [enter] as soon as the vignette is open)
 				var k := roundi(haul.clock / HaulSledge.BEAT)
 				if haul.phase == HaulSledge.Phase.PLAYING and k >= HaulSledge.COUNT_IN and k > n[1] and absf(haul.clock - k * HaulSledge.BEAT) < 0.04:
 					n[1] = k
@@ -2211,6 +2211,14 @@ func _autotest_haul(expect: Callable) -> void:
 	expect.call(avatar.modulate.a == 0.0 and haul.hauler_shown(), "you become the original hauler while holding the rope")
 	expect.call(rope.rotation == 0.0, "held, the rope is still")
 	var whip := haul.sprite_of("haul_driver_arm")
+	expect.call(haul.phase == HaulSledge.Phase.WAITING, "with the rope taken up the driver waits for [enter]")
+	step.call(HaulSledge.BEAT * 3.0)
+	haul.press()
+	_unhandled_input(_key(KEY_SPACE))
+	expect.call(haul.clock < 0.0 and haul.good == 0 and whip.rotation == 0.0 and is_equal_approx(haul.target, HaulSledge.BACK),
+		"before [enter] no beat is called and [space] pulls nothing")
+	_unhandled_input(_key(KEY_ENTER))
+	expect.call(haul.phase == HaulSledge.Phase.PLAYING, "[enter] begins the driver's call")
 	step.call(0.002)
 	expect.call(absf(whip.rotation + HaulSledge.STRIKE * HaulSledge.COUNT_SWING) < 0.02, "on the count the whip only flicks")
 	step.call(haul.to_next_beat())
@@ -2242,6 +2250,15 @@ func _autotest_haul(expect: Callable) -> void:
 	haul.instant = false
 
 
+## A key press, as the input passes it to the level.
+func _key(code: Key) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.physical_keycode = code
+	e.pressed = true
+	return e
+
+
 ## Pour the water through the calls a drag on the jar makes, stepping the water's clock by hand.
 func _autotest_water(expect: Callable) -> void:
 	var step := func(t: float):
@@ -2270,6 +2287,14 @@ func _autotest_water(expect: Callable) -> void:
 	expect.call(_pick(water.arm_rect().get_center()).get("type") == "water", "his jar can be clicked from along the scroll")
 	_water_now()
 	expect.call(water.active, "clicking him steps up to the water")
+	expect.call(water.waiting, "he waits for [enter]")
+	step.call(1.0)
+	expect.call(water.tilt == PourWater.START_TILT and water.flow == PourWater.Flow.NONE, "before [enter] his arm does not droop")
+	_unhandled_input(_key(KEY_SPACE))
+	step.call(0.5)
+	expect.call(water.tilt == PourWater.START_TILT and not water.raising, "before [enter] [space] lifts nothing")
+	_unhandled_input(_key(KEY_ENTER))
+	expect.call(not water.waiting and water.active, "[enter] begins the pouring")
 	expect.call(_pick(water.arm_rect().get_center()).get("type") != "water", "at the water, the jar is not something to click")
 	step.call(0.5)
 	expect.call(water.tilt < PourWater.START_TILT, "his arm droops by itself")
@@ -2303,8 +2328,10 @@ func _autotest_water(expect: Callable) -> void:
 	step.call(10.0)
 	expect.call(water.progress < poured and is_equal_approx(water.progress, water.best * PourWater.KEEP), "poured wrong, the line dries back, but never below its share of the furthest reached")
 	leave_water()
-	expect.call(not water.active and not water.raising, "Esc steps away")
+	expect.call(not water.active and not water.raising and not water.waiting, "Esc steps away")
 	_water_now()
+	expect.call(water.active and water.waiting, "stepping up again waits for [enter] again")
+	_unhandled_input(_key(KEY_ENTER))
 	water.hold_at(0.05)
 	var guard := 0
 	while not water.done and guard < 60 * 20:

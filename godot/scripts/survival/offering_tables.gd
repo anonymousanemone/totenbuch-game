@@ -200,15 +200,23 @@ func _in_play(sp: int) -> bool:
 	return not g.is_empty() and g.sp == sp and game.mode == game.Mode.TABLE
 
 
-## A fresh game at the seat: all flesh signs, nothing falling, 53's table bare.
+## A fresh game at the seat: all flesh signs, nothing falling, 53's table bare. It waits for [enter] (`begin_play`).
 func _begin(sp: int) -> void:
-	TRACE.attempt_live(_puzzle(sp))
 	_clear_falling()
-	g = {"sp": sp, "playing": true, "flesh": FLESH, "timer": 0.5, "blocked": 0, "missed": 0, "placed": []}
+	g = {"sp": sp, "playing": false, "waiting": true, "flesh": FLESH, "timer": 0.5, "blocked": 0, "missed": 0, "placed": []}
 	if sp == 53:
 		for key in PARTS:
 			game.pieces[key].visible = false
 	_place_flesh()
+
+
+## [enter]: the pieces begin to fall.
+func begin_play() -> void:
+	if g.is_empty() or not g.get("waiting", false):
+		return
+	g.waiting = false
+	g.playing = true
+	TRACE.attempt_live(_puzzle(g.sp))
 
 
 func process(delta: float) -> void:

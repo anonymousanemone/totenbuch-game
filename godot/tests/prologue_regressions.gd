@@ -13,7 +13,8 @@ func frames(count := 4) -> void:
 
 
 ## The balance has begun: waits for the camera and the picture of the screen sweep, then he walks round to his place.
-func walk_round(scene) -> void:
+## It waits there for [enter], which is pressed unless `begin` is false.
+func walk_round(scene, begin := true) -> void:
 	for i in 600:
 		if scene.avatar.is_walking() or scene._balance_phase != "enter":
 			break
@@ -21,6 +22,11 @@ func walk_round(scene) -> void:
 	for i in 80:
 		scene.avatar._process(0.1)
 	await frames(2)
+	if begin and scene._balance_wait:
+		var enter := InputEventKey.new()
+		enter.keycode = KEY_ENTER
+		enter.pressed = true
+		scene._balance_input(enter)
 
 
 ## Walk left with the keyboard until he stops at the left limit (and pushes on it once).
@@ -846,9 +852,9 @@ func tutorial(tag: String) -> void:
 	await create_timer(hud.FOCUS_FADE + 0.2).timeout
 	expect(scene._camera_hold == 0.0, tag + "then the camera is let go")
 	# the balance's tutorial step: once he is in place the game waits, dark except the strip with its instructions,
-	# until the first [space] (which only lifts the pause: it is not a press of the game)
+	# until [enter] (which only lifts the pause: it is not a press of the game)
 	scene._balance_begin()
-	await walk_round(scene)
+	await walk_round(scene, false)
 	await frames(1)
 	var line_then: float = scene._balance.line
 	expect(scene._balance_wait and hud.is_focused() and hud._text == scene.PUZZLES.text("prologue.balance", "instructions"),
@@ -863,8 +869,14 @@ func tutorial(tag: String) -> void:
 	space.pressed = true
 	scene._balance_input(space)
 	await frames(2)
+	expect(scene._balance_wait and hud.is_focused() and scene._balance.round == 0, tag + "[space] does not lift the pause")
+	var enter := InputEventKey.new()
+	enter.keycode = KEY_ENTER
+	enter.pressed = true
+	scene._balance_input(enter)
+	await frames(2)
 	expect(not scene._balance_wait and not hud.is_focused() and scene._balance.round == 0 and scene._minigame,
-		tag + "the first [space] lifts the pause and starts the game, and is not a press of it")
+		tag + "[enter] lifts the pause and starts the game, and is not a press of it")
 	scene._balance.quit()
 	await frames(2)
 	scene.queue_free()
@@ -891,7 +903,7 @@ func tutorial_off(tag: String) -> void:
 			"balance":
 				scene.place("151de")
 				scene.record(scene.RIGHT_MUMMY)
-				await walk_round(scene)
+				await walk_round(scene, false)
 				await frames(2)
 			"jar":
 				scene.place("151de")
@@ -906,7 +918,7 @@ func tutorial_off(tag: String) -> void:
 		await frames(3)
 		expect(not root.get_node("Scroll").tutorial and tutorial.step == "" and not tutorial.scene_locked, where + "the tutorial is over")
 		expect(not scene.hud.is_focused() and not scene.hud.is_blocking() and not root.get_tree().paused, where + "nothing is dark, forced or paused")
-		expect(scene._jar_help == "" and not scene._balance_wait, where + "no lesson of its is waiting")
+		expect(scene._jar_help == "" and not scene.hud.is_focused(), where + "no lesson of its is waiting")
 		if state != "balance":
 			expect(scene.avatar.keys, where + "the arrow keys work")
 			var x: float = scene.avatar.position.x

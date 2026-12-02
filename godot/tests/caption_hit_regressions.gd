@@ -76,7 +76,7 @@ func _run() -> void:
 
 	await _survival_caption_hover()
 	await _dangers_caption_hover()
-	await _dangers_spears()
+	await _dangers_creatures()
 
 	print("CAPTION HIT REGRESSIONS %s" % ("OK" if failures.is_empty() else "FAILED: %d" % failures.size()))
 	quit(0 if failures.is_empty() else 1)
@@ -151,9 +151,9 @@ func _strip_ink(strip: Texture2D, area: Rect2) -> Rect2:
 	return Rect2(Vector2(used.position), Vector2(used.size))
 
 
-## The Dangers spears: each pole's box holds its visible ink; a click and a hover off the ink, inside the box,
-## start the fight and light the pole's own drawing; the bearer's drawing inside the box does not start it.
-func _dangers_spears() -> void:
+## The Dangers fights start from their creature: ink of the creature (or its group) takes up the spear, no spear
+## is drawn on the scroll, a hover lights the creature's group, and a click starts the fight, waiting for [enter].
+func _dangers_creatures() -> void:
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(1280, 720)
 	root.add_child(viewport)
@@ -164,46 +164,39 @@ func _dangers_spears() -> void:
 	lv.avatar.set_process(false)
 	lv._instant = true
 	lv.gate = {}                     # spells 39 to 41 lie past spell 38's gate: open here, the test only reads fight geometry
-	for spear in ["spear31", "spear32", "spear33", "spear35", "spear36", "spear37", "spear39", "spear40", "spear41"]:
-		var pole: Sprite2D = lv._picture(lv.actors[spear + "_pole"])
-		var box: Rect2 = DESCRIPTIONS.region_bounds(lv.get_node("Hitboxes").get_node(spear + "_pole"))
-		expect(box.encloses(_visible_ink(pole)), "%s: the spear box holds all of its visible ink" % spear)
-		var was := pole.visible
-		pole.visible = true
-		var corner := box.position + Vector2(3, 3)
-		expect(not _inked_at(pole, corner) and lv._fight_at(corner).get("spear", "") == spear, "%s: a click in its box, off its ink, starts its fight" % spear)
-		pole.visible = was
-	var pole: Sprite2D = lv._picture(lv.actors.spear31_pole)
-	var bearer: Sprite2D = lv._picture(lv.actors.spear31)
-	var box: Rect2 = DESCRIPTIONS.region_bounds(lv.get_node("Hitboxes").get_node("spear31_pole"))
-	var off := box.position + Vector2(3, 3)
-	expect(box.has_point(off) and not _inked_at(pole, off), "spear31: the test point is inside the spear box, off its ink")
-	expect(lv._fight_at(off).get("id") == "e31", "spear31: a point in its box, off its ink, starts its fight")
-	lv.avatar.position.x = off.x
+	for e in lv.ENCOUNTERS:
+		if not e.kind in lv.FIGHTS:
+			continue
+		var pole: Node2D = lv.actors[e.spear + "_pole"]
+		expect(not pole.visible and not lv.actors[e.spear].visible, "%s: no spear is drawn on the scroll" % e.id)
+		var foe: String = e.foes[0] if e.has("foes") else e.foe
+		var picture: Sprite2D = lv._picture(lv.actors[foe])
+		var found := Vector2.INF
+		for y in range(0, picture.texture.get_height(), 3):
+			for x in range(0, picture.texture.get_width(), 3):
+				var at: Vector2 = picture.to_global(picture.get_rect().position + Vector2(x, y))
+				if _inked_at(picture, at) and lv._fight_at(at).get("id", "") == e.id:
+					found = at
+		expect(found != Vector2.INF, "%s: a click on its creature takes up the spear" % e.id)
+	var picture: Sprite2D = lv._picture(lv.actors.c31a)
+	var at := Vector2.INF
+	for y in range(0, picture.texture.get_height(), 3):
+		for x in range(0, picture.texture.get_width(), 3):
+			var world: Vector2 = picture.to_global(picture.get_rect().position + Vector2(x, y))
+			if _inked_at(picture, world) and lv._fight_at(world).get("id", "") == "e31":
+				at = world
+	expect(at != Vector2.INF, "e31: its crocodile has ink to click")
+	lv.avatar.position.x = at.x
 	lv._update_camera(1.0)
 	await frames(2)
-	viewport.push_input(motion(lv.get_canvas_transform() * off))
+	viewport.push_input(motion(lv.get_canvas_transform() * at))
 	await frames(2)
-	expect(lv._hover == ["spear31_pole"], "spear31: hovering the box off its ink lights the spear")
-	var glow: Node = pole.get_node_or_null("Glow")
-	expect(glow != null and glow.visible and glow.texture == pole.texture, "spear31: the glow is the pole's own drawing")
-	var found := Vector2.INF
-	bearer.visible = true
-	for y in range(int(box.position.y), int(box.end.y), 3):
-		for x in range(int(box.position.x), int(box.end.x), 3):
-			var at := Vector2(x, y)
-			if lv._descriptions.hit(bearer, at) and not lv._descriptions.hit(pole, at):
-				found = at
-				break
-		if found != Vector2.INF:
-			break
-	expect(found != Vector2.INF and lv._fight_at(found).is_empty(), "spear31: the bearer's drawing inside the box does not start the fight")
-	bearer.visible = false
-	viewport.push_input(_press(lv.get_canvas_transform() * off))
+	expect(lv._hover == lv._group("c31a"), "e31: hovering its crocodile lights the group it is drawn in")
+	viewport.push_input(_press(lv.get_canvas_transform() * at))
 	lv.avatar._process(100.0)
 	lv.avatar._process(0.1)
 	await frames(2)
-	expect(lv.fight.get("e", {}).get("id", "") == "e31", "spear31: a click in its box, off its ink, starts the fight")
+	expect(lv.fight.get("e", {}).get("id", "") == "e31" and lv.fight.get("waiting", false), "e31: a click on its crocodile starts the fight, and it waits for [enter]")
 	viewport.queue_free()
 	await frames(2)
 

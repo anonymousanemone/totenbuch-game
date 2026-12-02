@@ -79,18 +79,18 @@ func _run() -> void:
 	var creature: Sprite2D = level._picture(level.actors[encounter.foes[0]])
 	level._click_world(ink(creature))
 	var first_click: Dictionary = rows(path, "click").back()
-	expect(first_click.class == "figure" and rows(path, "description").is_empty(),
-		"figure click is recorded before the approach")
+	expect(first_click.class == "puzzle_affordance" and rows(path, "description").is_empty(),
+		"creature click is recorded before the approach")
 	level.avatar._process(100.0)
 	level.avatar._process(0.1)
-	var reading: Dictionary = rows(path, "description").back()
-	expect(reading.entry == "e31" and first_click.seq < reading.seq and reading.visit_id == visit,
-		"the delayed description uses the same visit and follows its click")
-	level.start_fight(encounter)
+	expect(level.fight.get("e", {}).get("id", "") == "e31" and level.fight.get("waiting", false),
+		"the click takes up the spear, and the fight waits for [enter]")
 	level._unhandled_input(press(KEY_SPACE))
 	expect(rows(path, "puzzle_action").is_empty(), "pre-live thrust produces no puzzle action")
 	level.fight.open = 1.0
 	level._focused = true
+	level._unhandled_input(press(KEY_ENTER))
+	expect(not level.fight.waiting, "[enter] begins the fight once the view is open")
 	level._update_fight(0.01)
 	level._unhandled_input(press(KEY_SPACE))
 	level._unhandled_input(press(KEY_SPACE))
@@ -217,6 +217,7 @@ func _run() -> void:
 		and mouth_ends[0].attempt_id != mouth_ends[1].attempt_id, "carving quits and wins on distinct attempts")
 	var sample_count := rows(path, "position_sample").size()
 	level.water.enter()
+	level.water.begin()
 	level._process(10.0)
 	expect(rows(path, "position_sample").size() == sample_count, "no exploration samples while a rite holds the view")
 	level.water._complete()
@@ -346,8 +347,10 @@ func _run() -> void:
 	level._take_sceptres()
 	level.tables.start(52)
 	await create_timer(0.6).timeout
+	level.tables.begin_play()
 	level.tables._lose()
 	await create_timer(1.9).timeout
+	level.tables.begin_play()
 	level.tables.leave()
 	var table_ends := rows(path, "attempt_end").filter(func(row): return row.puzzle == "survival.52")
 	expect(table_ends.size() == 3 and table_ends[1].outcome == "failure" and table_ends[2].outcome == "quit"
@@ -361,6 +364,7 @@ func _run() -> void:
 		await process_frame
 	expect(level.mode == level.Mode.MUMMY, "the gate leads to a live spell 45 attempt")
 	if level.mode == level.Mode.MUMMY:
+		level._begin45()
 		level.click_tm()
 		level._leave45()
 		var gate_end: Dictionary = rows(path, "attempt_end").back()
@@ -369,8 +373,11 @@ func _run() -> void:
 	level.hud._restart()
 	level.hud.dismiss_intro()
 	level._start57()
+	level._begin57()
 	level._leave57()
 	level._start57()
+	level._begin57()
+	level._water57(0.01)      # ([enter] that began it is let go)
 	Input.action_press("ui_accept")
 	level._water57(0.01)
 	level._water57(0.01)

@@ -114,7 +114,7 @@
       }
     },
     "prologue.balance": {
-      "instructions": "Both mummiforms are rocking. Press [space] when the line is inside the coloured bar to steady each one in turn. Press [esc] to leave.",
+      "instructions": "Both mummiforms are rocking. Press [space] when the line is inside the coloured bar to steady each one in turn. Press [esc] to exit and [enter] to begin.",
       "success": "Both mummiforms stand upright and steady.",
       "feedback": {
         "fell": "The mummiform loses its balance and falls over. Click either one to try again."

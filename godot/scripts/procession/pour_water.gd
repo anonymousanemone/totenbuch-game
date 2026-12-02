@@ -54,6 +54,7 @@ const OTHER_BASE := Vector2(2302, 306)   ## where it joins his body: it stays th
 const OTHER_HAND := Vector2(2272, 230)   ## ... and its hand, on the jar, turns with the forearm
 
 var active := false           ## at the water: the camera holds on it and you work the jar
+var waiting := false          ## at the water but the jar is not yet worked: it waits for [enter] (`begin`)
 var instant := false          ## the autotest: settle at once
 var done := false             ## the whole line is drawn
 var tilt := START_TILT        ## the arm's turn from where it is drawn (rad, + raises the jar)
@@ -123,6 +124,7 @@ func reset() -> void:
 	if _tween and _tween.is_valid():
 		_tween.kill()
 	active = false
+	waiting = false
 	done = false
 	tilt = START_TILT
 	_want = START_TILT
@@ -149,17 +151,25 @@ func restore() -> void:
 	_place()
 
 
-## Step up to the water: the camera holds on it and instructions appear on every entry.
+## Step up to the water: the camera holds on it and instructions appear on every entry. The jar waits for [enter].
 func enter() -> void:
 	if done:
 		return
 	TRACE.attempt_open("procession.water")
-	TRACE.attempt_live("procession.water")
 	active = true
+	waiting = true
 	rng.randomize()
 	_spin = 0.0
 	_droop_left = 0.0
 	instructed.emit("Priest with jar", PUZZLES.text("procession.water", "instructions"))
+
+
+## [enter]: the jar is worked from here.
+func begin() -> void:
+	if not active or not waiting:
+		return
+	waiting = false
+	TRACE.attempt_live("procession.water")
 
 
 ## Step away: what is drawn of the line dries back a little, no further.
@@ -168,6 +178,7 @@ func leave() -> void:
 	raising = false
 	_fixed = false
 	active = false
+	waiting = false
 
 
 ## The scene's extent on the strip (from, to) and where you stand in it.
@@ -225,7 +236,7 @@ static func flow_at(t: float) -> Flow:
 
 func _process(delta: float) -> void:
 	_time += delta
-	if active and not done:
+	if active and not done and not waiting:
 		if _fixed:
 			tilt = clampf(move_toward(tilt, _want, TURN * delta), LOW, HIGH)
 		else:
@@ -292,6 +303,7 @@ func _complete() -> void:
 	TRACE.attempt_end("win", {}, "procession.water")
 	done = true
 	active = false
+	waiting = false
 	raising = false
 	flow = Flow.NONE
 	progress = 1.0

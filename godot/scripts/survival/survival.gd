@@ -181,6 +181,9 @@ var _tray_best := 0.0
 var _bend_tween: Tween
 var _trace_lifting := false
 var _bending := false            ## 57: he is under the water and must be held up
+var _bend_waiting := false       ## 57: the view is open and the water waits for [enter]
+var _lift_ready := true          ## 57: [enter] began it, so a lift counts only once the key has been let go
+var _mummy_waiting := false      ## 45: the view is open and the swaying waits for [enter]
 var _drops: Array = []           ## 57: {pos, vel, life, kind} off the stream, falling or splashing
 var _drip_clock := 0.0
 var _spent45: MoveableObject
@@ -359,6 +362,8 @@ func _restart() -> void:
 	breaths.reset()
 	_stop_bend_tween()
 	_bending = false
+	_bend_waiting = false
+	_mummy_waiting = false
 	_bend = 0.0
 	_bend_v = 0.0
 	_tray = 0.0
@@ -744,7 +749,7 @@ func _process(delta: float) -> void:
 		_crossings(x)
 	if mode == Mode.WATER57:
 		_water57(delta)
-	if mode == Mode.MUMMY:
+	if mode == Mode.MUMMY and not _mummy_waiting:
 		_rock45(delta)
 	_move_drops(delta)
 	tables.process(delta)
@@ -942,16 +947,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		Mode.WATER57:
 			if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.DRAG):
 				_leave57()
+			elif MINIGAME_VIEW.is_begin(event):
+				_begin57()
 			return
 		Mode.FLIP:
 			return
 		Mode.TABLE:
 			if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.TAKE_PLACE):
 				tables.leave()
+			elif MINIGAME_VIEW.is_begin(event):
+				tables.begin_play()
 			return
 		Mode.MUMMY:
 			if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.TAKE_PLACE):
 				_leave45()
+			elif MINIGAME_VIEW.is_begin(event):
+				_begin45()
 			else:
 				_mummy_input(event)
 			return
@@ -1214,10 +1225,18 @@ func _rock_mummy(run: int) -> void:
 		if run != _run:
 			return
 		mode = Mode.MUMMY
-		TRACE.attempt_live("survival.45")
+		_mummy_waiting = true
 		$Figures/Spell45/Mummy.z_index = widen.layer.z_index + 1   # it may fall into the room opened out
 		widen.open(45)
 		hud.say_instructions("Scribe", _hints.message("survival.steady45"), "minigame", func(): return mode == Mode.MUMMY))
+
+
+## [enter]: the swaying begins.
+func _begin45() -> void:
+	if not _mummy_waiting:
+		return
+	_mummy_waiting = false
+	TRACE.attempt_live("survival.45")
 
 
 func _rock45(delta: float) -> void:
@@ -1286,7 +1305,7 @@ func _mummy_input(event: InputEvent) -> void:
 
 ## One click on the tm sign: it flashes red, and a little comes off the mummy's swing.
 func click_tm() -> void:
-	if mode != Mode.MUMMY:
+	if mode != Mode.MUMMY or _mummy_waiting:
 		return
 	TRACE.click("spell45_tm", "puzzle_affordance", true)
 	_swing = maxf(0.0, _swing - MUMMY_CLICK)
@@ -1428,6 +1447,7 @@ func _head_fall_path(from: Vector2, max_x: float, ground_y: float) -> PackedVect
 
 func _leave45() -> void:
 	TRACE.attempt_end("quit", {}, "survival.45")
+	_mummy_waiting = false
 	mode = Mode.SCENE
 	_set_hover("")
 	_stop_crumble(_spent45)
@@ -1574,17 +1594,29 @@ func _start57() -> void:
 	_set_bend(0.0)
 	widen.open(57)
 	STREAM.set_share(pieces.spell57_stream, 1.0)
-	_bending = true
-	Sound.play("survival.water")
+	_bend_waiting = true
 	_trace_lifting = false
-	TRACE.attempt_live("survival.57")
 	hud.say_instructions("Scribe", _hints.message("survival.bend"), "minigame", func(): return mode == Mode.WATER57)
+
+
+## [enter]: the water begins; the key that began it lifts nothing until it is let go.
+func _begin57() -> void:
+	if not _bend_waiting:
+		return
+	_bend_waiting = false
+	_bending = true
+	_lift_ready = false
+	Sound.play("survival.water")
+	TRACE.attempt_live("survival.57")
 
 
 func _water57(delta: float) -> void:
 	if not _bending:
 		return
-	var lift := Input.is_action_pressed("ui_accept")
+	var held := Input.is_action_pressed("ui_accept")
+	if not held:
+		_lift_ready = true
+	var lift := held and _lift_ready
 	if lift and not _trace_lifting:
 		TRACE.action("survival.57", "lift")
 	_trace_lifting = lift
@@ -1679,6 +1711,7 @@ func _leave57() -> void:
 
 func _end57(duration: float) -> void:
 	_bending = false
+	_bend_waiting = false
 	mode = Mode.WALK
 	widen.close()
 	_bend_tween = create_tween()
@@ -1789,7 +1822,7 @@ func playtest_actions() -> Array:
 	]
 
 
-## Setup: he stands at the libation man's place (past the gate, as the dev jump does) and the game begins.
+## Setup: he stands at the libation man's place (past the gate, as the dev jump does) and the game begins (no wait for [enter]).
 func debug_setup63() -> void:
 	if mode != Mode.WALK or _solved.has(63):
 		return
@@ -1798,9 +1831,10 @@ func debug_setup63() -> void:
 	avatar.position.x = fire.place(1)
 	_was_x = avatar.position.x
 	fire.start()
+	fire.begin_play()
 
 
-## Setup: he stands before the middle execution block (past the gate) and the game begins.
+## Setup: he stands before the middle execution block (past the gate) and the game begins (no wait for [enter]).
 func debug_setup50() -> void:
 	if mode != Mode.WALK or _solved.has(50):
 		return
@@ -1809,3 +1843,4 @@ func debug_setup50() -> void:
 	avatar.position.x = blocks.centre(blocks.START)
 	_was_x = avatar.position.x
 	blocks.start()
+	blocks.begin_play()

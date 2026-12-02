@@ -4,7 +4,7 @@
 	"dangers.defeated": "One bite too many: the spear-bearer crumbles to dust.",
 	"dangers.left_fight": "You back out of the fight. %s awaits your next visit.",
 	"dangers.left_fight_plural": "You back out of the fight. %s await your next visit.",
-	"dangers.click_to_fight": "Click the spear to fight.",
+	"dangers.click_to_fight": "Click the creature to take up the spear.",
 	"dangers.heka_controls": "Hold [shift] while striking to use magic on the red crocodiles. Don't waste magic on the plain ones: they'll make off with your power.",
 	"dangers.start": "",
 	"dangers.blocked": "The man in front refuses you entry until you have vanquished all the dangers behind you.",
@@ -17,7 +17,7 @@
   },
   "puzzles": {
 	"dangers.e31": {
-	  "instructions": "Spear each crocodile before it reaches you. Press [space] to attack and [↑] [↓] to move.",
+	  "instructions": "Spear each crocodile before it reaches you. Press [space] to attack and [↑] [↓] to move. Press [esc] to exit and [enter] to begin.",
 	  "success": "The crocodiles turn away.",
 	  "feedback": {
 		"controls": "Press [space] to attack and [↑] [↓] to move.",
@@ -34,7 +34,7 @@
 	  "hints": {
 		"find": {
 		  "default": "Look for the four crocodiles side-eyeing you.",
-		  "nearby": "Click the spear to fight."
+		  "nearby": "Click the creature to take up the spear."
 		},
 		"phases": {
 		  "heka": [
@@ -55,7 +55,7 @@
 	  }
 	},
 	"dangers.e32": {
-	  "instructions": "Crocodiles come from both sides now. Press [space] to attack, [↑] [↓] to move and [←] [→] to turn.",
+	  "instructions": "Crocodiles come from both sides now. Press [space] to attack, [↑] [↓] to move and [←] [→] to turn. Press [esc] to exit and [enter] to begin.",
 	  "success": "The crocodiles of the four quarters are turned back.",
 	  "feedback": {
 		"first_crocodile": "Here comes one. Press [space] to attack.",
@@ -70,7 +70,7 @@
 	  "hints": {
 		"find": {
 		  "default": "Look for the four crocodiles facing you.",
-		  "nearby": "Click the spear to fight."
+		  "nearby": "Click the creature to take up the spear."
 		},
 		"phases": {
 		  "heka": [
@@ -91,7 +91,7 @@
 	  }
 	},
 	"dangers.e33": {
-	  "instructions": "Spear the snake. Press [space] to attack.",
+	  "instructions": "Spear the snake. Press [space] to attack. Press [esc] to exit and [enter] to begin.",
 	  "success": "The snake falls.",
 	  "feedback": {
 		"too_early": "Too early: your spear was already coming back up when it sprang.",
@@ -101,12 +101,12 @@
 	  "hints": {
 		"find": {
 		  "default": "Look for a large coiled snake with its tail raised up threateningly.",
-		  "nearby": "Click the spear to fight."
+		  "nearby": "Click the creature to take up the spear."
 		}
 	  }
 	},
 	"dangers.e35": {
-	  "instructions": "Snakes come at you from both sides. Press [space] to attack, [↑] [↓] to move and [←] [→] to turn.",
+	  "instructions": "Snakes come at you from both sides. Press [space] to attack, [↑] [↓] to move and [←] [→] to turn. Press [esc] to exit and [enter] to begin.",
 	  "success": "The snakes on the ground are speared.",
 	  "feedback": {
 		"bitten": "The snake delights in your blood.",
@@ -116,12 +116,12 @@
 	  "hints": {
 		"find": {
 		  "default": "Look for a small coiled snake, folded over.",
-		  "nearby": "Click the spear to fight."
+		  "nearby": "Click the creature to take up the spear."
 		}
 	  }
 	},
 	"dangers.e36": {
-	  "instructions": "Spear all five beetles. Press [space] to attack and [←] [→] to turn.",
+	  "instructions": "Spear all five beetles. Press [space] to attack and [←] [→] to turn. Press [esc] to exit and [enter] to begin.",
 	  "success": "The beetles are pinned.",
 	  "feedback": {
 		"swarm": "It slipped past one time too many. Apshai never travels alone.",
@@ -130,12 +130,12 @@
 	  "hints": {
 		"find": {
 		  "default": "Look for the beetle.",
-		  "nearby": "Click the spear to fight."
+		  "nearby": "Click the creature to take up the spear."
 		}
 	  }
 	},
 	"dangers.e37": {
-	  "instructions": "Spear the two Merety snakes. Press [space] to attack and [←] [→] to turn.",
+	  "instructions": "Spear the two Merety snakes. Press [space] to attack and [←] [→] to turn. Press [esc] to exit and [enter] to begin.",
 	  "success": "The two Merety snakes fall.",
 	  "feedback": {
 		"bitten": "%s Bitten.",
@@ -148,7 +148,7 @@
 	  "hints": {
 		"find": {
 		  "default": "Look for a snake looking away from the spear, folded thrice over.",
-		  "nearby": "Click the spear to fight."
+		  "nearby": "Click the creature to take up the spear."
 		},
 		"phases": {
 		  "fight": [
@@ -172,7 +172,7 @@
 	  }
 	},
 	"dangers.e39": {
-	  "instructions": "Pin Apep at the neck. Press [space] to attack, [→] to hop back and [←] to hop forward.",
+	  "instructions": "Pin Apep at the neck. Press [space] to attack, [→] to hop back and [←] to hop forward. Press [esc] to exit and [enter] to begin.",
 	  "success": "Apep lies still, pinned at the neck.",
 	  "feedback": {
 		"life_score": "Waves pressed back %d times.",
@@ -190,7 +190,7 @@
 	  "hints": {
 		"find": {
 		  "default": "Look for a long serpent stretched across the road.",
-		  "nearby": "Click the spear to fight."
+		  "nearby": "Click the creature to take up the spear."
 		},
 		"phases": {
 		  "fight": [
@@ -203,7 +203,7 @@
 	  }
 	},
 	"dangers.e40": {
-	  "instructions": "Three strikes; don't spear the donkey. Press [space] to attack and [←] [→] to step.",
+	  "instructions": "Three strikes; don't spear the donkey. Press [space] to attack and [←] [→] to step. Press [esc] to exit and [enter] to begin.",
 	  "success": "The snake falls from the donkey's back.",
 	  "feedback": {
 		"life_score": "The Eater of the Ass speared %d times.",
@@ -216,12 +216,12 @@
 	  "hints": {
 		"find": {
 		  "default": "Look for the snake sliding along a donkey's back.",
-		  "nearby": "Click the spear to fight."
+		  "nearby": "Click the creature to take up the spear."
 		}
 	  }
 	},
 	"dangers.e41": {
-	  "instructions": "Spear the snake in the sheaf. Press [space] to attack and [↑] [↓] to lean.",
+	  "instructions": "Spear the snake in the sheaf. Press [space] to attack and [↑] [↓] to lean. Press [esc] to exit and [enter] to begin.",
 	  "success": "The snake is pinned on top of the sheaf.",
 	  "feedback": {
 		"life_score": "The snake in the sheaf speared %d times.",
@@ -232,7 +232,7 @@
 	  "hints": {
 		"find": {
 		  "default": "Look for the bound sheaf of grain with a snake hidden inside.",
-		  "nearby": "Click the spear to fight."
+		  "nearby": "Click the creature to take up the spear."
 		},
 		"phases": {
 		  "fight": [

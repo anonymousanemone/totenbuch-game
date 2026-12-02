@@ -224,7 +224,6 @@ func start() -> void:
 	game.open_arena(OUTER, [mound.get_parent()], captions)
 	_load_crouch()
 	_begin(true)
-	TRACE.attempt_live(PUZZLE)
 	game.hud.say_instructions("Scribe", game._hints.message("survival.blocks50_practice"), "minigame", Callable(self, "_active"))
 
 
@@ -275,6 +274,8 @@ func step(dir: int) -> void:
 func input(event: InputEvent) -> void:
 	if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.TAKE_PLACE):
 		leave()
+	elif MINIGAME_VIEW.is_begin(event):
+		begin_play()
 	elif event.is_action_pressed("ui_left"):
 		step(-1)
 	elif event.is_action_pressed("ui_right"):
@@ -310,12 +311,22 @@ func _active() -> bool:
 	return not g.is_empty() and game.mode == game.Mode.BLOCKS50
 
 
+## A fresh game at the middle block, waiting for [enter] (`begin_play`); the shadows gather from there.
 func _begin(practice: bool) -> void:
-	g = {"playing": true, "animating": false, "flesh": FLESH, "hits": 0, "round": 0, "index": START,
+	g = {"playing": false, "waiting": true, "animating": false, "flesh": FLESH, "hits": 0, "round": 0, "index": START,
 		"safe": 0, "phase": "shadow", "timer": 0.0, "practice": practice, "crouch": 0.0, "side": 0}
 	for block in _blocks:
 		block.visible = true
 	_slide(centre(START))
+
+
+## [enter]: the first round begins.
+func begin_play() -> void:
+	if g.is_empty() or not g.get("waiting", false):
+		return
+	g.waiting = false
+	g.playing = true
+	TRACE.attempt_live(PUZZLE)
 	_new_round()
 
 

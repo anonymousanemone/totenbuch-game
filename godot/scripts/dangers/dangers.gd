@@ -44,6 +44,7 @@ const LIFE_GAME_CLUE := 60.0       ## active seconds in one encounter, across vi
 const LIFE_TOTAL_CLUE := 120.0     ## active seconds across all three encounters
 const LIFE_FLASH := 0.8
 const BESIDE := 50.0
+const MINIGAME_VIEW := preload("res://scripts/minigame_view.gd")
 const FIGHTS := ["crocs", "lunge", "twin", "creep", "roach", "apep", "donkey", "sheaf"]
 const ARENA_FIGHTS := ["crocs", "roach", "lunge", "creep", "twin", "apep", "donkey", "sheaf"]   ## the vignette opens out across the screen
 ## Debug: true opens the road, so you can walk past spell 38 with dangers still undone (also
@@ -252,10 +253,6 @@ func reset() -> void:
 		if n in _item_poses:
 			actors[n].z_index = 0
 		actors[n].visible = not n.begins_with("spear") and not n.begins_with("sheaf41_")   # the sheaf's pieces show only in its fight
-	if not Scroll.viewing:
-		for e in ENCOUNTERS:
-			if e.kind in FIGHTS:
-				_show_walking_spear(e)
 	avatar.visible = true
 	avatar.set_process(true)
 	avatar.stop()
@@ -415,6 +412,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		leave_fight()
 		get_viewport().set_input_as_handled()
 		return
+	if fight.get("waiting", false) and (event is InputEventKey or event is InputEventMouseButton):   # [enter] begins; nothing else does
+		if MINIGAME_VIEW.is_begin(event):
+			begin_fight()
+		get_viewport().set_input_as_handled()
+		return
 	if fight.is_empty() and _carried_item_input(event):
 		return
 	# Space thrusts in the fights that open out (holding Shift lends the thrust heka)
@@ -463,11 +465,11 @@ func _click_world(p: Vector2) -> void:
 		return
 	var f := _fight_at(p)
 	if not f.is_empty():
-		TRACE.click(f.spear, "puzzle_affordance", true)
+		TRACE.click(f.id, "puzzle_affordance", true)
 		walk_then(avatar.reach(actor_rect(f.spear)), func():
 			if fight.is_empty():
 				_set_hover([])
-				start_fight(f))
+				start_fight(f, true))
 		return
 	var it := _item_at(p)
 	if it != "":
@@ -527,9 +529,6 @@ func _hover_at(p: Vector2) -> Array:
 			if actor_rect(n).grow(8 * unit).has_point(p):
 				return [n]
 		return []
-	var f := _fight_at(p)
-	if not f.is_empty():
-		return [f.spear + "_pole"]
 	var it := _item_at(p)
 	if it != "":
 		return [it]
@@ -657,25 +656,19 @@ func _creatures(e: Dictionary) -> Array:
 	return out
 
 
-func _show_walking_spear(e: Dictionary) -> void:
-	actors[e.spear].visible = false
-	var pole: Node2D = actors[e.spear + "_pole"]
-	pole.visible = true
-	_picture(pole).visible = true
-	_bearer_pose(e.spear, 0.0)
-
-
-## The spear a click on `p` starts: its drawing's ink, or anywhere in its box where the bearer and the creatures
-## are not drawn (those keep their own clicks).
+## The unsolved fight (on this side of the gate) whose creature, or the group it is drawn in, is at `p`, or {}.
+## Not when viewing.
 func _fight_at(p: Vector2) -> Dictionary:
+	if Scroll.viewing:
+		return {}
+	var subject := _inspection_at(p)
+	if subject == "":
+		return {}
+	var group := _group(subject)
 	for e in ENCOUNTERS:
 		if not e.kind in FIGHTS or solved.has(e.id) or span(e).y <= gate_x():
 			continue
-		var pole := _picture(actors[e.spear + "_pole"])
-		if _descriptions.hit(pole, p):
-			return e
-		if pole.is_visible_in_tree() and _descriptions.box(e.spear + "_pole").has_point(p) \
-				and not _descriptions.hit(_picture(actors[e.spear]), p) and _inspection_at(p) == "":
+		if _creatures(e).any(func(n): return n in group):
 			return e
 	return {}
 
@@ -925,7 +918,9 @@ func _kill_fight_tweens() -> void:
 	camera.offset = Vector2.ZERO
 
 
-func start_fight(e: Dictionary) -> void:
+## Take up the spear against `e`. `wait`: the view opens and the fight holds still until [enter] (`begin_fight`),
+## as when the player clicks the creature; the debug menu and the autotest start at once.
+func start_fight(e: Dictionary, wait := false) -> void:
 	TRACE.attempt_open(e.id)
 	_kill_fight_tweens()
 	_session += 1
@@ -940,7 +935,7 @@ func start_fight(e: Dictionary) -> void:
 	_set_caption_hover({})
 	if not e.kind in ARENA_FIGHTS:
 		_bearer_pose(e.spear, -CROC_PREP)      # in a fight the spear rests drawn back
-	fight = {"kind": e.kind, "e": e, "t": 0.0, "hits": 0, "ankh_flash": 0.0}
+	fight = {"kind": e.kind, "e": e, "t": 0.0, "hits": 0, "ankh_flash": 0.0, "waiting": wait}
 	match e.kind:
 		"crocs":
 			crocodiles._crocs_start(e)
@@ -965,6 +960,13 @@ func start_fight(e: Dictionary) -> void:
 	fight.trace_score_start = _life_scores.get(e.id, 0)
 	_journal_fight(e.id)
 	fight_instructions(_hints.text("dangers." + e.id, "instructions"))
+
+
+## [enter]: the fight begins, once the view has opened out.
+func begin_fight() -> void:
+	if not fight.get("waiting", false) or fight.open < 1.0:
+		return
+	fight.waiting = false
 
 
 func fight_instructions(text: String) -> void:
@@ -1016,7 +1018,6 @@ func leave_fight() -> void:
 			_crocs_cleanup()
 		for n in _box_actors(e):
 			_restore(n)
-		_show_walking_spear(e)
 		fight = {}
 		avatar.position.x = rects[e.spear].get_center().x
 		avatar.visible = true
@@ -1118,6 +1119,8 @@ func _feedback_once(key: String, text: String, instructions := false) -> void:
 
 
 func _update_fight(dt: float) -> void:
+	if fight.get("waiting", false):    # the view is open, the fight holds still until [enter]
+		return
 	if _fight_active():
 		TRACE.attempt_live(fight.e.id)
 	_life_clue_hold = maxf(0.0, _life_clue_hold - dt)
@@ -1331,7 +1334,7 @@ func _place_bearer() -> void:
 		_bearer_pose(e.spear, _spear_out())
 	# bitten: the body flushes red; heka: the spear is red (each on its own)
 	actors[e.spear].modulate = Color.WHITE.lerp(HURT, clampf(fight.red / 0.8, 0.0, 1.0))
-	var heka: bool = Input.is_key_pressed(KEY_SHIFT) and fight.open >= 1.0
+	var heka: bool = Input.is_key_pressed(KEY_SHIFT) and fight.open >= 1.0 and not fight.get("waiting", false)
 	actors[e.spear + "_pole"].modulate = RED_CROC if heka else Color.WHITE
 	_picture(actors[e.spear + "_pole"]).visible = heka
 
@@ -1462,7 +1465,7 @@ func _stats_text(st: Dictionary) -> String:
 ## The fight is under way and being played: the vignette open, not closing or lost, nothing over it,
 ## not paused, the window in focus.
 func _fight_active() -> bool:
-	return not fight.is_empty() and fight.open >= 1.0 and not fight.get("closing", false) and not fight.get("lost", false) \
+	return not fight.is_empty() and fight.open >= 1.0 and not fight.get("waiting", false) and not fight.get("closing", false) and not fight.get("lost", false) \
 		and not hud.is_blocking() and not get_tree().paused and _focused
 
 
@@ -1581,7 +1584,6 @@ func _arena_lost(e: Dictionary) -> void:
 		_crocs_cleanup()
 		for n in _box_actors(e):
 			_restore(n)
-		_show_walking_spear(e)
 		fight = {}
 		avatar.position.x = rects[e.spear].get_center().x
 		avatar.visible = true
@@ -1590,7 +1592,7 @@ func _arena_lost(e: Dictionary) -> void:
 
 
 func _croc_thrust(player := false) -> void:
-	if fight.thrust >= 0.0 or fight.open < 1.0 or fight.lost or fight.has("pin"):
+	if fight.thrust >= 0.0 or fight.open < 1.0 or fight.lost or fight.has("pin") or fight.get("waiting", false):
 		return
 	if player:
 		TRACE.action(fight.e.id, "thrust")

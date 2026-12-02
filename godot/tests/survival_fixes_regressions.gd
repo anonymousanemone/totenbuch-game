@@ -233,5 +233,7 @@ func _run() -> void:
 func until_playing(t) -> void:
 	var left := 5.0
 	while not t.g.get("playing", false) and left > 0.0:
+		if t.g.get("waiting", false):
+			t.begin_play()
 		await process_frame
 		left -= 0.016

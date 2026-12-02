@@ -129,40 +129,33 @@ func _run() -> void:
 				break
 		if found:
 			break
-	expect(d._fight_at(ink).is_empty(), "creature ink does not take up the spear")
-	var creature: String = d._inspection_at(ink)
-	expect(creature != "", "unsolved creature can be inspected")
-	if creature != "":
-		d._click_world(ink)
-		d.avatar._process(100.0)
-		d.avatar._process(0.1)
-		var description: String = d._descriptions.text("e31")
-		var prompt: String = d._hints.message("dangers.click_to_fight")
-		expect(d.hud._text == UI.plain(description + " " + prompt) and d.fight.is_empty(), "the creature description explains where to click")
-	var pole: Sprite2D = d._picture(d.actors.spear31_pole)
-	var pole_image := pole.texture.get_image()
-	var spear_ink := Vector2.INF
-	for y in pole_image.get_height():
-		for x in pole_image.get_width():
-			if pole_image.get_pixel(x, y).a > 0.8:
-				spear_ink = pole.to_global(pole.get_rect().position + Vector2(x, y))
-				break
-		if spear_ink != Vector2.INF:
-			break
-	expect(pole.is_visible_in_tree() and not d.actors.spear31.visible, "only the spear is drawn before the fight")
-	expect(d._fight_at(spear_ink).get("id") == "e31", "spear ink is the fight target")
-	expect(d._fight_at(d.rects.spear31_pole.end - Vector2(2, 2)).is_empty(), "blank paper beside the spear, outside its box, is not a fight target")
+	expect(d._fight_at(ink).get("id", "") == "e31", "creature ink takes up the spear")
+	expect(not d.actors.spear31_pole.visible and not d.actors.spear31.visible, "no spear is drawn on the scroll before the fight")
 	d._instant = true
 	var escape := InputEventAction.new()
 	escape.action = "ui_cancel"
 	escape.pressed = true
 	for attempt in 2:
-		d._click_world(spear_ink)
+		d._click_world(ink)
 		d.avatar._process(100.0)
 		d.avatar._process(0.1)
-		expect(d.fight.get("e", {}).get("id") == "e31" and d.fight.get("hits") == 0, "spear click starts a fresh fight on attempt %d" % (attempt + 1))
+		expect(d.fight.get("e", {}).get("id") == "e31" and d.fight.get("hits") == 0 and d.fight.get("waiting", false),
+			"a creature click starts a fresh fight on attempt %d, waiting for [enter]" % (attempt + 1))
+		d._update_fight(5.0)
+		var space := InputEventKey.new()
+		space.keycode = KEY_SPACE
+		space.pressed = true
+		d._unhandled_input(space)
+		expect(d.fight.t == 0.0 and d.fight.thrust < 0.0 and d.fight.waiting, "attempt %d: before [enter] the fight holds still and [space] does not thrust" % (attempt + 1))
+		var enter := InputEventKey.new()
+		enter.keycode = KEY_ENTER
+		enter.pressed = true
+		d._unhandled_input(enter)
+		expect(not d.fight.waiting, "attempt %d: [enter] begins the fight" % (attempt + 1))
+		d._update_fight(0.5)
+		expect(d.fight.t > 0.0, "attempt %d: and it runs" % (attempt + 1))
 		d._unhandled_input(escape)
-		expect(d.fight.is_empty() and pole.is_visible_in_tree(), "Esc restores the walking spear")
+		expect(d.fight.is_empty() and not d.actors.spear31_pole.visible, "Esc leaves the fight with no spear drawn on the scroll")
 	d.solved.e31 = true
 	var subject: String = d._inspection_at(ink)
 	expect(subject != "" and d._fight_at(ink).is_empty(), "completed creatures remain inspectable without restarting combat")

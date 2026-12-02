@@ -83,8 +83,17 @@ func _run() -> void:
 	expect(scene.mode == scene.Mode.SCENE and scene._carried.size() == 2, "entering the gate costs a sceptre")
 	scene.avatar.set_process(true)
 	await until_mode(scene, scene.Mode.MUMMY)
-	expect(scene.mode == scene.Mode.MUMMY and scene._swing > 0.0, "45: he is the mummy, rocking")
+	expect(scene.mode == scene.Mode.MUMMY and scene._swing > 0.0 and scene._mummy_waiting, "45: he is the mummy, and it waits for [enter]")
 	var cam_at: Vector2 = scene.camera.position
+	var held_swing: float = scene._swing
+	await seconds(scene.widen.OPEN + 0.3)
+	scene.click_tm()
+	expect(scene._swing == held_swing and scene.get_node("Figures/Spell45/Mummy").rotation == 0.0, "45: before [enter] it does not sway, and a click on the sign does nothing")
+	var enter := InputEventKey.new()
+	enter.keycode = KEY_ENTER
+	enter.pressed = true
+	scene._unhandled_input(enter)
+	expect(not scene._mummy_waiting, "45: [enter] begins the swaying")
 	await seconds(scene.widen.OPEN + 0.3)
 	expect(scene._swing > scene.MUMMY_START and absf(scene.get_node("Figures/Spell45/Mummy").rotation) > 0.0, "45: left alone, it rocks wider")
 	expect(scene.camera.position == cam_at, "45: the camera holds still (minigame view)")
@@ -228,6 +237,13 @@ func _run() -> void:
 	expect(stream.is_finite() and scene._click_rite(stream), "the stream's ink can be clicked")
 	arrive(scene)
 	expect(scene.avatar.position.x == scene._waist().x - scene.STAND_57 and scene.avatar.visible, "the avatar stands beside the man inside the vignette")
+	expect(scene._bend_waiting and not scene._bending, "57: the view is open and the water waits for [enter]")
+	scene._water57(0.5)
+	scene._unhandled_input(key_press(KEY_SPACE))
+	expect(scene._bend == 0.0 and scene._bend_waiting, "57: before [enter] he does not bend and [space] begins nothing")
+	scene._unhandled_input(key_press(KEY_ENTER))
+	expect(scene._bending and not scene._bend_waiting, "57: [enter] begins the water")
+	scene._water57(0.01)      # ([enter] is let go)
 	var space := key_press(KEY_SPACE)
 	Input.parse_input_event(space)
 	Input.flush_buffered_events()
@@ -243,12 +259,13 @@ func _run() -> void:
 	if stream.is_finite():
 		scene._click_rite(stream)
 		arrive(scene)
-	expect(scene._bend_tween == null and scene._bending, "returning quickly cancels the bend reset")
+	expect(scene._bend_tween == null and scene._bend_waiting, "returning quickly cancels the bend reset, and the water waits for [enter] again")
 	await seconds(1.5)
 	expect(scene.mode == scene.Mode.WATER57 and scene.pieces.spell57_man.visible and scene.avatar.visible, "he stands beside the 57 man")
 	expect(scene.widen.amount == 1.0 and scene.widen.cell == scene.widen.CELLS[57], "57: the vignette opens out")
 	expect(scene.widen.wall == scene.widen.WALLS[57] and scene.widen._wall_ink.position.y == scene.widen.GROUND + scene.widen.GROUND_RULE, "57: its column of text has slid down whole, its top under the ground rule")
-	expect(scene._bending and scene.pieces.spell57_stream.region_rect.size.y == scene.pieces.spell57_stream.texture.get_height(), "the water flows in full")
+	expect(scene._bend_waiting and scene.pieces.spell57_stream.region_rect.size.y == scene.pieces.spell57_stream.texture.get_height(), "the water flows in full")
+	scene._unhandled_input(key_press(KEY_ENTER))
 	scene._water57(0.5)
 	expect(scene._bend < 0.0, "let go, he bends lower")
 	var waist: Vector2 = scene._waist()
@@ -331,7 +348,13 @@ func _run() -> void:
 	# 52: excrement his arm meets is kept off; on the loaves it costs a flesh sign
 	t.start(52)
 	await seconds(0.6)
-	expect(scene.mode == scene.Mode.TABLE and t.g.playing and t.g.flesh == t.FLESH and scene.figures.spell52_seated_man.visible, "52: clicking the chair seats him and the game begins")
+	expect(scene.mode == scene.Mode.TABLE and t.g.get("waiting", false) and not t.g.playing and t.g.flesh == t.FLESH and scene.figures.spell52_seated_man.visible,
+		"52: clicking the chair seats him, and the game waits for [enter]")
+	t.process(5.0)
+	scene._unhandled_input(key_press(KEY_SPACE))
+	expect(t._falling().is_empty() and not t.g.playing, "52: before [enter] nothing falls")
+	scene._unhandled_input(key_press(KEY_ENTER))
+	expect(t.g.playing and not t.g.waiting, "52: [enter] begins the game")
 	expect(scene.widen.amount == 1.0 and scene.widen.cell == scene.widen.CELLS[52], "52: the vignette opens out")
 	expect(scene.widen.wall == scene.widen.WALLS[52] and scene.widen._wall_ink.position.y == scene.widen.GROUND + scene.widen.GROUND_RULE, "52: its column of text has slid down whole, its top under the ground rule")
 	var r52: Dictionary = t.rigs[52]
@@ -351,7 +374,9 @@ func _run() -> void:
 	t._hurt()
 	expect(scene._carried.is_empty() and not t.g.playing, "52: the last flesh sign loses the game and a sceptre")
 	await seconds(2.0)
-	expect(t.g.playing and t.g.flesh == t.FLESH and t.g.blocked == 0, "52: then the game begins again")
+	expect(t.g.get("waiting", false) and not t.g.playing and t.g.flesh == t.FLESH and t.g.blocked == 0, "52: then the game starts over, and waits for [enter]")
+	t.begin_play()
+	expect(t.g.playing, "52: [enter] begins it again")
 	# 52: only his hand keeps excrement off the loaves, not the arm leading to it
 	t.g.timer = 99.0
 	var outcome := func(at: Vector2) -> String:
@@ -395,6 +420,8 @@ func _run() -> void:
 	# 53: a caught part flies to its place on the table; caught excrement costs a flesh sign
 	t.start(53)
 	await seconds(0.6)
+	expect(t.g.get("waiting", false) and not t.g.playing, "53: the game waits for [enter] too")
+	t.begin_play()
 	var r53: Dictionary = t.rigs[53]
 	var speed53: float = t.get_script().get_script_constant_map().get("HAND_SPEED_53", 0.0)
 	t.g.timer = 99.0
@@ -594,6 +621,8 @@ func _run() -> void:
 	arrive(scene)
 	expect(scene._carried.size() == 2, "45: the black door spends a sceptre again")
 	await until_mode(scene, scene.Mode.MUMMY)
+	expect(scene._mummy_waiting, "45: and the swaying waits for [enter] again")
+	scene._begin45()
 	scene._swing = scene.MUMMY_FALL
 	await frames(2)
 	expect(scene.mode == scene.Mode.SCENE, "45: past the fall angle it falls")
@@ -608,6 +637,7 @@ func _run() -> void:
 	scene._carried.pop_back().sprite.visible = false
 	scene._enter_gate()
 	await until_mode(scene, scene.Mode.MUMMY)
+	scene._begin45()
 	scene._swing = scene.MUMMY_FALL
 	await until_mode(scene, scene.Mode.WALK)
 	expect(not scene.gate_used and scene._look == "43" and scene.avatar.position == scene._start, "45: fallen with no sceptre left, the level begins again")
@@ -734,6 +764,7 @@ func _run() -> void:
 	expect(not shrank, "entering the gate, he does not shrink or fade")
 	expect(scene.mode == scene.Mode.MUMMY and scene._dying == null and scene.get_children().filter(func(n): return n is Sprite2D and n.z_index == 4).is_empty(), "then he is the mummy, with no crumbled picture left over")
 	expect(scene._carried.size() == 2 and scene._carried.all(func(o): return not o.sprite.visible) and not spent_gate.sprite.visible, "the spent sceptre is gone, and the two he keeps are out of sight while he is the mummy")
+	scene._begin45()
 	scene._swing = scene.MUMMY_FALL
 	await until_mode(scene, scene.Mode.WALK, 60.0)
 	expect(not scene.gate_used and scene._carried.size() == 2 and scene._carried.all(func(o): return o.sprite.visible and o.sprite.material == o._carry_material and o.sprite.modulate == Color.WHITE and o.state == MoveableObject.State.WORN), "fallen, the sceptres he kept are back on his back, white and whole")

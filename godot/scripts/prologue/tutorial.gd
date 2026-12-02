@@ -5,12 +5,12 @@
 ##   walk    the avatar is lit; WALK_LIT s after he starts walking the dark fades away
 ##   settle  the walk line stays on the strip; SETTLE s after he started walking the read step begins
 ##   read    an ellipse round the highlighted mummiform must be clicked
-##   pause   the first figure is read: the lit part fades out but the screen stays dark; READ_PAUSE s with that description
-##           on the strip, the scene locked
-##   goal    the goal line, the whole screen dark and the scene locked for GOAL_LIT s, then the dark fades; the line stays
-##           until another figure is clicked
-##   combine the second of the three 151ab figures (the mummiforms and Anubis) is read, and READ_PAUSE s later the clues line
-##           comes; it stays (a description shows over it, then it returns) until the Hint step
+##   pause   the first figure is read: the dark fades away; READ_PAUSE s with that description on the strip, the scene locked
+##   goal    the dark comes back whole (nothing lit) with the goal line, the scene locked for GOAL_LIT s, then the dark
+##           fades; the line stays until another figure is clicked
+##   combine the second of the three 151ab figures (the mummiforms and Anubis) is read, and CLUES_DELAY s later the dark comes
+##           back whole with the clues line, the scene locked for COMBINE_LIT s, then the dark fades; the line stays (a
+##           description shows over it, then it returns) until the Hint step
 ##   hint    once all three 151ab figures are read and HINT_AFTER_READ s have passed (nothing is locked), the Hint step is
 ##           forced: the Hint button flashes red and is the only thing that can be pressed
 ##   hold    the hint is on the strip and the dark stays another HINT_HOLD s, so it is read; then the dark fades
@@ -22,11 +22,13 @@ const PUZZLES := preload("res://scripts/puzzles.gd")
 const MOVED := 8.0            ## px he moves before he counts as walking
 const WALK_LIT := 0.5         ## s after he starts walking that the avatar stays lit
 const SETTLE := 2.0           ## s after he starts walking before the read step starts
-const READ_PAUSE := 1.5       ## s the first description is alone on the strip before the clues line
+const READ_PAUSE := 4.0       ## s after the first figure is read before the goal line, the scene locked
 const GOAL_LIT := 4.0         ## s the goal line is alone lit, the whole screen dark and the scene cannot be clicked
+const CLUES_DELAY := 1.5      ## s after the second figure is read before the clues line
+const COMBINE_LIT := 3.5      ## s the clues line is alone lit, the whole screen dark and the scene cannot be clicked
 const HINT_AFTER_READ := 7.0  ## s after the third of the three figures is read before the Hint step
 const HINT_HOLD := 2.0        ## s the dark stays after Hint is pressed
-const LIT_STEPS := ["walk", "read", "hint", "goal", "sprint"]   ## the steps that darken the screen
+const LIT_STEPS := ["walk", "read", "hint", "goal", "combine", "sprint"]   ## the steps that darken the screen
 const WHO := "Scribe"
 
 var step := ""                ## "walk", "settle", "read", "pause", "combine", "goal", "hint", "hold", "sprint", or "" between steps and when done
@@ -90,7 +92,8 @@ func _begin(next: String) -> void:
 		_level.avatar.keys = false
 	if next == "goal":
 		_goal_done = true
-		scene_locked = true      # the whole screen is dark for GOAL_LIT s
+	if next in ["goal", "combine"]:
+		scene_locked = true      # the whole screen is dark, and nothing can be clicked, while the line is read
 	# The walk line stays on the strip through the settle, the goal line until the second figure is read, the clues line
 	# until the Hint step.
 	_hud.say_instructions(WHO, PUZZLES.message("prologue.tutorial." + next), "default", _line_active.bind(next))
@@ -169,7 +172,7 @@ func _process(delta: float) -> void:
 		"read":
 			_hud.set_focus_world([_level.spotlight(_level.read_target)])
 			if _level.read_any:
-				_hud.fade_spotlight()      # the lit part goes, the dark stays: the whole screen is dark
+				_hud.release_focus()
 				_level.avatar.keys = true
 				step = "" if _goal_done else "pause"
 				_waited = 0.0
@@ -190,14 +193,18 @@ func _process(delta: float) -> void:
 			elif not _hud.is_focused():
 				if _level.swap_read_count() >= 2:
 					_combine_wait += delta
-					if _combine_wait >= READ_PAUSE and _level.tutorial_can_force():
+					if _combine_wait >= CLUES_DELAY and _level.tutorial_can_force():
 						_begin("combine")
 						return
 				_maybe_hint(delta)
 		"combine":
+			_waited += delta
+			if _waited >= COMBINE_LIT and _hud.is_focused():
+				_hud.release_focus()
+			scene_locked = _hud.is_focused()
 			if _level.swap_done:
 				stop()
-			else:
+			elif not _hud.is_focused():
 				_maybe_hint(delta)
 		"sprint":
 			_hud.set_focus_world([], _level.avatar.sprite)

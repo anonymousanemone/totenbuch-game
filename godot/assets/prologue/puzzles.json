@@ -4,8 +4,8 @@
     "prologue.tutorial.walk": "Walk left: [←] [→], or click the papyrus.",
     "prologue.tutorial.read": "Figures that glow under the pointer can be read. Click one to read about it.",
     "prologue.tutorial.hint": "If you are stuck, press hint. Each press tells you a little more. Try it now.",
-    "prologue.tutorial.combine": "Descriptions give you clues about what is wrong. Pay attention to their wording and they will help you solve the puzzle.",
-    "prologue.tutorial.goal": "Your goal is to move through the underworld after death, and help fix what is wrong in every level. Visual and textual clues will tell you both the problems and the solutions.",
+    "prologue.tutorial.combine": "Visual and textual clues will tell you both the problems and the solutions. Pay attention to wording and movement.",
+    "prologue.tutorial.goal": "Your goal is to move through the underworld after death, and help fix what is wrong in every level. ",
     "prologue.tutorial.sprint": "The way on is long. Double-tap [←] or [→] and hold the second tap to sprint.",
     "prologue.tutorial.jar": "You can also pick things up. Try clicking on this object.",
     "prologue.bowl_wrong_drop": "The bowl does not sit there."

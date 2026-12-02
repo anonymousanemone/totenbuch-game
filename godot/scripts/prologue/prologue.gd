@@ -329,8 +329,7 @@ func _input(event: InputEvent) -> void:
 				and event.position.y >= hud.top_height() and event.position.y < get_viewport_rect().size.y - hud.bottom_height():
 			walk_then(point.x)
 		elif _tutorial.step == "read" and id == read_target:
-			TRACE.click(id, _descriptions.target_class(id))
-			record(id)
+			_click(id)      # he walks to it first, as for any figure, and reads it on arrival
 	elif event is InputEventKey and event.keycode not in [KEY_LEFT, KEY_RIGHT]:
 		get_viewport().set_input_as_handled()
 

@@ -660,21 +660,34 @@ func tutorial(tag: String) -> void:
 		expect(scene.choose_read_target() == other, tag + "with him in front of %s, the other mummiform is the one lit" % front)
 	scene.avatar.position.x = scene.bounds(scene.SWAP[0]).get_center().x - 600.0
 	scene.read_target = scene.SWAP[1]
-	scene.record(scene.read_target)
+	scene.avatar.set_process(true)      # the walk step above froze him to move him by hand
+	var read_click := InputEventMouseButton.new()
+	read_click.button_index = MOUSE_BUTTON_LEFT
+	read_click.pressed = true
+	read_click.position = scene.get_canvas_transform() * scene.bounds(scene.read_target).get_center()
+	scene._input(read_click)
 	await frames(2)
-	expect(tutorial.step == "pause" and hud.is_focused() and tutorial.scene_locked and hud._text != scene.PUZZLES.message("prologue.tutorial.goal"),
-		tag + "the lit figure read: the dark stays, its description is left on the strip for a moment, the scene locked")
+	expect(scene.avatar.is_walking() and not scene.read_any, tag + "a click on the lit figure sends him walking to it; it is not read at once")
+	var waited := 0.0
+	while not scene.read_any and waited < 8.0:
+		await create_timer(0.1).timeout
+		waited += 0.1
+	expect(scene.read_any and scene.bounds(scene.read_target).grow_individual(4.0, 0.0, 4.0, 0.0).has_point(Vector2(scene.avatar.position.x, scene.bounds(scene.read_target).get_center().y)),
+		tag + "he stops in front of it and reads it on arrival")
+	await frames(2)
+	expect(tutorial.step == "pause" and not hud.is_focused() and tutorial.scene_locked and hud._text != scene.PUZZLES.message("prologue.tutorial.goal"),
+		tag + "the lit figure read: the dark fades away, its description is left on the strip, the scene locked")
 	tutorial.set_process(false)
 	await create_timer(hud.FOCUS_FADE + 0.2).timeout
-	var dark_mat: ShaderMaterial = hud._focus_world.material
-	expect(dark_mat.get_shader_parameter("spot") == 0.0 and hud._focus_world.visible and dark_mat.get_shader_parameter("fade") == 1.0,
-		tag + "the spotlight fades out and the whole screen is dark")
+	expect(not hud._focus_world.visible, tag + "the dark is gone")
 	tutorial._process(tutorial.READ_PAUSE - 0.1)
-	expect(tutorial.step == "pause", tag + "the goal line waits %s s" % tutorial.READ_PAUSE)
+	expect(tutorial.step == "pause" and tutorial.scene_locked, tag + "the goal line waits %s s, the scene locked" % tutorial.READ_PAUSE)
 	tutorial._process(0.2)
 	await frames(2)
 	expect(tutorial.step == "goal" and hud._text == scene.PUZZLES.message("prologue.tutorial.goal") and hud.is_focused() and not hud._forced and tutorial.scene_locked,
-		tag + "then the goal line comes, the whole screen dark and the scene locked")
+		tag + "then the dark comes back whole with the goal line, the scene locked")
+	expect(hud._focus_world.material.get_shader_parameter("masked") == false and hud._focus_world.material.get_shader_parameter("holes")[0] == Vector4.ZERO,
+		tag + "with nothing lit but the strip")
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
@@ -695,12 +708,18 @@ func tutorial(tag: String) -> void:
 	tutorial._process(0.01)
 	expect(tutorial.step == "goal" and not tutorial.scene_locked and hud._text != scene.PUZZLES.message("prologue.tutorial.goal"),
 		tag + "a second figure read: its description replaces the goal line, and nothing is locked")
-	tutorial._process(tutorial.READ_PAUSE - 0.1)
-	expect(tutorial.step == "goal", tag + "the clues line waits %s s after it" % tutorial.READ_PAUSE)
+	tutorial._process(tutorial.CLUES_DELAY - 0.1)
+	expect(tutorial.step == "goal", tag + "the clues line waits %s s after it" % tutorial.CLUES_DELAY)
 	tutorial._process(0.2)
 	await frames(2)
-	expect(tutorial.step == "combine" and hud._text == scene.PUZZLES.message("prologue.tutorial.combine") and not hud.is_focused() and not tutorial.scene_locked,
-		tag + "then the clues line comes, with nothing dark or locked")
+	expect(tutorial.step == "combine" and hud._text == scene.PUZZLES.message("prologue.tutorial.combine") and hud.is_focused() and tutorial.scene_locked and not hud._forced,
+		tag + "then the dark comes back whole with the clues line, the scene locked")
+	tutorial._process(tutorial.COMBINE_LIT - 0.1)
+	expect(hud.is_focused() and tutorial.scene_locked, tag + "it stays dark and locked for %s s" % tutorial.COMBINE_LIT)
+	tutorial._process(0.2)
+	await frames(2)
+	expect(tutorial.step == "combine" and not hud.is_focused() and not tutorial.scene_locked and hud._text == scene.PUZZLES.message("prologue.tutorial.combine"),
+		tag + "then the dark fades and the clues line stays")
 	tutorial._process(tutorial.HINT_AFTER_READ * 2.0)
 	expect(tutorial.step == "combine" and not hud._forced, tag + "two figures read: the Hint step does not start however long it takes")
 	scene.record(scene.SWAP_ANUBIS)

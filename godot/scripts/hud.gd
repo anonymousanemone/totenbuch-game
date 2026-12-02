@@ -185,7 +185,6 @@ func focus(force := false) -> void:
 	_sync_pause()
 
 
-
 ## What the dark leaves lit: up to three scene spotlights and the outline of `figure`.
 ## It can be called while the dark is fading out.
 func set_focus_world(spotlights: Array = [], figure: Sprite2D = null) -> void:

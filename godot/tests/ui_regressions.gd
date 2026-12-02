@@ -420,10 +420,8 @@ func _test_procession_scenes() -> void:
 	expect(level.haul.phase == HaulSledge.Phase.PLAYING, "[enter] starts the hauling count-in")
 	level.haul.instant = true
 	level._unhandled_input(key_press(KEY_RIGHT))
-	expect(level.haul.active, "arrows keep the haul active")
-	level._unhandled_input(key_press(KEY_ESCAPE))
 	level._process(0.0)
-	expect(not level.haul.active and level.avatar.visible and level.avatar.is_processing(), "Esc restores the walking avatar")
+	expect(not level.haul.active and level.avatar.visible and level.avatar.is_processing(), "[→] lets go of the rope and restores the walking avatar")
 
 	level.free()
 	await frames()

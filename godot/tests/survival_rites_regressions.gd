@@ -86,9 +86,12 @@ func _run() -> void:
 	expect(scene.mode == scene.Mode.MUMMY and scene._swing > 0.0 and scene._mummy_waiting, "45: he is the mummy, and it waits for [enter]")
 	var cam_at: Vector2 = scene.camera.position
 	var held_swing: float = scene._swing
-	await seconds(scene.widen.OPEN + 0.3)
+	var widest := 0.0
+	for tick in 90:
+		await process_frame
+		widest = maxf(widest, absf(scene.get_node("Figures/Spell45/Mummy").rotation))
 	scene.click_tm()
-	expect(scene._swing == held_swing and scene.get_node("Figures/Spell45/Mummy").rotation == 0.0, "45: before [enter] it does not sway, and a click on the sign does nothing")
+	expect(scene._swing == held_swing and widest > 0.0 and widest <= held_swing + 0.001, "45: before [enter] he sways as at the start, without growing, and a click on the sign does nothing")
 	var enter := InputEventKey.new()
 	enter.keycode = KEY_ENTER
 	enter.pressed = true

@@ -749,8 +749,11 @@ func _process(delta: float) -> void:
 		_crossings(x)
 	if mode == Mode.WATER57:
 		_water57(delta)
-	if mode == Mode.MUMMY and not _mummy_waiting:
-		_rock45(delta)
+	if mode == Mode.MUMMY:
+		if _mummy_waiting:
+			_idle45(delta)
+		else:
+			_rock45(delta)
 	_move_drops(delta)
 	tables.process(delta)
 	fire.process(delta)
@@ -1239,15 +1242,26 @@ func _begin45() -> void:
 	TRACE.attempt_live("survival.45")
 
 
+## Before [enter] he sways as he will at the start, without growing, and nothing can topple or steady him.
+func _idle45(delta: float) -> void:
+	_rock_phase = fmod(_rock_phase + TAU * delta / MUMMY_PERIOD, TAU)
+	_sway45()
+
+
 func _rock45(delta: float) -> void:
 	_swing += MUMMY_GROW * delta
 	_rock_phase = fmod(_rock_phase + TAU * delta / MUMMY_PERIOD, TAU)
-	var lean := sin(_rock_phase)
-	$Figures/Spell45/Mummy.rotation = _swing * lean * (1.0 if lean > 0.0 else MUMMY_BACK)
+	var lean := _sway45()
 	if _swing >= MUMMY_FALL and lean > 0.0:
 		_fall45()
 	elif _swing <= MUMMY_STILL:
 		_steady45()
+
+
+func _sway45() -> float:
+	var lean := sin(_rock_phase)
+	$Figures/Spell45/Mummy.rotation = _swing * lean * (1.0 if lean > 0.0 else MUMMY_BACK)
+	return lean
 
 
 ## How near the swing is to falling: 0 at MUMMY_STILL (steady), 1 at MUMMY_FALL.

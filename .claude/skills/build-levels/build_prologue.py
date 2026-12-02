@@ -4,10 +4,16 @@ saved scene. The MDP is only read, and checked unchanged at the end.
     python .claude/skills/build-levels/build_prologue.py [--into DIR]
     python .claude/skills/build-levels/build_prologue.py --captions [--into DIR]
     python .claude/skills/build-levels/build_prologue.py --figures ID [ID ...] [--into DIR]
+    python .claude/skills/build-levels/build_prologue.py --moveable-vert [--into DIR]
 
 `--figures` writes only the named figures' sprites (ids as in `level.json`, e.g. spell151de_shrine) and updates or adds
 their `level.json` entries (source layer and rectangle); nothing else is touched.
 `--captions` writes only the seven caption sprites in CAPTIONS and their `level.json` entries.
+`--moveable-vert` writes only the `moveable-vert` layer (the row's vertical double lines that slide away, in the
+`guidelines` group) as `moveable_vert.png` with its `level.json` entry, and cuts that ink out of the strips that held it
+(the other strips are left alone). Survival does the same (extract_survival_pieces.py, MOVEABLE_VERT).
+The full run below predates the 2026-12-02 re-save, which moved `horizont` and `vertical` out of the stage folders into
+one `guidelines` group over the whole canvas; it refuses to run until it reads the lines clipped per stage.
 Bottom text, including the repeated 151ab text under 151de, stays in the strips without sprites or registry entries.
 
 The drawing is the visible folder `Folder2067`; each folder in it is one stage, laid out as on the plate: 151ab,
@@ -37,6 +43,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
 TOOLS = Path(__file__).resolve().parents[3] / 'tools'
@@ -55,7 +62,11 @@ ORIGIN = (391, 509)          # saved-frame pixel at the scene's (0, 0): 30 px up
 # (x + 391, y + 509) before. Rectangles are written in that saved frame, so level.json and the scene keep their
 # numbers; the canvas arrays are sliced with canvas coordinates (saved minus CANVAS_SHIFT).
 CANVAS_SHIFT = (391, 509)
-STRIP_LAYERS = ('text', 'toptext', 'textlines', '151ab bottomtext', 'horizont', 'vertical')
+STRIP_LAYERS = ('text', 'toptext', 'textlines', 'bottomtext', '151ab bottomtext', 'horizont', 'vertical')
+GUIDELINES = 'guidelines'    # the top-level group of the frame lines (2026-12-02 re-save): horizont, vertical, moveable-vert
+MOVEABLE_VERT = 'moveable-vert'
+# These strips were cut with their caption's ink drawn in (the caption sprite lies over it); 151c's was cut without.
+CAPTION_IN_STRIP = ('151ab', '151de', '152', '154')
 # The procession's framing (procession.gd VIEW_TOP and level.json view_height): the rows from 490 above the ground to
 # 175 below it. Every stage shows as many, so the avatar and camera are the same size as there.
 ABOVE_GROUND = 490
@@ -166,6 +177,13 @@ class Source:
         root = next(l for l in self.layers if l['name'] == DRAWING and l['parentId'] == '-1')
         self.stages = {l['name']: l for l in self.kids[root['id']] if l['type'] == 'folder'}
         assert set(self.stages) == set(ORDER), f'stage folders: {sorted(self.stages)}'
+        self.guidelines = next((l for l in self.kids['-1'] if l['name'] == GUIDELINES and l['type'] == 'folder'), None)
+
+    def moveable_vert(self):
+        """The `moveable-vert` layer, in the guidelines group."""
+        found = [l for l in self.kids[self.guidelines['id']] if l['name'] == MOVEABLE_VERT]
+        assert len(found) == 1, f'{MOVEABLE_VERT}: {len(found)} layers in {GUIDELINES}'
+        return found[0]
 
     def ink(self, layer, raw=False):
         return canvas_of(layer, self.w, self.h, self.chunks, raw)
@@ -187,6 +205,8 @@ def bbox(alpha):
 
 
 def export(src, out):
+    assert src.guidelines is None, ('the frame lines are one group over the whole canvas now (guidelines); '
+                                    'use --figures, --captions or --moveable-vert')
     everything = np.zeros((src.h, src.w), np.uint8)
     stages, figures = {}, {}
     for key in ORDER:
@@ -292,6 +312,47 @@ def export_figures(src, out, ids):
             done.add(fid)
             print(f'{fid}: {x1 - x0}x{y1 - y0} at saved ({x0 + CANVAS_SHIFT[0]}, {y0 + CANVAS_SHIFT[1]})')
     assert done == set(ids), f'no visible layer for {sorted(set(ids) - done)}'
+    level_path.write_text(json.dumps(level, indent=1, ensure_ascii=False) + '\n')
+
+
+def stage_text(src, key):
+    """The ink of the stage's text layers on the canvas: what its strip holds besides the frame lines."""
+    text = np.zeros((src.h, src.w), np.uint8)
+    for layer, direct in src.visible(src.stages[key]):
+        if layer['name'] in ('horizont', 'vertical'):
+            continue
+        caption = CAPTIONS.get((key, layer['id']))
+        if caption and key not in CAPTION_IN_STRIP:
+            continue
+        if direct and not caption and layer['name'] not in STRIP_LAYERS:
+            continue                       # a figure
+        text = np.maximum(text, src.ink(layer))
+    return text
+
+
+def export_moveable_vert(src, out, base):
+    """The moveable lines as a sprite of their own, and the strips that held their ink without it. A strip pixel under
+    the lines becomes the stage's text ink there (usually none): the lines were drawn with the rest of the frame, so
+    nothing else changes."""
+    layer = src.moveable_vert()
+    alpha = src.ink(layer, True)
+    x0, y0, x1, y1 = bbox(alpha)
+    save_ink(alpha[y0:y1, x0:x1], out, 'moveable_vert')
+    level_path = out / 'level.json'
+    level = json.loads(level_path.read_text())
+    level['moveable_vert'] = dict(source_layer_id=layer['id'], source_rect=saved(x0, y0, x1, y1))
+    print(f'moveable_vert: {x1 - x0}x{y1 - y0} at saved ({x0 + CANVAS_SHIFT[0]}, {y0 + CANVAS_SHIFT[1]})')
+    for key in ORDER:
+        s = level['stages'][key]
+        cx, cy = canvas(s['source_rect'])
+        under = crop(alpha, cy, cy + s['height'], cx, cx + s['width']) > 0
+        if not under.any():
+            continue
+        was = np.array(Image.open(ROOT / f'godot/assets/prologue/figures/strip{key}.png'))[..., 3]
+        text = crop(stage_text(src, key), cy, cy + s['height'], cx, cx + s['width'])
+        now = np.where(under, text, was)
+        save_ink(now, out, f'strip{key}')
+        print(f'strip{key}: {int(under.sum())} px of line ink taken out ({int((was > 0).sum())} -> {int((now > 0).sum())})')
     level_path.write_text(json.dumps(level, indent=1, ensure_ascii=False) + '\n')
 
 
@@ -402,6 +463,14 @@ def main(argv):
             out.mkdir(parents=True, exist_ok=True)
             (out / 'level.json').write_text((ROOT / 'godot/assets/prologue/level.json').read_text())
         export_figures(src, out, ids)
+        assert sha(source) == digest
+        print('MDP unchanged.')
+        return
+    if '--moveable-vert' in argv:
+        if base != ROOT:
+            out.mkdir(parents=True, exist_ok=True)
+            (out / 'level.json').write_text((ROOT / 'godot/assets/prologue/level.json').read_text())
+        export_moveable_vert(src, out, base)
         assert sha(source) == digest
         print('MDP unchanged.')
         return

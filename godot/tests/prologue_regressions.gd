@@ -89,6 +89,28 @@ func _run() -> void:
 			tag + "151ab's Anubis and shrine are one thing in one node")
 		expect(scene.get_node("Hitboxes").get_child_count() == scene.figures.size(), tag + "every figure has a hitbox")
 		expect(scene.get_node("Foreground").z_index > scene.avatar.z_index, tag + "in the column the frames' rules lie over the avatar")
+		# the row's double lines that slide away are a sprite of their own over the strips, which hold none of their ink
+		var lines: Sprite2D = scene.get_node("Strip/MoveableVert")
+		var drawn: Dictionary = scene.level.moveable_vert.source_rect
+		var lines_image := lines.texture.get_image()
+		expect(lines.position == Vector2(drawn.x, drawn.y) - Vector2(scene.level.origin[0], scene.level.origin[1])
+				and lines.texture.get_size() == Vector2(drawn.w, drawn.h),
+			tag + "the moveable lines lie over the strips where they were drawn")
+		var apart := true
+		var inked := 0
+		for key: String in scene.level.order:
+			var strip: Sprite2D = scene.get_node("Strip/Strip" + key)
+			var strip_image := strip.texture.get_image()
+			for y in range(0, lines_image.get_height(), 4):
+				for x in range(0, lines_image.get_width(), 2):
+					if lines_image.get_pixel(x, y).a < 0.5:
+						continue
+					var at := Vector2i((lines.global_position + Vector2(x, y) - strip.global_position))
+					if at.x < 0 or at.y < 0 or at.x >= strip_image.get_width() or at.y >= strip_image.get_height():
+						continue
+					inked += 1
+					apart = apart and strip_image.get_pixel(at.x, at.y).a == 0.0
+		expect(inked > 100 and apart, tag + "no strip holds the ink of the moveable lines")
 		scene.hud.dismiss_intro()
 		scene.avatar.set_process(false)
 		for key: String in scene.level.order:

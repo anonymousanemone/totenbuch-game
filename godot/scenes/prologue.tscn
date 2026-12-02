@@ -50,6 +50,7 @@
 [ext_resource type="Texture2D" uid="uid://bckpemqb734k" path="res://assets/prologue/figures/spell154_sun_disc.png" id="spell154_sun_disc"]
 [ext_resource type="Texture2D" uid="uid://c0vatu6yrjhdx" path="res://assets/prologue/figures/spell154_sun_ray.png" id="spell154_sun_ray"]
 [ext_resource type="Texture2D" uid="uid://o463bifgxydk" path="res://assets/prologue/figures/spell154_sun_ray_extension.png" id="spell154_sun_ray_extension"]
+[ext_resource type="Texture2D" uid="uid://6xmc5p0fcopi" path="res://assets/prologue/figures/moveable_vert.png" id="moveable_vert"]
 [ext_resource type="Texture2D" uid="uid://drf2k00lpafjv" path="res://assets/prologue/figures/strip151ab.png" id="strip151ab"]
 [ext_resource type="Texture2D" uid="uid://jagbp4vbi4dc" path="res://assets/prologue/figures/strip151c.png" id="strip151c"]
 [ext_resource type="Texture2D" uid="uid://m6x52kgasuji" path="res://assets/prologue/figures/strip151de.png" id="strip151de"]
@@ -215,6 +216,12 @@ position = Vector2(0, 2171)
 texture = ExtResource("strip154")
 centered = false
 metadata/stage = "154"
+
+[node name="MoveableVert" type="Sprite2D" parent="Strip"]
+position = Vector2(770, 2341)
+texture = ExtResource("moveable_vert")
+centered = false
+metadata/source_layer_id = "2160"
 
 [node name="Figures" type="Node2D" parent="." unique_id=357953501]
 

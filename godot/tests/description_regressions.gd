@@ -156,6 +156,15 @@ func _run() -> void:
 		expect(d.fight.t > 0.0, "attempt %d: and it runs" % (attempt + 1))
 		d._unhandled_input(escape)
 		expect(d.fight.is_empty() and not d.actors.spear31_pole.visible, "Esc leaves the fight with no spear drawn on the scroll")
+	var offer: String = d._hints.message("dangers.click_to_fight")
+	var near: String = d._inspection_at(ink)
+	d._record_actor(near)
+	expect(d.hud._text.ends_with(offer), "a creature this side of the gate says to click it")
+	d.gate = {"boxes": ["e31"]}    # as if the gate stood at this fight's edge: the fight is beyond it
+	expect(d._fight_at(ink).is_empty(), "a creature past the gate starts no fight")
+	d._record_actor(near)
+	expect(not d.hud._text.contains(offer), "and its description does not tell you to click it")
+	d.gate = {}
 	d.solved.e31 = true
 	var subject: String = d._inspection_at(ink)
 	expect(subject != "" and d._fight_at(ink).is_empty(), "completed creatures remain inspectable without restarting combat")

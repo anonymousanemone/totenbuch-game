@@ -505,7 +505,7 @@ func _inspection_at(point: Vector2) -> String:
 func _record_actor(name: String) -> void:
 	var id: String = actors[name].get_meta("registry_id")
 	var variant := "settled" if solved.has(id) else "default"
-	if not Scroll.viewing and not solved.has(id) and ENCOUNTERS.any(func(e): return e.id == id and e.kind in FIGHTS):
+	if not Scroll.viewing and not solved.has(id) and ENCOUNTERS.any(func(e): return e.id == id and e.kind in FIGHTS and span(e).y > gate_x()):   # a fight past the gate can't be started, so it is not offered
 		var content: Dictionary = _descriptions.line(id)
 		if _life_clue_hold <= 0.0:
 			TRACE.description(id)

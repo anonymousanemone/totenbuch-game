@@ -509,5 +509,14 @@
    }
   }
  },
- "columns": {}
+ "columns": {},
+ "moveable_vert": {
+  "source_layer_id": "2160",
+  "source_rect": {
+   "x": 1161,
+   "y": 2850,
+   "w": 590,
+   "h": 356
+  }
+ }
 }

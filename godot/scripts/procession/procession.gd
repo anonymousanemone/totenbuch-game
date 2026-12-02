@@ -381,8 +381,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if in_standards:    # with the standard-bearers: drag the standards; a click never walks you off
 		_standards_input(event)
 		return
-	if haul.active:     # the rope is taken up: Enter starts the call, then Space or a click pulls; Esc lets go
-		if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.TAKE_PLACE):
+	if haul.active:     # the rope is taken up: Enter starts the call, then Space or a click pulls; Esc, Left or Right lets go
+		if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.DRAG):
 			haul.quit()
 		elif MINIGAME_VIEW.is_begin(event):
 			haul.go()

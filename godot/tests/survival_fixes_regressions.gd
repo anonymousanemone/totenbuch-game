@@ -66,6 +66,22 @@ func _run() -> void:
 	expect(w._gaps[1].position.x == w._gaps[0].position.x and w._gaps[3].position.x == w._gaps[2].position.x, "both of a side's gaps share the seam")
 	w._set_amount(0.0)
 
+	# the frame's double lines that can move away are a sprite of their own over the strip, which holds none of their ink
+	var lines: Sprite2D = scene.get_node("Strip/MoveableVert")
+	var drawn: Dictionary = scene.level.moveable_vert
+	var strip_image: Image = scene.get_node("Strip").texture.get_image()
+	var lines_image := lines.texture.get_image()
+	expect(lines.position == Vector2(drawn.x, drawn.y) and lines.texture.get_size() == Vector2(drawn.w, drawn.h),
+		"the moveable lines lie over the strip where they were drawn")
+	var apart := true
+	for cell in w.CELLS.values():
+		for x in [cell.x + 2.0, cell.y - 2.0]:     # inside the outer stroke of each vignette's two double lines
+			apart = apart and lines_image.get_pixel(int(x - drawn.x), 300 - int(drawn.y)).a > 0.5 and strip_image.get_pixel(int(x), 300).a == 0.0
+	expect(apart, "each vignette's double lines are in the moveable layer, not in the strip")
+	for line in [scene.get_node("Figures/Line43_44"), scene.get_node("SpliceLines/Line49_50"), scene.get_node("SpliceLines/Line50_51")]:
+		expect(line.get_node("Lines").texture.get_image().get_pixel(2, 100).a > 0.5 and line.texture.get_image().get_pixel(2, 106).a == 0.0,
+			"%s is the frame's rules with the moveable line laid over them" % line.name)
+
 	# the seat sign, the oar and the feather are parts of their captions
 	for pair in [["spell47_seat", "spell47_caption_1038"], ["spell48_oar", "spell48_caption_1041"], ["spell48_feather", "spell48_caption_1041"]]:
 		scene.gate_used = false
@@ -156,6 +172,59 @@ func _run() -> void:
 	await seconds(scene.GLOW_WAIT + 0.3)
 	expect(scene.mode == scene.Mode.WALK and scene.avatar.visible, "59: he comes back by himself")
 	expect(scene.breaths.flying.size() + scene.breaths.carried.size() == 1, "59: the sail is handed to him")
+
+	# the sign for "not" is a part of its caption, and flashes red for a click that follows another
+	scene.gate_used = true
+	var tm: Sprite2D = scene.pieces.spell45_tm
+	var tm_at := ink_point(tm)
+	scene.mode = scene.Mode.WALK
+	expect(scene._pick(tm_at) == "spell45_caption_1033" and scene._parts("spell45_caption_1033") == [tm], "the sign for not is read as its caption and glows with it")
+	expect(scene._special_sprites("#spell45_tm") == [scene.figures.spell45_caption_1033, tm], "while he steadies the mummy it glows with the whole caption")
+	scene.mode = scene.Mode.MUMMY
+	scene._swing = 0.15           # mid-swing: neither steady nor falling for the next moment
+	Engine.time_scale = 1.0       # the flash is a matter of tenths of a second: played at real speed
+	scene.click_tm()
+	await seconds(scene.TM_HOLD * 0.5)
+	expect(tm.modulate.is_equal_approx(UI.inked(UI.RED)), "a click on the sign turns it red")
+	await seconds(scene.TM_HOLD * 0.5 + scene.TM_FADE * 0.5)
+	expect(not tm.modulate.is_equal_approx(UI.inked(UI.RED)) and not tm.modulate.is_equal_approx(Color.WHITE), "it is fading back to ink")
+	scene.click_tm()
+	await seconds(scene.TM_HOLD * 0.5)
+	expect(tm.modulate.is_equal_approx(UI.inked(UI.RED)), "a second click turns it red again, whatever the first one's fade was doing")
+	await seconds(scene.TM_HOLD + scene.TM_FADE + 0.3)
+	expect(tm.modulate.is_equal_approx(Color.WHITE), "and it fades back to ink")
+	Engine.time_scale = 4.0
+	scene.mode = scene.Mode.WALK
+
+	# the knocked-off head: it keeps to the room, bounces on the ground and comes to rest on its side
+	var ground: float = scene.widen.GROUND
+	var wall := 8100.0
+	var head_size: Vector2 = scene.pieces.spell45_mummy_head.texture.get_size()
+	var path: PackedVector2Array = scene._head_fall_path(Vector2(wall - 20.0, 300.0), wall - head_size.x / 2.0, ground - head_size.x / 2.0)
+	var lowest := -INF
+	var bounces := 0
+	var going_down := true
+	var left_of_wall := true
+	for i in path.size():
+		left_of_wall = left_of_wall and path[i].x <= wall - head_size.x / 2.0 + 0.01
+		lowest = maxf(lowest, path[i].y)
+		if i > 0:
+			var down := path[i].y >= path[i - 1].y
+			if not down and going_down and path[i - 1].y >= ground - head_size.x / 2.0 - 0.01:
+				bounces += 1
+			going_down = down
+	expect(left_of_wall, "its head never passes through the line")
+	expect(is_equal_approx(lowest, ground - head_size.x / 2.0) and is_equal_approx(path[path.size() - 1].y, ground - head_size.x / 2.0), "it falls to the ground rule and lies on it")
+	expect(bounces >= 1, "it bounces after the first landing")
+	expect(path[1].y < path[0].y, "the blow sends it up first")
+	expect(path[path.size() - 1].x < path[0].x, "thrown back from the line, it ends further from it than it began")
+	expect(path.size() * scene.HEAD_STEP > 0.8 and path.size() * scene.HEAD_STEP < 3.0, "the fall takes a believable moment")
+
+	# the steadiness bar: upright, solid, fuller as the mummy steadies
+	expect(scene.GAUGE_SIZE.y > scene.GAUGE_SIZE.x, "the steadiness bar is upright")
+
+	# the gate without a sceptre has its own death line
+	expect(scene._hints.message("survival.gate_died") != scene._hints.message("survival.died") and scene._hints.message("survival.gate_died") != "", "the gate's death line is its own")
 
 	print("SURVIVAL FIXES REGRESSIONS %s" % ("OK" if failures.is_empty() else "FAILED: %d" % failures.size()))
 	quit(0 if failures.is_empty() else 1)

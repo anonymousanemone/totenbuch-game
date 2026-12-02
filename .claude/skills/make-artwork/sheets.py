@@ -28,6 +28,11 @@ survival    Draft sheets for Survival, made from the cut pieces (godot/assets/su
               stays level).
             - spell57_bend_sheet.png: the 57 man bending at the waist, from a little upright to bent low, the
               upper body turned about the waist.
+            - spell50_dodge_sheet.png: the 50 man (body and head, as the avatar) dodging by bending his knees and a
+              little forward, from standing as drawn to crouched. His soles, shoes and hem stay planted; the robe
+              between the hem and the apron is carried down (its two edges and inner lines come closer), the
+              knees push the robe forward, and from the belt up he is whole, turned a little forward about the
+              belt, the head with him. The first frame is the drawing itself.
             Each frame is the whole figure, all frames the same size, in a row; the frame drawn as on the plate is
             listed in the .json beside the sheet, with the frame size and where the frame's top-left lies in
             strip px.
@@ -185,6 +190,16 @@ BEND = np.array([0.12, 0.06, 0.0, -0.08, -0.16, -0.25, -0.34, -0.43, -0.52, -0.6
 BEND_FROM = 0.0                # px above the hips where the bend begins (below, he does not move) ...
 BEND_TO = 30.0                 # ... and where it is whole: in between his back curves
 MESH = 6                       # px between the bend's mesh points
+# 50, the dodge (strip px unless said)
+GROUND50 = 529.0               # the soles
+HIPS50 = (5855.0, 389.0)       # the belt: what the lean turns about
+HEM50 = 30.0                   # px above the soles: below it he does not move (shoes and the skirt's bottom edge stay planted) ...
+KNEES50 = 135.0                # ... and from here up the robe is whole to the belt (the apron): in between it is carried down
+CROUCH = 46.0                  # px the belt and everything above it come down, fully crouched
+KNEE_OUT = 14.0                # px the robe is pushed forward (left, as he is drawn) at mid-height, fully crouched
+LEAN = -0.2                    # rad, as Godot turns it (negative is forward), above the belt, fully crouched
+HANDS50 = [(5806.0, 383.0, 5830.0, 430.0), (5895.0, 390.0, 5912.0, 430.0)]   # the two hands (x0, y0, x1, y1): carried whole, never warped by the knees
+DODGE = np.linspace(0.0, 1.0, 11)     # how far into the dodge each frame is
 
 
 def item(key):
@@ -303,6 +318,57 @@ def bend57():
     return frames, box, int(np.argmin(np.abs(BEND)))
 
 
+def smooth(x):
+    x = np.clip(x, 0.0, 1.0)
+    return x * x * (3.0 - 2.0 * x)
+
+
+def dodge50():
+    """The whole man bent, not cut: a mesh over the drawing, each point of it moved as the dodge asks.
+    Below HEM50 nothing moves, so the shoes and the skirt's bottom edge stay as drawn. Between there and
+    KNEES50 the robe is carried down by a share that eases in with height (so its lines come closer
+    together, none is redrawn), and its middle is pushed forward as the knees are. From the belt up each
+    point is first carried down by the whole crouch, then turned about the belt by a share of the lean
+    that eases in over BEND_TO px, so the upper body, with the head and the apron, moves as drawn.
+    The hands hang below the belt, so they are not part of that mesh: each is cut out whole (HANDS50)
+    and carried rigidly, moved and turned as the mesh moves the point where its arm enters the box, so
+    it stays joined to the arm and the knees never warp it."""
+    from skimage.transform import PiecewiseAffineTransform, warp
+    box = (5719, 224, 5951, 539)
+    man = np.maximum(layer('spell50_walking_man', box), layer('spell50_head', box)) / 255.0
+    h, w = man.shape
+    rest = man.copy()
+    hands = []                     # each hand's picture on the canvas, and where its arm enters its box
+    for x0, y0, x1, y1 in HANDS50:
+        part = np.zeros_like(man)
+        window = (slice(int(y0) - box[1], int(y1) - box[1]), slice(int(x0) - box[0], int(x1) - box[0]))
+        part[window], rest[window] = man[window], 0.0
+        hands.append((part, ((x0 + x1) / 2.0, y0)))
+    gy, gx = np.mgrid[0:h + 1:MESH, 0:w + 1:MESH]
+    src = np.column_stack([gx.ravel(), gy.ravel()]).astype(np.float64)
+    x, y = src[:, 0] + box[0], src[:, 1] + box[1]
+
+    def moved(px, py, t):
+        """Where the dodge `t` takes the point (px, py), and how far it turns it (rad)."""
+        rise = np.clip((GROUND50 - py - HEM50) / (KNEES50 - HEM50), 0.0, 1.0)
+        a = LEAN * t * smooth((HIPS50[1] - py) / BEND_TO)
+        belt = HIPS50[1] + CROUCH * t
+        dx, dy = px - KNEE_OUT * t * np.sin(np.pi * rise) - HIPS50[0], py + CROUCH * t * smooth(rise) - belt
+        c, s = np.cos(a), np.sin(a)
+        return HIPS50[0] + c * dx - s * dy, belt + s * dx + c * dy, a
+
+    frames = []
+    for t in DODGE:
+        nx, ny, _ = moved(x, y, t)
+        tf = PiecewiseAffineTransform.from_estimate(np.column_stack([nx - box[0], ny - box[1]]), src)
+        f = warp(rest, tf, output_shape=rest.shape, order=3, mode='constant', cval=0.0).clip(0, 1)
+        for part, joint in hands:
+            to_x, to_y, a = moved(joint[0], joint[1], t)
+            f = np.maximum(f, move(part, box, joint, (float(to_x), float(to_y)), float(a)))
+        frames.append(f * 255.0)
+    return frames, box, 0
+
+
 def crop(frames, box):
     used = np.maximum.reduce(frames) > 8
     ys, xs = np.nonzero(used)
@@ -332,6 +398,7 @@ def save_survival(name, frames, box, drawn, gif_dir):
 def survival(gif_dir=None):
     save_survival('spell53_arm_sheet', *arm53(), gif_dir)
     save_survival('spell57_bend_sheet', *bend57(), gif_dir)
+    save_survival('spell50_dodge_sheet', *dodge50(), gif_dir)
 
 
 if __name__ == '__main__':

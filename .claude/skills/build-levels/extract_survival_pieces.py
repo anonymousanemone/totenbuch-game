@@ -1,12 +1,13 @@
 """Cut the Survival pieces (the layers cut out of the figures in the .mdp) into game sprites,
-without re-cutting the rest of the level.
+without re-cutting the rest of the level, and the frame: the strip and the frame lines that can move.
 
 Each piece is saved as godot/assets/survival/figures/<key>.png and listed in level.json under
 "pieces". The figures they were cut from are cut again at their saved bounds, so the scene's
-sprites keep their positions. Two avatar looks are also made: the 44 and 51 men with their heads.
+sprites keep their positions. Three avatar looks are also made: the 43, 50 and 51 men with their heads.
 
     python .claude/skills/build-levels/extract_survival_pieces.py            # all pieces
     python .claude/skills/build-levels/extract_survival_pieces.py KEY ...    # only these pieces (and their figures), or figures
+    python .claude/skills/build-levels/extract_survival_pieces.py frame      # only the strip, the moveable lines and the columns
 
 The .mdp is only read.
 """
@@ -34,6 +35,8 @@ PIECES = {
     1082: ('spell43_sceptre3', 'spell43_osiris'),
     1083: ('spell44_door', 'spell44_shrine'),
     1084: ('spell44_head', 'spell44_staff_bearer'),
+    1177: ('spell43_head', 'spell43_worshipper'),
+    1176: ('spell50_head', 'spell50_walking_man'),
     1085: ('spell45_mummy_body', 'spell45_mummy'),
     1086: ('spell45_mummy_head', 'spell45_mummy'),
     1167: ('spell45_arm', 'spell45_mummy'),
@@ -91,13 +94,20 @@ SPLIT_GAP = 20
 # Figures that were part of another layer and now have their own: layer id -> (key, spell). Cut to
 # their ink and added to level.json when missing (the scene needs a sprite for them).
 NEW_FIGURES = {1129: ('spell53_caption_1129', 53)}
+# The frame's vertical double lines that can move away (the "moveable-vert" layer), drawn over the strip
+# as a sprite of their own, so a vignette that opens out can take a line whole.
+MOVEABLE_VERT = 1180
+# Layers the strip leaves out besides the figures, captions, pieces and splits: the flame drawn over the
+# fire pot (spell 63), and the scan's clipping layers.
+NOT_FRAME = {1175}
 # The seated men's arms, turned about their joints in the game: (upper arm, forearm, hand or None).
 # Each joint is where the two pieces overlap; the shoulder is the far end of the upper arm, and with no
 # hand the tip is the far end of the forearm. Strip px, in level.json "rigs".
 RIGS = {'spell52': ('spell52_arm', 'spell52_forearm', None),
         'spell53': ('spell53_arm', 'spell53_forearm', 'spell53_hand')}
 # Whole looks for the walking avatar: a figure with the head cut from it put back on.
-AVATARS = {'avatar_44': ('spell44_staff_bearer', 'spell44_head'),
+AVATARS = {'avatar_43': ('spell43_worshipper', 'spell43_head'),
+           'avatar_50': ('spell50_walking_man', 'spell50_head'),
            'avatar_51': ('spell51_walking_man', 'spell51_head')}
 
 
@@ -135,6 +145,34 @@ def far_end(a, p):
     ys, xs = np.nonzero(a > 8)
     i = int(np.argmax((xs - p[0]) ** 2 + (ys - p[1]) ** 2))
     return [float(xs[i]), float(ys[i])]
+
+
+def frame(layers, chunks, level):
+    """The strip is every layer that is not a figure, a caption, a piece or a split (nor in NOT_FRAME), less
+    the moveable lines, which are saved as their own picture. Each column is cut from the two together,
+    as the whole frame was drawn, so the avatar passes behind the lines too."""
+    left_out = {v['source_layer'] for v in level['figures'].values()} | set(PIECES) | set(SPLITS) | NOT_FRAME
+    strip = np.zeros(SIZE[::-1], np.uint8)
+    lines = None
+    for layer in layers:
+        lid = int(layer['id'])
+        if layer['type'] != '32bpp' or lid == 0 or lid in left_out or layer['clipping'] == 'true':
+            continue
+        raw = layer['parentId'] == '1001'     # the scan's backing is discarded, the scene supplies papyrus
+        if raw and layer['visible'] == 'false':
+            continue
+        canvas = canvas_of(layer, SIZE[0], SIZE[1], chunks, raw)
+        if lid == MOVEABLE_VERT:
+            lines = canvas
+        else:
+            strip = np.maximum(strip, canvas)
+    whole = np.maximum(strip, lines)
+    for i, c in enumerate(level['columns']):
+        save_ink(whole[c['y']:c['y'] + c['h'], c['x']:c['x'] + c['w']], f'column_{i}')
+    save_ink(strip, 'strip')
+    x0, y0, x1, y1 = bbox(lines)
+    save_ink(lines[y0:y1, x0:x1], 'moveable_vert')
+    level['moveable_vert'] = dict(x=x0, y=y0, w=x1 - x0, h=y1 - y0, source_layer=MOVEABLE_VERT)
 
 
 def main(keys):
@@ -206,9 +244,11 @@ def main(keys):
             body = ink(by_id[figure_ids[figure]], chunks)
             head_alpha = ink(by_id[next(l for l, v in PIECES.items() if v[0] == head)], chunks)
             whole = np.maximum(body, head_alpha)
-            x0, y0, x1, y1 = bbox(whole)
-            save_ink(whole[y0:y1, x0:x1], name)
-            level.setdefault('avatars', {})[name] = dict(x=x0, y=y0, w=x1 - x0, h=y1 - y0)
+            x, y, w_, h_ = item['x'], item['y'], item['w'], item['h']    # the figure's own bounds: he stands where he did
+            save_ink(whole[y:y + h_, x:x + w_], name)
+            level.setdefault('avatars', {})[name] = dict(x=x, y=y, w=w_, h=h_)
+    if not keys or 'frame' in keys:
+        frame(layers, chunks, level)
     level['sha256'] = digest
     (OUT / 'level.json').write_text(json.dumps(level, indent=1) + '\n')
     assert hashlib.sha256(SOURCE.read_bytes()).hexdigest() == digest

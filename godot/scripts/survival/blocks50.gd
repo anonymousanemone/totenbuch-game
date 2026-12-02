@@ -25,7 +25,6 @@ const CENTRE := 5966.0            ## the vignette's centre (strip x): the middle
 const LEFT_DRAWING_OFFSET := -18.0    ## px his picture sits left of his block's middle facing left, and right of it facing right, so his head is over the block's top
 const RIGHT_DRAWING_OFFSET := 2.0
 const KNIFE_PIECE := "spell50_knife"   ## the knife, cut out on its own in the .mdp
-const NECK := 56.0                ## px from the top of the 50 man's picture down to his neck, where the knife cuts
 const SHADOW := 1.5               ## s the shadow takes to fall on each doomed block before the knives drop
 const PRACTICE_SHADOW := 3.0
 const KNIFE_FALL := 0.6           ## s a knife takes from above the screen to KNIFE_PAST below his feet (falling faster)
@@ -33,7 +32,6 @@ const KNIFE_PAST := 110.0         ## px past his feet a knife falls, fading out 
 const ROUND_REST := 1.0           ## s between a round's knives and the next shadow
 const STEP_TIME := 0.15           ## s he takes to step one block
 const ROLL := 36.0                ## px the cut head rolls along the ground
-const HOP := 16.0                 ## px it hops up on the way
 const CUT_TIME := 2.3             ## s from the cut to the game's end (or its start again)
 const SHADE := Color(0.71, 0.36, 0.24, 0.7)    ## the shadow at full: UI red, light (this opaque at its middle)
 const SHADE_SIZE := Vector2(0.9, 16.0)   ## the shadow's ellipse: a share of the block's width, and px high (resting on the ground)
@@ -312,22 +310,29 @@ func _lose() -> void:
 			_after_cut(lost))
 
 
-## His head comes off at the neck and rolls along the ground the way he faced; his body crumbles.
+## His head (the drawing cut for it) comes off, falls to the ground and rolls the way he faced; his body, without it, crumbles.
 func _cut(top: Vector2, facing: int) -> void:
 	var sprite: Sprite2D = game.avatar.sprite
 	game.avatar.visible = false
 	for knife in _cut_parts:
 		knife.queue_free()
 	_cut_parts.clear()
-	# his plain picture (the 50 man as drawn, not the papyrus-filled mask), where the mask's padding sits round it
-	var plain: Texture2D = game.LOOKS[LOOK]
-	var plain_size := plain.get_size()
+	# his plain pictures (the 50 man as drawn, not the papyrus-filled mask), where the mask's padding sits round them
 	var at := top + Vector2(game.PAD, game.PAD)
-	var head := _part(plain, Rect2(0.0, 0.0, plain_size.x, NECK), at, sprite.flip_h)
-	var body := _part(plain, Rect2(0.0, NECK, plain_size.x, plain_size.y - NECK), at + Vector2(0.0, NECK), sprite.flip_h)
-	var rest := head.position
+	var whole: Dictionary = game.level.avatars["avatar_50"]
+	var piece: Dictionary = game.level.pieces["spell50_head"]
+	var head_texture: Texture2D = game.pieces.spell50_head.texture
+	var head_size := head_texture.get_size()
+	var head_at := Vector2(piece.x - whole.x, piece.y - whole.y)
+	if sprite.flip_h:
+		head_at.x = whole.w - head_at.x - head_size.x
+	var body := _part(game.figures.spell50_walking_man.texture, at, sprite.flip_h)
+	var head := _part(head_texture, at + head_at + head_size / 2.0, sprite.flip_h)
+	head.centered = true                    # it turns about its middle
+	var from := head.position
+	var ground := _feet() - head_size.x / 2.0     # it ends on its side, on the ground
 	var t: Tween = game.create_tween()
-	t.tween_method(func(p: float): head.position = rest + Vector2(facing * ROLL * p, -HOP * 4.0 * p * (1.0 - p)), 0.0, 1.0, 0.5)
+	t.tween_method(func(p: float): head.position = Vector2(from.x + facing * ROLL * p, lerpf(from.y, ground, p * p)), 0.0, 1.0, 0.5)
 	t.parallel().tween_property(head, "rotation", 1.6 * -facing, 0.5)
 	t.tween_callback(func(): game._crumble(body))
 	t.tween_interval(0.4)
@@ -410,13 +415,11 @@ func _show() -> void:
 	FLESH_SIGNS.place(_flesh, g.flesh, _head())
 
 
-## A piece of a plain picture (a region of it), as a sprite of its own, over the figures: plain ink, so that it can crumble.
-func _part(texture: Texture2D, rect: Rect2, at: Vector2, flipped: bool) -> Sprite2D:
+## A plain picture as a sprite of its own, over the figures: plain ink, so that it can crumble.
+func _part(texture: Texture2D, at: Vector2, flipped: bool) -> Sprite2D:
 	var part := Sprite2D.new()
 	part.texture = texture
 	part.centered = false
-	part.region_enabled = true
-	part.region_rect = rect
 	part.position = at
 	part.flip_h = flipped
 	part.z_index = 1

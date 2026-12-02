@@ -21,9 +21,9 @@ const SPLICE_REACH := 110.0      ## how near a splice line he is drawn in two pa
 
 const FIG := "res://assets/survival/figures/"
 const LOOKS := {
-	"43": preload(FIG + "spell43_worshipper.png"),
+	"43": preload(FIG + "avatar_43.png"),
 	"46": preload(FIG + "spell46_staff_bearer.png"),
-	"50": preload(FIG + "spell50_walking_man.png"),
+	"50": preload(FIG + "avatar_50.png"),
 	"51": preload(FIG + "avatar_51.png"),
 }
 ## Looks drawn facing right: their pictures are turned to face left like the others, so that he faces
@@ -37,15 +37,17 @@ const ARM_HOLES := {
 ## Looks whose head can fall: [the figure without its head, the head, the whole look's key in level.avatars,
 ## which way they are drawn facing].
 const HEADS := {
+	"43": ["spell43_worshipper", "spell43_head", "avatar_43", -1],
+	"50": ["spell50_walking_man", "spell50_head", "avatar_50", -1],
 	"51": ["spell51_walking_man", "spell51_head", "avatar_51", 1],
 }
 ## The figures the avatar stands in for; their drawings are hidden.
 const PLAYED := ["spell44_staff_bearer", "spell46_staff_bearer",
 	"spell48_walking_man", "spell49_staff_bearer", "spell50_walking_man", "spell51_walking_man"]
-const PLAYED_PIECES := ["spell44_head", "spell51_head"]
+const PLAYED_PIECES := ["spell43_head", "spell44_head", "spell50_head", "spell51_head"]
 ## Figures with drawings cut out of them (_parts): hit, glowed and read as one.
 const PARTED := ["spell45_mummy", "spell50_mound", "spell52_seated_man", "spell53_seated_man", "spell63_water",
-	"spell47_caption_1038", "spell48_caption_1041"]
+	"spell47_caption_1038", "spell48_caption_1041", "spell45_caption_1033"]
 const DISSOLVE := preload("res://scripts/dangers/dissolve.gdshader")
 const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
 const FIGURE_SHADER := preload("res://scripts/figure.gdshader")
@@ -83,18 +85,23 @@ const MUMMY_GROW := 0.04         ## rad/s the swing grows by itself
 const MUMMY_CLICK := 0.012       ## rad each click on the tm sign takes off (break-even ≈ 3.3 clicks/s)
 const MUMMY_FALL := 0.28         ## rad: a swing this wide and it falls over, against the 44|45 line
 const MUMMY_LEAN := 235.0        ## px up from its feet to where it meets that line, leaning on it
-const MUMMY_HEAD_Y := 472.0      ## strip y of its head, come off and lying on the ground
+const HEAD_GRAVITY := 1700.0     ## px/s² its head falls with once the line has knocked it off
+const HEAD_KICK := Vector2(-90.0, -200.0)   ## px/s the blow gives it: back from the line, and up
+const HEAD_BOUNCE := 0.35        ## share of its speed a landing keeps
+const HEAD_ROLL_DRAG := 6.0      ## 1/s the roll along the ground slows by
+const HEAD_STEP := 1.0 / 120.0   ## s a step of its path is worked out in
+const HEAD_TURN := 1.6           ## rad it has turned by the time it lies still (on its side)
+const TM_HOLD := 0.12            ## s the tm sign stays red after a click, then fades back over TM_FADE
+const TM_FADE := 0.25
 const MUMMY_STILL := 0.012       ## rad: a swing this small and it stands still in Anubis's hands
 const MUMMY_PERIOD := 1.3        ## s for one rock forward and back
 const MUMMY_BACK := 0.3          ## share of the swing it leans back, into Anubis's hands
 const MUMMY_REACH := 14.0        ## px round the tm sign that still count as clicking it
 const DARK := 0.6                ## s for the screen to go dark or come back
-## 45: the bar that shows how near the swing is to steady (empty) and to falling (full), screen px: centred under the
-## frame band at the top of the scene, in ink, no words (the draft's defaults: top, 1x, ink only)
-const GAUGE_SIZE := Vector2(240.0, 22.0)
-const GAUGE_TOP := 84.0
-const GAUGE_DANGER := 0.7        ## the share where its fill turns striped, and a line marks it
-const GAUGE_STRIPE := 3.0        ## px a stripe (and the gap after it) is wide
+## 45: the bar that shows how steady the mummy is (it fills with ink as the swing dies down), screen px: upright, at the
+## right edge of the scene, centred between the HUD bars, one solid ink fill, no words
+const GAUGE_SIZE := Vector2(22.0, 240.0)
+const GAUGE_RIGHT := 28.0        ## px between the bar and the screen's right edge
 
 # 44: the black door, and what the gate does to him
 const DOOR_FADE := 1.4           ## s the black door takes to come in, as he passes 43|44
@@ -148,6 +155,10 @@ var _splice: Sprite2D
 var _dying: Sprite2D             ## the worshipper crumbling at the black door
 var _look := ""
 var _dark: ColorRect
+var _head_path := PackedVector2Array()   ## 45: where its head goes once it is knocked off
+var _head_turns := PackedFloat32Array()
+var _head_tween: Tween
+var _tm_flash: Tween             ## 45: the red flash of the tm sign
 var _gauge: Control              ## 45: the steadiness bar, on screen only while he is the mummy
 var _dark_fade: Tween
 var _door_fade: Tween
@@ -259,11 +270,9 @@ func _setup_rites() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = hud.layer
 	_gauge = Control.new()
-	_gauge.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_gauge.offset_left = -GAUGE_SIZE.x / 2.0
-	_gauge.offset_right = GAUGE_SIZE.x / 2.0
-	_gauge.offset_top = GAUGE_TOP
-	_gauge.offset_bottom = GAUGE_TOP + GAUGE_SIZE.y
+	_gauge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_gauge.offset_left = -GAUGE_RIGHT - GAUGE_SIZE.x
+	_gauge.offset_right = -GAUGE_RIGHT
 	_gauge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_gauge.visible = false
 	_gauge.draw.connect(_draw_gauge)
@@ -373,7 +382,7 @@ func _restart() -> void:
 ## (or, once the dwelling is claimed, to 47).
 ## Upside down (eating filth) the body and head stay upside down: the head, at the ground end, pops off
 ## along the ground the way he faced, and the body drops a little further.
-func _die(head_look: String, body_at: Vector2, facing: int) -> void:
+func _die(head_look: String, body_at: Vector2, facing: int, message := "survival.died") -> void:
 	mode = Mode.SCENE
 	avatar.keys = false
 	avatar.stop()
@@ -401,28 +410,7 @@ func _die(head_look: String, body_at: Vector2, facing: int) -> void:
 			part.queue_free()
 		if run != _run:
 			return
-		hud.say("Scribe", _hints.message("survival.died"))
-		_after_death())
-
-
-## Lost at the black door: the worshipper, as drawn, reddens and crumbles whole, then back to the start
-## (or, once the dwelling is claimed, to 47). The same beats as _die, with no head to fall.
-func _crumble_whole() -> void:
-	mode = Mode.SCENE
-	avatar.keys = false
-	avatar.stop()
-	var s := _loose_worshipper()
-	var run := _run
-	var t := create_tween()
-	t.tween_interval(CRUMBLE_WAIT)
-	t.tween_callback(func():
-		if run == _run:
-			_crumble(s))
-	t.tween_interval(2.4)
-	t.tween_callback(func():
-		if run != _run:
-			return
-		hud.say("Scribe", _hints.message("survival.died"))
+		hud.say("Scribe", _hints.message(message))
 		_after_death())
 
 
@@ -459,7 +447,7 @@ func _headless(look: String, at: Vector2, facing: int, turned := false) -> Array
 		var key: String = spec[i]
 		var it: Dictionary = level.figures[key] if i == 0 else level.pieces[key]
 		var s := Sprite2D.new()
-		s.texture = (figures[key] if i == 0 else pieces[key]).texture
+		s.texture = (pieces[key] if i == 1 else figures[key]).texture if (i == 1 or figures.has(key)) else load(FIG + key + ".png")   # (the drawn worshipper is no sprite of the scene)
 		s.centered = true
 		var local := Vector2(it.x - whole.x - whole.w / 2.0 + it.w / 2.0, it.y - whole.y - whole.h + it.h / 2.0)
 		if facing != spec[3]:
@@ -769,6 +757,9 @@ func _process(delta: float) -> void:
 	breaths.turn()
 	_gauge.visible = mode == Mode.MUMMY
 	if _gauge.visible:
+		var top: float = hud.top_height() + (get_viewport_rect().size.y - hud.top_height() - hud.bottom_height() - GAUGE_SIZE.y) / 2.0
+		_gauge.offset_top = top
+		_gauge.offset_bottom = top + GAUGE_SIZE.y
 		_gauge.queue_redraw()
 
 
@@ -858,6 +849,8 @@ func _parts(id: String) -> Array:
 		return [pieces.spell47_seat]
 	if id == "spell48_caption_1041":      # so are the oar and the feather, the signs for "voice" and "true"
 		return [pieces.spell48_oar, pieces.spell48_feather]
+	if id == "spell45_caption_1033":      # the sign for "not" is part of its caption
+		return [pieces.spell45_tm]
 	if id == "spell63_water":         # its heading, fire, pots and streams, cut apart for the fire game (63)
 		return fire.pieces().filter(func(p): return p.visible) if _ready_done else []
 	var hips := get_node_or_null("Figures/Spell%s/Hips" % id.substr(5, 2))
@@ -917,6 +910,8 @@ func _special_sprites(id: String) -> Array:
 			return []
 		"#claim":     # the seat sign glows with the whole caption it is part of
 			return [figures.spell47_caption_1038, pieces.spell47_seat]
+		"#spell45_tm":     # so does the sign for "not", while he steadies the mummy
+			return [figures.spell45_caption_1033, pieces.spell45_tm]
 		"#imprints":
 			return breaths.on_pylon.map(func(o): return o.sprite)
 		"#pylon_sceptres":
@@ -1158,7 +1153,7 @@ func _enter_gate() -> void:
 	var run := _run
 	if _carried.is_empty():
 		TRACE.attempt_end("failure", {}, "survival.45")
-		_crumble_whole()
+		_die("43", avatar.position, avatar.facing, "survival.gate_died")      # no sceptre to spend: his head falls
 		return
 	# everything reddens at the doorway: him (as drawn) and every sceptre on his back; then he and the spent
 	# sceptre crumble away together, and the sceptres he keeps stay (red, out of sight while he is the mummy)
@@ -1233,21 +1228,17 @@ func _gauge_share() -> float:
 	return clampf((_swing - MUMMY_STILL) / (MUMMY_FALL - MUMMY_STILL), 0.0, 1.0)
 
 
-## The bar: a papyrus panel with an ink border, filled with ink from the steady end (left, an upright tick) towards the
-## falling end (right, a slanted tick); past GAUGE_DANGER the fill is striped, and a line marks that share.
+## How steady it is: 0 at MUMMY_FALL, 1 at MUMMY_STILL.
+func _gauge_fill() -> float:
+	return 1.0 - _gauge_share()
+
+
+## The bar: a papyrus panel with an ink border, filled with solid ink from the bottom as the mummy steadies.
 func _draw_gauge() -> void:
 	_gauge.draw_style_box(UI.box(UI.PAPYRUS, UI.INK, 2, 0, 0), Rect2(Vector2.ZERO, GAUGE_SIZE))
 	var inner := Rect2(Vector2(2.0, 2.0), GAUGE_SIZE - Vector2(4.0, 4.0))
-	var end := inner.position.x + inner.size.x * _gauge_share()
-	var danger := inner.position.x + inner.size.x * GAUGE_DANGER
-	_gauge.draw_rect(Rect2(inner.position.x, inner.position.y, minf(end, danger) - inner.position.x, inner.size.y), UI.INK)
-	var x := danger
-	while x < end:
-		_gauge.draw_rect(Rect2(x, inner.position.y, minf(GAUGE_STRIPE, end - x), inner.size.y), UI.INK)
-		x += 2.0 * GAUGE_STRIPE
-	_gauge.draw_line(Vector2(danger, 0.0), Vector2(danger, GAUGE_SIZE.y), UI.INK, 2.0)
-	_gauge.draw_line(Vector2(3.0, 0.0), Vector2(3.0, -6.0), UI.INK, 2.0)
-	_gauge.draw_line(Vector2(GAUGE_SIZE.x - 5.0, 0.0), Vector2(GAUGE_SIZE.x - 2.0, -6.0), UI.INK, 2.0)
+	var height := inner.size.y * _gauge_fill()
+	_gauge.draw_rect(Rect2(inner.position.x, inner.end.y - height, inner.size.x, height), UI.INK)
 
 
 func _mummy_input(event: InputEvent) -> void:
@@ -1268,8 +1259,12 @@ func click_tm() -> void:
 	TRACE.click("spell45_tm", "puzzle_affordance", true)
 	_swing = maxf(0.0, _swing - MUMMY_CLICK)
 	var tm: Sprite2D = pieces.spell45_tm
+	if _tm_flash:
+		_tm_flash.kill()          # one flash at a time: an older fade must not pull a new click's red back to white
 	tm.modulate = UI.inked(UI.RED)
-	tm.create_tween().tween_property(tm, "modulate", Color.WHITE, 0.15)
+	_tm_flash = tm.create_tween()
+	_tm_flash.tween_interval(TM_HOLD)
+	_tm_flash.tween_property(tm, "modulate", Color.WHITE, TM_FADE)
 
 
 func _steady45() -> void:
@@ -1307,18 +1302,24 @@ func _fall45() -> void:
 	var rest := asin(clampf((wall - mummy.global_position.x) / MUMMY_LEAN, 0.0, 1.0))
 	var t := create_tween()
 	t.tween_property(mummy, "rotation", rest, 0.25 + 0.3 * rest).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# the blow: the line knocks the head off, and it falls like a thrown thing while the body settles
+	t.tween_callback(func():
+		_knock_off_head(wall)
+		_head_tween.finished.connect(func(): _after_fall45(run)))
 	t.tween_property(mummy, "rotation", rest - 0.03, 0.08)
 	t.tween_property(mummy, "rotation", rest, 0.08)
-	t.tween_callback(func():
-		head.reparent($Figures/Spell45)
-		head.z_index = widen.layer.z_index + 1)
-	t.tween_property(head, "global_position", Vector2(wall - 8.0, MUMMY_HEAD_Y), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.parallel().tween_property(head, "rotation", 1.6, 0.45)
+
+
+## Its head lies still: with a sceptre left he is taken back to the door, with none he crumbles and dies.
+func _after_fall45(run: int) -> void:
+	var head: Sprite2D = pieces.spell45_mummy_head
+	var t := create_tween()
 	t.tween_interval(0.6)
 	if _carried.is_empty():
 		t.tween_callback(func():
-			_crumble(pieces.spell45_mummy_body)
-			_crumble(head))
+			if run == _run:
+				_crumble(pieces.spell45_mummy_body)
+				_crumble(head))
 		t.tween_interval(1.9)
 		t.tween_callback(func():
 			if run != _run:
@@ -1333,6 +1334,64 @@ func _fall45() -> void:
 	t.tween_callback(func():
 		if run == _run:
 			_back_to_door("survival.fell45"))
+
+
+## Its head, knocked off by the blow against the line at `wall`: it keeps what the fall gave it, bounces on the ground
+## and rolls to rest, turning as far as it travels. (The path is worked out once, in small steps, then played.)
+func _knock_off_head(wall: float) -> void:
+	var head: Sprite2D = pieces.spell45_mummy_head
+	var size := head.texture.get_size()
+	var from: Vector2 = head.global_transform * (size / 2.0)
+	var turn_from := head.global_rotation
+	head.reparent($Figures/Spell45)
+	head.z_index = widen.layer.z_index + 1
+	head.offset = -size / 2.0                 # it turns about its middle
+	head.global_position = from
+	_head_path = _head_fall_path(from, wall - size.x / 2.0, widen.GROUND - size.x / 2.0)
+	var journey := PackedFloat32Array([0.0])      # how far it has travelled by each point: it turns in step with that
+	for i in range(1, _head_path.size()):
+		journey.append(journey[i - 1] + _head_path[i].distance_to(_head_path[i - 1]))
+	_head_turns = PackedFloat32Array()
+	for i in _head_path.size():
+		_head_turns.append(turn_from + (HEAD_TURN - turn_from) * journey[i] / maxf(journey[journey.size() - 1], 1.0))
+	if is_instance_valid(_head_tween):
+		_head_tween.kill()
+	_head_tween = head.create_tween()
+	_head_tween.tween_method(_play_head, 0.0, float(_head_path.size() - 1), (_head_path.size() - 1) * HEAD_STEP)
+
+
+func _play_head(i: float) -> void:
+	var k := clampi(int(i), 0, _head_path.size() - 1)
+	var head: Sprite2D = pieces.spell45_mummy_head
+	head.global_position = _head_path[k]
+	head.rotation = _head_turns[k]
+
+
+## Where a head knocked off at `from` goes: thrown back from the line (`max_x` is the furthest its middle may be to the
+## right) and up by HEAD_KICK, falling under HEAD_GRAVITY, bouncing on the ground (`ground_y`: its middle, lying on its
+## side) and rolling to rest. One point per HEAD_STEP.
+func _head_fall_path(from: Vector2, max_x: float, ground_y: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var at := Vector2(minf(from.x, max_x), from.y)
+	var v := HEAD_KICK
+	for _step in 600:
+		out.append(at)
+		v.y += HEAD_GRAVITY * HEAD_STEP
+		at += v * HEAD_STEP
+		if at.x > max_x:
+			at.x = max_x
+			v.x = -absf(v.x) * HEAD_BOUNCE
+		if at.y >= ground_y:
+			at.y = ground_y
+			if v.y > 60.0:
+				v.y = -v.y * HEAD_BOUNCE
+			else:
+				v.y = 0.0
+				v.x *= exp(-HEAD_ROLL_DRAG * HEAD_STEP)
+				if absf(v.x) < 3.0:
+					break
+	out.append(at)
+	return out
 
 
 func _leave45() -> void:
@@ -1386,6 +1445,8 @@ func _mend_carried() -> void:
 
 ## The mummy as drawn: upright in Anubis's hands, its head on.
 func _reset_mummy() -> void:
+	if is_instance_valid(_head_tween):
+		_head_tween.kill()
 	$Figures/Spell45/Mummy.rotation = 0.0
 	$Figures/Spell45/Mummy.z_index = 0
 	_swing = 0.0
@@ -1396,6 +1457,7 @@ func _reset_mummy() -> void:
 	if head.get_parent() != $Figures/Spell45/Mummy:
 		head.reparent($Figures/Spell45/Mummy)
 		$Figures/Spell45/Mummy.move_child(head, 0)
+	head.offset = Vector2.ZERO
 	head.position = _head_at
 	head.rotation = 0.0
 	head.z_index = 0

@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://byuwqpw1yjvsd" path="res://assets/survival/figures/spell43_sceptre2.png" id="spell43_sceptre2"]
 [ext_resource type="Texture2D" uid="uid://c8pauf24xgmw3" path="res://assets/survival/figures/spell43_sceptre3.png" id="spell43_sceptre3"]
 [ext_resource type="Texture2D" uid="uid://dmoj2lvvvberk" path="res://assets/survival/figures/spell43_worshipper.png" id="spell43_worshipper"]
+[ext_resource type="Texture2D" uid="uid://cigev1fodbrid" path="res://assets/survival/figures/spell43_head.png" id="spell43_head"]
 [ext_resource type="Texture2D" uid="uid://dbv6fdnc4g147" path="res://assets/survival/figures/spell44_caption_1031.png" id="spell44_caption_1031"]
 [ext_resource type="Texture2D" uid="uid://rm38o4ftl2gv" path="res://assets/survival/figures/spell44_door.png" id="spell44_door"]
 [ext_resource type="Texture2D" uid="uid://bmiralygnxm2l" path="res://assets/survival/figures/spell44_head.png" id="spell44_head"]
@@ -47,6 +48,7 @@
 [ext_resource type="Texture2D" uid="uid://cg7o6drhmqj1g" path="res://assets/survival/figures/spell50_mound.png" id="spell50_mound"]
 [ext_resource type="Texture2D" path="res://assets/survival/figures/spell50_knife.png" id="spell50_knife"]
 [ext_resource type="Texture2D" uid="uid://cwobfc6kt7f7h" path="res://assets/survival/figures/spell50_walking_man.png" id="spell50_walking_man"]
+[ext_resource type="Texture2D" uid="uid://bwtr7g1mmkh33" path="res://assets/survival/figures/spell50_head.png" id="spell50_head"]
 [ext_resource type="Texture2D" uid="uid://cdlfxakip4o7q" path="res://assets/survival/figures/spell51_caption_1047.png" id="spell51_caption_1047"]
 [ext_resource type="Texture2D" uid="uid://cc85pr6htmtfs" path="res://assets/survival/figures/spell51_head.png" id="spell51_head"]
 [ext_resource type="Texture2D" uid="uid://bentml1nhxrbj" path="res://assets/survival/figures/spell51_walking_man.png" id="spell51_walking_man"]
@@ -124,6 +126,7 @@
 [ext_resource type="Texture2D" path="res://assets/survival/figures/spell63_pot1.png" id="spell63_pot1"]
 [ext_resource type="Texture2D" path="res://assets/survival/figures/spell63_pot2.png" id="spell63_pot2"]
 [ext_resource type="Texture2D" uid="uid://cuxtfkbwwywl3" path="res://assets/survival/figures/strip.png" id="strip"]
+[ext_resource type="Texture2D" uid="uid://dciwknubgmywr" path="res://assets/survival/figures/moveable_vert.png" id="moveable_vert"]
 
 [sub_resource type="ShaderMaterial" id="paper"]
 shader = ExtResource("papyrus")
@@ -141,6 +144,18 @@ region = Rect2(6213, 180, 20, 357)
 [sub_resource type="AtlasTexture" id="Line50_51"]
 atlas = ExtResource("strip")
 region = Rect2(5699, 180, 20, 357)
+
+[sub_resource type="AtlasTexture" id="Line43_44_lines"]
+atlas = ExtResource("moveable_vert")
+region = Rect2(8461, 0, 20, 340)
+
+[sub_resource type="AtlasTexture" id="Line49_50_lines"]
+atlas = ExtResource("moveable_vert")
+region = Rect2(6042, 0, 20, 340)
+
+[sub_resource type="AtlasTexture" id="Line50_51_lines"]
+atlas = ExtResource("moveable_vert")
+region = Rect2(5528, 0, 20, 340)
 
 [sub_resource type="RectangleShape2D" id="hitbox_spell43_osiris"]
 size = Vector2(160, 272)
@@ -297,6 +312,12 @@ texture = ExtResource("strip")
 centered = false
 metadata/_edit_lock_ = true
 
+[node name="MoveableVert" type="Sprite2D" parent="Strip"]
+position = Vector2(171, 186)
+texture = ExtResource("moveable_vert")
+centered = false
+metadata/_edit_lock_ = true
+
 [node name="Figures" type="Node2D" parent="." unique_id=1427469815]
 
 [node name="Line43_44" type="Sprite2D" parent="Figures" unique_id=177257674]
@@ -304,7 +325,18 @@ position = Vector2(8632, 180)
 texture = SubResource("Line43_44")
 centered = false
 
+[node name="Lines" type="Sprite2D" parent="Figures/Line43_44"]
+position = Vector2(0, 6)
+texture = SubResource("Line43_44_lines")
+centered = false
+
 [node name="Spell43" type="Node2D" parent="Figures" unique_id=1079011010]
+
+[node name="spell43_head" type="Sprite2D" parent="Figures/Spell43" unique_id=1459021733]
+position = Vector2(8976, 285)
+texture = ExtResource("spell43_head")
+centered = false
+metadata/piece_id = "spell43_head"
 
 [node name="spell43_osiris" type="Sprite2D" parent="Figures/Spell43" unique_id=876751489]
 position = Vector2(8711, 260)
@@ -505,6 +537,12 @@ centered = false
 metadata/registry_id = "spell49_caption_1042"
 
 [node name="Spell50" type="Node2D" parent="Figures" unique_id=1811065045]
+
+[node name="spell50_head" type="Sprite2D" parent="Figures/Spell50" unique_id=1288402917]
+position = Vector2(5853, 234)
+texture = ExtResource("spell50_head")
+centered = false
+metadata/piece_id = "spell50_head"
 
 [node name="spell50_caption_1046" type="Sprite2D" parent="Figures/Spell50" unique_id=1202600613]
 position = Vector2(5879, 42)
@@ -1151,9 +1189,19 @@ position = Vector2(6213, 180)
 texture = SubResource("Line49_50")
 centered = false
 
+[node name="Lines" type="Sprite2D" parent="SpliceLines/Line49_50"]
+position = Vector2(0, 6)
+texture = SubResource("Line49_50_lines")
+centered = false
+
 [node name="Line50_51" type="Sprite2D" parent="SpliceLines" unique_id=939689844]
 position = Vector2(5699, 180)
 texture = SubResource("Line50_51")
+centered = false
+
+[node name="Lines" type="Sprite2D" parent="SpliceLines/Line50_51"]
+position = Vector2(0, 6)
+texture = SubResource("Line50_51_lines")
 centered = false
 
 [node name="Camera" type="Camera2D" parent="." unique_id=293680524]

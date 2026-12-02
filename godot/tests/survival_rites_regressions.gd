@@ -90,18 +90,25 @@ func _run() -> void:
 	expect(scene.camera.position == cam_at, "45: the camera holds still (minigame view)")
 	var gauge: Control = scene._gauge
 	var gauge_at: Rect2 = gauge.get_global_rect()
-	expect(gauge.visible and gauge_at.size == scene.GAUGE_SIZE and absf(gauge_at.get_center().x - 640.0) < 1.0 and is_equal_approx(gauge_at.position.y, scene.GAUGE_TOP), "45: while he is the mummy, the steadiness bar is centred under the frame band")
+	var vp_size: Vector2 = scene.get_viewport_rect().size
+	expect(gauge.visible and gauge_at.size == scene.GAUGE_SIZE and gauge_at.size.y > gauge_at.size.x and is_equal_approx(gauge_at.end.x, vp_size.x - scene.GAUGE_RIGHT)
+		and gauge_at.position.y >= scene.hud.top_height() and gauge_at.end.y <= vp_size.y - scene.hud.bottom_height(), "45: while he is the mummy, the steadiness bar stands upright at the right, between the HUD bars")
 	var swing_now: float = scene._swing
 	var shares := []
 	for v in [scene.MUMMY_STILL, (scene.MUMMY_STILL + scene.MUMMY_FALL) / 2.0, scene.MUMMY_FALL, scene.MUMMY_FALL * 2.0, swing_now]:
 		scene._swing = v
 		shares.append(scene._gauge_share())
 	expect(is_zero_approx(shares[0]) and is_equal_approx(shares[1], 0.5) and is_equal_approx(shares[2], 1.0) and is_equal_approx(shares[3], 1.0)
-		and is_equal_approx(shares[4], (swing_now - scene.MUMMY_STILL) / (scene.MUMMY_FALL - scene.MUMMY_STILL)), "45: the bar runs from empty at steady to full at falling, and follows the swing")
+		and is_equal_approx(shares[4], (swing_now - scene.MUMMY_STILL) / (scene.MUMMY_FALL - scene.MUMMY_STILL)), "45: the swing's share of the way to falling follows the swing")
+	scene._swing = scene.MUMMY_STILL
+	expect(is_equal_approx(scene._gauge_fill(), 1.0), "45: the bar is full when the mummy is steady")
+	scene._swing = scene.MUMMY_FALL
+	expect(is_zero_approx(scene._gauge_fill()), "45: and empty when it is about to fall")
+	scene._swing = swing_now
 	scene._swing = swing_now + 0.05
 	var before_click: float = scene._gauge_share()
 	scene.click_tm()
-	expect(scene._gauge_share() < before_click, "45: a click on the sign lowers the bar")
+	expect(scene._gauge_share() < before_click and scene._gauge_fill() > 1.0 - before_click, "45: a click on the sign fills the bar a little more")
 	scene._swing = swing_now
 	var w = scene.widen
 	expect(is_equal_approx(w.amount, 1.0) and is_equal_approx(w.sides[0].position.x, w._home[0].x - w.WIDEN) and is_equal_approx(w.sides[1].position.x, w._home[1].x + w.WIDEN), "45: what lies beyond the vignette's double lines is pushed out WIDEN px each side")
@@ -109,7 +116,8 @@ func _run() -> void:
 	var tm: Sprite2D = scene.pieces.spell45_tm
 	scene._mummy_input(_click(scene.get_canvas_transform() * (tm.global_position + tm.texture.get_size() / 2.0)))
 	expect(tm.modulate != Color.WHITE, "45: clicking the tm sign flashes it")
-	expect(scene._special_glows.size() == 1 and scene._special_glows[0].get_parent() == tm, "45: hovering the tm sign lights a glow behind it")
+	expect(scene._special_glows.size() == 2 and scene._special_glows.any(func(g): return g.get_parent() == tm) and scene._special_glows.any(func(g): return g.get_parent() == scene.figures.spell45_caption_1033),
+		"45: hovering the tm sign lights a glow behind it and behind the caption it is part of")
 	expect(scene._special_glows.all(func(g): return is_zero_approx(g.material.get_shader_parameter("strength"))), "45: that hover glow fades in instead of snapping on")
 	var tm_glow: Sprite2D = scene._special_glows[0]
 	scene._set_hover("#door")
@@ -361,7 +369,7 @@ func _run() -> void:
 	t.g.falling[-1].sprite.global_position = r52.eff.global_position
 	t.process(0.0)
 	t.process(0.0)
-	await seconds(2.0)
+	await seconds(2.6)       # (the pose, the glow, then his fade in)
 	expect(scene._solved.has(52) and scene.mode == scene.Mode.WALK and scene.figures.spell52_seated_man.visible, "52: enough kept off, he stands up; the seated man stays")
 
 	# 53: a caught part flies to its place on the table; caught excrement costs a flesh sign
@@ -606,27 +614,29 @@ func _run() -> void:
 	await frames(2)
 	expect(not scene._gauge.visible, "45: restarting, the steadiness bar is gone")
 
-	# no sceptres left at the door: the worshipper reddens and crumbles whole, and the level begins again
+	# no sceptres left at the door: his head falls, what is left of him reddens and crumbles, and the level begins again
 	scene.reset()
 	await frames()
 	walk(scene, scene.LINE_44_45 + scene.HALF)
 	scene.journal.append("spell43_osiris")
 	scene._enter_gate()
-	expect(scene.mode == scene.Mode.SCENE and not scene.avatar.visible and scene._dying != null, "without sceptres, the gate kills him: his picture, whole, takes his place")
-	await seconds(1.3)
 	var loose: Array = scene.get_children().filter(func(n): return n is Sprite2D and n.z_index == 4)
-	expect(loose == [scene._dying] and scene._dying.material.shader == scene.DISSOLVE and scene._dying.texture == scene.LOOKS["43"], "he crumbles whole, as the worshipper: no head falls from the 44 man")
+	expect(scene.mode == scene.Mode.SCENE and not scene.avatar.visible and loose.size() == 2, "without sceptres, the gate kills him: his picture takes his place in two parts")
+	expect(loose.any(func(n): return n.texture == scene.pieces.spell43_head.texture), "one of them is the worshipper's head")
+	var head_y: float = loose.filter(func(n): return n.texture == scene.pieces.spell43_head.texture)[0].position.y
+	await seconds(0.7)
+	expect(loose.filter(func(n): return n.texture == scene.pieces.spell43_head.texture)[0].position.y > head_y + 20.0, "his head falls to the ground")
 	await seconds(2.5)
 	expect(not scene.gate_used and scene._look == "43" and scene.avatar.position == scene._start and scene._sceptres.all(func(o): return o.state == MoveableObject.State.WORLD), "after he has crumbled the level begins again")
-	expect(scene.avatar.visible and scene._dying == null and scene.get_children().filter(func(n): return n is Sprite2D and n.z_index == 4).is_empty() and scene.hud._text == scene._hints.message("survival.died"), "he is whole again for the next run, after the death line")
+	expect(scene.avatar.visible and scene.get_children().filter(func(n): return n is Sprite2D and n.z_index == 4).is_empty() and scene.hud._text == scene._hints.message("survival.gate_died"), "he is whole again for the next run, after the gate's death line")
 	expect(scene.journal.has("spell43_osiris"), "the Journal is kept")
-	# restart in the middle of the crumble leaves nothing behind
+	# restart in the middle of the fall leaves nothing behind
 	walk(scene, scene.LINE_44_45 + scene.HALF)
 	scene._enter_gate()
 	await seconds(1.3)
 	scene.reset()
 	await seconds(3.5)
-	expect(scene.mode == scene.Mode.WALK and scene.avatar.visible and scene._dying == null and scene.get_children().filter(func(n): return n is Sprite2D and n.z_index == 4).is_empty(), "restarting mid-crumble leaves him whole and nothing behind")
+	expect(scene.mode == scene.Mode.WALK and scene.avatar.visible and scene._dying == null and scene.get_children().filter(func(n): return n is Sprite2D and n.z_index == 4).is_empty(), "restarting mid-fall leaves him whole and nothing behind")
 	scene.gate_used = true
 	scene.avatar.min_x = scene.min_x()
 	var stream_on_return := target_ink(scene, scene.pieces.spell57_stream, "#water57")

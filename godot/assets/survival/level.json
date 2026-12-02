@@ -1,6 +1,6 @@
 {
  "source": "art/survival43-63.mdp",
- "sha256": "9740b7c379b8e5cc45be62c3d7c57555946f8ec27f45acb7af61a612bf3e8822",
+ "sha256": "7f70ac2a13227f54d5d5f5d8f6415319e14b2e2a3a9deb8566629f4cc7c1025f",
  "width": 9094,
  "height": 1500,
  "ground": 534,
@@ -954,20 +954,42 @@
    "h": 244,
    "figure": "spell63_water",
    "source_layer": 1173
+  },
+  "spell43_head": {
+   "x": 8976,
+   "y": 285,
+   "w": 44,
+   "h": 38,
+   "figure": "spell43_worshipper",
+   "source_layer": 1177
+  },
+  "spell50_head": {
+   "x": 5853,
+   "y": 234,
+   "w": 43,
+   "h": 48,
+   "figure": "spell50_walking_man",
+   "source_layer": 1176
   }
  },
  "avatars": {
-  "avatar_44": {
-   "x": 8453,
-   "y": 252,
-   "w": 157,
-   "h": 277
-  },
   "avatar_51": {
    "x": 5528,
    "y": 258,
    "w": 125,
    "h": 272
+  },
+  "avatar_43": {
+   "x": 8926,
+   "y": 285,
+   "w": 104,
+   "h": 251
+  },
+  "avatar_50": {
+   "x": 5759,
+   "y": 234,
+   "w": 152,
+   "h": 295
   }
  },
  "rigs": {
@@ -999,5 +1021,12 @@
     310.8
    ]
   }
+ },
+ "moveable_vert": {
+  "x": 171,
+  "y": 186,
+  "w": 8481,
+  "h": 340,
+  "source_layer": 1180
  }
 }

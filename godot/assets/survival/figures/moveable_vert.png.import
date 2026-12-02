@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b00d2x8uiixjk"
-path="res://.godot/imported/avatar_44.png-33461fa05b8e5a5ff5d370b4bcdd922e.ctex"
+uid="uid://dciwknubgmywr"
+path="res://.godot/imported/moveable_vert.png-470e2f03029d6da7a260dd611397e005.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/survival/figures/avatar_44.png"
-dest_files=["res://.godot/imported/avatar_44.png-33461fa05b8e5a5ff5d370b4bcdd922e.ctex"]
+source_file="res://assets/survival/figures/moveable_vert.png"
+dest_files=["res://.godot/imported/moveable_vert.png-470e2f03029d6da7a260dd611397e005.ctex"]
 
 [params]
 

@@ -27,7 +27,7 @@
   "survival.fire63_won": "The fire passes him by. He drinks water and is not dried up by flame.",
   "survival.fire63_lost": "The flame dries him up. A was-sceptre is lost, and the libation begins again.",
   "survival.blocks50_practice": "Practice. Knives fall where the shadows gather. Use [←] [→] to step to the block without a shadow. A hit costs nothing this time.",
-  "survival.blocks50": "Survive ten waves of knives. Use [←] [→] to step to a safe block. Press [esc] to leave.",
+  "survival.blocks50_dodge": "Survive ten waves of knives. Use [←] [→] to step to a safe block, and hold [shift] to crouch. Press [esc] to leave.",
   "survival.blocks50_won": "The knives miss him. The gods fasten the bones of his neck, so that he never comes to the block.",
   "survival.blocks50_lost": "The knife takes his head. A was-sceptre is lost."
  },

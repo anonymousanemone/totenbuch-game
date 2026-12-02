@@ -424,6 +424,38 @@
    "kind": "",
    "routed": false,
    "to": "release"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-01-tech-to-qa-e39.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-01-tech-to-qa.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-02-design-to-tech-dodge.md",
+   "from": "design",
+   "kind": "",
+   "routed": false,
+   "to": "tech"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-02-tech-to-qa-survival-fixes.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
   }
  ],
  "others": [
@@ -448,7 +480,7 @@
    "title": "Publishing and Release"
   }
  ],
- "rendered_on": "2026-11-30",
+ "rendered_on": "2026-12-02",
  "roles": {
   "art": {
    "docs": [

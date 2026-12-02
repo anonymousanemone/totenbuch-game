@@ -6,12 +6,20 @@
 ## ones, from above the screen, past his feet, fading out below the ground. [←] [→] step him one block. A knife on his block costs a flesh sign (flesh_signs.gd, as Dangers draws his health); with the last one
 ## the game is lost, a was-sceptre with it, the knife cuts his head off and the game is over: he is whole again and
 ## stands at his block. With none left he dies. A harmless practice wave precedes the ten waves that count. [esc] leaves.
+## Holding [shift] crouches him (the approved sheet `animation/spell50_dodge_sheet`, frame by frame as he goes down and
+## up); he cannot step while crouched. After the falling knives have passed, half the counted rounds send a knife
+## in from the side: the sign cut from the caption (`spell50_sign`) flashes red for `SIDE_WARN` s, then the knife
+## (the same knife, turned so its tip leads) crosses the whole screen at the height of his head, from the left
+## or the right. It costs a flesh sign unless he is crouched low enough for it to pass over his head. The next round
+## waits until the knife has left the screen.
 ## Timings and sizes are in the constants below.
 extends RefCounted
 
 const TRACE := preload("res://scripts/playtest_trace.gd")
 const MINIGAME_VIEW := preload("res://scripts/minigame_view.gd")
 const FLESH_SIGNS := preload("res://scripts/survival/flesh_signs.gd")
+const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
+const SHEET := "res://assets/survival/animation/spell50_dodge_sheet"   ## .png: the crouch, left to right; .json: its frames and where it sits
 const PUZZLE := "survival.50"
 const FIGURE := "spell50_mound"
 const LOOK := "50"                ## he is drawn as the 50 man for the whole game
@@ -25,7 +33,15 @@ const CENTRE := 5966.0            ## the vignette's centre (strip x): the middle
 const LEFT_DRAWING_OFFSET := -18.0    ## px his picture sits left of his block's middle facing left, and right of it facing right, so his head is over the block's top
 const RIGHT_DRAWING_OFFSET := 2.0
 const KNIFE_PIECE := "spell50_knife"   ## the knife, cut out on its own in the .mdp
-const SHADOW := 1.5               ## s the shadow takes to fall on each doomed block before the knives drop
+const SIGN := "spell50_sign"      ## the sign cut from the caption (the author's), which flashes red before a side knife
+const SIDE_CHANCE := 0.5          ## the chance a counted round sends a knife in from the side (the author's, to be tuned later)
+const SIDE_WARN := 1.5            ## s the sign flashes red before the side knife flies (the shadow's warning, the author's)
+const SIDE_SPEED := 1100.0        ## px/s the side knife flies across the screen
+const SIDE_TILT := 23.0           ## degrees the knife is turned from its drawing so that its tip leads (the drawing's tip rises 22.9 degrees)
+const SIDE_CLEAR := 4.0           ## px the side knife passes over his head when he is fully crouched (it touches him standing)
+const CROUCH_TIME := 0.2          ## s he takes to crouch, and to stand again
+const SIGN_FLASH := 8.0           ## rad/s the sign's red pulses at (the 47 seat's pulse is 5)
+const SHADOW := 1.5              ## s the shadow takes to fall on each doomed block before the knives drop
 const PRACTICE_SHADOW := 3.0
 const KNIFE_FALL := 0.6           ## s a knife takes from above the screen to KNIFE_PAST below his feet (falling faster)
 const KNIFE_PAST := 110.0         ## px past his feet a knife falls, fading out as it goes below them
@@ -46,7 +62,15 @@ void fragment() {
 var game
 var g := {}                       ## the game being played (empty when none)
 var picks_to_come: Array = []     ## the next safe blocks (0..4) to use before random ones (tests)
-var _token := 0                   ## bumped when a game ends: a timer of an older game does nothing
+var sides_to_come: Array = []     ## the next side knives (-1 from the left, 1 from the right, 0 none) before random ones (tests)
+var side_chance := SIDE_CHANCE    ## (tests set it to 0 for the rounds that count falling knives only)
+var _side: Sprite2D               ## the knife flying in from the side
+var _side_ink := Rect2()          ## the knife's ink as turned about its middle, facing right: where it lies from there (px)
+var _crouch: Array[Texture2D] = []    ## him at each frame of the crouch, in his masked look (the first is standing)
+var _crouch_tops: Array[int] = []     ## the top row of his ink at each frame (his picture's rows)
+var _crouch_frame := 0
+var _body_half := 0.0             ## half the width his ink spans, from the middle of his picture (px)
+var _token := 0                  ## bumped when a game ends: a timer of an older game does nothing
 var _blocks: Array[Sprite2D] = []
 var _shadows: Array[ColorRect] = []   ## a narrow ellipse at the base of each block, behind it (alpha: how far it has gathered)
 var _knives: Array[Sprite2D] = []
@@ -96,7 +120,65 @@ func setup() -> void:
 		knife.visible = false
 		game.add_child(knife)
 		_knives.append(knife)
+	_side = Sprite2D.new()                        # the same knife, in front of him, turned to fly tip first
+	_side.texture = game.pieces[KNIFE_PIECE].texture
+	_side.z_index = 1
+	_side.visible = false
+	game.add_child(_side)
+	_side_ink = _turned_ink(_side.texture.get_image())
 	_flesh = FLESH_SIGNS.make(game, FLESH, 2)
+
+
+## The rectangle the ink of `image` lies in, as it is turned (clockwise, by SIDE_TILT degrees) about its middle.
+func _turned_ink(image: Image) -> Rect2:
+	var middle := image.get_size() / 2.0
+	var turn := Transform2D(deg_to_rad(SIDE_TILT), Vector2.ZERO)
+	var box := Rect2()
+	var first := true
+	for y in image.get_height():
+		for x in image.get_width():
+			if image.get_pixel(x, y).a > 0.25:
+				var at := turn * (Vector2(x + 0.5, y + 0.5) - middle)
+				box = Rect2(at, Vector2.ZERO) if first else box.expand(at)
+				first = false
+	return box
+
+
+## His crouch: the sheet's frames, each on the canvas of his standing picture and masked as it is. Made when the game begins.
+func _load_crouch() -> void:
+	if not _crouch.is_empty():
+		return
+	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SHEET + ".json"))
+	var sheet: Image = (load(SHEET + ".png") as Texture2D).get_image()
+	var whole: Dictionary = game.level.avatars["avatar_50"]
+	var standing: Texture2D = game._masked_look(LOOK)
+	var picture: Image = game.LOOKS[LOOK].get_image()
+	var left := picture.get_width()
+	var right := 0
+	for y in picture.get_height():
+		for x in picture.get_width():
+			if picture.get_pixel(x, y).a > 0.25:
+				left = mini(left, x)
+				right = maxi(right, x + 1)
+	_body_half = maxf(picture.get_width() / 2.0 - left, right - picture.get_width() / 2.0)
+	for i in int(info.frames):
+		if i == 0:
+			_crouch.append(standing)
+			_crouch_tops.append(_top_row(picture))
+			continue
+		var frame := Image.create_empty(picture.get_width(), picture.get_height(), false, Image.FORMAT_RGBA8)
+		frame.blit_rect(sheet, Rect2i(i * int(info.w), 0, int(info.w), int(info.h)), Vector2i(int(info.x - whole.x), int(info.y - whole.y)))
+		_crouch.append(FIGURE_MASK.create_texture(ImageTexture.create_from_image(frame), game.PAD))
+		_crouch_tops.append(_top_row(frame))
+
+
+## The first row of `image` with ink in it.
+func _top_row(image: Image) -> int:
+	for y in image.get_height():
+		for x in image.get_width():
+			if image.get_pixel(x, y).a > 0.25:
+				return y
+	return image.get_height()
 
 
 ## The middle of block `i` (strip x).
@@ -118,14 +200,20 @@ func start() -> void:
 	var mound: Sprite2D = game.figures[FIGURE]
 	_hidden.clear()
 	for n in mound.get_parent().get_children():
-		if n is Sprite2D and n.visible and (n.has_meta("registry_id") or n.has_meta("piece_id")) and not String(n.name).contains("caption"):
+		if n is Sprite2D and n.visible and (n.has_meta("registry_id") or n.has_meta("piece_id")) and not _is_caption(n):
 			n.visible = false
 			_hidden.append(n)
-	var captions := mound.get_parent().get_children().filter(func(n): return n is Sprite2D and String(n.name).contains("caption"))
+	var captions := mound.get_parent().get_children().filter(func(n): return n is Sprite2D and _is_caption(n))
 	game.open_arena(OUTER, [mound.get_parent()], captions)
+	_load_crouch()
 	_begin(true)
 	TRACE.attempt_live(PUZZLE)
 	game.hud.say_instructions("Scribe", game._hints.message("survival.blocks50_practice"), "minigame", Callable(self, "_active"))
+
+
+## The caption's drawings are carried with it as the vignette opens out: the caption, and the sign cut from it.
+func _is_caption(n: Node) -> bool:
+	return String(n.name).contains("caption") or n.name == SIGN
 
 
 func process(delta: float) -> void:
@@ -134,7 +222,12 @@ func process(delta: float) -> void:
 	_show()
 	if not g.playing:
 		return
+	_crouching(delta)
 	g.timer -= delta
+	if g.phase == "warn":
+		_flash_sign(delta)
+	elif g.phase == "side":
+		_fly()
 	if g.timer > 0.0:
 		return
 	match g.phase:
@@ -142,13 +235,17 @@ func process(delta: float) -> void:
 			_knives_fall()
 		"knives":
 			_resolve()
+		"warn":
+			_launch_side()
+		"side":
+			_side_gone()
 		"rest":
 			_next_round()
 
 
-## [←] or [→]: he steps one block that way.
+## [←] or [→]: he steps one block that way; not while he is crouched.
 func step(dir: int) -> void:
-	if g.is_empty() or not g.playing:
+	if g.is_empty() or not g.playing or _crouch_frame > 0:
 		return
 	var to := clampi(g.index + dir, 0, BLOCKS - 1)
 	if to == g.index:
@@ -198,7 +295,7 @@ func _active() -> bool:
 
 func _begin(practice: bool) -> void:
 	g = {"playing": true, "animating": false, "flesh": FLESH, "hits": 0, "round": 0, "index": START,
-		"safe": 0, "phase": "shadow", "timer": 0.0, "practice": practice}
+		"safe": 0, "phase": "shadow", "timer": 0.0, "practice": practice, "crouch": 0.0, "side": 0}
 	for block in _blocks:
 		block.visible = true
 	_slide(centre(START))
@@ -246,14 +343,97 @@ func _fall(knife: Sprite2D, x: float) -> void:
 	t.tween_callback(func(): knife.visible = false)
 
 
-## The knives have passed his feet: a knife on his block costs a flesh sign, and the round rests (they fall on).
+## The knives have passed his feet: a knife on his block costs a flesh sign. Then a counted round may send a knife in
+## from the side (the sign flashes first); otherwise the round rests (they fall on).
 func _resolve() -> void:
 	_unshade()
 	if g.index != g.safe and not g.practice:
 		_hurt()
-	if g.playing:
+	if not g.playing:
+		return
+	g.side = 0 if g.practice else _pick_side()
+	if g.side != 0:
+		g.phase = "warn"
+		g.timer = SIDE_WARN
+		g.flash = 0.0
+	else:
 		g.phase = "rest"
 		g.timer = ROUND_REST
+
+
+## The sign pulses red until the side knife flies (as the 47 seat's sign does).
+func _flash_sign(delta: float) -> void:
+	g.flash += delta
+	game.pieces[SIGN].modulate = Color.WHITE.lerp(UI.inked(UI.RED), 0.5 - 0.5 * cos(g.flash * SIGN_FLASH))
+
+
+## The knife flies in from `g.side` (-1 the left edge of the screen, 1 the right) at the height of his head, tip first.
+func _launch_side() -> void:
+	game.pieces[SIGN].modulate = Color.WHITE
+	g.phase = "side"
+	g.hit = false
+	var cam: Camera2D = game.camera
+	var half: float = game.get_viewport_rect().size.x / 2.0 / cam.zoom.x
+	var reach := maxf(-_side_ink.position.x, _side_ink.end.x)    # the farthest its ink lies from its middle
+	g.from = cam.position.x + g.side * (half + reach)
+	g.total = (2.0 * (half + reach)) / SIDE_SPEED
+	g.timer = g.total
+	_side.flip_h = g.side > 0
+	_side.rotation = deg_to_rad(-g.side * SIDE_TILT)
+	_side.position = Vector2(g.from, _side_y())
+	_side.visible = true
+	TRACE.action(PUZZLE, "side_knife_from_left" if g.side < 0 else "side_knife_from_right")
+
+
+## The middle of the side knife's picture: its lowest ink passes SIDE_CLEAR px over the top of him fully crouched.
+func _side_y() -> float:
+	return _picture_top() + _crouch_tops[_crouch_tops.size() - 1] - SIDE_CLEAR - _side_ink.end.y
+
+
+## Where the top row of his standing picture is (strip y): his feet, less the lift of his picture and its height.
+func _picture_top() -> float:
+	return _feet() - float(game.FEET_LIFT.get(LOOK, 0.0)) - float(game.level.avatars["avatar_50"].h)
+
+
+## The knife flies on; it cuts him once if any of it is over him while he is not crouched low enough.
+func _fly() -> void:
+	var at: float = g.from - g.side * SIDE_SPEED * (g.total - maxf(g.timer, 0.0))
+	_side.position.x = at
+	if g.hit:
+		return
+	var span := Vector2(_side_ink.position.x, _side_ink.end.x)
+	if g.side > 0:
+		span = Vector2(-_side_ink.end.x, -_side_ink.position.x)
+	var me: float = game.avatar.position.x + game.avatar.sprite.position.x
+	if at + span.y < me - _body_half or at + span.x > me + _body_half:
+		return
+	if _crouch_tops[_crouch_frame] <= _side.position.y + _side_ink.end.y - _picture_top():
+		g.hit = true
+		_hurt()
+
+
+## The knife has crossed and left the screen: the round rests, and the next waits till then.
+func _side_gone() -> void:
+	_side.visible = false
+	if not g.hit:
+		TRACE.action(PUZZLE, "side_knife_dodged")
+	g.phase = "rest"
+	g.timer = ROUND_REST
+
+
+## Each frame: [shift] held takes him down, released brings him up, in CROUCH_TIME; his picture follows the frames.
+func _crouching(delta: float) -> void:
+	var held: bool = Input.is_key_pressed(KEY_SHIFT) or g.get("force_crouch", false)
+	if held and g.crouch == 0.0:
+		TRACE.action(PUZZLE, "crouch")
+	g.crouch = move_toward(g.crouch, 1.0 if held else 0.0, delta / CROUCH_TIME)
+	_pose(roundi(g.crouch * (_crouch.size() - 1)))
+
+
+func _pose(frame: int) -> void:
+	if frame != _crouch_frame:
+		_crouch_frame = frame
+		game.avatar.sprite.texture = _crouch[frame]
 
 
 func _hurt() -> void:
@@ -272,7 +452,7 @@ func _hurt() -> void:
 func _next_round() -> void:
 	if g.practice:
 		g.practice = false
-		game.hud.say_instructions("Scribe", game._hints.message("survival.blocks50"), "minigame", Callable(self, "_active"))
+		game.hud.say_instructions("Scribe", game._hints.message("survival.blocks50_dodge"), "minigame", Callable(self, "_active"))
 	else:
 		g.round += 1
 	if g.round >= ROUNDS:
@@ -392,6 +572,7 @@ func _clear_visuals() -> void:
 	_falls.clear()
 	for knife in _knives:
 		knife.visible = false
+	_stand_and_clear_side()
 	for sign in _flesh:
 		sign.visible = false
 	for part in _cut_parts:
@@ -409,6 +590,15 @@ func _hide_round() -> void:
 	for block in _blocks:
 		block.modulate = Color.WHITE
 	_unshade()
+	_stand_and_clear_side()
+
+
+## No side knife and the sign plain again; he stands.
+func _stand_and_clear_side() -> void:
+	_side.visible = false
+	game.pieces[SIGN].modulate = Color.WHITE
+	if _crouch_frame != 0:
+		_pose(0)
 
 
 func _show() -> void:
@@ -466,6 +656,15 @@ func _pick_safe() -> int:
 	if not picks_to_come.is_empty():
 		return picks_to_come.pop_front()
 	return randi() % BLOCKS
+
+
+## Which side the round's side knife comes from: -1 the left, 1 the right, 0 none.
+func _pick_side() -> int:
+	if not sides_to_come.is_empty():
+		return sides_to_come.pop_front()
+	if randf() >= side_chance:
+		return 0
+	return -1 if randf() < 0.5 else 1
 
 
 ## How far his picture sits from his block's middle: where the picture is drawn, his head is not over its middle.

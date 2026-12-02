@@ -46,6 +46,7 @@ PIECES = {
     1088: ('spell48_oar', 'spell48_caption_1041'),
     1089: ('spell48_feather', 'spell48_caption_1041'),
     1166: ('spell50_knife', 'spell50_mound'),
+    1181: ('spell50_sign', 'spell50_caption_1046'),
     1090: ('spell51_head', 'spell51_walking_man'),
     1122: ('spell52_altar', 'spell52_seated_man'),
     1091: ('spell52_chair', 'spell52_seated_man'),

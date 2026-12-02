@@ -28,7 +28,9 @@ How it plays (the author, 2026-12-02; the same text is in the Notion row):
 - The sign flashes red before it for the same warning time as the falling knives' shadow. Practice rounds have no side knife.
 - The speck removal may have moved the figure; the author thinks that caused the earlier offset. The figure and avatar are cut at the same bounds as before, but check his position against the blocks when you build.
 
-Not decided by the author, so ask before building and decide none of it by default: the side knife's speed and height, and the text (instruction, feedback, hint), which goes to Narrative and Audio.
+Not decided by the author, so ask before building and decide none of it by default: the side knife's speed and height, and any further text. The instruction is written and approved by the author (see below).
+
+Wording: `survival.blocks50_dodge` in `godot/assets/survival/puzzles.json` ("Survive ten waves of knives. Use [←] [→] to step to a safe block, and hold [shift] to crouch. Press [esc] to leave."). Nothing shows it yet; when you build the dodge, show it in place of `survival.blocks50`, and keep `survival.blocks50_practice` for practice rounds. The lost and won lines already fit. Survival has no Hint ladder, so there is none for the sign.
 
 ## Accepted when
 

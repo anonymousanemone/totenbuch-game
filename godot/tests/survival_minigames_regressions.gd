@@ -116,6 +116,7 @@ func _check(dimensions: Vector2i) -> void:
 	await frames()
 	var fire = scene.fire
 	var blocks = scene.blocks
+	blocks.side_chance = 0.0     # the falling knives alone, but where the dodge is tested (_dodge)
 	var figure: Sprite2D = scene.figures.spell63_water
 	var mound: Sprite2D = scene.figures.spell50_mound
 
@@ -419,6 +420,8 @@ func _check(dimensions: Vector2i) -> void:
 	await seconds(5.0)
 	expect(scene.mode == scene.Mode.WALK and blocks.g.is_empty() and scene.avatar.visible, tag + "50: after his death he is back at the start, walking")
 
+	await _dodge(scene, tag)
+
 	# debug playtest: a setup starts each game and a complete wins it, once
 	var actions: Array = scene.playtest_actions()
 	expect(actions.size() == 4 and _all_callable(actions), tag + "debug: a setup and a complete for each new game")
@@ -441,6 +444,202 @@ func _check(dimensions: Vector2i) -> void:
 
 	scene.free()
 	await frames(2)
+
+
+## Blocks 50, the dodge: [shift] crouches him, the sign flashes, and a knife flies in from the side over his crouched head.
+func _dodge(scene, tag: String) -> void:
+	var blocks = scene.blocks
+	var standing: Image = scene.LOOKS["50"].get_image()
+	var crouched: Image = crouch_image(scene, 10)
+	var picture_top: float
+	# the opening practice round has no side knife; the sign is carried with the caption
+	scene.reset()
+	await frames()
+	blocks.picks_to_come = [2, 2, 2, 2]
+	blocks.sides_to_come = [-1, -1]
+	scene.debug_setup50()
+	await seconds(1.5)      # the view moves to frame the vignette, once
+	expect(scene.arena_state.signs.has(scene.pieces.spell50_sign), tag + "50 dodge: the sign is carried with the caption as the vignette opens")
+	blocks_until(scene, "rest")
+	expect(blocks.sides_to_come.size() == 2 and blocks.g.get("round", -1) == 0, tag + "50 dodge: the practice round sends no side knife")
+	expect(scene.hud._text == scene._hints.message("survival.blocks50_practice"), tag + "50 dodge: practice keeps its own instruction")
+	# after the practice, the counted rounds' instruction mentions the crouch
+	blocks_until(scene, "shadow")
+	expect(scene.hud._text == scene._hints.message("survival.blocks50_dodge"), tag + "50 dodge: the counted rounds' instruction teaches [shift]")
+
+	# [shift] crouches him frame by frame in CROUCH_TIME, and back up; he cannot step while crouched
+	var stand_texture: Texture2D = scene.avatar.sprite.texture
+	blocks.g.force_crouch = true
+	for i in 5:
+		blocks.process(0.02)
+	expect(blocks._crouch_frame > 0 and blocks._crouch_frame < 10 and scene.avatar.sprite.texture != stand_texture, tag + "50 dodge: holding [shift] takes him down through the frames")
+	blocks.step(1)
+	expect(blocks.g.index == blocks.START, tag + "50 dodge: he cannot step while crouched")
+	for i in int(blocks.CROUCH_TIME / 0.02) + 2:
+		blocks.process(0.02)
+	expect(blocks._crouch_frame == 10 and scene.avatar.sprite.texture == blocks._crouch[10], tag + "50 dodge: held, he is fully crouched within CROUCH_TIME")
+	blocks.g.force_crouch = false
+	for i in int(blocks.CROUCH_TIME / 0.02) + 2:
+		blocks.process(0.02)
+	expect(blocks._crouch_frame == 0 and scene.avatar.sprite.texture == stand_texture, tag + "50 dodge: released, he stands again, in his own picture")
+	blocks.step(1)
+	expect(blocks.g.index == blocks.START + 1, tag + "50 dodge: standing, he steps")
+	blocks.step(-1)
+	await seconds(0.3)
+
+	# a counted round with a knife from the left: the sign flashes, then the knife crosses over his head
+	blocks_until(scene, "warn")
+	expect(blocks.g.phase == "warn" and blocks.g.side == -1 and is_equal_approx(blocks.g.timer, blocks.SIDE_WARN), tag + "50 dodge: once the falling knives have passed, the sign flashes before the side knife")
+	var red := false
+	var plain_between := false
+	for i in int(blocks.SIDE_WARN / 0.02) - 2:
+		blocks.process(0.02)
+		red = red or scene.pieces.spell50_sign.modulate != Color.WHITE
+	expect(red and not blocks._side.visible, tag + "50 dodge: the sign goes red while the knife is not yet in")
+	blocks.g.force_crouch = true
+	blocks_until(scene, "side")
+	var screen_left: float = scene.camera.position.x - scene.get_viewport_rect().size.x / 2.0 / scene.camera.zoom.x
+	var screen_right: float = scene.camera.position.x + scene.get_viewport_rect().size.x / 2.0 / scene.camera.zoom.x
+	expect(blocks.g.phase == "side" and scene.pieces.spell50_sign.modulate == Color.WHITE, tag + "50 dodge: the sign is plain again as the knife flies")
+	expect(blocks._side.visible and blocks._side.position.x + blocks._side_ink.end.x <= screen_left + 0.01 and not blocks._side.flip_h and blocks._side.rotation > 0.0,
+		tag + "50 dodge: from the left the knife starts off the screen, its tip leading to the right")
+	picture_top = blocks._picture_top()
+	var tops_last: int = blocks._crouch_tops[blocks._crouch_tops.size() - 1]
+	var lowest: float = blocks._side.position.y + blocks._side_ink.end.y - picture_top
+	expect(lowest > 4.0 and lowest < tops_last, tag + "50 dodge: the knife flies low enough to meet his standing head and above his crouched one (row %.1f; crouched top row %d)" % [lowest, tops_last])
+	var cut_standing := false
+	var cut_crouched := false
+	var knife_x: Array = []
+	var flesh: int = blocks.g.flesh
+	while blocks.g.phase == "side":
+		blocks.process(0.004)
+		cut_crouched = cut_crouched or knife_on_him(scene, crouched)
+		knife_x.append(blocks._side.position.x)
+	expect(not cut_crouched and blocks.g.flesh == flesh and not blocks.g.hit, tag + "50 dodge: crouched, the knife never touches him and costs nothing")
+	expect(knife_x[0] < knife_x[knife_x.size() - 1] and blocks._side.position.x - blocks._side_ink.end.x >= screen_right - 0.01 and not blocks._side.visible, tag + "50 dodge: it crosses the whole screen and is gone")
+	expect(blocks.g.phase == "rest", tag + "50 dodge: the round rests only once the knife has left the screen")
+	blocks_until(scene, "shadow")
+	expect(blocks.g.phase == "shadow", tag + "50 dodge: then the falling knives go on")
+
+	# standing, the same knife from the right takes a flesh sign
+	blocks.sides_to_come = [1]
+	blocks.g.force_crouch = false
+	blocks_until(scene, "warn")
+	blocks_until(scene, "side")
+	expect(blocks._side.visible and blocks._side.position.x - blocks._side_ink.end.x >= screen_right - 0.01 and blocks._side.flip_h and blocks._side.rotation < 0.0,
+		tag + "50 dodge: from the right the knife starts off the screen, its tip leading to the left")
+	flesh = blocks.g.flesh
+	while blocks.g.phase == "side":
+		blocks.process(0.004)
+		cut_standing = cut_standing or knife_on_him(scene, standing)
+	expect(cut_standing and blocks.g.flesh == flesh - 1 and blocks.g.hits == 1, tag + "50 dodge: standing, he is cut once as it crosses him, and it costs a flesh sign")
+
+	# released too early: still crouched when the tip arrives, but up before the tail has passed, he is cut
+	blocks_until(scene, "shadow")
+	blocks.sides_to_come = [-1]
+	blocks.g.force_crouch = true
+	blocks_until(scene, "side")
+	flesh = blocks.g.flesh
+	var released := false
+	while blocks.g.phase == "side":
+		blocks.process(0.004)
+		if not released and blocks._side.position.x > scene.avatar.position.x:
+			blocks.g.force_crouch = false
+			released = true
+	expect(released and blocks.g.flesh == flesh - 1, tag + "50 dodge: standing up while the knife is still over him costs a flesh sign")
+
+	# the last flesh sign taken by a side knife cuts his head off, the knife gone
+	scene.reset()
+	await frames()
+	scene._take_sceptres()
+	blocks.picks_to_come = [2, 2, 2]
+	blocks.sides_to_come = [-1]
+	scene.debug_setup50()
+	await seconds(1.5)      # the view moves to frame the vignette, once
+	blocks_until(scene, "rest")
+	blocks_until(scene, "shadow")
+	blocks.g.flesh = 1
+	blocks_until(scene, "side")
+	while blocks.g.get("playing", false) and blocks.g.phase == "side":
+		blocks.process(0.004)
+	expect(not blocks.g.get("playing", true) and blocks.g.get("animating", false) and not blocks._side.visible and blocks._crouch_frame == 0,
+		tag + "50 dodge: the last flesh sign taken by a side knife ends the game: the knife is gone and he stands")
+	await seconds(3.2)
+
+	# leaving while crouched and while the sign flashes puts everything back
+	scene.reset()
+	await frames()
+	blocks.picks_to_come = [2, 2]
+	blocks.sides_to_come = [-1]
+	scene.debug_setup50()
+	await seconds(1.5)      # the view moves to frame the vignette, once
+	blocks_until(scene, "rest")
+	blocks_until(scene, "warn")
+	blocks.g.force_crouch = true
+	for i in 20:
+		blocks.process(0.02)
+	expect(blocks._crouch_frame > 0 and scene.pieces.spell50_sign.modulate != Color.WHITE, tag + "50 dodge: crouched while the sign flashes")
+	blocks.leave()
+	await seconds(1.0)
+	expect(scene.pieces.spell50_sign.modulate == Color.WHITE and blocks._crouch_frame == 0 and not blocks._side.visible and blocks.g.is_empty(),
+		tag + "50 dodge: leaving puts the sign, the knife and his pose back")
+
+	# the knife's rounds are chance: with the chance at 0 none comes, at 1 each counted round sends one
+	blocks.side_chance = 0.0
+	blocks.picks_to_come = [2, 2, 2]
+	scene.reset()
+	await frames()
+	scene.debug_setup50()
+	await seconds(1.5)      # the view moves to frame the vignette, once
+	blocks_until(scene, "rest")
+	blocks_until(scene, "knives")
+	blocks_until(scene, "rest")
+	expect(blocks.g.get("side", 9) == 0, tag + "50 dodge: with no chance no side knife comes")
+	blocks.side_chance = 1.0
+	blocks_until(scene, "shadow")
+	blocks_until(scene, "knives")
+	blocks_until(scene, "warn")
+	expect(blocks.g.phase == "warn" and blocks.g.side != 0, tag + "50 dodge: with the chance at 1 every counted round sends one, from a random side")
+	blocks.side_chance = 0.0
+	scene.reset()
+	await frames()
+
+
+## The crouch's frame `i` on the canvas of his standing picture, as the game makes it (unmasked).
+func crouch_image(scene, i: int) -> Image:
+	var blocks = scene.blocks
+	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(blocks.SHEET + ".json"))
+	var sheet: Image = (load(blocks.SHEET + ".png") as Texture2D).get_image()
+	var base: Image = scene.LOOKS["50"].get_image()
+	var whole: Dictionary = scene.level.avatars["avatar_50"]
+	var frame := Image.create_empty(base.get_width(), base.get_height(), false, Image.FORMAT_RGBA8)
+	frame.blit_rect(sheet, Rect2i(i * int(info.w), 0, int(info.w), int(info.h)), Vector2i(int(info.x - whole.x), int(info.y - whole.y)))
+	return frame
+
+
+## Whether any ink of the side knife, as it lies now, is over ink of `figure` (his picture as the avatar's sprite lays it out).
+func knife_on_him(scene, figure: Image) -> bool:
+	var blocks = scene.blocks
+	var knife: Sprite2D = blocks._side
+	var picture: Image = knife.texture.get_image()
+	var turn := Transform2D(knife.rotation, Vector2.ZERO)
+	var middle := Vector2(picture.get_size()) / 2.0
+	var left: float = scene.avatar.position.x + scene.avatar.sprite.position.x - figure.get_width() / 2.0
+	var top: float = blocks._picture_top()
+	for y in picture.get_height():
+		for x in picture.get_width():
+			if picture.get_pixel(x, y).a > 0.25:
+				var p := Vector2(x + 0.5, y + 0.5) - middle
+				if knife.flip_h:
+					p.x = -p.x
+				var at: Vector2 = knife.position + turn * p
+				var fx := int(floorf(at.x - left))
+				var fy := int(floorf(at.y - top))
+				if scene.avatar.sprite.flip_h:
+					fx = figure.get_width() - 1 - fx
+				if fx >= 0 and fx < figure.get_width() and fy >= 0 and fy < figure.get_height() and figure.get_pixel(fx, fy).a > 0.25:
+					return true
+	return false
 
 
 func _all_callable(actions: Array) -> bool:

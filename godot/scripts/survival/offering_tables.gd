@@ -8,12 +8,13 @@ extends RefCounted
 
 const TRACE := preload("res://scripts/playtest_trace.gd")
 const LEAN := preload("res://scripts/survival/lean.gdshader")
-const FLESH_PATH := "res://assets/dangers/figures/flesh.png"
+const FLESH_SIGNS := preload("res://scripts/survival/flesh_signs.gd")
 const FLESH := 3                 ## flesh signs (lives) per game
 const FALL_SPEED := 160.0        ## strip px/s
 const FALL_EVERY := 1.2          ## s between pieces
-const LOAF_REST := 0.4           ## 53: s a caught part stays on the cup before it falls to its place
-const LOAF_GRAVITY := 900.0      ## 53: strip px/s² it falls at
+const CLEAR_WALL := 56.0         ## px from the vertical-text column's right rule to his middle when he stands up beside it (his ink is about 110 wide)
+const LOAF_REST := 0.15          ## 53: s a caught part stays on the cup before it falls to its place
+const LOAF_GRAVITY := 1800.0     ## 53: strip px/s² it falls at
 const FALL_FROM := 190.0         ## strip y they start from (the top of the picture band)
 const COVER_NEED := 8            ## 52: pieces kept off the loaves to finish
 const FILTH_SHARE := 0.2         ## 53: share of excrement among what falls ...
@@ -26,8 +27,6 @@ const STRETCH_MAX := 14.0        ## ... and his torso stretches (strip px), once
 const ARM_HALF := 7.0            ## 52: half the hand's thickness that keeps a piece off
 const HAND_LEN := 36.0           ## 52: the hand, the hooked end of the forearm up to the tip (strip px); the rest of the arm keeps nothing off
 const THIGH := Vector2(1.0, 0.12)  ## along his lap, from the hip
-const FLESH_GAP := 6.0           ## strip px between the flesh signs ...
-const FLESH_LIFT := 8.0          ## ... and from them to the top of his head
 ## 53: what is heaped on the table, in the order it is caught (from the bottom up)
 const PARTS := ["spell53_loaf1", "spell53_loaf2", "spell53_loaf3", "spell53_loaf4", "spell53_loaf5",
 	"spell53_loaf6", "spell53_loaf7", "spell53_whisp1", "spell53_whisp2", "spell53_whisp3",
@@ -37,9 +36,8 @@ var game
 var rigs := {}                   ## 52, 53 -> the arm's nodes and its pose as drawn
 var _seat_transition: Tween
 var g := {}                      ## the game being played (empty when none)
-var _flesh_tex: Texture2D
 var _filth_tex: Texture2D          ## the excrement sign as white ink, tinted red
-var _flesh: Array[Sprite2D] = []
+var _flesh: Array[Sprite2D] = []   ## the flesh signs over his head, as every minigame draws them (flesh_signs.gd)
 
 
 func _init(level) -> void:
@@ -83,16 +81,8 @@ func setup() -> void:
 	var reach: float = rigs[52].x_max + ARM_HALF + _filth_radius()
 	rigs[52].loaves = Vector2(altar.x + 8.0, minf(altar.x + altar.w - 8.0, reach))
 	rigs[52].loaves_top = float(altar.y) + 4.0
-	_flesh_tex = _white_ink(load(FLESH_PATH))
 	_filth_tex = _white_ink(game.pieces.spell52_excrement.texture)
-	for i in FLESH:
-		var s := Sprite2D.new()
-		s.texture = _flesh_tex
-		s.modulate = UI.RED
-		s.z_index = 6
-		s.visible = false
-		game.add_child(s)
-		_flesh.append(s)
+	_flesh = FLESH_SIGNS.make(game, FLESH, 6)
 
 
 ## A sign as white ink (its darkness as alpha), to be tinted.
@@ -218,7 +208,7 @@ func _begin(sp: int) -> void:
 	if sp == 53:
 		for key in PARTS:
 			game.pieces[key].visible = false
-	_show_flesh()
+	_place_flesh()
 
 
 func process(delta: float) -> void:
@@ -415,27 +405,17 @@ func _hurt() -> void:
 	var t: Tween = r.body.create_tween()
 	t.tween_property(r.body, "modulate", UI.inked(UI.RED), 0.15)
 	t.tween_property(r.body, "modulate", Color.WHITE, 0.4)
-	_show_flesh()
+	_place_flesh()
 	if g.flesh <= 0:
 		_lose()
 
 
-func _show_flesh() -> void:
-	for i in _flesh.size():
-		_flesh[i].visible = not g.is_empty() and i < int(g.get("flesh", 0))
-
-
 ## Above his head, one sign for each flesh left, the rest closed up.
 func _place_flesh() -> void:
-	var n := int(g.get("flesh", 0))
-	if n <= 0:
-		return
-	var head: Sprite2D = rigs[g.sp].head
-	var top := head.global_position + Vector2(head.texture.get_width() / 2.0, 0.0)
-	var fs := _flesh_tex.get_size()
-	var left := top.x - (n * fs.x + (n - 1) * FLESH_GAP) / 2.0 + fs.x / 2.0
-	for i in n:
-		_flesh[i].position = Vector2(left + i * (fs.x + FLESH_GAP), top.y - FLESH_LIFT - fs.y / 2.0)
+	var n := int(g.get("flesh", 0)) if not g.is_empty() else 0
+	var head: Sprite2D = rigs[g.sp].head if not g.is_empty() else null
+	var top := Vector2.ZERO if head == null else head.global_position + Vector2(head.texture.get_width() / 2.0, 0.0)
+	FLESH_SIGNS.place(_flesh, n, top)
 
 
 ## The last flesh sign: the game is lost, and a was-sceptre with it; it starts again. With none left
@@ -502,14 +482,19 @@ func _win() -> void:
 	game.mode = game.Mode.SCENE
 	for f in _flesh:
 		f.visible = false
+	var run: int = game._run
 	var t: Tween = game.create_tween()
 	t.tween_method(func(x: float): pose(r, x), r.x, r.T0.x, 0.4)
 	t.tween_callback(func():
 		UI.success_flash(game.pieces["spell52_altar" if sp == 52 else "spell53_offering_table"])
+		UI.success_flash(game.pieces["spell%d_chair" % sp])
 		g = {}
 		game.hud.say("Scribe", game._hints.message("survival.covered52" if sp == 52 else "survival.heaped53"))
-		game.hud.flash_success()
-		_stand_up(sp))
+		game.hud.flash_success())
+	t.tween_interval(game.GLOW_WAIT)       # the seat and the table glow green, then he is back
+	t.tween_callback(func():
+		if run == game._run:
+			_stand_up(sp))
 
 
 ## [esc]: he gets up; the game is not kept.
@@ -556,4 +541,8 @@ func _stop_seat_transition() -> void:
 
 func _stand_up(sp: int) -> void:
 	game.widen.close()
-	game._stand_at(float(game.level.pieces["spell%d_chair" % sp].x) - game.HALF)
+	game.avatar.facing = 1       # beside the chair, facing the table and the man who sat there
+	var x: float = float(game.level.pieces["spell%d_chair" % sp].x) - game.HALF
+	if game.widen.WALLS.has(sp):    # the column of text beside the vignette is drawn over him: he stands clear of it
+		x = maxf(x, game.widen.WALLS[sp].y + CLEAR_WALL)
+	game._stand_at(x)

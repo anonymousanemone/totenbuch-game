@@ -44,11 +44,16 @@ const PLAYED := ["spell44_staff_bearer", "spell46_staff_bearer",
 	"spell48_walking_man", "spell49_staff_bearer", "spell50_walking_man", "spell51_walking_man"]
 const PLAYED_PIECES := ["spell44_head", "spell51_head"]
 ## Figures with drawings cut out of them (_parts): hit, glowed and read as one.
-const PARTED := ["spell45_mummy", "spell50_mound", "spell52_seated_man", "spell53_seated_man", "spell63_water"]
+const PARTED := ["spell45_mummy", "spell50_mound", "spell52_seated_man", "spell53_seated_man", "spell63_water",
+	"spell47_caption_1038", "spell48_caption_1041"]
 const DISSOLVE := preload("res://scripts/dangers/dissolve.gdshader")
 const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
 const FIGURE_SHADER := preload("res://scripts/figure.gdshader")
 const PAD := 2
+## The looks whose picture ends at its last ink row stand this many px above the ground line, so their feet rest on the
+## ground rule as the worshipper's do (his picture has transparent rows under his feet). Only upright: turned over, his head
+## is what meets the ground.
+const FEET_LIFT := {"46": 3.0, "50": 3.0, "51": 3.0}
 const TABLES := preload("res://scripts/survival/offering_tables.gd")
 const BREATHS := preload("res://scripts/survival/breaths.gd")
 const WIDEN := preload("res://scripts/survival/widen.gd")
@@ -123,10 +128,11 @@ const DROP_FALL := 900.0         ## px/s² they fall at
 
 # 59: the water lines
 const LINE_ORDER := ["spell59_mw1", "spell59_mw4", "spell59_mw2", "spell59_mw5", "spell59_mw3", "spell59_mw6"]  ## placeholder
+const GLOW_WAIT := 1.2           ## s a minigame's success glow shows before he comes back (the glow takes UI.SUCCESS_IN to come up)
 const FLASH := 0.45
 const FLASH_GAP := 0.15
 
-enum Mode { WALK, SCENE, FLIP, WATER57, SEATED59, TABLE, MUMMY, FIRE63, BLOCKS50 }
+enum Mode { WALK, SCENE, FLIP, WATER57, TABLE, MUMMY, FIRE63, BLOCKS50 }
 
 var pieces := {}                 ## piece key -> saved Sprite2D
 var mode := Mode.WALK
@@ -327,7 +333,7 @@ func _restart() -> void:
 	avatar.visible = true
 	avatar.keys = true
 	avatar.upturn = 1.0
-	avatar.min_x = LINE_44_45 + HALF
+	avatar.min_x = _gate_barrier()
 	avatar.max_x = max_x()
 	_was_x = avatar.position.x
 	_in_59 = false
@@ -540,6 +546,11 @@ func _put_door(shown: bool) -> void:
 
 # ---------------------------------------------------------------- looks and splicing
 
+## The nearest he stands to the barred line before the gate: as the worshipper, his picture touching it.
+func _gate_barrier() -> float:
+	return LINE_44_45 + _masked_look("43").get_width() / 2.0
+
+
 func _look_at(x: float) -> String:
 	if not gate_used:
 		return "43"
@@ -586,7 +597,7 @@ func _dress_texture(sprite: Sprite2D, texture: Texture2D) -> void:
 
 ## Near a splice line he is drawn in two halves: what has passed it in the new look.
 func _update_splice() -> void:
-	avatar.sprite.position.x = blocks.LEFT_DRAWING_OFFSET if mode == Mode.BLOCKS50 and avatar.facing < 0 else 0.0
+	avatar.sprite.position.x = blocks.drawing_offset(avatar.facing) if mode == Mode.BLOCKS50 else 0.0
 	if mode == Mode.BLOCKS50 or mode == Mode.FIRE63:   # in the games he is the man of the picture, whole, wherever he stands
 		var look: String = blocks.LOOK if mode == Mode.BLOCKS50 else fire.LOOK
 		if _look != look:
@@ -617,6 +628,11 @@ func _update_splice() -> void:
 
 
 # ---------------------------------------------------------------- each frame
+
+## After the avatar has set his picture's height for the frame: the looks in FEET_LIFT stand a little higher.
+func _lift_feet() -> void:
+	avatar.sprite.position.y -= FEET_LIFT.get(_look, 0.0) * clampf((1.0 + avatar.upturn) / 2.0, 0.0, 1.0)
+
 
 var _camera_lock := {}           ## in a minigame (57, 52, 53, 50, 63): the view, held still
 
@@ -748,6 +764,7 @@ func _process(delta: float) -> void:
 	if mode == Mode.WALK:
 		# upside down only where he is drawn whole as the 51 man; at the line his 51 half is turned
 		avatar.upturn = -1.0 if upside and gate_used and x <= SPLICE_50_51 - SPLICE_REACH else 1.0
+	_lift_feet()
 	_update_splice()
 	breaths.turn()
 	_gauge.visible = mode == Mode.MUMMY
@@ -837,6 +854,10 @@ func _parts(id: String) -> Array:
 		return [pieces.spell45_mummy_body, pieces.spell45_mummy_head, pieces.spell45_arm]
 	if id == "spell50_mound":
 		return [pieces.spell50_knife]
+	if id == "spell47_caption_1038":      # the seat sign is part of its caption
+		return [pieces.spell47_seat]
+	if id == "spell48_caption_1041":      # so are the oar and the feather, the signs for "voice" and "true"
+		return [pieces.spell48_oar, pieces.spell48_feather]
 	if id == "spell63_water":         # its heading, fire, pots and streams, cut apart for the fire game (63)
 		return fire.pieces().filter(func(p): return p.visible) if _ready_done else []
 	var hips := get_node_or_null("Figures/Spell%s/Hips" % id.substr(5, 2))
@@ -894,8 +915,8 @@ func _special_sprites(id: String) -> Array:
 			return [figures.spell50_mound, pieces.spell50_knife]
 		"#flip":
 			return []
-		"#claim":
-			return [pieces.spell47_seat]
+		"#claim":     # the seat sign glows with the whole caption it is part of
+			return [figures.spell47_caption_1038, pieces.spell47_seat]
 		"#imprints":
 			return breaths.on_pylon.map(func(o): return o.sprite)
 		"#pylon_sceptres":
@@ -918,11 +939,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		Mode.WATER57:
 			if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.DRAG):
 				_leave57()
-			return
-		Mode.SEATED59:
-			if event.is_action_pressed("ui_cancel") or event.is_action_pressed("ui_accept") \
-					or event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
-				_stand59()
 			return
 		Mode.FLIP:
 			return
@@ -1344,7 +1360,7 @@ func _back_to_door(message: String) -> void:
 	_put_door(true)
 	var door: Rect2 = $Figures/Spell44/DoorDark.get_global_rect()
 	avatar.position.x = door.get_center().x
-	avatar.min_x = LINE_44_45 + HALF
+	avatar.min_x = _gate_barrier()
 	avatar.max_x = max_x()
 	avatar.facing = -1
 	avatar.modulate = Color.WHITE
@@ -1644,24 +1660,28 @@ func _solve59() -> void:
 	avatar.stop()
 	var stream: Sprite2D = pieces.spell59_stream
 	var man: Sprite2D = pieces.spell59_seated_man
-	var t := create_tween()
-	STREAM.run(t, stream)
+	var run := _run
+	var t := create_tween()           # he becomes the seated man, the water flows, the scene glows green, he is back
 	t.tween_property(avatar, "modulate:a", 0.0, 0.4)
 	man.visible = true
 	man.modulate.a = 0.0
 	t.parallel().tween_property(man, "modulate:a", 1.0, 0.4)
+	t.tween_callback(func(): avatar.visible = false)
+	STREAM.run(t, stream)
+	t.tween_callback(func(): UI.success_flash(man))
+	t.tween_interval(GLOW_WAIT)
 	t.tween_callback(func():
-		avatar.visible = false
-		mode = Mode.SEATED59
-		UI.success_flash(man))
+		if run == _run:
+			_stand59())
 
 
+## He stands beside the chair again, and the water's reward, a sail, flies to him from the seated man's hands.
 func _stand59() -> void:
-	mode = Mode.SCENE
-	breaths.give_sail(pieces.breath_loc1.texture)   # 59's caption has no breath sign: the water gives one
-	_descriptions.show("breath_sign", hud)
 	var it: Dictionary = level.pieces.spell59_chair
 	_stand_at(it.x + it.w + HALF)
+	var man: Sprite2D = pieces.spell59_seated_man
+	breaths.give_sail(pieces.breath_loc1.texture, man.global_position + man.texture.get_size() / 2.0)   # 59's caption has no breath sign: the water gives one
+	_descriptions.show("breath_sign", hud)
 
 
 # ---------------------------------------------------------------- debug playtest (the debug menu, T)

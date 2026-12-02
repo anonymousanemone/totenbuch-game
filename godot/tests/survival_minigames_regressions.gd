@@ -311,8 +311,8 @@ func _check(dimensions: Vector2i) -> void:
 	for facing in [-1, 1]:
 		scene.avatar.facing = facing
 		scene._update_splice()
-		expect(is_equal_approx(scene.avatar.sprite.position.x, -16.0 if facing < 0 else 0.0),
-			tag + "50: the drawing uses the approved offset only when facing left")
+		expect(is_equal_approx(scene.avatar.sprite.position.x, -18.0 if facing < 0 else 2.0),
+			tag + "50: the drawing sits a little left facing left and a little right facing right")
 
 	# he is the 50 man, whole, wherever he stands among the blocks (no splice)
 	scene.avatar.position.x = blocks.centre(0)
@@ -395,12 +395,9 @@ func _check(dimensions: Vector2i) -> void:
 	blocks_until(scene, "rest")
 	expect(not blocks.g.get("playing", true) and blocks.g.get("animating", false), tag + "50: the last flesh sign ends the game, and the knife cuts his head off")
 	await seconds(4.0)
-	expect(blocks.g.get("playing", false) and blocks.g.get("flesh", -9) == blocks.FLESH and scene._carried.size() == 2,
-		tag + "50: with a was-sceptre to lose, the game begins again with a sceptre less")
-	scene._unhandled_input(key_press(KEY_ESCAPE))
-	await seconds(1.5)
-	expect(scene.mode == scene.Mode.WALK and blocks.g.is_empty() and not scene._solved.has(50) and scene.avatar.visible, tag + "50: esc steps him back from the blocks, unsolved")
-	expect(scene.figures.spell50_mound.visible, tag + "50: the mound is drawn again after esc")
+	expect(blocks.g.is_empty() and scene.mode == scene.Mode.WALK and scene._carried.size() == 2 and scene.arena_state.is_empty() and not scene._solved.has(50),
+		tag + "50: with a was-sceptre to lose, the game is over: he leaves it with a sceptre less, and it does not begin again")
+	expect(scene.avatar.visible and scene.figures.spell50_mound.visible, tag + "50: he is whole again, and the mound is drawn again")
 
 	# lost with none left: he dies and the level starts again
 	scene.reset()

@@ -52,7 +52,7 @@ func _run() -> void:
 		scene.walk_then(-10000.0)
 		scene.avatar._process(100.0)
 		scene.avatar._process(0.1)
-		expect(is_equal_approx(scene.avatar.position.x, scene.LINE_44_45 + scene.HALF), tag + "before the gate is used, walking stops at the 44|45 line")
+		expect(is_equal_approx(scene.avatar.position.x, scene._gate_barrier()), tag + "before the gate is used, walking stops at the 44|45 line")
 		scene.gate_used = true
 		scene.avatar.min_x = scene.min_x()
 		scene.walk_then(-10000.0)
@@ -68,7 +68,7 @@ func _run() -> void:
 		scene._update_camera(1.0)
 		view = scene.SCROLL_CAMERA.visible_rect(scene.camera, Vector2(dimensions))
 		expect(is_equal_approx(scene.avatar.position.x, scene.max_x()) and view.end.x <= scene.level.width + 0.1, tag + "rightward travel and camera stay inside the scroll")
-		expect(scene.get_node("Figures").get_child_count() == 21, tag + "spell groups cover 43 through 63")
+		expect(scene.get_node("Figures").get_children().filter(func(n): return not n is Sprite2D).size() == 21, tag + "spell groups cover 43 through 63")
 		for column in scene.get_node("Foreground").get_children():
 			var paper: ColorRect = column.get_node("Papyrus")
 			var center: Vector2 = paper.global_position + paper.size / 2.0

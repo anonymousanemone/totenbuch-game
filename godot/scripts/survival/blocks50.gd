@@ -4,8 +4,8 @@
 ## (`spell50_knife`), which rests on the mound while walking and is put away with it in the game. Each wave, a
 ## light red shadow gathers at the base of every block but one, and `SHADOW` s later the knives drop on the doomed
 ## ones, from above the screen, past his feet, fading out below the ground. [←] [→] step him one block. A knife on his block costs a flesh sign (flesh_signs.gd, as Dangers draws his health); with the last one
-## the game is lost, a was-sceptre with it, the knife cuts his head off and the game begins again. With none left he
-## dies. A harmless practice wave precedes the ten waves that count. [esc] leaves.
+## the game is lost, a was-sceptre with it, the knife cuts his head off and the game is over: he is whole again and
+## stands at his block. With none left he dies. A harmless practice wave precedes the ten waves that count. [esc] leaves.
 ## Timings and sizes are in the constants below.
 extends RefCounted
 
@@ -22,7 +22,8 @@ const START := 2                  ## the block he stands before to begin (the mi
 const BLOCK_GAP := 14.0           ## strip px between blocks
 const OUTER := Vector2(5699.0, 6233.0)   ## the vignette: the outer edges of its two double lines (strip x)
 const CENTRE := 5966.0            ## the vignette's centre (strip x): the middle block's centre
-const LEFT_DRAWING_OFFSET := -16.0
+const LEFT_DRAWING_OFFSET := -18.0    ## px his picture sits left of his block's middle facing left, and right of it facing right, so his head is over the block's top
+const RIGHT_DRAWING_OFFSET := 2.0
 const KNIFE_PIECE := "spell50_knife"   ## the knife, cut out on its own in the .mdp
 const NECK := 56.0                ## px from the top of the 50 man's picture down to his neck, where the knife cuts
 const SHADOW := 1.5               ## s the shadow takes to fall on each doomed block before the knives drop
@@ -335,8 +336,11 @@ func _cut(top: Vector2, facing: int) -> void:
 
 func _after_cut(lost: bool) -> void:
 	g.animating = false
-	if lost:
-		_again()
+	if lost:       # with a was-sceptre to lose he is whole again and the game is over: he stands at his block
+		game._mend_avatar()
+		game.avatar.modulate = Color.WHITE
+		var at := centre(g.index)
+		_leave_view(func(): game._stand_at(at))
 		return
 	_token += 1
 	g = {}
@@ -344,16 +348,6 @@ func _after_cut(lost: bool) -> void:
 	game.mode = game.Mode.SCENE
 	game.hud.say("Scribe", game._hints.message("survival.died"))
 	game._after_death()
-
-
-## A was-sceptre lost: he is whole again and the game begins from the first round.
-func _again() -> void:
-	game._mend_avatar()
-	game.avatar.modulate = Color.WHITE
-	TRACE.attempt_open(PUZZLE)
-	_begin(false)
-	TRACE.attempt_live(PUZZLE)
-	game.hud.set_instructions("Scribe", game._hints.message("survival.blocks50"), "minigame", Callable(self, "_active"))
 
 
 func _win() -> void:
@@ -469,6 +463,11 @@ func _pick_safe() -> int:
 	if not picks_to_come.is_empty():
 		return picks_to_come.pop_front()
 	return randi() % BLOCKS
+
+
+## How far his picture sits from his block's middle: where the picture is drawn, his head is not over its middle.
+func drawing_offset(facing: int) -> float:
+	return LEFT_DRAWING_OFFSET if facing < 0 else RIGHT_DRAWING_OFFSET
 
 
 func _head() -> Vector2:

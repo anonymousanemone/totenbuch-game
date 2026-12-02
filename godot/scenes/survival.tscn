@@ -299,6 +299,11 @@ metadata/_edit_lock_ = true
 
 [node name="Figures" type="Node2D" parent="." unique_id=1427469815]
 
+[node name="Line43_44" type="Sprite2D" parent="Figures" unique_id=177257674]
+position = Vector2(8632, 180)
+texture = SubResource("Line43_44")
+centered = false
+
 [node name="Spell43" type="Node2D" parent="Figures" unique_id=1079011010]
 
 [node name="spell43_osiris" type="Sprite2D" parent="Figures/Spell43" unique_id=876751489]
@@ -1140,11 +1145,6 @@ centered = false
 
 [node name="SpliceLines" type="Node2D" parent="." unique_id=843270966]
 z_index = 6
-
-[node name="Line43_44" type="Sprite2D" parent="SpliceLines" unique_id=177257674]
-position = Vector2(8632, 180)
-texture = SubResource("Line43_44")
-centered = false
 
 [node name="Line49_50" type="Sprite2D" parent="SpliceLines" unique_id=632878438]
 position = Vector2(6213, 180)

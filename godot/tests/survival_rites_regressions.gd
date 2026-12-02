@@ -105,7 +105,7 @@ func _run() -> void:
 	scene._swing = swing_now
 	var w = scene.widen
 	expect(is_equal_approx(w.amount, 1.0) and is_equal_approx(w.sides[0].position.x, w._home[0].x - w.WIDEN) and is_equal_approx(w.sides[1].position.x, w._home[1].x + w.WIDEN), "45: what lies beyond the vignette's double lines is pushed out WIDEN px each side")
-	expect(w._gaps.all(func(c): return c.position.y >= w.TOP and c.position.y + c.size.y <= w.GROUND and is_equal_approx(c.size.x, w.WIDEN)), "45: the gaps are WIDEN wide and stop at the ground rule; the text below stays")
+	expect(w._gaps.all(func(c): return c.position.y >= w.TOP and c.position.y + c.size.y <= w.GROUND and is_equal_approx(c.size.x, w.WIDEN + w.SEAM)), "45: the gaps are WIDEN wide (and the seam beyond) and stop at the ground rule; the text below stays")
 	var tm: Sprite2D = scene.pieces.spell45_tm
 	scene._mummy_input(_click(scene.get_canvas_transform() * (tm.global_position + tm.texture.get_size() / 2.0)))
 	expect(tm.modulate != Color.WHITE, "45: clicking the tm sign flashes it")
@@ -257,14 +257,13 @@ func _run() -> void:
 	await seconds((scene.LINE_ORDER.size() + 3) * (scene.FLASH + scene.FLASH_GAP))
 	for key in scene.LINE_ORDER:
 		scene._line59(key)
-	await seconds(2.0)
-	expect(scene._solved.has(59) and scene.mode == scene.Mode.SEATED59 and scene.pieces.spell59_seated_man.visible, "in order, the water flows and he sits beneath it")
-	var esc := InputEventAction.new()
-	esc.action = "ui_cancel"
-	esc.pressed = true
-	scene._unhandled_input(esc)
-	await seconds(2.0)
-	expect(scene.mode == scene.Mode.WALK and scene.avatar.visible and scene.pieces.spell59_seated_man.visible, "esc stands him up; the seated man stays")
+	await seconds(0.8)
+	expect(scene._solved.has(59) and scene.mode == scene.Mode.SCENE and scene.pieces.spell59_seated_man.visible and not scene.avatar.visible,
+		"in order, he becomes the seated man and the water flows")
+	await seconds(0.4 + scene.STREAM.RUN + scene.GLOW_WAIT + 0.6)
+	expect(scene.mode == scene.Mode.WALK and scene.avatar.visible and scene.pieces.spell59_seated_man.visible,
+		"the scene glows, then he stands again on his own; the seated man stays")
+	expect(scene.breaths.flying.size() + scene.breaths.carried.size() == 1, "the water's sail flies to him as he comes back")
 
 	# 52, 53: the seated man's arm moves his hand along a level line, leaning in only once it is straight
 	scene.reset()

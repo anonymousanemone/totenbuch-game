@@ -115,7 +115,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			walk_then(point.x)
 		else:
 			TRACE.click(id, _descriptions.target_class(id))
-			walk_then(avatar.reach(bounds(id)), record.bind(id))
+			walk_then(stand_x(bounds(id)), record.bind(id))
+
+
+## Where he stands to deal with a figure that spans `r`: its nearer edge. A level may stand him clear of it instead.
+func stand_x(r: Rect2) -> float:
+	return avatar.reach(r)
 
 
 func walk_then(x: float, then := Callable()) -> void:

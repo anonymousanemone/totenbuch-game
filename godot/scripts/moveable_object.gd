@@ -59,6 +59,8 @@ func set_to_loc(parent: Node, pose: Transform2D, drawing_order: int) -> void:
 func _change(next: State) -> void:
 	var previous := state
 	state = next
+	if previous == State.WORN and next != State.WORN and is_instance_valid(sprite):
+		sprite.self_modulate.a = 1.0
 	_update_carry_material()
 	state_changed.emit(previous, state)
 	if next == State.HELD and previous != State.HELD:
@@ -170,6 +172,8 @@ func follow() -> void:
 		sprite.global_transform = carrier.carrying_transform() * carry_pose
 		_preserve_scale()
 		sprite.z_index = worn_z_index
+		# worn, it is as faded as he is: it goes with him when he fades into a minigame and comes back with him
+		sprite.self_modulate.a = carrier.modulate.a
 	if state in [State.WORN, State.HELD] and (sprite.material == null or _carry_texture != sprite.texture):
 		_update_carry_material()
 

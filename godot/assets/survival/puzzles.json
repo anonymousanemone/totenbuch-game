@@ -13,7 +13,7 @@
   "survival.mummy": "He comes out of the gate's dark as a mummy. There is no way back.",
   "survival.steady45": "He sways in Anubis's hands, wider and wider. Click the sign for \"not\" fast to steady him. Press [esc] to leave.",
   "survival.fell45": "The mummy falls and its head comes off. He is back before the gate; going in again costs a sceptre.",
-  "survival.upside": "He goes headlong. Drag him up to stand upright.",
+  "survival.upside": "He flips upside down and goes headlong to the Netherworld.",
   "survival.filth": "Headlong, he eats filth. A was-sceptre is lost.",
   "survival.water57": "Water only dribbles from the goddess's vase. Click the stream to stand beside him.",
   "survival.bend": "Hold [space] to keep him up with his hands in the water. Press [←], [→] or [esc] to leave.",
@@ -28,7 +28,7 @@
   "survival.blocks50_practice": "Practice. Knives fall where the shadows gather. Use [←] [→] to step to the block without a shadow. A hit costs nothing this time.",
   "survival.blocks50": "Survive ten waves of knives. Use [←] [→] to step to a safe block. Press [esc] to leave.",
   "survival.blocks50_won": "The knives miss him. The gods fasten the bones of his neck, so that he never comes to the block.",
-  "survival.blocks50_lost": "The knife takes his head. A was-sceptre is lost, and the blocks begin again."
+  "survival.blocks50_lost": "The knife takes his head. A was-sceptre is lost."
  },
  "puzzles": {}
 }

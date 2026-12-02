@@ -32,6 +32,7 @@ const WALLS := {
 	57: Vector2(2509.0, 2761.0),
 }
 const GROUND_RULE := 6.0             ## the ground rule's height
+const SEAM := 2.0                    ## strip px a gap's papyrus reaches into the vignette, so no sliver of the original double line shows at its seam
 
 var game
 var layer: Node2D                    ## above the scroll's foreground columns
@@ -167,10 +168,11 @@ func _set_amount(k: float) -> void:
 	var gaps := [cell.x + DOUBLE - d, cell.y - DOUBLE]
 	for i in 2:
 		var x: float = gaps[i]
-		_gaps[2 * i].position = Vector2(x, TOP)
-		_gaps[2 * i].size = Vector2(d, RULE.x - TOP)
-		_gaps[2 * i + 1].position = Vector2(x, RULE.y)
-		_gaps[2 * i + 1].size = Vector2(d, GROUND - RULE.y)
+		var seam_x := x - (SEAM if i == 1 else 0.0)
+		_gaps[2 * i].position = Vector2(seam_x, TOP)
+		_gaps[2 * i].size = Vector2(d + SEAM, RULE.x - TOP)
+		_gaps[2 * i + 1].position = Vector2(seam_x, RULE.y)
+		_gaps[2 * i + 1].size = Vector2(d + SEAM, GROUND - RULE.y)
 		_rules[i].position = Vector2(x, RULE.x)
 		_rules[i].region_rect = Rect2(cell.x + DOUBLE + 4.0, RULE.x, d, RULE.y - RULE.x)
 	_set_wall(k)

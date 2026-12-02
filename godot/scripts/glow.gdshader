@@ -33,10 +33,9 @@ void vertex() {
 	UV += corner * grow * TEXTURE_PIXEL_SIZE;
 }
 
-float ink(sampler2D tex, vec2 uv) {
-	vec2 inside = step(region.xy, uv) * step(uv, region.xy + region.zw);
-	float a = texture(tex, uv).a * inside.x * inside.y;
-	vec2 px = uv * tex_px;
+// The ink of the drawings taken in (UI.glow_include) at `px`, in this drawing's pixels (0 where there are none).
+float parts(vec2 px) {
+	float a = 0.0;
 	if (extra_size.x > 0.0) {
 		vec2 e = (extra_x * px.x + extra_y * px.y + extra_o) / extra_size;
 		if (all(greaterThanEqual(e, vec2(0.0))) && all(lessThanEqual(e, vec2(1.0)))) {
@@ -50,6 +49,11 @@ float ink(sampler2D tex, vec2 uv) {
 		}
 	}
 	return a;
+}
+
+float ink(sampler2D tex, vec2 uv) {
+	vec2 inside = step(region.xy, uv) * step(uv, region.xy + region.zw);
+	return max(texture(tex, uv).a * inside.x * inside.y, parts(uv * tex_px));
 }
 
 void fragment() {
@@ -69,5 +73,8 @@ void fragment() {
 	} else if (level == 2) {
 		glow = success;
 	}
-	COLOR = vec4(glow.rgb, glow.a * a * strength);
+	// Never over a taken-in drawing's own ink: that may be drawn before this glow (a jar, listed before the woman who holds it),
+	// and a glow over ink washes it out. Round it and through its gaps the glow still shows, as behind any drawing.
+	float cover = parts(UV * tex_px);
+	COLOR = vec4(glow.rgb, glow.a * a * strength * (1.0 - cover));
 }

@@ -11,14 +11,14 @@
         "sfx/walk_grass_1.wav",
         "sfx/walk_grass_2.wav"
       ],
-      "volume_db": -10.0,
+      "volume_db": -13.1,
       "pitch_jitter": 0.1
     },
     "ui.click": {
       "files": [
         "sfx/tap.wav"
       ],
-      "volume_db": -6.0,
+      "volume_db": -9.1,
       "pitch_jitter": 0.06,
       "cooldown": 0.08
     },

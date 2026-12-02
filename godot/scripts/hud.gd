@@ -23,8 +23,47 @@ const OVERLAY_W := 900.0      ## the intro and outro cards' text, at most this w
 
 ## Keys are written in brackets ("hold [shift]"); these are shown as written, not read as BBCode
 ## tags ("[s]" would otherwise start a strikethrough).
-const FOCUS_PAD := 10.0       ## px the tutorial's ring stands off what it points at
-const FOCUS_PULSE := 0.5      ## s for the ring to fade down, and again to come back
+const FOCUS_FADE := 0.8       ## s a tutorial highlight takes to fade away once its step is done
+const FOCUS_REACH := 1.35      ## an ellipse spotlight reaches this many times past its target's half size ...
+const FOCUS_PAD := 16.0       ## ... plus this many px, so the target sits well inside it
+const FOCUS_ASPECT := 0.5     ## an ellipse is never narrower (or flatter) than this ratio of its other half size
+const HINT_FLASH := 1.25      ## s of one red pulse of the Hint button (Dangers' signs pulse at 5 rad/s)
+const FOCUS_SHADER := """shader_type canvas_item;
+uniform vec2 size_px;
+uniform vec4 holes[3];             // ellipses left unlit: centre x, centre y, half width, half height (0: none)
+uniform vec4 dim : source_color;
+uniform float fade = 1.0;          // 1: fully dark, 0: gone
+uniform bool masked;               // a figure (drawn by figure.gdshader) stands above the dark: only its own outline is lit
+uniform sampler2D mask : filter_linear;
+uniform vec4 mask_rect;            // the figure's rect in its own pixels
+uniform vec2 mask_x;               // screen px -> the figure's px: local = mask_x * p.x + mask_y * p.y + mask_o
+uniform vec2 mask_y;
+uniform vec2 mask_o;
+uniform bool mask_flip;
+
+float figure(vec2 p) {
+	if (!masked) {
+		return 0.0;
+	}
+	vec2 uv = (mask_x * p.x + mask_y * p.y + mask_o - mask_rect.xy) / mask_rect.zw;
+	if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) {
+		return 0.0;
+	}
+	vec4 t = texture(mask, vec2(mask_flip ? 1.0 - uv.x : uv.x, uv.y));   // figure.gdshader's texture: R = ink, G = inside
+	return t.g > 0.5 ? 1.0 : t.r;
+}
+
+void fragment() {
+	vec2 p = UV * size_px;
+	float lit = figure(p);
+	for (int i = 0; i < 3; i++) {
+		if (holes[i].z > 0.0) {
+			lit = max(lit, step(length((p - holes[i].xy) / holes[i].zw), 1.0));   // a hard edge
+		}
+	}
+	COLOR = vec4(dim.rgb, dim.a * fade * (1.0 - lit));
+}
+"""
 const KEY_NAMES :=["space", "shift", "esc", "←", "→", "↑", "↓", "w", "a", "s", "d"]
 
 var _level: Node
@@ -53,11 +92,13 @@ var _instructions := {}
 var _showing_instructions := false
 var _flash: Tween              ## a success line turning green and back
 var _hint_box: Control         ## the Hint button with its word
-var _focus_target := ""        ## the part of the strip the tutorial points at: "hint" or "line"
-var _forced := false           ## the rest of the screen is dimmed and blocked until `release_focus`
-var _focus_ring: Panel
-var _focus_dims: Array[ColorRect] = []
-var _focus_tween: Tween
+var _strip: Control            ## the bottom strip: the speaker's tag, the line and Hint, above the tutorial's dark
+var _focused := false          ## the tutorial's dark is up (or, once released, fading out)
+var _forced := false           ## the screen above the strip is blocked until `release_focus`
+var _focus_world: ColorRect    ## the dark, under the strip; made on the first `focus`
+var _focus_fade: Tween
+var _focus_figure: Sprite2D    ## the sprite whose outline is lit; followed every frame, so a fading outline does not stay behind
+var _hint_flash: Tween
 
 
 ## cfg keys: title, journal_hint, intro_title, intro_body, outro_title.
@@ -115,80 +156,126 @@ func is_blocking() -> bool:
 	return _intro.visible or _outro.visible or _journal_page.visible or _forced
 
 
-## The tutorial points at one part of the strip with a pulsing ring: "hint" (the Hint button) or "line" (what is said).
-## Forced, the rest of the screen is dimmed and blocked, and the game waits, until `release_focus`.
-func focus(target: String, force := false) -> void:
-	release_focus()
-	_focus_target = target
+## Darkens the screen above the bottom strip (the strip, with the speaker's tag, the line and Hint, stays lit). `force`
+## also blocks everything above the strip and pauses the game, until `release_focus`. What stays lit is set by
+## `set_focus_world`. While it is up the Hint button is greyed out, unless `force` (the step that is about Hint), when it
+## flashes red.
+func focus(force := false) -> void:
+	if _focus_fade != null:
+		_focus_fade.kill()
+		_focus_fade = null
+	if _focus_world == null:
+		_focus_world = ColorRect.new()
+		_focus_world.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var shader := Shader.new()
+		shader.code = FOCUS_SHADER
+		var mat := ShaderMaterial.new()
+		mat.shader = shader
+		mat.set_shader_parameter("dim", Color(UI.DIM, 0.72))
+		_focus_world.material = mat
+		_root.add_child(_focus_world)
+		_root.move_child(_focus_world, _strip.get_index())
+	_focused = true
 	_forced = force
-	_focus_ring = Panel.new()
-	_focus_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var ring := StyleBoxFlat.new()
-	ring.draw_center = false
-	ring.border_color = UI.TAG
-	ring.set_border_width_all(4)
-	_focus_ring.add_theme_stylebox_override("panel", ring)
-	_root.add_child(_focus_ring)
-	if force:
-		for i in 4:
-			var dim := ColorRect.new()
-			dim.color = Color(UI.DIM, 0.72)
-			dim.mouse_filter = Control.MOUSE_FILTER_STOP
-			_root.add_child(dim)
-			_focus_dims.append(dim)
-	_focus_tween = create_tween().set_loops()
-	_focus_tween.tween_property(_focus_ring, "modulate:a", 0.3, FOCUS_PULSE)
-	_focus_tween.tween_property(_focus_ring, "modulate:a", 1.0, FOCUS_PULSE)
-	_layout_focus()
+	set_hint_enabled(force)      # Hint can be pressed only in the forced step, which is about it
+	flash_hint(force)
+	_focus_world.mouse_filter = Control.MOUSE_FILTER_STOP if force else Control.MOUSE_FILTER_IGNORE
+	_focus_world.show()
+	(_focus_world.material as ShaderMaterial).set_shader_parameter("fade", 1.0)
+	set_focus_world()
 	_sync_pause()
 
 
-func release_focus() -> void:
-	if _focus_tween != null:
-		_focus_tween.kill()
-		_focus_tween = null
-	if _focus_ring != null:
-		_focus_ring.queue_free()
-		_focus_ring = null
-	for dim in _focus_dims:
-		dim.queue_free()
-	_focus_dims.clear()
+## What the dark leaves lit: an ellipse round each screen rect in `rects` (up to three), and the outline of `figure`.
+## It can be called while the dark is fading out.
+func set_focus_world(rects: Array = [], figure: Sprite2D = null) -> void:
+	if _focus_world == null or not _focus_world.visible:
+		return
+	var mat := _focus_world.material as ShaderMaterial
+	mat.set_shader_parameter("size_px", _root.size)
+	var holes := PackedVector4Array([Vector4.ZERO, Vector4.ZERO, Vector4.ZERO])
+	for i in mini(rects.size(), 3):
+		var rect: Rect2 = rects[i]
+		var half := rect.size * 0.5 * FOCUS_REACH + Vector2.ONE * FOCUS_PAD
+		half = Vector2(maxf(half.x, half.y * FOCUS_ASPECT), maxf(half.y, half.x * FOCUS_ASPECT))   # a tall figure is not lit in a narrow slit
+		holes[i] = Vector4(rect.get_center().x, rect.get_center().y, half.x, half.y)
+	mat.set_shader_parameter("holes", holes)
+	_focus_figure = figure
+	mat.set_shader_parameter("masked", figure != null)
+	_follow_focus_figure()
+
+
+func _follow_focus_figure() -> void:
+	if _focus_figure == null or not is_instance_valid(_focus_figure) or _focus_world == null:
+		return
+	var mat := _focus_world.material as ShaderMaterial
+	var back := _focus_figure.get_global_transform_with_canvas().affine_inverse()
+	var rect := _focus_figure.get_rect()
+	mat.set_shader_parameter("mask", _focus_figure.texture)
+	mat.set_shader_parameter("mask_rect", Vector4(rect.position.x, rect.position.y, rect.size.x, rect.size.y))
+	mat.set_shader_parameter("mask_x", back.x)
+	mat.set_shader_parameter("mask_y", back.y)
+	mat.set_shader_parameter("mask_o", back.origin)
+	mat.set_shader_parameter("mask_flip", _focus_figure.flip_h)
+
+
+## The dark fades away over `FOCUS_FADE` (at once when `fade` is false) and the game is given back.
+func release_focus(fade := true) -> void:
+	if not _focused:       # already released: any fade in progress carries on
+		if not fade and _focus_world != null:
+			if _focus_fade != null:
+				_focus_fade.kill()
+				_focus_fade = null
+			_focus_world.hide()
+		return
 	var was_forced := _forced
-	_focus_target = ""
+	_focused = false
 	_forced = false
+	set_hint_enabled(true)
+	flash_hint(false)
+	_focus_world.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if fade and _focus_world.visible:
+		var mat := _focus_world.material as ShaderMaterial
+		_focus_fade = create_tween()
+		_focus_fade.tween_method(func(a: float) -> void: mat.set_shader_parameter("fade", a), 1.0, 0.0, FOCUS_FADE)
+		_focus_fade.tween_callback(func() -> void:
+			_focus_world.hide()
+			_focus_figure = null)
+	else:
+		_focus_world.hide()
+		_focus_figure = null
 	if was_forced:
 		_sync_pause()
 
 
 func is_focused() -> bool:
-	return _focus_target != ""
+	return _focused
 
 
-## What the ring stands round, and where the dimmed screen has its hole.
-func _focus_rect() -> Rect2:
-	var rect := _hint_box.get_global_rect() if _focus_target == "hint" else _say.get_global_rect()
-	return rect.grow(FOCUS_PAD)
+## The Hint button can be pressed, or is greyed out and does nothing (during the tutorial steps that are not about it).
+func set_hint_enabled(enabled: bool) -> void:
+	(_hint_box.get_child(0) as TextureButton).disabled = not enabled
+	_hint_box.modulate = Color.WHITE if enabled else Color(1.0, 1.0, 1.0, 0.45)
 
 
-func _layout_focus() -> void:
-	if _focus_ring == null:
+## The Hint button (its sign and its word) flashes red until `flash_hint(false)`, as Dangers' heka signs do: ink pulsing
+## to red and back.
+func flash_hint(on: bool) -> void:
+	if _hint_flash != null:
+		_hint_flash.kill()
+		_hint_flash = null
+	var button := _hint_box.get_child(0) as TextureButton
+	var word := _hint_box.get_child(1) as Label
+	button.self_modulate = Color.WHITE
+	word.add_theme_color_override("font_color", UI.OCHRE)
+	if not on:
 		return
-	var target := _focus_rect()
-	_focus_ring.position = target.position
-	_focus_ring.size = target.size
-	if _focus_dims.is_empty():
-		return
-	var hole := target.merge(_say.get_global_rect().grow(FOCUS_PAD))   # what it says stays readable
-	var screen := _root.get_global_rect()
-	var cuts := [
-		Rect2(screen.position, Vector2(screen.size.x, hole.position.y - screen.position.y)),
-		Rect2(Vector2(screen.position.x, hole.end.y), Vector2(screen.size.x, screen.end.y - hole.end.y)),
-		Rect2(Vector2(screen.position.x, hole.position.y), Vector2(hole.position.x - screen.position.x, hole.size.y)),
-		Rect2(Vector2(hole.end.x, hole.position.y), Vector2(screen.end.x - hole.end.x, hole.size.y)),
-	]
-	for i in 4:
-		_focus_dims[i].position = cuts[i].position
-		_focus_dims[i].size = cuts[i].size.max(Vector2.ZERO)
+	var tint := func(u: float) -> void:
+		var pulse := 0.5 + 0.5 * sin(u * TAU)
+		button.self_modulate = Color.WHITE.lerp(UI.inked(UI.RED), pulse)
+		word.add_theme_color_override("font_color", UI.OCHRE.lerp(UI.RED, pulse))
+	_hint_flash = create_tween().set_loops()
+	_hint_flash.tween_method(tint, 0.0, 1.0, HINT_FLASH)
 
 
 func dismiss_intro() -> void:
@@ -197,7 +284,9 @@ func dismiss_intro() -> void:
 
 
 func reset_view() -> void:
-	release_focus()
+	release_focus(false)
+	set_hint_enabled(true)
+	flash_hint(false)
 	_revision += 1
 	_instructions.clear()
 	_show_line("", "", "default")
@@ -271,7 +360,8 @@ func _finish_expiry() -> void:
 
 
 func _process(_delta: float) -> void:
-	_layout_focus()
+	if _focus_world != null and _focus_world.visible:
+		_follow_focus_figure()
 	if not _instructions.is_empty() and (not _instructions.active.is_valid() or not _instructions.active.call()):
 		end_instructions()
 
@@ -317,6 +407,8 @@ func flash_success() -> void:
 
 func _sync_pause() -> void:
 	var blocked := is_blocking()
+	if _focus_world != null and _focused:
+		_focus_world.visible = not (_intro.visible or _outro.visible or _journal_page.visible)
 	if get_tree().paused and not blocked:
 		# A key used while reading must not become a movement/exit on resume.
 		for action in ["ui_left", "ui_right", "ui_up", "ui_down", "ui_accept"]:
@@ -515,6 +607,7 @@ func _build_strip() -> void:
 	strip.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	strip.offset_top = -STRIP
 	_root.add_child(strip)
+	_strip = strip
 	UI.band(strip, "band_top", Control.PRESET_TOP_WIDE, Rect2(0, 0, 0, UI.BAND))
 	var edge := EDGE if BOXED else 0.0
 	if BOXED:
@@ -542,7 +635,7 @@ func _build_strip() -> void:
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 16)
 	buttons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_hint_box = _labelled_button("hint", "hint", "Hint", _hint)
+	_hint_box = _labelled_button("hint", "hint", "", _hint)
 	buttons.add_child(_hint_box)
 	row.add_child(buttons)
 

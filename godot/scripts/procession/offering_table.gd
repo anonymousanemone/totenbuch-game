@@ -240,7 +240,7 @@ func name_of(id: String) -> String:
 	match pieces[id].kind:
 		"frond": return "the palm frond"
 		"held": return "the loaf"
-	return "an offering"
+	return ""
 
 
 # ---------------------------------------------------------------- the player's hands

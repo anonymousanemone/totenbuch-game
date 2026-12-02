@@ -246,6 +246,7 @@ func _run() -> void:
 	await _test_procession_scenes()
 	await _test_procession_camera_hold()
 	await _test_journal_removed()
+	await _test_success_over_hover()
 	print("UI REGRESSIONS ", "OK" if failures.is_empty() else "FAILED")
 	quit(0 if failures.is_empty() else 1)
 
@@ -391,7 +392,8 @@ func _test_procession_scenes() -> void:
 		level._click_world(driver_ink)
 	level.avatar._process(100.0)
 	level.avatar._process(0.1)
-	expect(not level.haul.active and level.journal.has("ox_driver") and level.hud._text.contains(
+	var driver_journaled: bool = level._descriptions.entries["ox_driver"].get("journal", true)    # the registry says whether he gets a card
+	expect(not level.haul.active and level.journal.has("ox_driver") == driver_journaled and level.hud._text.contains(
 		level._hints.message("procession.click_rope")), "the ox-driver explains the haul without starting it")
 	var hauler: Dictionary = level.hotspots.filter(func(h): return h.id == "hauler")[0]
 	var rope_ink := procession_ink(level, hauler)
@@ -405,12 +407,7 @@ func _test_procession_scenes() -> void:
 		level.free()
 		return
 	level.haul._tween.custom_step(1.0)
-	expect(level.haul.phase == HaulSledge.Phase.READY, "hauling waits after the introduction")
-	var space := InputEventKey.new()
-	space.keycode = KEY_SPACE
-	space.pressed = true
-	level._unhandled_input(space)
-	expect(level.haul.phase == HaulSledge.Phase.PLAYING, "Space begins the hauling count-in")
+	expect(level.haul.phase == HaulSledge.Phase.PLAYING, "the hauling count-in starts after the opening without pressing Space")
 	level.haul.instant = true
 	level._unhandled_input(key_press(KEY_RIGHT))
 	expect(level.haul.active, "arrows keep the haul active")
@@ -497,6 +494,26 @@ func _test_journal_removed() -> void:
 		expect(not hud._journal_page.visible, "%s: J does not open the Journal" % key)
 		level.queue_free()
 		await frames(2)
+	await frames()
+
+
+## A success flash overtakes the hover glow of the same drawing, whichever came first, and the hover glow comes back after it.
+func _test_success_over_hover() -> void:
+	for hover_first in [true, false]:
+		var sprite := Sprite2D.new()
+		sprite.texture = load("res://assets/procession/figures/avatar.png")
+		root.add_child(sprite)
+		var hover: Sprite2D
+		if hover_first:
+			hover = UI.hover_glow(sprite)
+		UI.success_flash(sprite)
+		if not hover_first:
+			hover = UI.hover_glow(sprite)
+		var order := "hover then success" if hover_first else "success then hover"
+		expect(not hover.visible, "%s: the hover glow gives way while the success glow shows" % order)
+		await create_timer(UI.SUCCESS_IN + UI.SUCCESS_OUT + 0.3).timeout
+		expect(is_instance_valid(hover) and hover.visible, "%s: the hover glow returns when the success glow is gone" % order)
+		sprite.free()
 	await frames()
 
 

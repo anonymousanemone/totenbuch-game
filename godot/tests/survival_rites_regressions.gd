@@ -123,7 +123,7 @@ func _run() -> void:
 	expect(scene.widen.amount == 0.0 and not scene.widen.layer.visible, "45: won, the vignette is back as drawn")
 	expect(not gauge.visible, "45: won, the steadiness bar is gone")
 	expect(scene.gate_used and scene._look == "46" and scene.mode == scene.Mode.WALK, "after the mummy he walks on as the 46 man")
-	expect(scene._carried.size() == 2 and scene._carried.all(func(o): return o.sprite.visible and o.sprite.material == null and o.sprite.modulate == Color.WHITE), "he keeps the two sceptres left, whole")
+	expect(scene._carried.size() == 2 and scene._carried.all(func(o): return o.sprite.visible and o.sprite.material == o._carry_material and o.sprite.modulate == Color.WHITE), "he keeps the two sceptres left, whole")
 	expect(is_equal_approx(scene.avatar.max_x, scene.LINE_45_46 - scene.HALF), "there is no way back past 45|46")
 	scene.avatar.set_process(false)
 
@@ -134,23 +134,32 @@ func _run() -> void:
 	scene.record("spell47_bird_shrine")
 	expect(scene.hud._text.contains(scene._hints.message("survival.dwelling")), "the dwelling figure asks him to claim his seat")
 
-	# 49|50, 50|51: spliced into the 50 man, then the 51 man upside down
-	walk(scene, scene.SPLICE_49_50 - 200.0)
-	expect(scene._look == "50", "past 49|50 he is the 50 man")
+	# He walks past the blocks in his usual shape and turns at 50|51.
+	walk(scene, scene.blocks.CENTRE)
+	expect(scene._look == "46" and not scene._splice.visible, "walking past the blocks keeps the ordinary avatar whole")
 	walk(scene, scene.SPLICE_50_51 - 200.0)
 	expect(scene.upside and scene._look == "51" and scene.avatar.upturn < 0.0, "through 50|51 he comes out as the 51 man, upside down")
+	var sceptre: MoveableObject = scene._carried[0]
+	for turn in [-1.0, -0.02, 0.02, 1.0]:
+		scene.avatar.upturn = turn
+		sceptre.follow()
+		var sign_x := -1.0 if scene.avatar.sprite.flip_h else 1.0
+		expect(is_equal_approx(scene.avatar.sprite.scale.y, turn)
+			and signf(sceptre.sprite.global_transform.determinant()) == sign_x * signf(turn),
+			"the sceptre and avatar turn together at scale %s" % turn)
+	scene.avatar.upturn = -1.0
 	# dragged upward past halfway, he stands upright
 	var h: float = scene.avatar.sprite.texture.get_height()
 	var top := Vector2(scene.avatar.position.x, scene.avatar.position.y - h * 0.5)
 	expect(scene._pick(top) == "#flip", "upside down, he can be taken hold of")
 	scene._use("#flip", top)
-	scene._flip_from = 0.0
-	# _flip_input reads the pointer; drive the drag by its result instead
-	scene.avatar.upturn = 0.4
+	var drag := InputEventMouseMotion.new()
+	drag.position = scene.get_canvas_transform() * (top - Vector2(0, h * 0.7))
+	scene._input(drag)
 	var release := InputEventMouseButton.new()
 	release.button_index = MOUSE_BUTTON_LEFT
 	release.pressed = false
-	scene._flip_input(release)
+	scene._input(release)
 	await seconds(1.5)
 	expect(not scene.upside and scene.mode == scene.Mode.WALK, "released past halfway, he snaps upright")
 	# back upside down, into 52: he eats filth and loses a sceptre
@@ -158,9 +167,8 @@ func _run() -> void:
 	walk(scene, scene.LINE_51_52 - 100.0)
 	expect(scene._carried.size() == 1 and not scene.upside, "headlong into 52 costs a sceptre")
 
-	# facing: whichever way a look is drawn, he faces the way he walks (the 43, 50 look left as drawn;
-	# the 46 and 51 look right as drawn, and trail their staff and arm behind them)
-	for case in [["51", 5500.0], ["50", 5970.0], ["46", 7000.0]]:
+	# Both walking looks face the way he walks, wherever the frame lines lie.
+	for case in [["51", 5500.0], ["46", 5970.0], ["46", 7000.0]]:
 		scene.avatar.position.x = case[1]
 		scene._was_x = case[1]
 		for facing in [-1, 1]:
@@ -170,7 +178,7 @@ func _run() -> void:
 			scene._process(0.016)
 			expect(scene._look == case[0] and trail(scene.avatar.sprite) * -facing > 0.0, "%s: walking %s he faces %s" % [case[0], "left" if facing < 0 else "right", "left" if facing < 0 else "right"])
 	scene.avatar.facing = -1
-	for line in [[scene.SPLICE_49_50 + 20.0, "46", "50"], [scene.SPLICE_50_51 + 20.0, "50", "51"]]:
+	for line in [[scene.SPLICE_50_51 + 20.0, "46", "51"]]:
 		scene.avatar.position.x = line[0]
 		scene._was_x = line[0]
 		scene._process(0.016)
@@ -428,14 +436,16 @@ func _run() -> void:
 	scene._use("#claim", ink)
 	await seconds(0.3)
 	expect(scene.claimed and scene.pieces.spell47_ba.visible and scene.claim_count == 2, "47: claiming the dwelling brings the ba")
-	expect(scene._imprints.filter(func(s): return s.visible).size() == 2 and scene._imprints[0].modulate.a < 0.5 and not scene._imprints_full, "47: two faint sceptre imprints stand out of the pylon")
-	scene._carried.clear()
+	expect(scene._imprints.filter(func(s): return s.visible and s.modulate == Color.WHITE).size() == 2
+		and scene._sceptres.all(func(o): return not o.sprite.visible), "47: claiming puts both sceptres in ink on the pylon and clears his back")
+	scene._lose_sceptre()
+	expect(scene._imprints[0].modulate == Color.WHITE and scene._imprints[1].modulate.a < 0.5, "47: only the spent sceptre fades")
+	scene._lose_sceptre()
 	scene._die("51", scene.avatar.position, -1)
 	await seconds(4.0)
 	expect(scene.mode == scene.Mode.WALK and scene.claimed and is_equal_approx(scene.avatar.position.x, scene.RESPAWN_X), "47: dead, claimed: he comes back at the pylon")
-	expect(scene._imprints_full and scene._imprints[0].modulate.a == 1.0, "47: the imprints are full ink")
-	scene._take_back()
-	expect(scene._carried.size() == 2 and scene._carried.all(func(o): return o.sprite.visible) and not scene._imprints_full, "47: he takes back the sceptres he claimed with")
+	expect(scene._carried.size() == 2 and scene._imprints[0].modulate == Color.WHITE and scene._imprints[1].modulate == Color.WHITE
+		and scene._sceptres.all(func(o): return not o.sprite.visible), "47: full respawn refreshes the sceptres at the pylon only")
 
 	# 54–62: the raised hands start empty; a sail found at a spot is held up, then dragged onto a hand
 	scene.reset()
@@ -537,7 +547,7 @@ func _run() -> void:
 	var spent: MoveableObject = scene._spent45
 	scene._unhandled_input(key_press(KEY_ESCAPE))
 	await until_mode(scene, scene.Mode.WALK)
-	expect(not scene.gate_used and scene._carried.size() == 3 and spent.sprite.visible and spent.sprite.material == null
+	expect(not scene.gate_used and scene._carried.size() == 3 and spent.sprite.visible and spent.sprite.material == spent._carry_material
 		and spent.sprite.modulate == Color.WHITE, "45: Esc refunds the visible sceptre at the black door")
 	expect(scene.hud._text == scene._hints.message("survival.left45"), "45: Esc shows the leave line")
 	await frames(2)
@@ -675,11 +685,11 @@ func _run() -> void:
 		shrank = shrank or scene.avatar.scale != Vector2.ONE or scene.avatar.modulate.a < 1.0
 		var dying: Sprite2D = scene._dying
 		if dying and dying.material and not kept_red:
-			kept_red = scene._carried.size() == 2 and scene._carried.all(func(o): return o.sprite.material == null)
+			kept_red = scene._carried.size() == 2 and scene._carried.all(func(o): return o.sprite.material == o._carry_material)
 			spent_with_him = spent_gate.sprite.material != null and spent_gate.sprite.material.shader == scene.DISSOLVE and dying.material.shader == scene.DISSOLVE
 		if dying and amount_of(dying) > 0.0 and not checked:
 			checked = true
-			kept_not_crumbled = scene._carried.all(func(o): return o.sprite.material == null and o.sprite.modulate.is_equal_approx(UI.inked(UI.RED)))
+			kept_not_crumbled = scene._carried.all(func(o): return o.sprite.material == o._carry_material and o.sprite.modulate.is_equal_approx(UI.inked(UI.RED)))
 			expect(amount_of(spent_gate.sprite) > 0.0 and spent_gate.sprite.modulate.is_equal_approx(UI.inked(UI.RED)) and dying.modulate.is_equal_approx(UI.inked(UI.RED)),
 				"when he begins to crumble, he and every sceptre are red and the spent one crumbles with him")
 	expect(spent_with_him, "he and the spent sceptre start to crumble together")
@@ -690,7 +700,7 @@ func _run() -> void:
 	expect(scene._carried.size() == 2 and scene._carried.all(func(o): return not o.sprite.visible) and not spent_gate.sprite.visible, "the spent sceptre is gone, and the two he keeps are out of sight while he is the mummy")
 	scene._swing = scene.MUMMY_FALL
 	await until_mode(scene, scene.Mode.WALK, 60.0)
-	expect(not scene.gate_used and scene._carried.size() == 2 and scene._carried.all(func(o): return o.sprite.visible and o.sprite.material == null and o.sprite.modulate == Color.WHITE and o.state == MoveableObject.State.WORN), "fallen, the sceptres he kept are back on his back, white and whole")
+	expect(not scene.gate_used and scene._carried.size() == 2 and scene._carried.all(func(o): return o.sprite.visible and o.sprite.material == o._carry_material and o.sprite.modulate == Color.WHITE and o.state == MoveableObject.State.WORN), "fallen, the sceptres he kept are back on his back, white and whole")
 	expect(scene.avatar.visible and scene.avatar.modulate == Color.WHITE and scene.avatar.scale == Vector2.ONE, "he is whole again")
 	expect(door_node.visible and door_node.modulate.a == 1.0, "fallen, the black door is there at once, fully")
 	# restart in the middle of the crumble leaves nothing behind
@@ -712,7 +722,7 @@ func _run() -> void:
 	scene._take_sceptres()
 	var lost: MoveableObject = scene._lose_sceptre()
 	expect(lost == scene._sceptres[2] and scene._carried.size() == 2 and lost.state == MoveableObject.State.WORN and lost.sprite.material.shader == scene.DISSOLVE, "a sceptre lost elsewhere still crumbles in place on his back")
-	expect(scene._carried.all(func(o): return o.sprite.material == null and o.sprite.modulate == Color.WHITE), "the sceptres he keeps are not touched")
+	expect(scene._carried.all(func(o): return o.sprite.material == o._carry_material and o.sprite.modulate == Color.WHITE), "the sceptres he keeps are not touched")
 	scene.reset()
 	await frames()
 

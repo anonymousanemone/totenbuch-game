@@ -38,7 +38,6 @@
         "empty_pole": "Take a standard from another bearer first.",
         "standard_taken": "You take %s from %s.",
         "wrong_pole": "%s doesn't belong at %s.",
-        "standards_swapped": "You set %s at %s; %s goes to %s.",
         "standard_placed": "You set %s at %s."
       },
       "hints": {

@@ -7,7 +7,7 @@
    "name": "Mummiform figure",
    "descriptions": {
     "default": "A figure wrapped like a mummy stands upright beside the shrine, its face showing.",
-    "wrong_sides": "Hmm, oddly, they face away from each other."
+    "wrong_sides": "A mummiform figure with a fake beard and wrapped body stands stiffly. Oddly, it faces away from Anubis."
    },
    "journal": false,
    "reference": "as drawn"
@@ -16,7 +16,7 @@
    "name": "Mummiform figure",
    "descriptions": {
     "default": "A figure wrapped like a mummy stands upright beside the shrine, its face showing.",
-    "wrong_sides": "Hmm, oddly, they face away from each other."
+    "wrong_sides": "Another mummiform figure with a fake beard and wrapped body stands stiffly. Oddly, it faces away from Anubis."
    },
    "journal": false,
    "reference": "as drawn"
@@ -40,7 +40,7 @@
   "spell151c_nephthys": {
    "name": "Nephthys",
    "descriptions": {
-    "default": "A goddess kneels at the head of the bier, the sign of her name on her head."
+    "default": "Nephthys kneels at the head of the bier, the sign of her name on her head."
    },
    "journal": false,
    "reference": "as drawn"
@@ -56,7 +56,7 @@
   "spell151c_isis": {
    "name": "Isis",
    "descriptions": {
-    "default": "A goddess kneels at the foot of the bier, the sign of her name on her head."
+    "default": "Isis kneels at the foot of the bier, the sign of her name on her head."
    },
    "journal": true,
    "journal_card": {
@@ -81,7 +81,7 @@
   "spell151c_mummy": {
    "name": "Mummy",
    "descriptions": {
-    "default": "The wrapped body lies on its back on the bier."
+    "default": "The mummy of the deceased lies on a bier, with his head lined up with the head of the bier."
    },
    "journal": false,
    "reference": "as drawn"
@@ -129,9 +129,9 @@
    "reference": "as drawn"
   },
   "spell152_bowl": {
-   "name": "Bowl",
+   "name": "Offerings",
    "descriptions": {
-    "default": "A shallow bowl of offerings in the kneeling woman's lower hand."
+    "default": "A plate of offerings."
    },
    "journal": false,
    "reference": "as drawn"
@@ -139,7 +139,11 @@
   "spell152_kneeling_woman": {
    "name": "Kneeling woman",
    "descriptions": {
-    "default": "A woman kneels and reaches up toward the seated man."
+    "default": "A woman kneels in front of the deceased.",
+    "empty": "A woman kneels in front of the deceased, extending out her empty hands.",
+    "jar": "The woman kneels before the deceased, holding water up to him. One of her hands is still empty.",
+    "bowl": "The woman kneels before the deceased, holding food offerings up to him. One of her hands is still empty.",
+    "full": "The woman kneels holding up water and food offerings."
    },
    "journal": true,
    "journal_card": {
@@ -179,7 +183,8 @@
   "spell154_mummy": {
    "name": "Mummy",
    "descriptions": {
-    "default": "The wrapped body lies on its back on the bier."
+    "default": "The wrapped body lies on its back on the bier.",
+    "wrong_way": "A mummy lies on a bier with its head oriented to the tail. Is that quite right?"
    },
    "journal": true,
    "journal_card": {
@@ -195,7 +200,8 @@
   "spell154_bier": {
    "name": "Lion bier",
    "descriptions": {
-    "default": "A bier shaped like a lion, its head at one end and its tail curled up at the other."
+    "default": "A bier shaped like a lion, its head at one end and its tail curled up at the other.",
+    "beards": "You've seen a bier before. This one looks a little odd somehow."
    },
    "journal": false,
    "reference": "as drawn"
@@ -251,7 +257,23 @@
   "spell151c_caption": {
    "name": "Spell 151",
    "descriptions": {
-    "default": "Isis comes with the winds to give him breath. Anubis sets his hands on him to make him live. Nephthys watches over him."
+    "default": "Anubis sets his hands on him to make him live."
+   },
+   "journal": false,
+   "reference": "Davis 1894; placement is my reading"
+  },
+  "spell151c_caption_nephthys": {
+   "name": "Spell 151",
+   "descriptions": {
+    "default": "Nephthys watches over him."
+   },
+   "journal": false,
+   "reference": "Davis 1894; placement is my reading"
+  },
+  "spell151c_caption_isis": {
+   "name": "Spell 151",
+   "descriptions": {
+    "default": "Isis comes with the winds to give him breath."
    },
    "journal": false,
    "reference": "Davis 1894; placement is my reading"
@@ -264,14 +286,6 @@
    "journal": false,
    "reference": "Davis 1894; placement is my reading"
   },
-  "spell151de_caption_2": {
-   "name": "Spell 151",
-   "descriptions": {
-    "default": "Words of the chief of his mountain: the dead man's fatal hour is turned back, and he is protected."
-   },
-   "journal": false,
-   "reference": "Davis 1894; the same text as 151ab's caption, drawn again here"
-  },
   "spell152_caption_title": {
    "name": "Spell 152",
    "descriptions": {
@@ -280,26 +294,10 @@
    "journal": false,
    "reference": "Davis 1894"
   },
-  "spell152_caption": {
-   "name": "Spell 152",
-   "descriptions": {
-    "default": "Anubis calls the dead man, who builds his dwelling on earth, its foundations in Heliopolis. The sycamore of Nut brings him food and cool shade."
-   },
-   "journal": false,
-   "reference": "Davis 1894"
-  },
   "spell154_caption_title": {
    "name": "Spell 154",
    "descriptions": {
     "default": "A chapter about not letting the body decay."
-   },
-   "journal": false,
-   "reference": "Davis 1894"
-  },
-  "spell154_caption": {
-   "name": "Spell 154",
-   "descriptions": {
-    "default": "\"This my body is not decomposed. I am intact.\" The dead man asks Tmu, lord of the winds, to shape his body so that it never rots."
    },
    "journal": false,
    "reference": "Davis 1894"

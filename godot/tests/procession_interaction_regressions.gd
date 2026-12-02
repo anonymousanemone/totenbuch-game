@@ -384,6 +384,14 @@ func _run() -> void:
 		and not level.hud._held.visible, "standard keeps its grab point at the pointer with no smaller HUD copy")
 	level._drop_standard(Vector2(-100, -100))
 	expect(level.held == "" and level.slot.pole1 != "", "releasing outside a pole returns the standard")
+	var other_pole: String = level.SLOTS.keys().filter(func(id): return id != "pole1" and level.SLOTS[id].kind == level.SLOTS.pole1.kind)[0]
+	var first: String = level.slot.pole1
+	var other_standard: String = level.slot[other_pole]
+	level.act_slot("pole1")
+	var before_swap: String = level.hud._text
+	level.act_slot(other_pole)
+	expect(level.slot.pole1 == other_standard and level.slot[other_pole] == first and level.hud._text == before_swap,
+		"swapping standards exchanges their poles without replacing the HUD line")
 	level.leave_standards()
 	var bull_center: float = (level.bulls.view().x + level.bulls.view().y) / 2.0
 	var sacrifice: Dictionary = level.hotspots.filter(func(h): return h.id == "sacrifice")[0]
@@ -412,8 +420,11 @@ func _run() -> void:
 		expect(level.bulls.active and level.hud._text == expected[animal_id], "animal click shows its unresolved description during the game: " + animal_id)
 		expect(level.hud._tag.get_theme_stylebox("panel").bg_color == UI.TAG_MINIGAME,
 			"animal clue uses the green minigame tag: " + animal_id)
-		expect(level.hud._journal_entries["procession/" + animal_id].text == expected[animal_id],
-			"animal clue records the observed description in the journal: " + animal_id)
+		if level._descriptions.entries[animal_id].get("journal", true):    # the registry says whether the animal gets a card
+			expect(level.hud._journal_entries["procession/" + animal_id].text == expected[animal_id],
+				"animal clue records the observed description in the journal: " + animal_id)
+		else:
+			expect(not level.hud._journal_entries.has("procession/" + animal_id), "animal clue without a journal card records none: " + animal_id)
 		if animal_id == "calf":
 			expect(level.bulls.held == "calf", "clicking the calf still takes hold for dragging")
 			level.bulls.release(box.get_center())

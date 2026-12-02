@@ -442,6 +442,8 @@ func _describe_object(object_id: String, description_key: String, item: Moveable
 			label = "the adze" if object_id == "mouth_adze" else "the words"
 		if offerings.objects.has(object_id):
 			label = offerings.name_of(object_id)
+			if label.is_empty():
+				return
 		say_game(label.capitalize(), label.capitalize(), item)
 
 
@@ -1025,7 +1027,7 @@ func _snap_offering(p: Vector2) -> bool:
 
 func _table_drop(p: Vector2) -> void:
 	_drag_from = Vector2.INF
-	if _descriptions.hit($Figures/goose_man, p):
+	if offerings.goose_in_reach(p) or _descriptions.hit($Figures/goose_man, p):
 		_act_bearer()
 	elif offerings.in_header(p):
 		offerings.park(p)
@@ -1083,10 +1085,12 @@ func _water_input(event: InputEvent) -> void:
 
 func _take_offering(id: String) -> void:
 	if held != "":
-		say_game("Scribe", _hands_message())
+		_say_hands_full()
 		return
 	if offerings.holding() != "":
-		say_game("Scribe", PUZZLES.message("interaction.already_carrying") % offerings.held_name())
+		var item := offerings.held_name()
+		if not item.is_empty():
+			say_game("Scribe", PUZZLES.message("interaction.already_carrying") % item)
 		return
 	offerings.take(id)
 
@@ -1185,7 +1189,6 @@ func act_slot(id: String) -> void:
 		slot[id] = held
 		if here != "" and held_from != "":   # the one there goes where yours came from
 			slot[held_from] = here
-			say_game("Scribe", PUZZLES.text("procession.standards", "feedback", "standards_swapped") % [NAMES[held], s.label, NAMES[here], SLOTS[held_from].label])
 		else:
 			say_game("Scribe", PUZZLES.text("procession.standards", "feedback", "standard_placed") % [NAMES[held], s.label])
 		if _god(held) == _god(s.home):
@@ -1353,7 +1356,7 @@ func act_ending(id: String) -> void:
 	elif not ending.imprint_shown:   # not before the stela shows what they are for
 		say_game(EndingStand.TAGS[id], PUZZLES.text("procession.offering_stand", "feedback", "not_ready_to_collect"))
 	elif _hands_full():
-		say_game("Scribe", _hands_message())
+		_say_hands_full()
 	else:
 		ending.take(id)
 	_set_hover({})
@@ -1410,7 +1413,7 @@ func act_mouth(id: String, p := Vector2.INF) -> void:
 	match id:
 		"adze", "words":
 			if _hands_full():
-				say_game("Scribe", _hands_message())
+				_say_hands_full()
 				return
 			if id == "adze":
 				walk_then(avatar.reach(mouth.back_rect()), mouth.take_adze)
@@ -1633,7 +1636,7 @@ func _tell_once(key: String, text: String) -> void:
 		say_game("Scribe", text)
 
 
-func _hands_message() -> String:
+func _say_hands_full() -> void:
 	var item: String = NAMES.get(held, "")
 	if offerings.holding() != "":
 		item = offerings.held_name()
@@ -1641,7 +1644,8 @@ func _hands_message() -> String:
 		item = "the adze" if mouth.carrying() == "adze" else "the words"
 	if ending.held != "":
 		item = ending.held_name()
-	return PUZZLES.message("interaction.hands_full") % item
+	if not item.is_empty():
+		say_game("Scribe", PUZZLES.message("interaction.hands_full") % item)
 
 
 ## A puzzle or phase with no hint says nothing.

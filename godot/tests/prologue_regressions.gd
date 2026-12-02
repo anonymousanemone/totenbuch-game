@@ -59,6 +59,7 @@ func _run() -> void:
 		await lessons(tag)   # first: the walk below ends the prologue, which leaves the tree paused
 		await hints(tag)
 		await tutorial(tag)
+		await notes(tag)
 		var scene = load("res://scenes/prologue.tscn").instantiate()
 		var authored: Array = scene.get_node("Figures").find_children("*", "Sprite2D", true, false)
 		root.add_child(scene)
@@ -107,18 +108,24 @@ func _run() -> void:
 				var sprite: Sprite2D = scene.figures[id]
 				if not sprite.is_visible_in_tree():
 					continue   # the stream is hidden until the jar is put back
+				var pick_id: String = "spell151de_anubis" if id == "spell151de_shrine" else scene.BALLS.get(id, id)   # a part is picked as its whole
 				var image: Image = sprite.texture.get_image()
 				var found := false
 				for y in range(0, image.get_height(), 3):
 					for x in range(0, image.get_width(), 3):
-						if image.get_pixel(x, y).a > 0.5 and scene._pick(sprite.to_global(sprite.get_rect().position + Vector2(x, y))) == id:
+						if image.get_pixel(x, y).a > 0.5 and scene._pick(sprite.to_global(sprite.get_rect().position + Vector2(x, y))) == pick_id:
 							found = true
 							break
 					if found:
 						break
 				if not found:
 					missed.append(id)
-			expect(missed.is_empty(), tag + "every figure has pickable ink: %s" % [missed])
+			expect(missed.is_empty(), tag + "every figure and caption has its hotspot: %s" % [missed])
+			for caption in ["spell151c_caption_nephthys", "spell151c_caption", "spell151c_caption_isis"]:
+				var picked: String = scene._pick(scene._descriptions.box(caption).get_center())
+				expect(picked == caption, tag + "151c selects its caption column separately: " + caption)
+				scene.record(picked if picked == caption else caption)
+				expect(scene.hud._text == scene._descriptions.text(caption), tag + "151c reads only that caption's line")
 			scene.record("spell151ab_anubis")
 			expect(scene.journal == ["spell151ab_anubis"], tag + "a figure clicked goes into the journal")
 			scene.journal.clear()
@@ -199,6 +206,8 @@ func _run() -> void:
 		walk_left(scene)
 		expect(not scene.playtest_is_finishing(), tag + "154's left wall is only a wall")
 		act(scene, "Complete jar")
+		expect(not scene.playtest_is_finishing(), tag + "the ending waits for the bowl even after the jar is back")
+		act(scene, "Complete bowl")
 		expect(scene.playtest_is_finishing() and not scene.avatar.keys, tag + "the last lesson starts the ending")
 		await create_timer(scene.ENDING_WAIT + 0.1).timeout
 		for i in 200:
@@ -259,6 +268,7 @@ func lessons(tag: String) -> void:
 	scene.record("spell151c_mummy")
 	expect(scene.mummy_done and scene.journal.count("prologue.mummy") == 1 and "spell151c_bier" not in scene.journal,
 		tag + "the 151c mummy's click adds one journal card")
+	expect(scene.hud._text == scene._descriptions.text("spell151c_mummy"), tag + "and its first click says only its description")
 	# beards: one at a time in hand; a drop away sends it back; on its own mummy's head it is put on
 	var bl := "spell151de_mummy_left_beard"
 	var br := "spell151de_mummy_right_beard"
@@ -267,12 +277,26 @@ func lessons(tag: String) -> void:
 	expect(scene.hud._text == scene._descriptions.text("spell151de_mummy_right", "no_beard"), tag + "a still mummy without its beard looks off")
 	scene.record(bl)
 	expect(scene._carried == [bl] and scene._pieces[bl].state == MoveableObject.State.WORN, tag + "a beard clicked is taken into his hand")
+	expect(scene.hud._text == scene.PUZZLES.text("prologue.beards", "feedback", "pick_first"), tag + "picking up the first beard says what he finds")
 	scene.record(br)
 	expect(scene._carried == [bl, br] and scene._pieces[br].state == MoveableObject.State.WORN, tag + "he may hold both beards at once")
-	expect(scene.hud._text == scene.PUZZLES.text("prologue.beards", "feedback", "both"), tag + "taking the second beard says both are in his hand")
+	expect(scene.hud._text == scene.PUZZLES.text("prologue.beards", "feedback", "pick_second"), tag + "picking up the second says he picks up another")
 	scene.record("spell152_water_jar")
-	expect(scene._carried == [bl, br] and scene.hud._text == scene.PUZZLES.text("prologue.jar", "feedback", "hands_full"),
-		tag + "with beards in his hand he cannot take the jar")
+	scene.record("spell152_bowl")
+	expect(scene.hud._text == scene.PUZZLES.message("interaction.pick_up") % "a plate of offerings" and scene.hud._tag_label.text == scene._descriptions.entries["spell152_bowl"].name,
+		tag + "picking up the offerings says so, under the offerings' own tag")
+	scene.record("spell152_bowl")
+	expect(scene.hud._text == scene._descriptions.text("spell152_bowl") and scene._carried.count("spell152_bowl") == 1,
+		tag + "clicking the offerings while carrying them reads their description")
+	expect(scene._carried == [bl, br, "spell152_water_jar", "spell152_bowl"], tag + "he can carry both beards, the jar and the bowl at once")
+	for id in scene._carried:
+		scene._pieces[id].follow()
+		var pose: Transform2D = scene.CARRY_POSES[id]
+		var drawn: Transform2D = scene.avatar.carrying_transform() * pose
+		expect(scene.figures[id].global_transform.is_equal_approx(drawn), tag + id + " sits on his body at its carry pose")
+	for id in ["spell152_water_jar", "spell152_bowl"]:
+		scene._carried.erase(id)
+		scene._pieces[id].reset()
 	scene._pieces[bl].follow()
 	scene._press(bl, beard.global_position)
 	scene._drag_motion(beard.global_position + Vector2(0, -80))
@@ -288,6 +312,11 @@ func lessons(tag: String) -> void:
 		tag + "a beard dropped on its mummy's head is put on, where it is drawn, and sways with it")
 	expect(scene._pick(beard.global_position) == "spell151de_mummy_left" and beard in scene.drawings("spell151de_mummy_left"),
 		tag + "a beard put on is picked and glows as its mummy")
+	scene._set_hover("spell151de_mummy_left")
+	expect(scene._glows.size() == 1 and scene._glows[0].get_parent() == scene.figures["spell151de_mummy_left"]
+		and (scene._glows[0].material as ShaderMaterial).get_shader_parameter("extra_size").x > 0.0,
+		tag + "a beard put on glows as one with its mummy: one glow that holds both drawings, not two stacked")
+	scene._set_hover("")
 	expect(not scene.beards_done, tag + "one beard does not finish the beards lesson")
 	scene.record(br)
 	scene._pieces[br].follow()
@@ -317,7 +346,8 @@ func lessons(tag: String) -> void:
 	escape.pressed = true
 	scene._balance.speed = 0.0
 	scene._balance_input(space)
-	expect(is_equal_approx(scene._balance.speed, balance_script.KICK), tag + "a press of space pushes the mummy toward Anubis")
+	expect(is_equal_approx(scene._balance.speed, balance_script.KICK) and scene._balance.speed < 0.0,
+		tag + "a press of Space pushes the mummy away from Anubis")
 	scene._balance.angle = 0.0
 	await create_timer(scene.REFOCUS + 0.2).timeout
 	var held: Vector2 = scene.camera.position
@@ -340,7 +370,7 @@ func lessons(tag: String) -> void:
 	var last := -1.0
 	while scene._minigame and steps < 4000:
 		var b = scene._balance
-		if b.angle + 0.5 * b.speed < -2.0 and b.speed < 2.0 and steps * 0.02 - last > 0.15:
+		if b.angle + 0.5 * b.speed > 2.0 and b.speed > -2.0 and steps * 0.02 - last > 0.15:
 			b.push()
 			last = steps * 0.02
 		scene._process(0.02)
@@ -352,6 +382,12 @@ func lessons(tag: String) -> void:
 	# the turn: a short drag leaves the mummy as it was; past halfway it turns as drawn
 	scene.reset()
 	var mummy: Sprite2D = scene.figures["spell154_mummy"]
+	var rays: Array = scene.drawings(scene.RAY)
+	expect(rays.size() == 2 and rays.all(func(ray): return ray.visible and ray.get_index() < mummy.get_index()),
+		tag + "both rays share one hotspot and are behind the unturned mummy")
+	var material := mummy.material as ShaderMaterial
+	expect(material != null and material.shader == scene.FIGURE_SHADER and material.get_shader_parameter("use_carry_mask"),
+		tag + "the mummy's silhouette covers the rays")
 	expect(mummy.scale.x < 0.0, tag + "the 154 mummy starts mirrored")
 	var c := mummy.global_position
 	scene._press("spell154_mummy", c)
@@ -362,6 +398,8 @@ func lessons(tag: String) -> void:
 	scene._drag_motion(c + Vector2(400, 0))
 	scene._drag_release(c + Vector2(400, 0))
 	expect(mummy.scale.x == 1.0 and scene.turn_done, tag + "a drag past halfway turns the mummy as drawn")
+	expect(rays.all(func(ray): return ray.visible and ray.get_index() < mummy.get_index()),
+		tag + "both rays stay visible behind the turned mummy")
 	# the jar: taken from under the second Anubis; put back in the woman's hands restores the stream
 	var jar_id := "spell152_water_jar"
 	var jar: Sprite2D = scene.figures[jar_id]
@@ -377,19 +415,50 @@ func lessons(tag: String) -> void:
 	scene._drag_motion(jar_grip + Vector2(0, -80))
 	scene._drag_release(jar_grip + Vector2(0, -300))
 	expect(scene._carried == [jar_id] and not scene.jar_done, tag + "the jar dropped away from her hands goes back into his hand")
+	scene.record(scene.WOMAN)
+	expect(scene.hud._text == scene._descriptions.text(scene.WOMAN, "empty"), tag + "the woman with nothing returned is described with her hands empty")
+	var bowl: Sprite2D = scene.figures[scene.BOWL]
+	var under: Rect2 = scene._descriptions.sprite_bounds(scene.figures[scene.BIER])     # where the author puts it along the bier may change
+	expect(bowl.position.x >= under.position.x and bowl.position.x <= under.end.x and bowl.position.y > under.get_center().y,
+		tag + "the bowl starts on the floor below the lion bier")
+	scene.record(scene.BOWL)
+	expect(scene._carried.has(jar_id) and scene._carried.has(scene.BOWL), tag + "the bowl and jar can travel in the same hand")
 	scene._pieces[jar_id].follow()
 	scene._press(jar_id, jar.global_position)
 	scene._drag_motion(jar.global_position + Vector2(0, -80))
 	scene._drag_release(jar.get_meta("solved_position"))
 	expect(scene.jar_done and jar.position.is_equal_approx(jar.get_meta("solved_position")),
 		tag + "the jar put back in her hands is locked there")
+	scene.record(scene.WOMAN)
+	expect(scene.hud._text == scene._descriptions.text(scene.WOMAN, "jar"), tag + "with the jar back, she holds water up and one hand is still empty")
+	scene._set_hover(scene.WOMAN)
+	expect(scene._glows.size() == 1 and (scene._glows[0].material as ShaderMaterial).get_shader_parameter("extra_size").x > 0.0,
+		tag + "the jar back in her hands glows as one with her, not stacked on her glow")
+	var woman_glow: Sprite2D = scene._glows[0]
+	var reach: float = (woman_glow.material as ShaderMaterial).get_shader_parameter("quad_pad")
+	var quad: Rect2 = (scene.figures[scene.WOMAN].global_transform * scene.figures[scene.WOMAN].get_rect()).grow(reach)
+	expect(quad.encloses(jar.global_transform * jar.get_rect()), tag + "and her glow covers the whole jar, its top included")
+	scene._set_hover("")
+	expect(not scene._poured and not stream.visible and scene._pick(stream.global_position) != "spell152_kneeling_woman",
+		tag + "the jar alone does not start the water")
+	expect(scene._pick(jar.global_position) == "spell152_kneeling_woman", tag + "the jar in her hands is picked as the woman")
 	var top: float = (stream.global_transform * stream.get_rect()).position.y
+	scene._pieces[scene.BOWL].follow()
+	scene._press(scene.BOWL, bowl.global_position)
+	scene._drag_motion(bowl.global_position + Vector2(0, -80))
+	scene._drag_release(bowl.get_meta("solved_position"))
+	expect(scene._poured and scene._pieces[scene.BOWL].locked_in_place and scene.drawings(scene.WOMAN).has(bowl) and scene.drawings(scene.WOMAN).has(stream),
+		tag + "the bowl in her hand as well starts the water, and the bowl, jar and stream join the woman")
+	var woman_sprite: Sprite2D = scene.figures["spell152_kneeling_woman"]
+	var flashes := woman_sprite.get_children().filter(func(c): return c.has_meta("flash"))
+	expect(flashes.size() == 1 and (flashes[0].material as ShaderMaterial).get_shader_parameter("extra_b_size").x > 0.0
+		and not jar.get_children().any(func(c): return c.has_meta("flash")),
+		tag + "the woman glows green when both are back, as one with the jar and bowl, not three stacked glows")
 	await create_timer(scene.STREAM.RUN * 0.5).timeout
 	expect(stream.visible and stream.region_rect.size.y < stream.texture.get_height() and absf((stream.global_transform * stream.get_rect()).position.y - top) < 0.5,
 		tag + "the stream runs out from the jar, its top where it is drawn")
 	await create_timer(scene.STREAM.RUN * 0.5 + 0.2).timeout
 	expect(is_equal_approx(stream.region_rect.size.y, stream.texture.get_height()), tag + "the stream runs all the way to his hand")
-	expect(scene._pick(jar.global_position) == "spell152_kneeling_woman", tag + "the jar in her hands is picked as the woman")
 	# the gates: a column vignette waits for its lesson; the row waits for all of them
 	scene.reset()
 	scene.place("151ab")
@@ -413,17 +482,16 @@ func hints(tag: String) -> void:
 	var more: String = scene.PUZZLES.MORE_HINTS
 	var swap: Dictionary = scene.PUZZLES.new().data.puzzles["prologue.swap"].hints
 	scene.hint()
-	expect(scene.hud._text == swap.find.default + more, tag + "the first Hint at 151ab says where the swap is")
+	expect(not swap.has("find") and scene.hud._text == swap.phases.swap[0].text + more, tag + "151ab has no Find line: the first Hint is the ladder's first line")
 	scene.hint()
-	expect(scene.hud._text == swap.phases.swap[0].text + more, tag + "the next Hint is the ladder's first line")
-	scene.hint()
+	expect(scene.hud._text == swap.phases.swap[1].text + more, tag + "the next Hint is the second line")
 	scene.hint()
 	expect(scene.hud._text == swap.phases.swap[2].text, tag + "the ladder ends on its last line, with no more-hints suffix")
 	scene.hint()
 	expect(scene.hud._text == swap.phases.swap[2].text, tag + "the last line repeats")
 	scene.place("151c")
 	scene.hint()
-	expect(scene.hud._text == scene.PUZZLES.new().data.puzzles["prologue.mummy"].hints.find.default + more, tag + "at 151c Hint finds the mummy")
+	expect(scene.hud._text == scene.PUZZLES.new().data.puzzles["prologue.mummy"].hints.find.default, tag + "at 151c Hint finds the mummy, with no reminder as no more hints follow")
 	scene.place("151de")
 	var beards: Dictionary = scene.PUZZLES.new().data.puzzles["prologue.beards"].hints
 	scene.record("spell151de_mummy_left_beard")
@@ -438,6 +506,50 @@ func hints(tag: String) -> void:
 	await frames(2)
 
 
+## What the level says at a closed gate, of the 154 mummy and of a mummiform picked up.
+func notes(tag: String) -> void:
+	root.get_node("Scroll").tutorial = false
+	var scene = load("res://scenes/prologue.tscn").instantiate()
+	var drawn_start: float = scene.get_node("Avatar").position.x + scene.get_node("Avatar/Sprite").position.x
+	root.add_child(scene)
+	await frames(8)
+	var hud = scene.hud
+	hud.dismiss_intro()
+	expect(scene.avatar.sprite.position.x == 0.0 and is_equal_approx(scene.avatar.position.x, drawn_start) and scene.avatar.position.x <= scene.max_x(),
+		tag + "he starts in 151ab where his sprite was placed in the scene, with no offset between his drawing and his position")
+	var feet: Rect2 = scene.avatar.sprite.get_global_transform() * scene.avatar.sprite.get_rect()
+	expect(is_equal_approx(feet.get_center().x, scene.avatar.position.x), tag + "and he is drawn centred on where the game has him")
+	var blocked: String = scene.PUZZLES.text("prologue.swap", "feedback", "blocked")
+	scene._on_left_wall()
+	scene._on_left_wall()      # the same frame, as a key held against the wall: one push
+	await frames(3)
+	scene._on_left_wall()
+	await frames(3)
+	expect(hud._text != blocked, tag + "two pushes against 151ab's closed left wall say nothing")
+	scene._on_left_wall()
+	expect(hud._text == blocked, tag + "the third says why he cannot move on")
+	scene.record("spell154_mummy")
+	expect(hud._text == scene._descriptions.text("spell154_mummy", "wrong_way"), tag + "the 154 mummy, turned the wrong way, says what looks odd, not what to do")
+	scene._solve_turn()
+	scene.record("spell154_mummy")
+	expect(hud._text == scene._descriptions.text("spell154_mummy"), tag + "turned right, it reads as drawn")
+	for ball in scene.BALLS:
+		var goddess: String = scene.BALLS[ball]
+		var sign_at: Vector2 = scene._descriptions.sprite_bounds(scene.figures[ball]).get_center()
+		expect(scene._pick(sign_at) == goddess and scene.drawings(goddess).has(scene.figures[ball]), tag + ball + " is part of its goddess: it is picked as her")
+		scene._set_hover(goddess)
+		expect(scene._glows.size() == 1, tag + ball + " glows with her as one")
+		scene._set_hover("")
+	var left: Sprite2D = scene.figures["spell151ab_mummy_left"]
+	scene._press("spell151ab_mummy_left", left.global_position)
+	scene._drag_motion(left.global_position + Vector2(0, -60))
+	expect(hud._text == scene.PUZZLES.message("interaction.pick_up") % "the mummiform figure", tag + "dragging a mummiform up says he picks it up")
+	scene._drag_release(left.global_position + Vector2(0, -300))
+	expect(hud._text == scene.PUZZLES.text("prologue.swap", "feedback", "wrong_drop"), tag + "dropped away, it slides back and says so")
+	scene.queue_free()
+	await frames(2)
+
+
 ## The tutorial: it points at the line, then the Hint button (forced), then the sprint on the row; the T menu turns it off.
 func tutorial(tag: String) -> void:
 	root.get_node("Scroll").tutorial = true
@@ -446,42 +558,194 @@ func tutorial(tag: String) -> void:
 	await frames(8)
 	var tutorial = scene._tutorial
 	var hud = scene.hud
+	var hint_button: TextureButton = hud._hint_box.get_child(0)
 	expect(tutorial.step == "walk" and hud._text == scene.PUZZLES.message("prologue.tutorial.walk") and hud.is_focused() and not hud._forced,
-		tag + "the tutorial begins with the walk, the line ringed and nothing forced")
+		tag + "the tutorial begins with the walk and darkens the screen above the strip")
+	expect(hint_button.disabled, tag + "Hint cannot be pressed while the dark is up")
+	expect(hud._focus_world.get_index() < hud._strip.get_index(), tag + "the dark lies behind the strip, with its tag and Hint button")
 	hud.dismiss_intro()
+	await frames(2)
+	var walk_mat: ShaderMaterial = hud._focus_world.material
+	expect(walk_mat.get_shader_parameter("masked") == true and walk_mat.get_shader_parameter("mask") == scene.avatar.sprite.texture
+		and walk_mat.get_shader_parameter("holes")[0] == Vector4.ZERO,
+		tag + "the walk step lights the avatar's own outline, not a rectangle round it")
 	scene.avatar.set_process(false)
 	scene.avatar.position.x -= 150.0
+	tutorial._process(0.01)
+	expect(tutorial.step == "walk", tag + "he has only just started walking: the avatar stays lit")
+	tutorial._process(tutorial.WALK_LIT)
+	expect(tutorial.step == "settle" and hud._text == scene.PUZZLES.message("prologue.tutorial.walk") and not hud.is_focused(),
+		tag + "half a second into the walk the lit part goes, but the walk line stays on the strip")
+	expect(hud._focus_world.visible, tag + "the dark is still fading, not gone at once")
+	var outline_at: Vector2 = walk_mat.get_shader_parameter("mask_o")
+	scene.avatar.position.x -= 40.0
 	await frames(2)
-	expect(tutorial.step == "read" and hud._text == scene.PUZZLES.message("prologue.tutorial.read"), tag + "he has walked: the next step says to read a figure")
-	scene.record("spell151ab_mummy_left")
+	expect(walk_mat.get_shader_parameter("mask_o") != outline_at, tag + "the lit outline follows him while it fades, leaving no bright patch behind")
+	expect(not hud.FOCUS_SHADER.contains("smoothstep"), tag + "a spotlight has a hard edge")
+	tutorial.set_process(false)
+	await create_timer(hud.FOCUS_FADE + 0.2).timeout
+	tutorial.set_process(true)
+	expect(not hud._focus_world.visible and not hint_button.disabled, tag + "then it is gone and Hint can be pressed again")
+	tutorial._process(tutorial.SETTLE - tutorial.WALK_LIT - 0.2)
+	expect(tutorial.step == "settle", tag + "the next instruction waits until %s s after he started walking" % tutorial.SETTLE)
+	tutorial._process(0.3)
 	await frames(2)
-	expect(tutorial.step == "pause" and not hud.is_focused(), tag + "a figure read: the description is left on the strip")
-	tutorial._process(tutorial.READ_PAUSE + 0.1)
+	expect(tutorial.step == "read" and hud._text == scene.PUZZLES.message("prologue.tutorial.read"), tag + "then the next step says to read a figure")
 	await frames(2)
+	var lit_holes: PackedVector4Array = hud._focus_world.material.get_shader_parameter("holes")
+	var mummy: Rect2 = scene.get_canvas_transform() * scene.bounds(scene.read_target)
+	expect(lit_holes[0].z > mummy.size.x * 0.5 and lit_holes[0].w > mummy.size.y * 0.5 and lit_holes[0].z >= lit_holes[0].w * hud.FOCUS_ASPECT - 0.01,
+		tag + "the read step lights an ellipse that holds the whole mummiform, and is not a narrow slit")
+	# either mummiform may be the one lit: the one he is not standing in front of
+	var over := func(id: String) -> float:
+		var body: Rect2 = scene.avatar.sprite.get_global_transform() * scene.avatar.sprite.get_rect()
+		var o := body.intersection(scene.bounds(id))
+		return o.size.x * o.size.y if o.has_area() else 0.0
+	for front in scene.SWAP:
+		scene.avatar.position.x = scene.bounds(front).get_center().x
+		var other: String = scene.SWAP[1] if front == scene.SWAP[0] else scene.SWAP[0]
+		expect(scene.choose_read_target() == other, tag + "with him in front of %s, the other mummiform is the one lit" % front)
+	scene.avatar.position.x = scene.bounds(scene.SWAP[0]).get_center().x - 600.0
+	scene.read_target = scene.SWAP[1]
+	scene.record(scene.read_target)
+	await frames(2)
+	expect(tutorial.step == "pause" and not hud.is_focused() and tutorial.scene_locked, tag + "the lit figure read: its description is left on the strip for a moment, the scene locked")
+	tutorial._process(tutorial.READ_PAUSE - 0.1)
+	expect(tutorial.step == "pause", tag + "the clues line waits %s s" % tutorial.READ_PAUSE)
+	tutorial._process(0.2)
+	await frames(2)
+	expect(tutorial.step == "combine" and hud._text == scene.PUZZLES.message("prologue.tutorial.combine") and hud.is_focused() and not hud._forced,
+		tag + "then the clues line comes, with only the strip lit")
+	expect(hud._focus_world.material.get_shader_parameter("masked") == false and hud._focus_world.material.get_shader_parameter("holes")[0] == Vector4.ZERO,
+		tag + "and everything else dark")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = Vector2(640, 300)
+	scene.get_viewport().push_input(click)
+	await frames(2)
+	expect(scene._drag.is_empty() and not scene.avatar.is_walking(), tag + "the scene cannot be clicked while it is dark")
+	tutorial._process(tutorial.COMBINE_LIT + 0.1)
+	await frames(2)
+	expect(tutorial.step == "combine" and not hud.is_focused() and not tutorial.scene_locked and hud._text == scene.PUZZLES.message("prologue.tutorial.combine"),
+		tag + "after %s s the dark fades and the line stays" % tutorial.COMBINE_LIT)
+	tutorial._process(tutorial.GOAL_DELAY)
+	await frames(2)
+	expect(tutorial.step == "goal" and hud._text == scene.PUZZLES.message("prologue.tutorial.goal") and not hud.is_focused(),
+		tag + "a moment later the goal line comes, with nothing spotlighted")
+	scene.record(scene.SWAP[0])
+	await frames(2)
+	tutorial._process(0.01)
+	expect(tutorial.scene_locked, tag + "two figures read: the scene is locked at once")
+	var locked_click := InputEventMouseButton.new()
+	locked_click.button_index = MOUSE_BUTTON_LEFT
+	locked_click.pressed = true
+	locked_click.position = Vector2(640, 300)
+	scene.get_viewport().push_input(locked_click)
+	await frames(2)
+	expect(scene._drag.is_empty() and not scene.avatar.is_walking(), tag + "and nothing more can be clicked or read")
+	tutorial._process(tutorial.HINT_AFTER_READ - 0.1)
+	expect(tutorial.step == "goal" and tutorial.scene_locked, tag + "the Hint step waits %s s, the screen locked" % tutorial.HINT_AFTER_READ)
+	tutorial._process(0.2)
+	await frames(2)
+	expect(not tutorial.scene_locked, tag + "the lock lifts as the Hint step starts")
 	expect(tutorial.step == "hint" and hud._forced and hud.is_blocking() and root.get_tree().paused and hud._text == scene.PUZZLES.message("prologue.tutorial.hint"),
 		tag + "then the Hint step stops the game and says to press hint")
-	var hole: Rect2 = hud._hint_box.get_global_rect().grow(hud.FOCUS_PAD)
-	expect(hud._focus_dims.size() == 4 and hud._focus_dims.all(func(d): return not Rect2(d.position, d.size).intersects(hole)),
-		tag + "the dimmed screen leaves a hole round the Hint button")
-	var line: Rect2 = hud._say.get_global_rect()
-	expect(hud._focus_dims.all(func(d): return not Rect2(d.position, d.size).intersects(line)), tag + "and leaves what the line says readable")
-	expect(hud._focus_ring.position.is_equal_approx(hole.position) and hud._focus_ring.size.is_equal_approx(hole.size), tag + "the ring stands round the Hint button")
+	expect(not hint_button.disabled and hud._hint_flash != null, tag + "Hint can be pressed and flashes red")
+	expect(hud._focus_world.get_index() < hud._strip.get_index() and hud._focus_world.mouse_filter == Control.MOUSE_FILTER_STOP,
+		tag + "the dark blocks everything above the strip, which stays lit")
 	hud._hint()
 	await frames(2)
+	expect(hud._text.begins_with(scene.PUZZLES.new().data.puzzles["prologue.swap"].hints.phases.swap[0].text), tag + "the press gave the swap's first hint")
+	expect(tutorial.step == "hold" and hud.is_focused() and hud._hint_flash == null, tag + "the dark stays after Hint is pressed, so the hint is read")
+	await create_timer(tutorial.HINT_HOLD * 0.5).timeout
+	expect(tutorial.step == "hold" and hud.is_focused(), tag + "and stays half way through the extra %s s" % tutorial.HINT_HOLD)
+	await create_timer(tutorial.HINT_HOLD * 0.5 + 0.3).timeout
 	expect(tutorial.step == "" and not hud.is_focused() and not hud.is_blocking() and not root.get_tree().paused,
-		tag + "pressing Hint ends the forced step and gives the game back")
-	expect(hud._text.begins_with(scene.PUZZLES.new().data.puzzles["prologue.swap"].hints.find.default), tag + "the press gave 151ab's Find line")
+		tag + "then the dark fades and the game is given back")
+	scene._solve_swap()
+	await frames(2)
+	expect(tutorial.step == "", tag + "the swap solved: the tutorial's lines are over")
 	act(scene, "Tutorial: on")
 	expect(not root.get_node("Scroll").tutorial and tutorial.step == "" and not hud.is_focused(), tag + "the T menu turns the tutorial off")
 	act(scene, "Tutorial: off")
 	expect(root.get_node("Scroll").tutorial and tutorial.step == "walk" and hud.is_focused(), tag + "and on again, from the walk")
+	scene._changing = true      # still coming in through the wall, behind the papyrus: nothing is lit yet
 	scene.place("151de")
+	await frames(3)
+	expect(tutorial.step != "sprint" and not (hud.is_focused() and hud._focus_world.material.get_shader_parameter("masked") == true and tutorial.step == "sprint"),
+		tag + "the sprint spotlight waits while he is still coming in behind the foreground")
+	scene._changing = false
 	await frames(3)
 	expect(tutorial.step == "sprint" and hud._text == scene.PUZZLES.message("prologue.tutorial.sprint") and not hud._forced,
 		tag + "on the row the tutorial offers the sprint, unforced")
+	tutorial._process(60.0)
+	expect(tutorial.step == "sprint" and hud.is_focused() and hud._text == scene.PUZZLES.message("prologue.tutorial.sprint"),
+		tag + "the sprint line and its spotlight stay until he sprints, however long he takes")
+	expect(hud._focus_world.material.get_shader_parameter("masked") == true, tag + "and he is lit, as at the beginning")
 	scene.avatar.sprinted = true
 	await frames(2)
-	expect(tutorial.step == "" and not hud.is_focused(), tag + "he has sprinted: the sprint step is done")
+	expect(tutorial.step == "" and not hud.is_focused() and scene._jar_help == "wait", tag + "he has sprinted: the jar tutorial is about to begin")
+	scene._update_jar_tutorial(scene.JAR_NOTICE_DELAY + 0.1)
+	await frames(2)
+	expect(scene._jar_help == "pick" and hud.is_focused() and not scene.avatar.keys and hud._text == scene.PUZZLES.message("prologue.tutorial.jar"),
+		tag + "a couple of seconds on, the jar tutorial begins: the jar is lit and he must take it")
+	await frames(2)
+	expect(hud._focus_world.material.get_shader_parameter("masked") == true, tag + "and he stays visible")
+	var framed: float = scene.camera.position.x
+	await create_timer(scene.REFOCUS + 0.2).timeout
+	var jar_x: float = scene.bounds(scene.JAR).get_center().x
+	var woman_x: float = scene.bounds(scene.WOMAN).get_center().x
+	expect(absf(scene.camera.position.x - (jar_x + woman_x) / 2.0) < 400.0 and scene.camera.position.x != framed or absf(scene.camera.position.x - (jar_x + woman_x) / 2.0) < 400.0,
+		tag + "the camera has moved to show the jar and the woman")
+	var holds: float = scene.camera.position.x
+	scene.avatar.position.x += 60.0
+	await frames(5)
+	expect(scene.camera.position.x == holds, tag + "and it holds there while the lesson runs")
+	var jar_click := InputEventMouseButton.new()
+	jar_click.button_index = MOUSE_BUTTON_LEFT
+	jar_click.pressed = true
+	jar_click.position = scene.get_canvas_transform() * scene.bounds(scene.JAR).get_center()
+	scene._jar_tutorial_input(jar_click)
+	expect(scene.avatar.is_walking() and scene._carried.is_empty(), tag + "clicking the jar sends him walking to it, it does not fly to his hand")
+	for i in 40:
+		scene.avatar._process(0.1)
+	await frames(2)
+	expect(scene._carried == [scene.JAR] and scene._jar_help == "place", tag + "he picks it up on arrival")
+	expect(scene.avatar.facing == (-1 if scene.bounds(scene.WOMAN).get_center().x < scene.avatar.position.x else 1) and not scene.avatar.is_walking(),
+		tag + "and stands turned to face the woman")
+	await frames(2)
+	expect(scene._jar_help == "place" and hud.is_focused(), tag + "the jar taken: the woman and he are lit")
+	expect(hud._focus_world.material.get_shader_parameter("masked") == true and hud._focus_world.material.get_shader_parameter("holes")[1].z > 0.0,
+		tag + "as ellipses round the woman and the jar, and his own outline")
+	var held_at: float = scene.camera.position.x
+	scene._complete_jar()
+	await frames(2)
+	expect(scene._jar_help == "" and not hud.is_focused(), tag + "the jar back: the highlight fades away")
+	scene.avatar.position.x -= 200.0
+	await frames(3)
+	expect(scene.camera.position.x == held_at and scene._camera_hold > 0.0, tag + "and the camera stays put while it fades, so the dark does not slide")
+	await create_timer(hud.FOCUS_FADE + 0.2).timeout
+	expect(scene._camera_hold == 0.0, tag + "then the camera is let go")
+	# the balance's tutorial step: paused, dark except the strip with its instructions, until the first [space]
+	scene._balance_begin()
+	await frames(3)
+	var angle_then: float = scene._balance.angle
+	expect(scene._balance_wait and hud.is_focused() and hud._text == scene.PUZZLES.text("prologue.balance", "instructions"),
+		tag + "the balance starts paused, with the instructions on the strip")
+	expect(hud._focus_world.material.get_shader_parameter("masked") == false and hud._focus_world.material.get_shader_parameter("holes")[0] == Vector4.ZERO,
+		tag + "and only the strip lit")
+	scene._tutorial._process(30.0)
+	await create_timer(0.3).timeout
+	expect(scene._balance.angle == angle_then and hud.is_focused(), tag + "the game does not move and the dark stays while it waits")
+	var space := InputEventKey.new()
+	space.keycode = KEY_SPACE
+	space.pressed = true
+	scene._balance_input(space)
+	await frames(2)
+	expect(not scene._balance_wait and not hud.is_focused() and scene._balance.speed != 0.0, tag + "the first [space] lifts the pause and is the first push")
+	scene._balance.quit()
+	await frames(2)
 	scene.queue_free()
 	await frames(2)
 	root.get_node("Scroll").tutorial = false

@@ -73,6 +73,7 @@ func setup() -> void:
 		var r := Sprite2D.new()
 		r.centered = false
 		r.region_enabled = true
+		r.region_filter_clip_enabled = true
 		r.texture = game.get_node("Strip").texture
 		layer.add_child(r)
 		_rules.append(r)
@@ -137,8 +138,9 @@ func _take_sides() -> void:
 		if img == null or img.is_empty() or world.size.x <= 0.0:
 			continue
 		var px := float(img.get_width()) / vp_size.x
-		var r := Rect2i(Rect2(to_screen * world.position * px, to_screen.basis_xform(world.size) * px)) \
-			.intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+		var first := Vector2i((to_screen * world.position * px).floor())
+		var last := Vector2i((to_screen * world.end * px).ceil())
+		var r := Rect2i(first, last - first).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
 		if r.size.x <= 0 or r.size.y <= 0:
 			continue
 		s.texture = ImageTexture.create_from_image(img.get_region(r))

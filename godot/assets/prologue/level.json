@@ -1,6 +1,6 @@
 {
  "source": "art/guardingbody151-154.mdp",
- "sha256": "2bdcb1f06916f3ba233c6ee8726d74b214608cb494f0da1e77b51635393f104b",
+ "sha256": "58b33bc89d444eefe1ec25e16c4b53b6e9becf73d7701ae5ddde3ca10b5e363e",
  "origin": [
   391,
   509
@@ -354,7 +354,7 @@
    "source_rect": {
     "x": 789,
     "y": 2932,
-    "w": 77,
+    "w": 76,
     "h": 81
    }
   },
@@ -400,12 +400,12 @@
   },
   "spell151c_caption": {
    "stage": "151c",
-   "source_layer_id": "2098",
+   "source_layer_id": "2153",
    "source_rect": {
-    "x": 1750,
-    "y": 1536,
-    "w": 669,
-    "h": 561
+    "x": 1964,
+    "y": 1550,
+    "w": 249,
+    "h": 391
    }
   },
   "spell151de_caption": {
@@ -466,6 +466,36 @@
     "y": 3221,
     "w": 712,
     "h": 671
+   }
+  },
+  "spell151c_caption_nephthys": {
+   "stage": "151c",
+   "source_layer_id": "2154",
+   "source_rect": {
+    "x": 1750,
+    "y": 1544,
+    "w": 219,
+    "h": 352
+   }
+  },
+  "spell151c_caption_isis": {
+   "stage": "151c",
+   "source_layer_id": "2152",
+   "source_rect": {
+    "x": 2209,
+    "y": 1552,
+    "w": 210,
+    "h": 545
+   }
+  },
+  "spell154_sun_ray_extension": {
+   "stage": "154",
+   "source_layer_id": "2151",
+   "source_rect": {
+    "x": 781,
+    "y": 2942,
+    "w": 93,
+    "h": 103
    }
   }
  },

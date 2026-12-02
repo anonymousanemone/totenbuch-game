@@ -37,7 +37,8 @@ func _run() -> void:
 	expect(reader._steps == steps, "reading puzzle instructions and success text does not consume hint levels")
 	for puzzle in reader.data.puzzles:
 		if reader.data.puzzles[puzzle].hints.has("find"):
-			expect(reader.find(puzzle).ends_with(HINTS.MORE_HINTS), "Find includes the next-hint reminder: " + puzzle)
+			var ladder: bool = reader.data.puzzles[puzzle].hints.get("phases", {}).values().any(func(lines: Array) -> bool: return not lines.is_empty())
+			expect(reader.find(puzzle).ends_with(HINTS.MORE_HINTS) == ladder, "Find includes the next-hint reminder only when more hints follow: " + puzzle)
 		for phase in reader.data.puzzles[puzzle].hints.get("phases", {}):
 			var entries: Array = reader.data.puzzles[puzzle].hints.phases[phase]
 			for index in entries.size():

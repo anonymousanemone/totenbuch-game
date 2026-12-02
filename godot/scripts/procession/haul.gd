@@ -25,7 +25,7 @@ signal said(who: String, text: String)
 signal instructed(who: String, text: String)
 signal finished
 
-enum Phase { IDLE, OPENING, READY, PLAYING, CLOSING }
+enum Phase { IDLE, OPENING, PLAYING, CLOSING }
 
 const BEAT := 0.9             ## s between beats
 const WINDOW := 0.17          ## s either side of a beat that a press still counts
@@ -178,18 +178,12 @@ func quit() -> void:
 
 ## A press: on the beat it is a pull, off it the rope goes slack.
 func press(from_click := false) -> void:
-	if phase in [Phase.READY, Phase.PLAYING]:
-		if from_click:
-			TRACE.click("haul_rope", "puzzle_affordance", true)
-		else:
-			TRACE.action("procession.haul", "pull")
-	if phase == Phase.READY:
-		phase = Phase.PLAYING
-		TRACE.attempt_live("procession.haul")
-		clock = -0.001
-		return
 	if phase != Phase.PLAYING:
 		return
+	if from_click:
+		TRACE.click("haul_rope", "puzzle_affordance", true)
+	else:
+		TRACE.action("procession.haul", "pull")
 	var k := roundi(clock / BEAT)
 	var off := clock - k * BEAT
 	if k < COUNT_IN:
@@ -243,9 +237,8 @@ func _process(delta: float) -> void:
 
 
 func _begin() -> void:
-	phase = Phase.PLAYING if instant else Phase.READY
-	if instant:
-		TRACE.attempt_live("procession.haul")
+	phase = Phase.PLAYING
+	TRACE.attempt_live("procession.haul")
 	clock = -0.001
 
 

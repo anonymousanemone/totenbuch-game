@@ -135,7 +135,7 @@ func _place(i: int, height: float) -> Vector2:
 ## The sail's pose in his carrying frame. The frame turns over with him; the pose turns the sail back, so it is
 ## always drawn upright.
 func _pose(obj: MoveableObject, i: int) -> Transform2D:
-	var turned := -1.0 if game.avatar.upturn < -0.05 else 1.0   # (as avatar.carrying_transform turns: it never goes flat)
+	var turned := -1.0 if game.avatar.upturn < 0.0 else 1.0
 	return Transform2D(0.0, Vector2(1.0, turned), 0.0, _place(i, obj.sprite.texture.get_height()))
 
 
@@ -229,8 +229,7 @@ func to_pylon() -> void:
 	carried.clear()
 	for i in on_pylon.size():
 		var obj := on_pylon[i]
-		obj.carrier = null
-		obj.state = MoveableObject.State.WORLD
+		obj.reset()
 		obj.sprite.reparent(game.get_node("Figures/Spell47"), false)
 		obj.sprite.rotation = 0.0
 		obj.sprite.position = ON_PYLON + Vector2(PYLON_STEP * i, 0.0)

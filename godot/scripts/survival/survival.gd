@@ -13,7 +13,6 @@ const STREAM := preload("res://scripts/water_stream.gd")
 const SPLICE_43_44 := 8641.5     ## the door turns black once he has passed this (he stays the worshipper)
 const LINE_44_45 := 8127.0       ## barred: the gate is the only way on
 const LINE_45_46 := 7832.0       ## after the mummy, there is no way back right
-const SPLICE_49_50 := 6222.5
 const SPLICE_50_51 := 5708.5     ## he comes through it upside down
 const LINE_51_52 := 5450.5       ## headlong into 52, he eats filth
 const VIGNETTE_59 := Vector2(1593.0, 1849.0)
@@ -33,7 +32,6 @@ const DRAWN_RIGHT := ["46", "51"]
 ## Gaps between arm and body in the drawn pictures (px in the PNG, before mirroring): not part of the
 ## figure, so they are left open for the papyrus to show through (figure_mask.gd `open`).
 const ARM_HOLES := {
-	"46": [Vector2(61, 113), Vector2(47, 104)],
 	"51": [Vector2(34, 124), Vector2(47, 130)],
 }
 ## Looks whose head can fall: [the figure without its head, the head, the whole look's key in level.avatars,
@@ -68,8 +66,7 @@ const CAPTION := [50.0, 180.0]
 const SCEPTRE_POSES := [Vector2(25.0, -295.0), Vector2(37.0, -295.0), Vector2(47.0, -294.0)]
 const SCEPTRE_TILT := 0.0
 
-const PYLON_TOP := 288.0         ## 47: the top of the pylon (strip y) ...
-## ... and where each sceptre left behind stands in it, behind the pylon (strip px, as laid out in
+## Where each sceptre left behind stands in the pylon (strip px, as laid out in
 ## the editor); he comes back between them
 const IMPRINT_AT := [Vector2(7367.0, 210.0), Vector2(7379.0, 210.0), Vector2(7389.0, 211.0)]
 const RESPAWN_X := 7363.0
@@ -135,9 +132,8 @@ var pieces := {}                 ## piece key -> saved Sprite2D
 var mode := Mode.WALK
 var gate_used := false
 var claimed := false             ## the dwelling (47), claimed with the seat sign in its caption
-var claim_count := 0             ## sceptres he carried when he claimed: he gets these back at 47
+var claim_count := 0             ## sceptres left at the pylon when he claimed
 var _imprints: Array[Sprite2D] = []   ## 47: the sceptres standing up out of the pylon
-var _imprints_full := false      ## after a death, claimed: full ink, and he can take them back
 var upside := false
 var _sceptres: Array[MoveableObject] = []
 var _carried: Array[MoveableObject] = []
@@ -338,7 +334,7 @@ func _restart() -> void:
 	_put_door(false)
 	_reset_mummy()
 	pieces.spell47_ba.visible = claimed
-	_set_imprints(false)
+	_set_imprints()
 	breaths.reset()
 	_stop_bend_tween()
 	_bending = false
@@ -492,7 +488,10 @@ func _lose_sceptre() -> MoveableObject:
 	if _carried.is_empty():
 		return null
 	var obj: MoveableObject = _carried.pop_back()
-	obj.set_meta("crumble", _crumble(obj.sprite, func(): obj.sprite.visible = false))
+	if claimed:
+		_set_imprints()
+	else:
+		obj.set_meta("crumble", _crumble(obj.sprite, func(): obj.sprite.visible = false))
 	return obj
 
 
@@ -544,9 +543,7 @@ func _put_door(shown: bool) -> void:
 func _look_at(x: float) -> String:
 	if not gate_used:
 		return "43"
-	if x > SPLICE_49_50:
-		return "46"
-	return "50" if x > SPLICE_50_51 else "51"
+	return "46" if x >= SPLICE_50_51 else "51"
 
 
 func _masked_look(look: String) -> Texture2D:
@@ -568,8 +565,10 @@ func _masked_look(look: String) -> Texture2D:
 
 func _set_look(look: String) -> void:
 	_look = look
+	var old_offset: float = avatar.sprite.offset.y
 	_dress(avatar.sprite, look)
 	avatar.sprite.offset = Vector2(0, -avatar.sprite.texture.get_height() / 2.0 + PAD)
+	avatar.sprite.position.y += (avatar.sprite.offset.y - old_offset) * (1.0 - avatar.upturn)
 
 
 func _dress(sprite: Sprite2D, look: String) -> void:
@@ -587,6 +586,7 @@ func _dress_texture(sprite: Sprite2D, texture: Texture2D) -> void:
 
 ## Near a splice line he is drawn in two halves: what has passed it in the new look.
 func _update_splice() -> void:
+	avatar.sprite.position.x = blocks.LEFT_DRAWING_OFFSET if mode == Mode.BLOCKS50 and avatar.facing < 0 else 0.0
 	if mode == Mode.BLOCKS50 or mode == Mode.FIRE63:   # in the games he is the man of the picture, whole, wherever he stands
 		var look: String = blocks.LOOK if mode == Mode.BLOCKS50 else fire.LOOK
 		if _look != look:
@@ -595,10 +595,7 @@ func _update_splice() -> void:
 		(avatar.sprite.material as ShaderMaterial).set_shader_parameter("clip_min", -1e9)
 		return
 	var x: float = avatar.position.x
-	var line := 0.0
-	for l in ([] if not gate_used else [SPLICE_49_50, SPLICE_50_51]):
-		if absf(x - l) < SPLICE_REACH:
-			line = l
+	var line := SPLICE_50_51 if gate_used and absf(x - SPLICE_50_51) < SPLICE_REACH else 0.0
 	var right := _look_at(x + 0.5 if line == 0.0 else line + 1.0)
 	var left := _look_at(line - 1.0) if line != 0.0 else right
 	var main_look := right if line != 0.0 else _look_at(x)
@@ -784,6 +781,8 @@ func _pick(point: Vector2) -> String:
 	if not _ready_done:
 		return super._pick(point)
 	if mode == Mode.WALK:
+		if upside and avatar.upturn < 0.0 and _avatar_rect().has_point(point):
+			return "#flip"
 		for obj in _sceptres:
 			if obj.sprite.visible and obj.contains_point(point):
 				return "#sceptres"
@@ -791,13 +790,12 @@ func _pick(point: Vector2) -> String:
 			var door: Rect2 = $Figures/Spell44/DoorDark.get_global_rect()
 			if door.has_point(point):
 				return "#door"
-		if upside and avatar.upturn < 0.0 and _avatar_rect().has_point(point):
-			return "#flip"
 		if gate_used and not claimed and _descriptions.hit(pieces.spell47_seat, point):
 			return "#claim"
-		if (_imprints_full and point.y < PYLON_TOP and _imprints.any(func(s): return s.visible and _descriptions.hit(s, point))) \
-				or breaths.pylon_at(point):
+		if breaths.pylon_at(point):
 			return "#imprints"
+		if _imprints.any(func(s): return s.visible and _descriptions.hit(s, point)):
+			return "#pylon_sceptres"
 		var loc: String = breaths.loc_at(point)
 		if loc != "":
 			return "#" + loc
@@ -899,8 +897,18 @@ func _special_sprites(id: String) -> Array:
 		"#claim":
 			return [pieces.spell47_seat]
 		"#imprints":
-			return _imprints.filter(func(s): return s.visible) + breaths.on_pylon.map(func(o): return o.sprite)
+			return breaths.on_pylon.map(func(o): return o.sprite)
+		"#pylon_sceptres":
+			return _imprints.filter(func(s): return s.visible)
 	return [pieces[id.trim_prefix("#")]] if pieces.has(id.trim_prefix("#")) else []
+
+
+func _input(event: InputEvent) -> void:
+	if mode != Mode.FLIP:
+		return
+	if event is InputEventMouseMotion or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
+		_flip_input(event)
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -917,7 +925,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				_stand59()
 			return
 		Mode.FLIP:
-			_flip_input(event)
 			return
 		Mode.TABLE:
 			if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.TAKE_PLACE):
@@ -966,7 +973,7 @@ func _click_rite(point: Vector2) -> bool:
 	var id := _pick(point)
 	if not id.begins_with("#"):
 		return false
-	var reading := id in ["#spell52_altar", "#spell53_offering_table"] or (id == "#sceptres" and not _carried.is_empty())
+	var reading := id in ["#spell52_altar", "#spell53_offering_table", "#pylon_sceptres"] or (id == "#sceptres" and not _carried.is_empty())
 	var target_class := "figure" if reading else "puzzle_affordance"
 	TRACE.click(id.trim_prefix("#"), target_class, not reading)
 	_use(id, point)
@@ -1000,7 +1007,9 @@ func _use(id: String, point: Vector2) -> void:
 			var spot: Sprite2D = pieces[id.trim_prefix("#")]
 			walk_then(spot.global_position.x + spot.texture.get_width() / 2.0, _take_sail.bind(id.trim_prefix("#")))
 		"#imprints":
-			walk_then(RESPAWN_X, _take_back)
+			walk_then(RESPAWN_X, breaths.take_back)
+		"#pylon_sceptres":
+			_descriptions.show("spell43_sceptres", hud)
 		"#spell52_altar":
 			hud.say("Scribe", _hints.message("survival.altar52"))
 		"#spell53_offering_table":
@@ -1034,25 +1043,27 @@ func record(id: String) -> void:
 
 # ---------------------------------------------------------------- 47: the dwelling
 
-## The seat sign claims the dwelling: the ba appears beside the pylon, and faint imprints of the
-## sceptres he carries now (at most two) stand up out of it.
+## The seat sign claims the dwelling and moves his remaining sceptres to the pylon.
 func _claim() -> void:
 	claimed = true
 	claim_count = mini(_carried.size(), CLAIM_MOST)
+	_carried.resize(claim_count)
+	for obj in _sceptres:
+		_stop_crumble(obj)
+		obj.sprite.visible = false
 	var ba: Sprite2D = pieces.spell47_ba
 	ba.visible = true
 	ba.modulate.a = 0.0
 	create_tween().tween_property(ba, "modulate:a", 1.0, 0.6)
-	_set_imprints(false)
+	_set_imprints()
 	hud.say("Scribe", _hints.message("survival.claimed"))
 
 
-## The imprints of the sceptres he claimed with: faint, or full ink once he has died.
-func _set_imprints(full: bool) -> void:
-	_imprints_full = full and claimed and claim_count > 0
+## Each spent sceptre leaves a faint imprint on the pylon.
+func _set_imprints() -> void:
 	for i in _imprints.size():
 		_imprints[i].visible = claimed and i < claim_count
-		_imprints[i].modulate = Color.WHITE if full else UI.inked(UI.FAINT_INK)
+		_imprints[i].modulate = Color.WHITE if i < _carried.size() else UI.inked(UI.FAINT_INK)
 
 
 ## Dead: with the dwelling claimed he comes back at 47, else the level begins again.
@@ -1063,8 +1074,7 @@ func _after_death() -> void:
 		_restart()
 
 
-## He comes back at 47 as the 46 man, in front of the pylon; the sceptres he claimed with stand
-## out of it in full ink, for him to take back. What he has done stays done.
+## He comes back at 47 as the 46 man, with the claimed sceptres restored at the pylon.
 func _respawn47() -> void:
 	_run += 1
 	mode = Mode.WALK
@@ -1089,7 +1099,10 @@ func _respawn47() -> void:
 	avatar.min_x = min_x()
 	avatar.max_x = LINE_45_46 - HALF
 	_was_x = x
-	_set_imprints(true)
+	_carried.clear()
+	for i in claim_count:
+		_carried.append(_sceptres[i])
+	_set_imprints()
 	breaths.to_pylon()
 	_set_look(_look_at(x))
 	_update_splice()
@@ -1102,23 +1115,6 @@ func _take_sail(key: String) -> void:
 		return
 	breaths.take(key)
 	_descriptions.show("breath_sign", hud)
-
-
-## He takes back the sails lying on the pylon, and the sceptres standing out of it; their
-## imprints stay, faint.
-func _take_back() -> void:
-	breaths.take_back()
-	if not _imprints_full:
-		return
-	for i in claim_count:
-		var obj := _sceptres[i]
-		obj.sprite.material = null
-		obj.sprite.modulate = Color.WHITE
-		obj.sprite.visible = true
-		obj.wear(avatar, Transform2D(SCEPTRE_TILT, SCEPTRE_POSES[i]))
-		_carried.append(obj)
-	_set_imprints(false)
-	_descriptions.show("spell43_sceptres", hud)
 
 
 # ---------------------------------------------------------------- 43: the sceptres
@@ -1366,7 +1362,7 @@ func _back_to_door(message: String) -> void:
 func _mend_carried() -> void:
 	for obj in _carried:
 		_stop_crumble(obj)
-		obj.sprite.visible = true
+		obj.sprite.visible = not claimed
 		obj.sprite.modulate = Color.WHITE
 		obj.sprite.material = null
 		obj.worn_z_index = 0
@@ -1410,13 +1406,18 @@ func _become_46() -> void:
 func _flip_input(event: InputEvent) -> void:
 	var h: float = avatar.sprite.texture.get_height()
 	if event is InputEventMouseMotion:
-		var progress := clampf((_flip_from - get_global_mouse_position().y) / h, 0.0, 1.0)
+		var point: Vector2 = get_canvas_transform().affine_inverse() * (event as InputEventMouseMotion).position
+		var progress := clampf((_flip_from - point.y) / h, 0.0, 1.0)
 		avatar.upturn = lerpf(-1.0, 1.0, progress)
 	elif event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var up: bool = avatar.upturn > 0.0
+		var run := _run
+		mode = Mode.SCENE
 		var t := create_tween()
 		t.tween_property(avatar, "upturn", 1.0 if up else -1.0, 0.2)
 		t.tween_callback(func():
+			if run != _run:
+				return
 			upside = not up
 			mode = Mode.WALK
 			avatar.keys = true)

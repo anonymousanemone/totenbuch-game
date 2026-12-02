@@ -308,6 +308,11 @@ func _check(dimensions: Vector2i) -> void:
 	expect(blocks.g.get("index", -9) == blocks.START + 1, tag + "50: the arrow key steps him one block, in the game and not the walk")
 	scene._unhandled_input(key_press(KEY_LEFT))
 	expect(blocks.g.get("index", -9) == blocks.START, tag + "50: the other arrow steps him back")
+	for facing in [-1, 1]:
+		scene.avatar.facing = facing
+		scene._update_splice()
+		expect(is_equal_approx(scene.avatar.sprite.position.x, -16.0 if facing < 0 else 0.0),
+			tag + "50: the drawing uses the approved offset only when facing left")
 
 	# he is the 50 man, whole, wherever he stands among the blocks (no splice)
 	scene.avatar.position.x = blocks.centre(0)
@@ -328,10 +333,15 @@ func _check(dimensions: Vector2i) -> void:
 	# round by round: he steps onto the safe block before the knives and is never hit
 	scene.reset()
 	await frames()
-	blocks.picks_to_come = [0, 4, 1, 3]
+	var safe_blocks := [0, 4, 1, 3, 2, 1, 0, 2, 4, 3]
+	blocks.picks_to_come = [0] + safe_blocks
 	scene.debug_setup50()
 	var flesh50: int = blocks.g.get("flesh", -9)
-	for safe in [0, 4, 1, 3]:
+	expect(blocks.g.get("practice", false) and is_equal_approx(blocks.g.timer, blocks.PRACTICE_SHADOW)
+		and scene.hud._text == scene._hints.message("survival.blocks50_practice"), tag + "50: the opening practice wave teaches the shadows")
+	blocks_until(scene, "rest")
+	expect(blocks.g.round == 0 and blocks.g.hits == 0 and blocks.g.flesh == flesh50, tag + "50: a practice hit costs nothing")
+	for safe in safe_blocks:
 		blocks_until(scene, "shadow")
 		expect(blocks.g.get("safe", -9) == safe and blocks.g.phase == "shadow", tag + "50: the round's shadow falls on the four doomed blocks and not on %d" % safe)
 		if safe == 0:
@@ -350,7 +360,7 @@ func _check(dimensions: Vector2i) -> void:
 		blocks_until(scene, "rest")
 		expect(blocks.g.get("flesh", -9) == flesh50, tag + "50: standing on the safe block, no knife lands on him")
 	await seconds(3.0)      # the last round rests, then the vignette closes and he walks
-	expect(scene._solved.has(50) and scene.mode == scene.Mode.WALK and blocks.g.is_empty(), tag + "50: four rounds survived win the game")
+	expect(scene._solved.has(50) and scene.mode == scene.Mode.WALK and blocks.g.is_empty(), tag + "50: ten counted waves survived win the game")
 	expect(scene.figures.spell50_mound.visible and not blocks._blocks[0].visible, tag + "50: the mound is drawn again and the blocks are gone")
 	expect(scene.arena_state.is_empty(), tag + "50: the vignette closes again")
 
@@ -375,6 +385,7 @@ func _check(dimensions: Vector2i) -> void:
 	scene._take_sceptres()
 	blocks.picks_to_come = [0, 0, 0, 0]
 	scene.debug_setup50()
+	blocks_until(scene, "rest") # practice
 	blocks_until(scene, "knives")
 	blocks_until(scene, "rest")
 	expect(blocks.g.get("flesh", -9) == blocks.FLESH - 1 and blocks.g.get("hits", -9) == 1, tag + "50: a knife on his block costs a flesh sign")
@@ -395,8 +406,9 @@ func _check(dimensions: Vector2i) -> void:
 	scene.reset()
 	await frames()
 	scene._carried.clear()
-	blocks.picks_to_come = [0, 0, 0]
+	blocks.picks_to_come = [0, 0, 0, 0]
 	scene.debug_setup50()
+	blocks_until(scene, "rest") # practice
 	for i in 3:
 		blocks_until(scene, "knives")
 		blocks_until(scene, "rest")

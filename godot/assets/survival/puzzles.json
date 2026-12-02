@@ -8,7 +8,7 @@
   "survival.start": "Walk left through the scroll of food, water and breath. Click a figure to look, or open the Journal to read what you have seen.",
   "survival.dwelling": "Please claim your rightful seat so you may return to your dwelling.",
   "survival.claimed": "The dwelling is his. Should he die, he returns here.",
-  "survival.respawn47": "He returns to his dwelling. Take back the sceptres from the pylon.",
+  "survival.respawn47": "He returns to his dwelling. His was-sceptres stand once more on the pylon.",
   "survival.died": "His head has fallen. He begins again.",
   "survival.mummy": "He comes out of the gate's dark as a mummy. There is no way back.",
   "survival.steady45": "He sways in Anubis's hands, wider and wider. Click the sign for \"not\" fast to steady him. Press [esc] to leave.",
@@ -25,7 +25,8 @@
   "survival.fire63": "Fire bursts out to his left or right. Press [←] [→] to step out of its way and live through eight bursts. [esc] leaves.",
   "survival.fire63_won": "The fire passes him by. He drinks water and is not dried up by flame.",
   "survival.fire63_lost": "The flame dries him up. A was-sceptre is lost, and the libation begins again.",
-  "survival.blocks50": "Knives fall on every block but one. Press [←] [→] to step one block and stand on the safe one. Four rounds; [esc] leaves.",
+  "survival.blocks50_practice": "Practice. Knives fall where the shadows gather. Use [←] [→] to step to the block without a shadow. A hit costs nothing this time.",
+  "survival.blocks50": "Survive ten waves of knives. Use [←] [→] to step to a safe block. Press [esc] to leave.",
   "survival.blocks50_won": "The knives miss him. The gods fasten the bones of his neck, so that he never comes to the block.",
   "survival.blocks50_lost": "The knife takes his head. A was-sceptre is lost, and the blocks begin again."
  },

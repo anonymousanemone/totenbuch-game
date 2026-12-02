@@ -19,7 +19,12 @@ var min_x := 0.0
 var max_x := 1.0e9
 var facing := -1            ## -1 = left (direction of the procession), 1 = right
 var drawn_facing := -1      ## which way the sprite faces as drawn
-var upturn := 1.0           ## the figure's vertical scale, about its middle: -1 is upside down
+var upturn := 1.0:          ## the figure's vertical scale, about its middle: -1 is upside down
+	set(value):
+		if sprite != null:
+			sprite.position.y += sprite.offset.y * (upturn - value)
+			sprite.scale.y = value
+		upturn = value
 
 var _target = null          ## float or null
 var _on_arrive := Callable()
@@ -52,7 +57,8 @@ func _ready() -> void:
 func carrying_transform() -> Transform2D:
 	var on_you := global_transform * Transform2D(0.0, sprite.position)
 	if upturn != 1.0:       # turned over with him
-		on_you *= Transform2D(0.0, Vector2(1.0, upturn if absf(upturn) > 0.05 else 0.05), 0.0, Vector2.ZERO)
+		var turn := clampf(upturn, -1.0, -0.05) if upturn < 0.0 else maxf(upturn, 0.05)
+		on_you *= Transform2D(0.0, Vector2(1.0, turn), 0.0, Vector2.ZERO)
 	if sprite.flip_h:
 		on_you *= Transform2D.FLIP_X
 	return on_you

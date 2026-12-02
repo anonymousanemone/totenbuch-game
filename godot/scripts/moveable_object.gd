@@ -10,6 +10,9 @@ enum InteractionMode { TRANSPORT, TOOL_USE }
 signal state_changed(previous: State, current: State)
 signal description_requested(object_id: String, description_key: String)
 
+const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
+const FIGURE_SHADER := preload("res://scripts/figure.gdshader")
+
 var id := ""
 var sprite: Sprite2D
 var state := State.WORLD
@@ -35,6 +38,8 @@ var _return_transform := Transform2D.IDENTITY
 var _return_z_index := 0
 var _image: Image
 var _home_flip := false
+var _carry_material: ShaderMaterial
+var _carry_texture: Texture2D
 
 func setup(object_id: String, drawing: Sprite2D) -> void:
 	id = object_id
@@ -54,11 +59,30 @@ func set_to_loc(parent: Node, pose: Transform2D, drawing_order: int) -> void:
 func _change(next: State) -> void:
 	var previous := state
 	state = next
+	_update_carry_material()
 	state_changed.emit(previous, state)
 	if next == State.HELD and previous != State.HELD:
 		Sound.play("object.pickup")
 	elif previous == State.HELD and next != State.HELD:
 		Sound.play("object.drop")
+
+
+func _update_carry_material() -> void:
+	if not is_instance_valid(sprite):
+		return
+	if state not in [State.WORN, State.HELD]:
+		if _carry_material != null and sprite.material == _carry_material:
+			sprite.material = null
+		return
+	if sprite.texture == null or (sprite.material != null and sprite.material != _carry_material):
+		return
+	if _carry_texture != sprite.texture:
+		_carry_texture = sprite.texture
+		_carry_material = ShaderMaterial.new()
+		_carry_material.shader = FIGURE_SHADER
+		_carry_material.set_shader_parameter("use_carry_mask", true)
+		_carry_material.set_shader_parameter("carry_mask", FIGURE_MASK.create_texture(_carry_texture, 0))
+	sprite.material = _carry_material
 
 func _apply(parent: Node, pose: Transform2D, drawing_order: int) -> void:
 	if sprite.get_parent() != parent:
@@ -146,6 +170,8 @@ func follow() -> void:
 		sprite.global_transform = carrier.carrying_transform() * carry_pose
 		_preserve_scale()
 		sprite.z_index = worn_z_index
+	if state in [State.WORN, State.HELD] and (sprite.material == null or _carry_texture != sprite.texture):
+		_update_carry_material()
 
 func _process(_delta: float) -> void:
 	follow()

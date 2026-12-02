@@ -4,14 +4,14 @@ saved scene. The MDP is only read, and checked unchanged at the end.
     python .claude/skills/build-levels/build_prologue.py [--into DIR]
     python .claude/skills/build-levels/build_prologue.py --captions [--into DIR]
 
-`--captions` writes only the caption sprites (CAPTIONS: each stage's `text` and `toptext` layer, which stay in the
-strip too) and their `level.json` figure entries; nothing else is touched. Their scene nodes and registry entries are
-added by hand (hitboxes.gd draws their boxes).
+`--captions` writes only the caption sprites in CAPTIONS and their `level.json` entries. The three 151c captions
+are separate figure layers and its `textlines` stays in the strip. The other captions stay in their strips too.
+Their scene nodes and registry entries are added by hand (hitboxes.gd draws their boxes).
 
 The drawing is the visible folder `Folder2067`; each folder in it is one stage, laid out as on the plate: 151ab,
 151c and 151de stacked in one column (top to bottom), and 152 and 154 to the left of 151de on its ground. In a stage
-folder every layer but `text`, `toptext`, `horizont` and `vertical` is a figure (one sprite, one registry entry);
-those four, and any folder inside (151de holds a copy of 151ab's text block), are the stage's strip. The hidden
+folder every layer but the names in STRIP_LAYERS is a figure. The strip layers and any folder inside
+(151de holds a copy of 151ab's text block) are the stage's strip. The hidden
 folders (`separated`, `guidelines`) and layers (`pl75`) stay out.
 
 Writes, under godot/ (or DIR/godot with --into, to check the tool without touching the repository):
@@ -54,7 +54,7 @@ ORIGIN = (391, 509)          # saved-frame pixel at the scene's (0, 0): 30 px up
 # (x + 391, y + 509) before. Rectangles are written in that saved frame, so level.json and the scene keep their
 # numbers; the canvas arrays are sliced with canvas coordinates (saved minus CANVAS_SHIFT).
 CANVAS_SHIFT = (391, 509)
-STRIP_LAYERS = ('text', 'toptext', 'horizont', 'vertical')
+STRIP_LAYERS = ('text', 'toptext', 'textlines', 'horizont', 'vertical')
 # The procession's framing (procession.gd VIEW_TOP and level.json view_height): the rows from 490 above the ground to
 # 175 below it. Every stage shows as many, so the avatar and camera are the same size as there.
 ABOVE_GROUND = 490
@@ -80,6 +80,9 @@ FIGURES = {
     ('151c', 'isis ball'): ('isis_ball', 'Round sign', 'A small round sign rests on the ground in front of Isis.'),
     ('151c', 'mummy'): ('mummy', 'Mummy', 'The wrapped body lies on its back on the bier.'),
     ('151c', 'bier'): ('bier', 'Lion bier', 'A bier shaped like a lion, its head at one end and its tail curled up at the other.'),
+    ('151c', 'nepthys text'): ('caption_nephthys', 'Spell 151', ''),
+    ('151c', 'mummy text'): ('caption', 'Spell 151', ''),
+    ('151c', 'isis text'): ('caption_isis', 'Spell 151', ''),
     ('151de', 'mummy left'): ('mummy_left', 'Mummiform figure',
                               'A figure wrapped like a mummy stands upright at the left of the shrine, its face showing.'),
     ('151de', 'mummy right'): ('mummy_right', 'Mummiform figure',
@@ -97,13 +100,16 @@ FIGURES = {
     ('154', 'sun'): ('sun_disc', 'Sun disc', 'The sun disc hangs above the body on a short stem.'),   # the same layer (id 2116), renamed in the 2026-11-30 re-save
     ('154', 'sky'): ('sky', 'Sky', 'The sign of the sky stretches over the bier.'),
     ('154', 'sun ray'): ('sun_ray', 'Sun ray', ''),
+    ('154', 'sun ray ext'): ('sun_ray_extension', 'Sun ray', ''),
     ('154', 'mummy'): ('mummy', 'Mummy', 'The wrapped body lies on its back on the bier.'),
     ('154', 'bier'): ('bier', 'Lion bier', 'A bier shaped like a lion, its head at one end and its tail curled up at the other.'),
 }
-# Captions: stage, layer id -> id. A caption is the ink of a text layer, laid over the same ink in the strip.
+# Captions: stage, layer id -> id.
 CAPTIONS = {
     ('151ab', '2093'): 'spell151ab_caption',
-    ('151c', '2098'): 'spell151c_caption',
+    ('151c', '2154'): 'spell151c_caption_nephthys',
+    ('151c', '2153'): 'spell151c_caption',
+    ('151c', '2152'): 'spell151c_caption_isis',
     ('151de', '2103'): 'spell151de_caption',
     ('151de', '2144'): 'spell151de_caption_2',     # the text in 151de's nested `151ab` folder, under its ground
     ('152', '2108'): 'spell152_caption_title',

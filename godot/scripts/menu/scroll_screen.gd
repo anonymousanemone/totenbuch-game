@@ -10,6 +10,9 @@ signal settings_requested
 
 const WHEEL_STEP := 120.0
 const LONG := 120               ## a description longer than this is set small, to fit the strip
+const PROCESSION_ABOUT := 24
+const PROCESSION_ABOUT_COMPACT := 20
+const PROCESSION_FOOTER_MIN := 154.0
 
 var chosen := ""
 var cards: Array[Control] = []    ## every scene's card, in playing order
@@ -161,7 +164,12 @@ func _resize() -> void:
 		if label.has_meta("font_size"):
 			var original: int = label.get_meta("font_size")
 			label.add_theme_font_size_override("font_size", maxi(UI.SMALL, original / 2) if compact else original)
+	if chosen == "procession":
+		chosen_about.add_theme_font_size_override("font_size", PROCESSION_ABOUT_COMPACT if compact else PROCESSION_ABOUT)
+	var narrow_procession := chosen == "procession" and viewport.x < 800.0
+	$Footer.offset_top = -PROCESSION_FOOTER_MIN if narrow_procession else -120.0
+	levels.offset_bottom = $Footer.offset_top - 54.0
 	for button in [chosen_go, chosen_view]:
 		button.add_theme_font_size_override("font_size", UI.SMALL if compact else UI.BIG)
-		button.custom_minimum_size = Vector2(160, 40) if compact else Vector2(240, 52)
+		button.custom_minimum_size = Vector2(125 if narrow_procession else 160, 40) if compact else Vector2(240, 52)
 	$Footer/Tag.reset_size()

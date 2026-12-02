@@ -1594,8 +1594,6 @@ func _croc_thrust(player := false) -> void:
 	Sound.play("dangers.thrust")
 	fight.struck = false
 	fight.last_thrust = fight.get("clock", 0.0)
-	if fight.tut == "thrust":
-		fight.tut = "ready"
 
 
 ## Close the vignette again, then finish the fight (or whatever `then` does).

@@ -29,7 +29,12 @@ func find(puzzle: String, destination := "default") -> String:
 		return ""
 	var resolved := destination if entries.has(destination) else "default"
 	TRACE.event("hint_delivery", {"puzzle": puzzle, "destination": resolved})
-	return entries[resolved] + MORE_HINTS
+	return entries[resolved] + (MORE_HINTS if _has_ladder(puzzle) else "")     # no reminder when no further hint will come
+
+
+func _has_ladder(puzzle: String) -> bool:
+	var phases: Dictionary = data.puzzles[puzzle].hints.get("phases", {})
+	return phases.values().any(func(lines: Array) -> bool: return not lines.is_empty())
 
 
 func advance(puzzle: String, phase: String) -> String:

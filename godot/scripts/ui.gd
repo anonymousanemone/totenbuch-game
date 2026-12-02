@@ -185,12 +185,51 @@ static func sprite_glow(sprite: Sprite2D, level: Glow = Glow.DEFAULT) -> Sprite2
 	return g
 
 
+## Makes glow `g` (of one sprite) take in the drawing of `part`, another sprite lying on it (it may be turned), so the two
+## glow as one shape: one glow, not two stacked ones that are brighter where they overlap.
+static func glow_include(g: Sprite2D, part: Sprite2D) -> void:
+	var whole := g.get_parent() as Sprite2D
+	var to_part := part.global_transform.affine_inverse() * whole.global_transform * Transform2D(0.0, whole.get_rect().position)
+	var mat := g.material as ShaderMaterial
+	var taken = mat.get_shader_parameter("extra_size")
+	var slot := "extra" if taken == null or (taken as Vector2).x == 0.0 else "extra_b"    # two can be taken in
+	mat.set_shader_parameter(slot, part.texture)
+	mat.set_shader_parameter(slot + "_size", part.texture.get_size())
+	mat.set_shader_parameter(slot + "_x", to_part.x)
+	mat.set_shader_parameter(slot + "_y", to_part.y)
+	mat.set_shader_parameter(slot + "_o", to_part.origin - part.get_rect().position)
+	mat.set_shader_parameter("tex_px", whole.texture.get_size())
+	# the quad must reach as far as the part sticks out of the whole's drawing (the jar's top above the woman)
+	var size := whole.texture.get_size()
+	var rect := part.get_rect()
+	var sticks := 0.0
+	for corner in [rect.position, rect.position + Vector2(rect.size.x, 0.0), rect.position + Vector2(0.0, rect.size.y), rect.end]:
+		var at: Vector2 = to_part.affine_inverse() * corner
+		sticks = maxf(sticks, maxf(maxf(-at.x, -at.y), maxf(at.x - size.x, at.y - size.y)))
+	var reach := float(mat.get_shader_parameter("pad")) + sticks
+	var grown = mat.get_shader_parameter("quad_pad")
+	if grown == null or reach > float(grown):
+		mat.set_shader_parameter("quad_pad", reach)
+
+
 ## What is under the pointer glows: the pale hover glow of the explorable levels, faded in over
 ## `HOVER_FADE`. The caller frees it (or its sprite does) when the pointer moves on.
 static func hover_glow(sprite: Sprite2D) -> Sprite2D:
 	var g := sprite_glow(sprite, Glow.PROCESSION)
+	g.set_meta("hover", true)
 	glow_step(g.create_tween(), g, 0.0, 1.0, HOVER_FADE)
+	for flash in sprite.get_children():
+		if flash.has_meta("flash"):
+			_yield_to_flash(g, flash)
 	return g
+
+
+## A success flash is on the drawing: its hover glow is hidden until the flash is over.
+static func _yield_to_flash(hover: Sprite2D, flash: Sprite2D) -> void:
+	hover.visible = false
+	flash.tree_exited.connect(func() -> void:
+		if is_instance_valid(hover):
+			hover.visible = true)
 
 
 ## Add a step to tween `t` that moves glow `g`'s `strength` from `from` to `to` over `seconds`. The
@@ -205,8 +244,13 @@ static func success_flash(sprite: Sprite2D) -> void:
 	flash_glow(sprite_glow(sprite, Glow.SUCCESS))
 
 
-## Bring a glow (made at strength 0) up and fade it out again, then free it.
+## Bring a glow (made at strength 0) up and fade it out again, then free it. While it shows, the hover glow of the same
+## drawing is hidden: the success glow overtakes it.
 static func flash_glow(g: Sprite2D) -> void:
+	g.set_meta("flash", true)
+	for hover in g.get_parent().get_children():
+		if hover.has_meta("hover"):
+			_yield_to_flash(hover, g)
 	var t := g.create_tween()
 	glow_step(t, g, 0.0, 1.0, SUCCESS_IN).set_trans(Tween.TRANS_SINE)
 	glow_step(t, g, 1.0, 0.0, SUCCESS_OUT).set_trans(Tween.TRANS_SINE)

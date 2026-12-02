@@ -31,11 +31,13 @@ func _run() -> void:
 		for look in ["46", "51"]:
 			var masked: Image = scene._masked_look(look).get_image()
 			var width: int = scene.LOOKS[look].get_width()
-			for hole in scene.ARM_HOLES[look]:
+			for hole in scene.ARM_HOLES.get(look, []):
 				var at := Vector2i(width - 1 - int(hole.x) + scene.PAD, int(hole.y) + scene.PAD)
 				expect(masked.get_pixel(at.x, at.y).g < 0.5, tag + "look %s: the arm hole at %s shows the papyrus" % [look, hole])
 		var body_46: Image = scene._masked_look("46").get_image()
-		expect(body_46.get_pixel(scene.LOOKS["46"].get_width() - 1 - 55 + scene.PAD, 150 + scene.PAD).g > 0.5, tag + "look 46: the robe beside the arm hole stays figure")
+		for point in [Vector2i(47, 104), Vector2i(61, 113), Vector2i(55, 150)]:
+			var x: int = scene.LOOKS["46"].get_width() - 1 - point.x + scene.PAD
+			expect(body_46.get_pixel(x, point.y + scene.PAD).g > 0.5, tag + "look 46: the waist and robe are solid at %s" % point)
 		var body_51: Image = scene._masked_look("51").get_image()
 		expect(body_51.get_pixel(scene.LOOKS["51"].get_width() - 1 - 60 + scene.PAD, 100 + scene.PAD).g > 0.5, tag + "look 51: the body beside the arm hole stays figure")
 		scene.hud.dismiss_intro()

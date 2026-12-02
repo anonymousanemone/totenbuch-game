@@ -106,6 +106,14 @@ func _run() -> void:
 	table.reject_held()
 	expect(table.holding() == "" and table.sprite_of(loaf) != null, "rejected object becomes floor physics, never pointer-following")
 	table.reset()
+	var loose: String = table.pieces.keys().filter(func(id): return table.name_of(id).is_empty())[0]
+	scene.hud.say_instructions("Lector priest", PUZZLES.text("procession.offerings", "instructions"))
+	var instructions: String = scene.hud._text
+	table.take(loose)
+	table.objects[loose].request_description()
+	scene._take_offering("goose")
+	expect(scene.hud._text == instructions and table.holding() == loose, "unnamed offerings preserve the instruction during pickup and hands-full")
+	table.put_back()
 	table.take("goose")
 	var goose_place: Vector2 = table._goose_rect.get_center()
 	expect(not scene._snap_offering(goose_place + Vector2(100, 0)) and table.holding() == "goose", "the goose does not snap far from the bearer's arms")
@@ -113,8 +121,18 @@ func _run() -> void:
 		and table.objects.goose.locked_in_place, "the goose snaps into the bearer's arms while carried, like the table pieces")
 	table.reset()
 	table.take("goose")
-	var result: String = table.bearer_act()
-	expect(result == "swapped" and table.bearer == "goose" and table.holding() == "", "goose swap drops loaf without putting it in hand")
+	var release_at := Vector2.INF
+	for x in range(-30, 31, 5):
+		for y in range(-30, 31, 5):
+			var candidate := goose_place + Vector2(x, y)
+			if table.goose_in_reach(candidate) and not scene._descriptions.hit(scene.get_node("Figures/goose_man"), candidate):
+				release_at = candidate
+				break
+		if release_at.is_finite():
+			break
+	expect(release_at.is_finite(), "the goose's snap area includes clear papyrus between the bearer's strokes")
+	scene._table_drop(release_at if release_at.is_finite() else goose_place)
+	expect(table.bearer == "goose" and table.holding() == "", "releasing in the snap area places the goose and drops the loaf")
 	expect(table.sprite_of(loaf) != null and table.objects.goose.locked_in_place, "displaced loaf has physics and accepted goose is locked")
 	expect(table.objects.goose.state == MoveableObject.State.PLACED and table.objects.goose.sprite.visible, "accepted goose uses its movable sprite and placed state")
 	scene._click_world(_ink_point(table.objects.goose.sprite))

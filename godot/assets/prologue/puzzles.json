@@ -4,34 +4,36 @@
     "prologue.tutorial.walk": "Walk left: [←] [→], or click the papyrus.",
     "prologue.tutorial.read": "Figures that glow under the pointer can be read. Click one to read about it.",
     "prologue.tutorial.hint": "If you are stuck, press hint. Each press tells you a little more. Try it now.",
-    "prologue.tutorial.sprint": "The way on is long. Double-tap [←] and hold the second tap to sprint."
+    "prologue.tutorial.combine": "Descriptions give you clues about what is wrong. Pay attention to their wording and they will help you solve the puzzle.",
+    "prologue.tutorial.goal": "Your goal is to move through the underworld after death, and help fix what is wrong in every level. Visual and textual clues will tell you both the problems and the solutions.",
+    "prologue.tutorial.sprint": "The way on is long. Double-tap [←] or [→] and hold the second tap to sprint.",
+    "prologue.tutorial.jar": "You can also pick things up. Try clicking on this object.",
+    "prologue.bowl_wrong_drop": "The bowl does not sit there."
   },
   "puzzles": {
     "prologue.swap": {
-      "instructions": "Set each figure on its own side of the shrine. Drag one onto the other to swap their places.",
-      "success": "Each figure stands on its own side of the shrine.",
+      "instructions": "Fix what is wrong with this scene.",
+      "success": "You place the mummiforms back to their correct positions, and they now face Anubis with purpose and determination. You can walk left and move on to the next scene.",
       "feedback": {
         "wrong_drop": "The figure slides back to where it stood.",
+        "blocked": "You cannot move on until you've solved the puzzle. Press hint if you are still confused.",
         "journal_title": "Anubis between two figures",
         "journal_note": "Anubis lies on the shrine, with a mummiform figure on each side."
       },
       "hints": {
-        "find": {
-          "default": "Look for two wrapped figures standing beside a jackal's shrine."
-        },
         "phases": {
           "swap": [
             {
               "level": "notice",
-              "text": "Look at which way the two wrapped figures face, and where Anubis lies."
+              "text": "Read each mummiform's description, then look at which way each one faces."
             },
             {
               "level": "interpret",
-              "text": "They face away from Anubis. On each other's side, each would look toward him."
+              "text": "Each mummiform is standing on the wrong side of Anubis."
             },
             {
               "level": "act",
-              "text": "Press one figure, drag it onto the other and let go to swap them."
+              "text": "Click and drag one figure to the other, then let go to swap their positions."
             }
           ]
         }
@@ -52,10 +54,9 @@
       }
     },
     "prologue.jar": {
-      "instructions": "You carry the water jar. Drag it from your hand to where it belongs.",
+      "instructions": "You carry the water jar. Drag it from your hand into the woman's hands.",
       "success": "Water runs from the jar to the seated man's hand.",
       "feedback": {
-        "hands_full": "Your hands are full.",
         "placed": "The jar is back in the woman's hands.",
         "wrong_drop": "The jar does not belong there."
       },
@@ -85,8 +86,8 @@
       "instructions": "You carry the beard. Drag it from your hand onto the figure it belongs to.",
       "success": "Both figures wear their beards.",
       "feedback": {
-        "hands_full": "Your hands are full.",
-        "both": "You carry both beards. Drag each onto the figure it belongs to.",
+        "pick_first": "You pick up the thin protrusion from the lion's head. Upon closer examination, it's a false beard. Who could it belong to?",
+        "pick_second": "You pick up another false beard.",
         "placed": "The beard is fastened on.",
         "wrong_drop": "The beard does not belong there."
       },
@@ -113,7 +114,7 @@
       }
     },
     "prologue.balance": {
-      "instructions": "Keep the figure upright. Tap [space] to push it back toward Anubis; [esc] leaves.",
+      "instructions": "Keep the mummiform upright. Tap [space] to push it back from Anubis. Press [esc] to leave.",
       "success": "The figure stands upright and steady.",
       "feedback": {
         "fell_back": "The figure falls backward, away from Anubis.",
@@ -131,7 +132,7 @@
             },
             {
               "level": "interpret",
-              "text": "It leans back, away from Anubis. A push toward him steadies it, but too hard and it falls forward."
+              "text": "It tips toward Anubis. Push it back gently or it will fall the other way."
             },
             {
               "level": "act",

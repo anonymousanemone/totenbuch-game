@@ -70,6 +70,10 @@ func _run() -> void:
 			var card: Control = menu._cards.find_child(entry.key, true, false)
 			card.grab_focus()
 			expect(menu._chosen == entry.key and menu._chosen_go.disabled == not progress.is_viewable(entry.key), tag + "keyboard selection: " + entry.key)
+		menu._choose("procession")
+		await frames()
+		expect(map.chosen_about.get_theme_font_size("font_size") > 16 and inside(map.chosen_about),
+			tag + "the Procession description is larger and fits the scroll footer")
 		menu._choose("survival")
 		expect(menu._chosen_go.text in ["Play", "Play again"] and not menu._chosen_go.disabled, tag + "Survival is playable")
 		progress.restored.assign(["prologue", "procession"])

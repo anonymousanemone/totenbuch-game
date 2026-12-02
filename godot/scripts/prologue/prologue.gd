@@ -31,8 +31,14 @@ const DRAG := 8.0             ## px a press moves before it is a drag rather tha
 const DROP := 4.0             ## px of slack round a target when a piece is let go over it
 const SLIDE := 0.25           ## seconds a wrongly dropped swap piece takes to slide back
 const REFOCUS := 0.8          ## seconds the camera takes to move to the balance's framing
-const CARRY := Transform2D(0.0, Vector2(0, -250))   ## where a carried beard sits, in the avatar's frame (provisional)
-const CARRY_SPREAD := 30.0   ## px the second beard in his hand sits beside the first
+## Where each carried piece sits on the avatar's body, in his frame (the sprite's origin at his feet): taken from the
+## author's reference sprite carrying a copy of each piece (since removed from prologue.tscn). He can carry all four.
+const CARRY_POSES := {
+	"spell151de_mummy_left_beard": Transform2D(0.0, Vector2(7, -305)),
+	"spell151de_mummy_right_beard": Transform2D(0.0, Vector2(58, -302)),
+	"spell152_water_jar": Transform2D(-0.88488191366196, Vector2(-4, -246)),
+	"spell152_bowl": Transform2D(-1.10653877258301, Vector2(-27, -163)),
+}
 const FALLEN := 22.0          ## degrees a fallen mummy comes to rest at, against the frame or the shrine
 const FALL_TIME := 0.35       ## s it takes to fall there ...
 const FALLEN_REST := 0.7      ## ... lies there ...
@@ -40,10 +46,19 @@ const RISE := 0.5             ## ... and takes to stand up again, wobbling
 const ENDING_WAIT := 1.5      ## s after the last lesson before he walks to the bier
 const HEAD_GAP := 40.0        ## px past the head of 154's bier where he stands for the ending
 const SWAP := ["spell151ab_mummy_left", "spell151ab_mummy_right"]
+const SWAP_ANUBIS := "spell151ab_anubis"   ## the figure beside them in 151ab; 151de has its own, ANUBIS
 const BEARDS := {"spell151de_mummy_left_beard": "spell151de_mummy_left", "spell151de_mummy_right_beard": "spell151de_mummy_right"}
 const TURNED := "spell154_mummy"
-const CARRIED := {"spell151de_mummy_left_beard": "prologue.beards", "spell151de_mummy_right_beard": "prologue.beards", "spell152_water_jar": "prologue.jar"}
 const JAR := "spell152_water_jar"
+const BOWL := "spell152_bowl"
+const CARRIED := {"spell151de_mummy_left_beard": "prologue.beards", "spell151de_mummy_right_beard": "prologue.beards",
+	JAR: "prologue.jar", BOWL: "prologue.bowl"}
+const WOMAN := "spell152_kneeling_woman"
+const JAR_NOTICE_DELAY := 2.0
+const BUMPS_BEFORE_NOTE := 3     ## pushes against 151ab's closed left wall before the line says why
+const WATER_GROUP_GLOW_ALPHA := 0.6
+const BEARD_GLOW_REACH := 14.0   ## texture px a loose beard's glow reaches out (UI.GLOW_REACH is 9)
+const BEARD_GLOW_ALPHA := 0.75   ## times the usual hover glow's opacity
 const STREAM_ID := "spell152_stream"
 const SUN := "spell154_sun_disc"
 const RAY := "spell154_sun_ray"
@@ -51,8 +66,9 @@ const BIER := "spell154_bier"
 const PUT_BACK := 40.0       ## px round the jar's drawn place in the woman's hands where a put-back is accepted
 ## A piece locked into place belongs to the whole it sits in (AGENTS.md): it glows and answers as that whole.
 const PART_OF := {"spell151de_mummy_left_beard": "spell151de_mummy_left", "spell151de_mummy_right_beard": "spell151de_mummy_right",
-	"spell152_water_jar": "spell152_kneeling_woman"}
+	JAR: WOMAN, BOWL: WOMAN}
 const ANUBIS := "spell151de_anubis"
+const BALLS := {"spell151c_isis_ball": "spell151c_isis", "spell151c_nephthys_ball": "spell151c_nephthys"}   ## each round sign is part of its goddess
 const LEANING := "spell151de_mummy_left"   ## the mummy the balance is about: the one left of Anubis, leaning away from him
 const MUMMY_151C := "spell151c_mummy"
 const SWAP_ENTRY := "prologue.swap"
@@ -61,6 +77,8 @@ const PUZZLES := preload("res://scripts/puzzles.gd")
 const BALANCE := preload("res://scripts/prologue/balance.gd")
 const MINIGAME_VIEW := preload("res://scripts/minigame_view.gd")
 const STREAM := preload("res://scripts/water_stream.gd")
+const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
+const FIGURE_SHADER := preload("res://scripts/figure.gdshader")
 const LIGHT := preload("res://scripts/procession/light.gdshader")
 const LIGHT_FLOOD := preload("res://scripts/light_flood.gd")
 const TUTORIAL := preload("res://scripts/prologue/tutorial.gd")
@@ -78,16 +96,27 @@ var beards_done := false
 var balance_done := false
 var turn_done := false
 var jar_done := false
+var _poured := false          ## the jar and the bowl are both back: the water runs
 var _stream_tween: Tween
+var _jar_help := ""
+var _jar_wait := 0.0
 var _pieces := {}             ## registry ID -> MoveableObject, for the pieces the lessons move
 var _carried: Array[String] = []   ## what is in his hand: the jar, or one or both beards
 var read_any := false         ## a figure has been clicked and read (the tutorial waits for it)
+var _balance_wait := false    ## the balance's tutorial step: the game is paused until the first [space]
+var _balance_taught := false  ## the balance's tutorial has been shown
+var _bumps := 0               ## fresh pushes against 151ab's left wall before the swap is done
+var _bump_frame := -10
+var _start_x := 0.0           ## where he starts in the first vignette: his drawing's place in the scene
+var read_target := ""         ## the mummiform the tutorial's read step lights and waits for
+var _swap_read := {}          ## the 151ab figures read so far: the two mummiforms and Anubis
 var _found := {}              ## puzzles whose Find line Hint has given, so the next press climbs their ladder
 var _drag := {}               ## the press in progress: kind, id, moved, p0, origin, turn_from
 var _opened := {}             ## puzzles whose attempt has opened (for the trace)
 var _balance = BALANCE.new()
 var _minigame := false        ## the balance is on: the camera holds, and the keys are the balance's
 var _framing: Tween
+var _camera_hold := 0.0       ## s the camera stays where the jar lesson held it: the dark is still fading from where it was
 var _fall: Tween              ## a fallen mummy lying and getting up; the wobble waits for it
 var _wobble_time := 0.0
 var _light
@@ -100,11 +129,21 @@ func _ready() -> void:
 	intro_body = PUZZLES.message("prologue.intro")
 	_tutorial = TUTORIAL.new(self, hud)
 	add_child(_tutorial)
-	for id in SWAP + BEARDS.keys() + [JAR]:
+	for id in SWAP + CARRIED.keys():
 		_pieces[id] = _piece(id)
+	var mummy: Sprite2D = $Figures/Spell154/spell154_mummy
+	var material := ShaderMaterial.new()
+	material.shader = FIGURE_SHADER
+	material.set_shader_parameter("use_carry_mask", true)
+	material.set_shader_parameter("carry_mask", FIGURE_MASK.create_texture(mummy.texture, 0))
+	mummy.material = material
 	_light = LIGHT_FLOOD.new(LIGHT)
 	_light.points = _sun_points
 	add_child(_light)
+	# The avatar's sprite may sit off its node in the scene (the author's start position): that is where he starts, drawn;
+	# the node takes the offset and the sprite stands on it, so the walls, carrying and clicks agree with the drawing.
+	_start_x = avatar.position.x + avatar.sprite.position.x
+	avatar.sprite.position = Vector2.ZERO
 	super._ready()
 	avatar.bumped.connect(_on_left_wall)
 	for arg in OS.get_cmdline_user_args():
@@ -121,6 +160,14 @@ func reset() -> void:
 	_light.off()
 	_reset_lessons()
 	super.reset()
+	if Scroll.viewing:
+		for id in _pieces:
+			_place_at_solved(id)
+		_figure_sprite(TURNED).scale = Vector2.ONE
+		balance_done = true
+		jar_done = true
+		_poured = true
+		STREAM.set_share(figures[STREAM_ID], 1.0)
 	place(level.order[0])
 	_tutorial.start()
 
@@ -179,7 +226,7 @@ func view() -> Dictionary:
 
 
 func _update_camera(delta: float) -> void:
-	if _minigame:     # minigame view: the camera moved once to the balance's framing and holds there
+	if _minigame or _jar_help in ["pick", "place"] or _camera_hold > 0.0:   # the camera moved once to the balance's (or the jar's) framing and holds there
 		return
 	var entering := _changing and not _finishing
 	var panning := entering and _pan_progress < 1.0
@@ -199,13 +246,78 @@ func place(key: String) -> void:
 	avatar.stop()
 	avatar.min_x = min_x()
 	avatar.max_x = max_x()
-	avatar.position = Vector2(_entry_for(key), ground())
+	avatar.position = Vector2(_start_x if i == 0 and _start_x > 0.0 else _entry_for(key), ground())
 	avatar.facing = -1
 	_update_camera(1.0)
 
 
 func _entry_for(key: String) -> float:
 	return origin(key).x + stage(key).wall_right - WALL_GIVE - ENTRY_DEPTH
+
+
+func _input(event: InputEvent) -> void:
+	if _tutorial == null or hud.is_blocking():
+		return
+	if OS.is_debug_build() and (TRACE._debug_menu_visible or (event is InputEventKey and event.keycode in [KEY_T, KEY_UP, KEY_DOWN])):
+		return
+	if _jar_help in ["pick", "place"]:
+		_jar_tutorial_input(event)
+		return
+	if _tutorial.scene_locked or (_tutorial.step == "combine" and hud.is_focused()):   # the scene cannot be clicked yet
+		if event is InputEventMouseButton or event is InputEventMouseMotion:
+			get_viewport().set_input_as_handled()
+		return
+	if _tutorial.step not in ["walk", "read"]:
+		return
+	if event is InputEventMouseMotion:
+		var point: Vector2 = get_canvas_transform().affine_inverse() * event.position
+		var target := read_target if _tutorial.step == "read" and _pick(point) == read_target else ""
+		_set_hover(target)
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseButton:
+		get_viewport().set_input_as_handled()
+		if event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
+			return
+		var point: Vector2 = get_canvas_transform().affine_inverse() * event.position
+		var id := _pick(point)
+		if _tutorial.step == "walk" and id.is_empty() and point.y >= SCROLL_CAMERA.VIEW_TOP \
+				and event.position.y >= hud.top_height() and event.position.y < get_viewport_rect().size.y - hud.bottom_height():
+			walk_then(point.x)
+		elif _tutorial.step == "read" and id == read_target:
+			TRACE.click(id, _descriptions.target_class(id))
+			record(id)
+	elif event is InputEventKey and event.keycode not in [KEY_LEFT, KEY_RIGHT]:
+		get_viewport().set_input_as_handled()
+
+
+func _jar_tutorial_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and _jar_help == "pick":
+		var point: Vector2 = get_canvas_transform().affine_inverse() * event.position
+		_set_hover(JAR if _pick(point) == JAR else "")
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseButton:
+		var point: Vector2 = get_canvas_transform().affine_inverse() * event.position
+		if _jar_help == "place" and not _drag.is_empty():
+			get_viewport().set_input_as_handled()
+			if event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+				_drag_release(point)
+			return
+		var id := _pick(point)
+		if _jar_help == "place" and id in [JAR, BOWL]:
+			return
+		get_viewport().set_input_as_handled()
+		if event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
+			return
+		if _jar_help == "pick" and id == JAR:
+			TRACE.click(id, "piece", true)
+			walk_then(avatar.reach(bounds(id)), record.bind(id))     # as ever: he walks to it, then picks it up
+		elif _jar_help == "place" and id.is_empty() and point.y >= SCROLL_CAMERA.VIEW_TOP \
+				and event.position.y >= hud.top_height() and event.position.y < get_viewport_rect().size.y - hud.bottom_height():
+			walk_then(point.x)
+	elif event is InputEventKey and (_jar_help == "pick" or event.keycode not in [KEY_LEFT, KEY_RIGHT]):
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -236,18 +348,59 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	_camera_hold = maxf(0.0, _camera_hold - delta)
+	_update_jar_tutorial(delta)
 	# in the row he walks in front of the double lines; in the column, and coming into the row, behind them
 	avatar.z_index = $Foreground.z_index + 1 if in_row() and not (_changing and not _finishing) else 0
 	for id in CARRIED:
 		_pieces[id].worn_z_index = avatar.z_index + 5   # what he carries stays in front of him
 	if _minigame:
-		_balance.update(delta)
+		if not _balance_wait:
+			_balance.update(delta)
 		_pivot.rotation = deg_to_rad(_balance.angle)
 		if _balance.outcome != "":
 			_balance_end()
 	elif not balance_done and (_fall == null or not _fall.is_running()):
 		_wobble_time += delta
 		_pivot.rotation = deg_to_rad(BALANCE.idle(_wobble_time))
+
+
+## The jar lesson's tutorial, started once the sprint is done (or by a click on the woman without her jar): he runs on for
+## JAR_NOTICE_DELAY s, then the camera frames the jar and the woman and he must take the jar (only it is lit), then
+## drag it to her (she, he and the jar are lit).
+func start_jar_tutorial() -> void:
+	if not Scroll.tutorial or Scroll.viewing or not _jar_help.is_empty() or jar_done or JAR in _carried or _pieces[JAR].locked_in_place:
+		return
+	_jar_help = "wait"
+	_jar_wait = JAR_NOTICE_DELAY
+
+
+func _update_jar_tutorial(delta: float) -> void:
+	if _jar_help == "wait":
+		_jar_wait -= delta
+		if _jar_wait <= 0.0 and _drag.is_empty() and not _minigame and not _changing and tutorial_can_force():
+			_tutorial.finish_sprint()
+			_jar_help = "pick"
+			avatar.stop()
+			avatar.keys = false
+			_frame_jar()
+			hud.say_instructions("Scribe", PUZZLES.message("prologue.tutorial.jar"), "default", func(): return _jar_help == "pick")
+			hud.focus()
+	if _jar_help == "pick":
+		hud.set_focus_world([get_canvas_transform() * bounds(JAR)], avatar.sprite)    # he stays visible
+	elif _jar_help == "place":
+		hud.set_focus_world([get_canvas_transform() * bounds(WOMAN), get_canvas_transform() * bounds(JAR)], avatar.sprite)
+
+
+## The camera moves once to show the jar and the woman, and holds there until the lesson is done.
+func _frame_jar() -> void:
+	var v := view()
+	var visible := get_viewport_rect().size.x / camera.zoom.x
+	var x := SCROLL_CAMERA.clamp_between((bounds(JAR).get_center().x + bounds(WOMAN).get_center().x) / 2.0, visible, v.left, v.right)
+	if _framing != null:
+		_framing.kill()
+	_framing = create_tween()
+	_framing.tween_property(camera, "position:x", x, REFOCUS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func _debug_travel(direction: int) -> void:
@@ -274,20 +427,31 @@ func walk_then(x: float, then := Callable()) -> void:
 
 
 func _on_left_wall() -> void:
-	if _changing or hud.is_blocking() or in_row() or not stage_done():
+	if _changing or hud.is_blocking() or in_row():
+		return
+	if not stage_done():
+		# each fresh push against 151ab's closed left wall (not every frame of a held key) is an attempt
+		var frame := Engine.get_process_frames()
+		if level.column[part] == "151ab" and frame - _bump_frame > 1:
+			_bumps += 1
+			if _bumps >= BUMPS_BEFORE_NOTE:
+				_say("Scribe", PUZZLES.text(SWAP_ENTRY, "feedback", "blocked"))
+		_bump_frame = frame
 		return
 	descend()
 
 
 ## Whether the vignette being played is done: a column vignette by its own lesson; the row once every lesson is.
 func stage_done() -> bool:
+	if Scroll.viewing:
+		return true
 	if in_row():
 		return all_done()
 	return swap_done if level.column[part] == "151ab" else mummy_done
 
 
 func all_done() -> bool:
-	return swap_done and mummy_done and beards_done and balance_done and turn_done and jar_done
+	return swap_done and mummy_done and beards_done and balance_done and turn_done and jar_done and _pieces[BOWL].locked_in_place
 
 
 ## The camera glides down to the next vignette before the avatar walks through its right wall.
@@ -320,7 +484,7 @@ func _end_entry() -> void:
 ## Every lesson done: he walks to the head of 154's bier, the sun shines down its rays, the light floods the screen,
 ## and the prologue is restored: on to the funeral procession.
 func _check_done() -> void:
-	if all_done() and in_row() and not _finishing:
+	if not Scroll.viewing and all_done() and in_row() and not _finishing and not _tutorial.hint_before_ending():
 		_ending()
 
 
@@ -353,7 +517,7 @@ func _shine() -> void:
 ## The light comes from the sun disc and, as it spreads, runs down the rays to the body.
 func _sun_points() -> Dictionary:
 	var disc: Vector2 = figures[SUN].global_position
-	var rays: Rect2 = _descriptions.sprite_bounds(figures[RAY])
+	var rays := bounds(RAY)
 	return {"sun_a": disc, "sun_b": disc.lerp(Vector2(rays.get_center().x, rays.end.y), _light.spread)}
 
 
@@ -374,6 +538,7 @@ func playtest_actions() -> Array:
 		["Complete turn", _solve_turn],
 		["Setup: jar under the second Anubis", _reset_jar],
 		["Complete jar", _complete_jar],
+		["Complete bowl", _place_bowl],
 	])
 	return actions
 
@@ -388,6 +553,35 @@ func _playtest_place(key: String) -> void:
 
 func playtest_is_finishing() -> bool:
 	return _finishing
+
+
+## He is still coming in through a vignette's wall (behind the papyrus in front): nothing is lit round him yet.
+func is_entering() -> bool:
+	return _changing
+
+
+func clear_hover() -> void:
+	_set_hover("")
+
+
+## The mummiform the tutorial's read step lights: of the two, the one he is not standing in front of.
+func choose_read_target() -> String:
+	var body: Rect2 = avatar.sprite.get_global_transform() * avatar.sprite.get_rect()
+	var covered := func(id: String) -> float:
+		var overlap := body.intersection(bounds(id))
+		return overlap.size.x * overlap.size.y if overlap.has_area() else 0.0
+	read_target = SWAP[1] if covered.call(SWAP[1]) < covered.call(SWAP[0]) else SWAP[0]
+	return read_target
+
+
+## How many of the two mummiforms and Anubis have been clicked and read.
+func swap_read_count() -> int:
+	return _swap_read.size()
+
+
+## The two mummiforms and Anubis have all been clicked and read (the tutorial then says to put the clues together).
+func swap_all_read() -> bool:
+	return _swap_read.size() == SWAP.size() + 1
 
 
 ## The tutorial may stop the game for a forced step only when nothing is in the middle of happening.
@@ -414,6 +608,8 @@ func hint() -> void:
 		line = _hints.advance(puzzle, HINT_PHASES.get(puzzle, ""))
 	if line == "":
 		line = _hints.find(puzzle)
+	if line == "":      # a puzzle with no Find line (151ab, the only thing on screen at first) starts at its ladder
+		line = _hints.advance(puzzle, HINT_PHASES.get(puzzle, ""))
 	_found[puzzle] = true
 	if line != "":
 		hud.say("Hint", line)
@@ -465,6 +661,7 @@ func _figure_sprite(id: String) -> Sprite2D:
 
 func _reset_lessons() -> void:
 	_end_minigame()
+	_clear_jar_tutorial()
 	if _framing != null:
 		_framing.kill()
 	if _fall != null:
@@ -474,12 +671,18 @@ func _reset_lessons() -> void:
 	_carried = []
 	_found = {}
 	read_any = false
+	_camera_hold = 0.0
+	_balance_wait = false
+	_balance_taught = false
+	_swap_read.clear()
+	_bumps = 0
 	swap_done = false
 	mummy_done = false
 	beards_done = false
 	balance_done = false
 	turn_done = false
 	jar_done = false
+	_poured = false
 	_wobble_time = 0.0
 	for id in _pieces:
 		_pieces[id].reset()
@@ -514,6 +717,12 @@ func _journal_puzzle(puzzle: String, picture: String) -> void:
 ## A locked part is picked as the whole it belongs to.
 func _pick(point: Vector2) -> String:
 	var id := super._pick(point)
+	if id == "spell151de_shrine":
+		return ANUBIS
+	if BALLS.has(id):
+		return BALLS[id]
+	if id == STREAM_ID:
+		return "spell152_kneeling_woman" if _poured else ""
 	if PART_OF.has(id) and _pieces[id].locked_in_place:
 		return PART_OF[id]
 	return id
@@ -522,14 +731,60 @@ func _pick(point: Vector2) -> String:
 ## A whole glows with the parts locked into it.
 func drawings(id: String) -> Array:
 	var out: Array = super.drawings(id)
+	if id == ANUBIS:
+		out = out + [figures.spell151de_shrine]
+	for ball in BALLS:
+		if BALLS[ball] == id:
+			out.append(figures[ball])
+	if id == "spell152_kneeling_woman" and _poured:
+		out = out + [figures[STREAM_ID]]
 	for part_id in PART_OF:
 		if PART_OF[part_id] == id and _pieces.has(part_id) and _pieces[part_id].locked_in_place:
 			out.append(figures[part_id])
 	return out
 
 
+func _set_hover(id: String) -> void:
+	if id == _hover:
+		return
+	super._set_hover(id)
+	_join_part_glows()
+	if id == WOMAN and _poured:
+		for glow in _glows:
+			var mat: ShaderMaterial = glow.material
+			var color: Color = mat.get_shader_parameter("procession")
+			color.a *= WATER_GROUP_GLOW_ALPHA
+			mat.set_shader_parameter("procession", color)
+
+
+## A piece locked into its whole (a beard on its mummy, the jar and the bowl in the woman's hands) glows as one with it:
+## one glow, not two stacked ones (brighter where they overlap). A beard still loose is a thin stroke, so its glow
+## reaches further and is softer than a drawing's, not a tight dense line.
+func _join_part_glows() -> void:
+	for glow: Sprite2D in _glows.duplicate():
+		var part := glow.get_parent() as Sprite2D
+		var part_id: String = part.get_meta("registry_id", "")
+		var whole_id: String = BALLS.get(part_id, "")
+		if PART_OF.has(part_id) and _pieces[part_id].locked_in_place:
+			whole_id = PART_OF[part_id]
+		if whole_id != "":
+			for whole: Sprite2D in _glows:
+				if whole.get_parent() == figures[whole_id]:
+					UI.glow_include(whole, part)
+			_glows.erase(glow)
+			glow.queue_free()
+		elif BEARDS.has(part_id):
+			var mat: ShaderMaterial = glow.material
+			var color: Color = mat.get_shader_parameter("procession")
+			color.a *= BEARD_GLOW_ALPHA
+			mat.set_shader_parameter("procession", color)
+			mat.set_shader_parameter("pad", BEARD_GLOW_REACH)
+
+
 ## A press on a lesson piece that starts a drag. Returns false for anything else (the walk handles it).
 func _press(id: String, p: Vector2) -> bool:
+	if Scroll.viewing:
+		return false
 	if id in SWAP and not swap_done:
 		_begin("swap", id, p)
 	elif CARRIED.has(id) and id in _carried:
@@ -558,6 +813,8 @@ func _drag_motion(p: Vector2) -> void:
 		var id: String = _drag.id
 		if _drag.kind != "turn":
 			_pieces[id].hold(Transform2D(0.0, _figure_sprite(id).global_position - _drag.p0))
+		if _drag.kind == "swap":
+			_say("Scribe", PUZZLES.message("interaction.pick_up") % ("the " + str(_descriptions.entries[id].name).to_lower()))
 		TRACE.drag_start(id, _drag.p0)
 	if _drag.kind == "turn":
 		_turn_to(p)
@@ -597,7 +854,12 @@ func _click(id: String) -> void:
 ## What a figure's click does: the walk's description and journal, or what the lesson says of it, and the lessons
 ## a click starts.
 func record(id: String) -> void:
+	if Scroll.viewing:
+		super.record(id)
+		return
 	read_any = true
+	if id in SWAP or id == SWAP_ANUBIS:
+		_swap_read[id] = true
 	if id in SWAP and not swap_done:
 		_read(id, "wrong_sides")
 	elif id == LEANING and not balance_done:
@@ -605,14 +867,22 @@ func record(id: String) -> void:
 			_balance_begin()
 	elif id in BEARDS.values() and not _beard_on(id):
 		_read(id, "no_beard")
+	elif id == BIER and BEARDS.keys().any(func(beard): return beard not in _carried and not _pieces[beard].locked_in_place):
+		_read(id, "beards")
+	elif id == TURNED and not turn_done:
+		_read(id, "wrong_way")
+	elif id == WOMAN:
+		if not jar_done and JAR not in _carried and Scroll.tutorial and _jar_help.is_empty():
+			_tutorial.finish_sprint()
+			start_jar_tutorial()
+		# what she holds, as she is described: nothing, the jar, the offerings, or both
+		var holds := (1 if _pieces[JAR].locked_in_place else 0) + (2 if _pieces[BOWL].locked_in_place else 0)
+		_read(id, ["empty", "jar", "bowl", "full"][holds])
 	else:
 		super.record(id)
 	match id:
 		MUMMY_151C:
 			_mummy_entry()
-		TURNED:
-			if not turn_done:
-				_say("Scribe", PUZZLES.text("prologue.flip", "instructions"))
 		_:
 			if CARRIED.has(id) and id not in _carried and not _pieces[id].locked_in_place:
 				_take(id)
@@ -643,21 +913,13 @@ func _drop_swap(p: Vector2, d: Dictionary) -> void:
 		other.set_to_loc(piece.from_loc_parent, d.origin, other.from_loc_z_index)
 		other.place()
 		TRACE.drag_finish(d.id, p, other_id, "placed")
-		if _swapped():
-			_solve_swap()
+		_solve_swap()     # each lands on its drawn place (`solved_position`), wherever the other started
 	else:
 		var from: Vector2 = figures[d.id].global_position
 		piece.cancel_hold()
 		TRACE.drag_finish(d.id, p, "", "restored")
 		_slide(figures[d.id], from)
 		_say("Scribe", PUZZLES.text("prologue.swap", "feedback", "wrong_drop"))
-
-
-func _swapped() -> bool:
-	for id in SWAP:
-		if not figures[id].position.is_equal_approx(figures[id].get_meta("solved_position")):
-			return false
-	return true
 
 
 ## A dropped piece that was refused glides back to where it was taken from.
@@ -676,6 +938,9 @@ func _solve_swap() -> void:
 	swap_done = true
 	TRACE.attempt_end("win", {}, SWAP_ENTRY)
 	_journal_puzzle(SWAP_ENTRY, "spell151ab_anubis")
+	for id in SWAP + ["spell151ab_anubis"]:
+		for drawing in drawings(id):
+			UI.success_flash(drawing)
 	_say("Scribe", PUZZLES.text("prologue.swap", "success"))
 
 
@@ -693,18 +958,25 @@ func _reset_swap() -> void:
 		_pieces[id].reset()
 
 
-## Taking a beard or the jar: it is worn in hand and walks with him. Both beards may be in his hand at once; the jar
-## is carried alone.
 func _take(id: String) -> void:
 	var puzzle: String = CARRIED[id]
-	if not _carried.is_empty() and not (BEARDS.has(id) and _carried.all(func(held): return BEARDS.has(held))):
-		_say("Scribe", PUZZLES.text(puzzle, "feedback", "hands_full"))
-		return
 	_open(puzzle)
-	_pieces[id].wear(avatar, Transform2D(0.0, CARRY.origin + Vector2(CARRY_SPREAD * _carried.size(), 0.0)))
+	_pieces[id].wear(avatar, CARRY_POSES[id])
 	_carried.append(id)
-	if _carried.size() == BEARDS.size():
-		_say("Scribe", PUZZLES.text(puzzle, "feedback", "both"))
+	if id == BOWL:
+		_say(str(_descriptions.entries[BOWL].name), PUZZLES.message("interaction.pick_up") % "a plate of offerings")
+		return
+	if id == JAR and Scroll.tutorial:
+		_tutorial.finish_sprint()
+		_jar_help = "place"
+		avatar.stop()      # he stands still, turned to face the woman
+		avatar.facing = -1 if bounds(WOMAN).get_center().x < avatar.position.x else 1
+		avatar.keys = true
+		hud.say_instructions("Scribe", PUZZLES.text(puzzle, "instructions"), "default", func(): return _jar_help == "place")
+		hud.focus()
+	elif BEARDS.has(id):
+		var another := BEARDS.keys().any(func(beard: String) -> bool: return beard != id and (beard in _carried or _pieces[beard].locked_in_place))
+		_say("Scribe", PUZZLES.text(puzzle, "feedback", "pick_second" if another else "pick_first"))
 	else:
 		_say("Scribe", PUZZLES.text(puzzle, "instructions"))
 
@@ -720,6 +992,10 @@ func _drop_carry(p: Vector2, d: Dictionary) -> void:
 	var piece: MoveableObject = _pieces[d.id]
 	var puzzle: String = CARRIED[d.id]
 	if _drop_target(d.id).has_point(p):
+		if d.id == BOWL:
+			TRACE.drag_finish(BOWL, p, WOMAN, "placed")
+			_place_bowl()
+			return
 		_place_at_solved(d.id)
 		_carried.erase(d.id)
 		TRACE.drag_finish(d.id, p, BEARDS.get(d.id, JAR), "placed")
@@ -731,7 +1007,19 @@ func _drop_carry(p: Vector2, d: Dictionary) -> void:
 	else:
 		piece.cancel_hold()
 		TRACE.drag_finish(d.id, p, "", "restored")
-		_say("Scribe", PUZZLES.text(puzzle, "feedback", "wrong_drop"))
+		var line := PUZZLES.message("prologue.bowl_wrong_drop") if d.id == BOWL else PUZZLES.text(puzzle, "feedback", "wrong_drop")
+		_say("Scribe", line)
+
+
+func _place_bowl() -> void:
+	if _pieces[BOWL].locked_in_place:
+		return
+	_carried.erase(BOWL)
+	_place_at_solved(BOWL)
+	_set_hover("")
+	TRACE.attempt_end("win", {}, "prologue.bowl")
+	_pour()
+	_check_done()
 
 
 ## Where a carried piece is accepted: its mummy's head for a beard, its drawn place for the jar.
@@ -782,7 +1070,6 @@ func _mummy_entry() -> void:
 	_journal_puzzle("prologue.mummy", MUMMY_151C)
 	mummy_done = true
 	TRACE.attempt_end("win", {}, "prologue.mummy")
-	_say("Scribe", PUZZLES.text("prologue.mummy", "success"))
 
 
 ## 154: the mummy's turn is a transform in place; let go past halfway and it stays turned as drawn.
@@ -825,6 +1112,11 @@ func _balance_begin() -> void:
 	var instructions := PUZZLES.text("prologue.balance", "instructions")
 	if instructions != "":
 		hud.say_instructions("Scribe", instructions)
+	if Scroll.tutorial and not _balance_taught:
+		# the game waits, the screen dark except the strip with the instructions, until the first [space]
+		_balance_taught = true
+		_balance_wait = true
+		hud.focus()
 
 
 func _frame_balance() -> void:
@@ -839,8 +1131,15 @@ func _frame_balance() -> void:
 	_framing.tween_property(camera, "position:x", x, REFOCUS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
+func balance_waiting() -> bool:
+	return _balance_wait
+
+
 func _balance_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
+		if _balance_wait:
+			_balance_wait = false
+			hud.release_focus()
 		_balance.push()
 		get_viewport().set_input_as_handled()
 	elif MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.TAKE_PLACE):
@@ -883,6 +1182,9 @@ func _fall_over(side: float) -> void:
 func _end_minigame() -> void:
 	_balance.finish()
 	_minigame = false
+	if _balance_wait:
+		_balance_wait = false
+		hud.release_focus()
 
 
 func _solve_balance() -> void:
@@ -915,21 +1217,36 @@ func _playtest_balance() -> void:
 	_balance_begin()
 
 
-## 151de: the jar lies under the second Anubis. Put back in the woman's hands at 152, the stream runs out from it
-## down to the seated man's hand.
+## 151de: the jar lies under the second Anubis. Put back in the woman's hands at 152 (with the bowl in her other
+## hand), the woman, jar and bowl glow green and the stream runs out from the jar down to the seated man's hand.
 func _solve_jar() -> void:
 	if jar_done:
 		return
 	jar_done = true
+	_clear_jar_tutorial()
+	_set_hover("")
 	TRACE.attempt_end("win", {}, "prologue.jar")
+	_pour()
+	_check_done()
+
+
+## Both the jar and the bowl are in the woman's hands: she glows green and the water runs.
+func _pour() -> void:
+	if _poured or not jar_done or not _pieces[BOWL].locked_in_place:
+		return
+	_poured = true
 	if _stream_tween != null:
 		_stream_tween.kill()
 	_stream_tween = create_tween()
 	STREAM.run(_stream_tween, figures[STREAM_ID])
 	_stream_tween.tween_callback(func(): UI.success_flash(figures[STREAM_ID]))
+	# she glows green as one with the jar and the bowl in her hands: one glow, not three stacked (brighter where they overlap)
+	var flash := UI.sprite_glow(figures[WOMAN], UI.Glow.SUCCESS)
+	UI.glow_include(flash, figures[JAR])
+	UI.glow_include(flash, figures[BOWL])
+	UI.flash_glow(flash)
 	Sound.play("prologue.water")
 	_say("Scribe", PUZZLES.text("prologue.jar", "success"))
-	_check_done()
 
 
 func _complete_jar() -> void:
@@ -942,9 +1259,22 @@ func _complete_jar() -> void:
 
 func _reset_jar() -> void:
 	jar_done = false
+	_poured = false
+	_clear_jar_tutorial()
 	_carried.erase(JAR)
 	_pieces[JAR].reset()
 	_hide_stream()
+
+
+func _clear_jar_tutorial() -> void:
+	if _jar_help in ["pick", "place"]:
+		if _framing != null:
+			_framing.kill()
+		_camera_hold = hud.FOCUS_FADE      # not until the dark has faded: it does not move with the camera
+		hud.release_focus()
+		hud.end_instructions()
+		avatar.keys = true
+	_jar_help = ""
 
 
 func _hide_stream() -> void:

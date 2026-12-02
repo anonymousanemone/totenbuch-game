@@ -51,7 +51,7 @@ func _crocs_start(e: Dictionary) -> void:
 	game.fight.health = game.CROC_HEALTH
 	game.fight.clock = 0.0
 	game.fight.told_back = false
-	game.fight.tut = "thrust" if e.get("tutorial", false) and game.fight.wave == 0 else ""
+	game.fight.tut = "ready" if e.get("tutorial", false) and game.fight.wave == 0 else ""
 	# the heights the snouts can come at: wherever the spear tip can reach
 	var lo: float = game.fight.y_range.x + game.fight.tip.y
 	var hi: float = game.fight.y_range.y + game.fight.tip.y
@@ -177,7 +177,7 @@ func _crocs(dt: float) -> void:
 	game._place_bearer()
 	if game.fight.lost:
 		return
-	# the lesson: thrust, then one slow crocodile
+	# The lesson starts with one slow crocodile as soon as the arena opens.
 	match game.fight.tut:
 		"ready":
 			game.fight.tut = "first"
@@ -602,11 +602,8 @@ func autotest(e: Dictionary, expect: Callable) -> void:
 		c.s = "crawl"
 		c.node.position = game.fight.pos + game._tip_offset() - _croc_head(c.node, c.dir)
 	if e.get("tutorial", false):
-		game._croc_thrust()
-		game.fight.thrust = -1.0
-		expect.call(game.fight.tut == "ready", e.id + " lesson: a thrust, then the first crocodile")
 		_crocs(0.0)
-		expect.call(game.fight.tut == "first", e.id + " lesson: the first crocodile comes")
+		expect.call(game.fight.tut == "first" and game.fight.wave_launched == 1, e.id + " lesson: the first crocodile comes without a thrust")
 		expect.call(not game.fight.heka_on, e.id + " the heka word does not flash during the lesson")
 	# where he stands: spell 31 a quarter of the screen's width from the back wall (to his pivot);
 	# spell 32, with crocodiles on both sides, in the middle

@@ -11,16 +11,45 @@ uniform int level : hint_enum("Default", "Procession", "Success") = 0;
 uniform float pad = 9.0;                       // texture px the glow reaches out (UI.GLOW_REACH, UI.SUCCESS_GLOW_REACH)
 uniform vec4 region = vec4(0.0, 0.0, 1.0, 1.0); // the drawing's UV rect (an AtlasTexture's region)
 uniform float strength = 0.0;                  // 0..1, faded in and out
+// Up to two more drawings glow as one with this (UI.glow_include): each with its size in pixels (0: none) and the map
+// from this drawing's pixels to its own (p = x * px.x + y * px.y + o).
+uniform sampler2D extra : filter_linear;
+uniform vec2 extra_size = vec2(0.0);
+uniform vec2 extra_x;
+uniform vec2 extra_y;
+uniform vec2 extra_o;
+uniform sampler2D extra_b : filter_linear;
+uniform vec2 extra_b_size = vec2(0.0);
+uniform vec2 extra_b_x;
+uniform vec2 extra_b_y;
+uniform vec2 extra_b_o;
+uniform vec2 tex_px = vec2(1.0);               // this drawing's size in pixels
+uniform float quad_pad = 0.0;                  // the quad is grown by at least this much (a part sticking out of the drawing)
 
 void vertex() {
 	vec2 corner = (UV - region.xy) / region.zw * 2.0 - 1.0;    // -1 or 1 at each corner
-	VERTEX += corner * pad;
-	UV += corner * pad * TEXTURE_PIXEL_SIZE;
+	float grow = max(pad, quad_pad);
+	VERTEX += corner * grow;
+	UV += corner * grow * TEXTURE_PIXEL_SIZE;
 }
 
 float ink(sampler2D tex, vec2 uv) {
 	vec2 inside = step(region.xy, uv) * step(uv, region.xy + region.zw);
-	return texture(tex, uv).a * inside.x * inside.y;
+	float a = texture(tex, uv).a * inside.x * inside.y;
+	vec2 px = uv * tex_px;
+	if (extra_size.x > 0.0) {
+		vec2 e = (extra_x * px.x + extra_y * px.y + extra_o) / extra_size;
+		if (all(greaterThanEqual(e, vec2(0.0))) && all(lessThanEqual(e, vec2(1.0)))) {
+			a = max(a, textureLod(extra, e, 0.0).a);
+		}
+	}
+	if (extra_b_size.x > 0.0) {
+		vec2 e = (extra_b_x * px.x + extra_b_y * px.y + extra_b_o) / extra_b_size;
+		if (all(greaterThanEqual(e, vec2(0.0))) && all(lessThanEqual(e, vec2(1.0)))) {
+			a = max(a, textureLod(extra_b, e, 0.0).a);
+		}
+	}
+	return a;
 }
 
 void fragment() {

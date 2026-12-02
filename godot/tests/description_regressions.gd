@@ -58,7 +58,9 @@ func _run() -> void:
 	expect(p.hud._text == p._descriptions.text("calf", "unsettled"), "unsettled calf uses its authored clue")
 	p.bulls.calf_sprite().scale.x = 1.0
 	p.record(calf)
-	expect(p.hud._text == p._descriptions.text("calf", "settled") and p.journal.count("calf") == 1, "settled calf updates the same journal entry")
+	var calf_journaled: bool = p._descriptions.entries["calf"].get("journal", true)    # the registry says whether the calf gets a card
+	expect(p.hud._text == p._descriptions.text("calf", "settled") and p.journal.count("calf") == (1 if calf_journaled else 0),
+		"settled calf updates its journal entry if the registry gives it one, and the same one")
 	expect(p._descriptions.text("calf", "unknown") == p._descriptions.text("calf"), "unknown states fall back to the default description")
 	var art: Sprite2D = p._inspection_sprites.stela
 	art.position.x += 60.0

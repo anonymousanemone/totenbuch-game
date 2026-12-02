@@ -1,11 +1,11 @@
 ## Spell 50's execution blocks. The vignette opens out across the screen as the Dangers fights' do (survival.gd
 ## `open_arena`), at the walking zoom, and the drawn block stands five times in a row, at its drawn size and height;
 ## he stands before the middle one. The block is the mound as drawn without its knife; the knife is its own piece
-## (`spell50_knife`), which rests on the mound while walking and is put away with it in the game. Four rounds: a
+## (`spell50_knife`), which rests on the mound while walking and is put away with it in the game. Each wave, a
 ## light red shadow gathers at the base of every block but one, and `SHADOW` s later the knives drop on the doomed
 ## ones, from above the screen, past his feet, fading out below the ground. [←] [→] step him one block. A knife on his block costs a flesh sign (flesh_signs.gd, as Dangers draws his health); with the last one
 ## the game is lost, a was-sceptre with it, the knife cuts his head off and the game begins again. With none left he
-## dies. Four rounds survived win it. [esc] leaves.
+## dies. A harmless practice wave precedes the ten waves that count. [esc] leaves.
 ## Timings and sizes are in the constants below.
 extends RefCounted
 
@@ -16,15 +16,17 @@ const PUZZLE := "survival.50"
 const FIGURE := "spell50_mound"
 const LOOK := "50"                ## he is drawn as the 50 man for the whole game
 const FLESH := 3                  ## flesh signs (lives) per game
-const ROUNDS := 4
+const ROUNDS := 10
 const BLOCKS := 5
 const START := 2                  ## the block he stands before to begin (the middle one)
 const BLOCK_GAP := 14.0           ## strip px between blocks
 const OUTER := Vector2(5699.0, 6233.0)   ## the vignette: the outer edges of its two double lines (strip x)
 const CENTRE := 5966.0            ## the vignette's centre (strip x): the middle block's centre
+const LEFT_DRAWING_OFFSET := -16.0
 const KNIFE_PIECE := "spell50_knife"   ## the knife, cut out on its own in the .mdp
 const NECK := 56.0                ## px from the top of the 50 man's picture down to his neck, where the knife cuts
 const SHADOW := 1.5               ## s the shadow takes to fall on each doomed block before the knives drop
+const PRACTICE_SHADOW := 3.0
 const KNIFE_FALL := 0.6           ## s a knife takes from above the screen to KNIFE_PAST below his feet (falling faster)
 const KNIFE_PAST := 110.0         ## px past his feet a knife falls, fading out as it goes below them
 const ROUND_REST := 1.0           ## s between a round's knives and the next shadow
@@ -122,9 +124,9 @@ func start() -> void:
 			_hidden.append(n)
 	var captions := mound.get_parent().get_children().filter(func(n): return n is Sprite2D and String(n.name).contains("caption"))
 	game.open_arena(OUTER, [mound.get_parent()], captions)
-	_begin()
+	_begin(true)
 	TRACE.attempt_live(PUZZLE)
-	game.hud.say_instructions("Scribe", game._hints.message("survival.blocks50"), "minigame", Callable(self, "_active"))
+	game.hud.say_instructions("Scribe", game._hints.message("survival.blocks50_practice"), "minigame", Callable(self, "_active"))
 
 
 func process(delta: float) -> void:
@@ -195,9 +197,9 @@ func _active() -> bool:
 	return not g.is_empty() and game.mode == game.Mode.BLOCKS50
 
 
-func _begin() -> void:
+func _begin(practice: bool) -> void:
 	g = {"playing": true, "animating": false, "flesh": FLESH, "hits": 0, "round": 0, "index": START,
-		"safe": 0, "phase": "shadow", "timer": 0.0}
+		"safe": 0, "phase": "shadow", "timer": 0.0, "practice": practice}
 	for block in _blocks:
 		block.visible = true
 	_slide(centre(START))
@@ -208,14 +210,15 @@ func _begin() -> void:
 func _new_round() -> void:
 	g.safe = _pick_safe()
 	g.phase = "shadow"
-	g.timer = SHADOW
+	var warning := PRACTICE_SHADOW if g.practice else SHADOW
+	g.timer = warning
 	if _shade:
 		_shade.kill()
 	_unshade()
 	_shade = game.create_tween().set_parallel(true)
 	for i in BLOCKS:
 		if i != g.safe:
-			_shade.tween_property(_shadows[i], "modulate:a", 1.0, SHADOW)
+			_shade.tween_property(_shadows[i], "modulate:a", 1.0, warning)
 
 
 ## The knives drop on the doomed blocks; the round is decided as they pass his feet.
@@ -247,7 +250,7 @@ func _fall(knife: Sprite2D, x: float) -> void:
 ## The knives have passed his feet: a knife on his block costs a flesh sign, and the round rests (they fall on).
 func _resolve() -> void:
 	_unshade()
-	if g.index != g.safe:
+	if g.index != g.safe and not g.practice:
 		_hurt()
 	if g.playing:
 		g.phase = "rest"
@@ -268,7 +271,11 @@ func _hurt() -> void:
 
 
 func _next_round() -> void:
-	g.round += 1
+	if g.practice:
+		g.practice = false
+		game.hud.say_instructions("Scribe", game._hints.message("survival.blocks50"), "minigame", Callable(self, "_active"))
+	else:
+		g.round += 1
 	if g.round >= ROUNDS:
 		_win()
 	else:
@@ -344,7 +351,7 @@ func _again() -> void:
 	game._mend_avatar()
 	game.avatar.modulate = Color.WHITE
 	TRACE.attempt_open(PUZZLE)
-	_begin()
+	_begin(false)
 	TRACE.attempt_live(PUZZLE)
 	game.hud.set_instructions("Scribe", game._hints.message("survival.blocks50"), "minigame", Callable(self, "_active"))
 

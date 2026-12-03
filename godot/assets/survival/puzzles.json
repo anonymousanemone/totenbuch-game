@@ -1,6 +1,6 @@
 {
  "messages": {
-  "survival.intro": "Explore the scroll of food, water and breath.\n\nWalk [b]right to left[/b] with [←] [→] or click the papyrus. Click a figure to walk up to it and read its description. Open the Journal with [j].",
+  "survival.intro": "Explore the scroll of food, water and breath.\n\nWalk with [b][←] [→][/b], and [b]click[/b] figures to read about them. Press [b]hint[/b] if you are stuck.",
   "survival.altar52": "Click the chair to sit and keep the loaves clean.",
   "survival.altar53": "Click the chair to sit and catch the falling loaves.",
   "survival.left45": "He steps back to the gate and takes back his was-sceptre.",

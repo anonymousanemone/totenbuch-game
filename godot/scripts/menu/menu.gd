@@ -1,20 +1,19 @@
-## The menus: the title page, the map of the scroll, and the settings (with the controls).
+## The menus: the title page, the map of the scroll, and the settings.
 ## Title and map layouts are saved in menu.tscn and scroll.tscn; Scroll supplies game state.
 ## `-- --level=procession` (any scene's key) skips straight to that scene; `-- --screen=map` (or
-## settings, controls, finish) opens that page and `-- --screenshot=path.png` saves a frame and quits.
+## settings, finish) opens that page and `-- --screenshot=path.png` saves a frame and quits.
 extends Control
 
 const TRACE := preload("res://scripts/playtest_trace.gd")
 const PUZZLES := preload("res://scripts/puzzles.gd")
+const SETTINGS_BOX := preload("res://scripts/settings_box.gd")
 const DIM := UI.DIM
 
 var _frontispiece: TextureRect
-var _sheets: Array[PanelContainer] = []
-var _control_names: Array[Label] = []
+var _settings_box: Control          ## the Settings box (settings_box.gd)
 var _title: Control
 var _map: Control
 var _settings: Control
-var _controls: Control
 var _cards: HBoxContainer         ## the map's register: its acts and their cards
 var _chosen: String:
 	get:
@@ -22,9 +21,6 @@ var _chosen: String:
 	set(value):
 		_map.chosen = value
 var _chosen_go: Button
-var _sound_pips: Array[ColorRect] = []
-var _bgm_pips: Array[ColorRect] = []
-var _fullscreen_value: Label
 var trace_directory := ""         ## where Download trace saves off the web; empty is the Downloads folder
 var _record: Button               ## Record session / Download trace, when the playable list asks for it
 var _record_note: Label
@@ -70,7 +66,6 @@ func _ready() -> void:
 	_build_finish()
 	_build_record(buttons)
 	_settings = _build_settings()
-	_controls = _build_controls()
 	_show(_title)
 	if Scroll.show_finish:
 		Scroll.show_finish = false
@@ -82,7 +77,6 @@ func _ready() -> void:
 			match a.trim_prefix("--screen="):
 				"map": _show(_map)
 				"settings": _show(_settings)
-				"controls": _show(_controls)
 				"finish": _show(_finish)
 		elif a.begins_with("--screenshot="):
 			await get_tree().create_timer(0.5).timeout
@@ -90,19 +84,23 @@ func _ready() -> void:
 			get_tree().quit()
 
 
-## Esc steps back: from the controls to the settings, from anything else to the title page.
+## Esc steps back: in the settings it puts a reset question away first, from anything else it goes to the title page.
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		_show(_settings if _controls.visible else _title)
+		if _settings.visible:
+			_settings_box.escape()
+		else:
+			_show(_title)
 
 
-## The title page, or the map; settings and controls open over the title page.
+## The title page, or the map; settings open over the title page.
 func _show(page: Control) -> void:
-	_title.visible = page in [_title, _settings, _controls]
+	_title.visible = page in [_title, _settings]
 	_finish.visible = page == _finish
 	_map.visible = page == _map
 	_settings.visible = page == _settings
-	_controls.visible = page == _controls
+	if page == _settings:
+		_settings_box.open()
 	for button in _title.find_children("*", "BaseButton", true, false):
 		button.focus_mode = Control.FOCUS_ALL if page == _title else Control.FOCUS_NONE
 	for button in _finish.find_children("*", "BaseButton", true, false):
@@ -213,111 +211,23 @@ func _copy_button(source: Button, text: String) -> Button:
 	return copy
 
 
-# ---------------------------------------------------------------- settings and controls
+# ---------------------------------------------------------------- settings
 
+## Settings over the dimmed title page, in the star border (settings_box.gd).
 func _build_settings() -> Control:
-	var sheet := _sheet("Settings")
-	sheet.add_child(_setting("Sound", _pips(_sound_pips), func(d): Scroll.set_sound(Scroll.sound + d)))
-	sheet.add_child(_setting("BGM", _pips(_bgm_pips), func(d): Scroll.set_bgm(Scroll.bgm + d)))
-	_fullscreen_value = _label("", UI.BIG, UI.OCHRE)
-	sheet.add_child(_setting("Fullscreen", _fullscreen_value, func(_d): Scroll.set_fullscreen(not Scroll.fullscreen)))
-	sheet.add_child(_row("Controls  →", UI.INK, func(): _show(_controls)))
-	sheet.add_child(_row("Begin the scroll again", UI.TAG, func():
-		Scroll.begin_again()
-		_chosen = ""))
-	sheet.add_child(_row("← Back", UI.INK, func(): _show(_title)))
-	_refresh_settings()
-	return sheet.get_meta("page")
-
-
-## Ten pips for a 0..10 setting; they are kept in `into` so `_refresh_settings` can colour them.
-func _pips(into: Array[ColorRect]) -> HBoxContainer:
-	var pips := HBoxContainer.new()
-	pips.add_theme_constant_override("separation", 4)
-	for i in 10:
-		var p := ColorRect.new()
-		p.custom_minimum_size = Vector2(12, 24)
-		pips.add_child(p)
-		into.append(p)
-	return pips
-
-
-func _refresh_settings() -> void:
-	for i in _sound_pips.size():
-		_sound_pips[i].color = UI.OCHRE if i < Scroll.sound else Color(UI.RULE, 0.35)
-	for i in _bgm_pips.size():
-		_bgm_pips[i].color = UI.OCHRE if i < Scroll.bgm else Color(UI.RULE, 0.35)
-	_fullscreen_value.text = "On" if Scroll.fullscreen else "Off"
-
-
-func _build_controls() -> Control:
-	var sheet := _sheet("Controls")
-	for k in [["Walk", "[←] [→] or click"], ["Look / take", "click"], ["Leave / close", "[esc]"], ["Journal", "[j]"],
-			["Begin / attack", "[space]"], ["Red crocodiles", "hold [shift]"], ["Aim / turn", "arrows (each fight explains)"]]:
-		var row := HBoxContainer.new()
-		var name := _label(k[0], UI.BIG, UI.INK)
-		name.custom_minimum_size.x = 280
-		_control_names.append(name)
-		row.add_child(name)
-		row.add_child(_label(k[1], UI.BIG, UI.OCHRE))
-		sheet.add_child(row)
-	sheet.add_child(_row("← Back", UI.INK, func(): _show(_settings)))
-	return sheet.get_meta("page")
-
-
-## A sheet over the dimmed title page, with its heading and a double rule; rows go in the returned box.
-func _sheet(heading: String) -> VBoxContainer:
 	var page := _fill(DIM)
 	page.mouse_filter = Control.MOUSE_FILTER_STOP
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	page.add_child(center)
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UI.box(UI.PAPYRUS, UI.INK, 4, 30, 18))
-	panel.custom_minimum_size.x = 660
-	_sheets.append(panel)
-	center.add_child(panel)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
-	panel.add_child(v)
-	v.add_child(_label(heading, UI.BIG, UI.TAG))
-	for i in 2:   # the double rule
-		var r := ColorRect.new()
-		r.color = UI.INK
-		r.custom_minimum_size.y = 4
-		v.add_child(r)
-	var gap := Control.new()
-	gap.custom_minimum_size.y = 8
-	v.add_child(gap)
-	v.set_meta("page", page)
-	return v
-
-
-## A setting: its name, and its value between ← and →, which step it.
-func _setting(label: String, value: Control, step: Callable) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	var name := _label(label, UI.BIG, UI.INK)
-	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(name)
-	var holder := CenterContainer.new()
-	holder.custom_minimum_size.x = 220
-	holder.add_child(value)
-	for d in [-1, 1]:
-		var arrow := _flat("←" if d < 0 else "→", UI.INK, func():
-			step.call(d)
-			_refresh_settings())
-		row.add_child(arrow)
-		if d < 0:
-			row.add_child(holder)
-	return row
-
-
-## A row that is itself a button.
-func _row(text: String, color: Color, on_press: Callable) -> Button:
-	var b := _flat(text, color, on_press)
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	return b
+	_settings_box = SETTINGS_BOX.new()
+	center.add_child(_settings_box)
+	_settings_box.back_requested.connect(func(): _show(_title))
+	_settings_box.reset_confirmed.connect(func():
+		Scroll.begin_again()
+		_chosen = ""
+		_settings_box.open())
+	return page
 
 
 # ---------------------------------------------------------------- small pieces
@@ -340,23 +250,6 @@ func _label(text: String, size: int, color: Color) -> Label:
 	return l
 
 
-## Text that acts as a button: no box, red under the pointer.
-func _flat(text: String, color: Color, on_press: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.flat = true
-	b.focus_mode = Control.FOCUS_ALL
-	for state in ["normal", "hover", "pressed"]:
-		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	b.add_theme_font_size_override("font_size", UI.BIG)
-	b.add_theme_color_override("font_color", color)
-	b.add_theme_color_override("font_hover_color", UI.TAG)
-	b.add_theme_color_override("font_pressed_color", UI.TAG)
-	b.add_theme_color_override("font_focus_color", UI.TAG)
-	b.pressed.connect(on_press)
-	return b
-
-
 func _focus_page(page: Control) -> void:
 	for button in page.find_children("*", "BaseButton", true, false):
 		if button.is_visible_in_tree() and not button.disabled:
@@ -370,10 +263,7 @@ func _resize_menu() -> void:
 	var image_height := clampf(viewport.y - 380.0, 80.0, 210.0)
 	_frontispiece.custom_minimum_size = Vector2(image_height * 360.0 / 210.0, image_height)
 	_finish.get_node("Frame/Center/Content/ArtFrame/Frontispiece").custom_minimum_size = _frontispiece.custom_minimum_size
-	for panel in _sheets:
-		panel.custom_minimum_size.x = clampf(viewport.x - 80.0, 320.0, 660.0)
-	for label in _control_names:
-		label.custom_minimum_size.x = 140.0 if compact else 280.0
+	_settings_box.fit(viewport.x)
 	for label in find_children("*", "Label", true, false):
 		if _map.is_ancestor_of(label):
 			continue

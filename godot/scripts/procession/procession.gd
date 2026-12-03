@@ -277,7 +277,7 @@ func _ready() -> void:
 		"title": "The Funeral Procession",
 		"journal_hint": "Click figures in the scroll to record them here.",
 		"intro_title": "Spells 1–15: The Funeral Procession",
-		"intro_body": "The bier has stalled on its way to the tomb. Help put the procession in order.\n\nWalk [b]right to left[/b] with [←] [→] or click the papyrus. Click a figure to look or act. Each task explains its controls; Hint offers help.",
+		"intro_body": "The bier has stalled on its way to the tomb. Help put the procession in order.\n\nWalk with [b][←] [→][/b], and [b]click[/b] figures to read about them. Press [b]hint[/b] if you are stuck.",
 		"outro_title": "The procession reaches the tomb",
 	})
 	hud.menu_pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/menu.tscn"))
@@ -378,6 +378,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if in_standards and MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.DRAG):
 		leave_standards()
+		get_viewport().set_input_as_handled()
 		return
 	if in_standards:    # with the standard-bearers: drag the standards; a click never walks you off
 		_standards_input(event)
@@ -419,6 +420,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if mouth.phase == OpeningMouth.Phase.WORDS and event.is_action_pressed("ui_cancel"):
 		mouth.put_back()
+		get_viewport().set_input_as_handled()
 		return
 	if mouth.phase == OpeningMouth.Phase.WORDS and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if mouth.home_rect().has_point(get_global_mouse_position()):
@@ -460,6 +462,7 @@ func _begin_carried(item: MoveableObject, p: Vector2) -> void:
 
 func _carried_input(event: InputEvent) -> bool:
 	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
 		if _object_dragging:
 			TRACE.drag_finish(_object_press.id, get_global_mouse_position(), "avatar", "restored", true)
 			if ending.held != "":
@@ -1315,6 +1318,7 @@ func _stand_piece_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		TRACE.drag_finish(ending.held, get_global_mouse_position(), "avatar", "restored", true)
 		ending.unhold()
+		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion:
 		_drag_over_ra(get_global_mouse_position())
 		ending.snap_held(get_global_mouse_position())

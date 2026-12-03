@@ -74,6 +74,7 @@ var show_finish := false          ## the menu opens on the finish screen once
 var sound := 7                   ## 0..10
 var bgm := 7                      ## 0..10: the BGM's own volume, under Sound
 var fullscreen := false
+var open_pause := Callable()      ## the HUD of the level on screen sets it: an [esc] nothing in the level used opens its pause box
 
 
 func _ready() -> void:
@@ -87,6 +88,14 @@ func _ready() -> void:
 		bgm = cfg.get_value("settings", "bgm", bgm)
 		fullscreen = cfg.get_value("settings", "fullscreen", fullscreen)
 	_apply()
+
+
+## Scroll comes before the scene in the tree, so it sees a key after the level has had it: an [esc] that a minigame, the
+## journal or a card used is marked handled and never gets here. What is left is the pause key.
+func _unhandled_input(event: InputEvent) -> void:
+	if open_pause.is_valid() and event.is_action_pressed("ui_cancel"):
+		open_pause.call()
+		get_viewport().set_input_as_handled()
 
 
 ## The playable list: `{"playable": [keys], "finish_screen": bool, "record": bool, "open_all": bool}`. No file means no list.

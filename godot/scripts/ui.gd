@@ -103,6 +103,45 @@ static func box(bg: Color, border: Color, border_w: int, pad_x := 8, pad_y := 6)
 	return s
 
 
+## The heading of the popup boxes (intro, pause, Settings), the same in each: `title` in tag red over a
+## double rule, a 4 px line, a 4 px gap and a 4 px line. Its label is the first child.
+static func heading(title: String) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	var label := Label.new()
+	label.text = title
+	label.add_theme_font_size_override("font_size", BIG)
+	label.add_theme_color_override("font_color", TAG)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.set_meta("font_size", BIG)
+	v.add_child(label)
+	for i in 2:
+		var rule := ColorRect.new()
+		rule.color = INK
+		rule.custom_minimum_size.y = 4
+		v.add_child(rule)
+	return v
+
+
+## A boxed button as the title page's: dark papyrus in a 4 px ink border, papyrus under the pointer, red
+## when it has the keyboard's focus. `main` is the red one (the title page's Play): ink under the pointer.
+static func boxed_button(text: String, main := false) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.add_theme_font_size_override("font_size", BIG)
+	b.set_meta("font_size", BIG)
+	b.add_theme_stylebox_override("normal", box(TAG if main else DARK_PAPYRUS, INK, 4, 16, 8))
+	b.add_theme_stylebox_override("hover", box(INK if main else PAPYRUS, INK, 4, 16, 8))
+	b.add_theme_stylebox_override("pressed", box(INK if main else PAPYRUS, INK, 4, 16, 8))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new() if main else box(TAG, INK, 4, 16, 8))
+	b.add_theme_color_override("font_color", CREAM if main else INK)
+	b.add_theme_color_override("font_hover_color", CREAM if main else TAG)
+	b.add_theme_color_override("font_pressed_color", CREAM if main else TAG)
+	b.add_theme_color_override("font_focus_color", CREAM)
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	return b
+
+
 static func theme() -> Theme:
 	var th := Theme.new()
 	th.default_font = FONT

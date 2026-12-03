@@ -299,6 +299,7 @@ func step(dir: int) -> void:
 func input(event: InputEvent) -> void:
 	if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.TAKE_PLACE):
 		leave()
+		game.get_viewport().set_input_as_handled()
 	elif MINIGAME_VIEW.is_begin(event):
 		begin_play()
 	elif event.is_action_pressed("ui_left"):

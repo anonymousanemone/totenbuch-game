@@ -1,6 +1,6 @@
 {
   "messages": {
-	"dangers.intro": "Walk [b]right to left[/b] with [←] [→] or click the papyrus. [esc] leaves a fight.",
+	"dangers.intro": "Walk with [b][←] [→][/b], and [b]click[/b] figures to read about them. Press [b]hint[/b] if you are stuck. [esc] leaves a fight.",
 	"dangers.defeated": "One bite too many: the spear-bearer crumbles to dust.",
 	"dangers.left_fight": "You back out of the fight. %s awaits your next visit.",
 	"dangers.left_fight_plural": "You back out of the fight. %s await your next visit.",

@@ -1,6 +1,6 @@
 {
   "messages": {
-    "prologue.intro": "The body is laid out in its burial chamber, and must be guarded before it is carried to the tomb.\n\nWalk [b]right to left[/b] with [←] [→] or click the papyrus. Click anything that glows to read about it. Press hint when you are stuck.",
+    "prologue.intro": "The body is laid out in its burial chamber, and must be guarded before it is carried to the tomb.\n\nWalk with [b][←] [→][/b], and [b]click[/b] figures to read about them. Press [b]hint[/b] if you are stuck.",
     "prologue.tutorial.walk": "Walk left: [←] [→], or click the papyrus.",
     "prologue.tutorial.read": "Figures that glow under the pointer can be read. Click one to read about it.",
     "prologue.tutorial.hint": "If you are stuck, press hint. Each press tells you a little more. Try it now.",

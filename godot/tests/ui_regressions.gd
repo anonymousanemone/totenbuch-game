@@ -225,21 +225,21 @@ func _run() -> void:
 		var menu = load("res://scenes/menu.tscn").instantiate()
 		root.add_child(menu)
 		await frames()
-		for page in [menu._title, menu._settings, menu._controls, menu._map]:
+		for page in [menu._title, menu._settings, menu._map]:
 			menu._show(page)
 			await frames()
 			if page == menu._title:
 				expect(inside(menu._title.get_child(0).get_child(4).get_child(0)), "%dx%d title page fits viewport" % [dimensions.x, dimensions.y])
 				if dimensions.x == 640:
 					await shot("title-640")
-			if page == menu._settings or page == menu._controls:
+			if page == menu._settings:
 				expect(inside(page.get_child(0).get_child(0)), "%dx%d menu sheet fits viewport" % [dimensions.x, dimensions.y])
 			if page == menu._map:
 				var card: Control = menu._map.cards[0]
 				card.grab_focus()
 				expect(menu._chosen == card.get_meta("key"), "keyboard focus selects and highlights its map card")
-			if dimensions.x == 800 and page == menu._controls:
-				await shot("controls-800")
+			if dimensions.x == 800 and page == menu._settings:
+				await shot("settings-800")
 		menu.free()
 		await frames()
 	await _test_feedback()

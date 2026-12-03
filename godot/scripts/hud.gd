@@ -11,6 +11,8 @@ signal restart_pressed
 signal menu_pressed
 
 const PUZZLES := preload("res://scripts/puzzles.gd")
+const STAR_BOX := preload("res://scripts/star_box.gd")
+const PAUSE_BOX := preload("res://scripts/pause_box.gd")
 const TOP_BAR := 46.0         ## the title bar, without its band
 const MESSAGE_SECONDS := 5.0
 const AFTER_DRAG_SECONDS := 3.0
@@ -20,6 +22,8 @@ const BOXED := false          ## the band also down the screen's sides and along
 const EDGE := 12.0            ## that band, which has ink only on the strip's side
 const TAG_H := 32.0           ## the speaker's tag, centred on the band
 const OVERLAY_W := 900.0      ## the intro and outro cards' text, at most this wide (at the dialogue size)
+const INTRO_GAP := 22.0       ## the intro card's double rule to its text (8 + 14, as in the pause box and Settings)
+const INTRO_BUTTON_GAP := 4   ## added to the 16 px the text label keeps below its last line: 20 px from the last line to the Play button
 
 ## Keys are written in brackets ("hold [shift]"); these are shown as written, not read as BBCode
 ## tags ("[s]" would otherwise start a strikethrough).
@@ -78,6 +82,7 @@ var _journal_empty: Label
 var _held: TextureRect
 var _intro: Control
 var _outro: Control
+var _pause: Control            ## the pause box (pause_box.gd)
 var _outro_text: RichTextLabel
 var _text := ""
 var _journal_entries := {}
@@ -125,10 +130,11 @@ func setup(level: Node, cfg: Dictionary) -> void:
 	_held.modulate.a = 0.9
 	_held.visible = false
 	_root.add_child(_held)
-	_intro = _build_overlay(cfg.intro_title, cfg.intro_body, "[enter]", _enter_intro)
+	_intro = _build_intro(cfg.intro_title, cfg.intro_body, _enter_intro)
 	_intro.visible = true
 	_outro = _build_overlay(cfg.outro_title, "", "Go on", _go_on)
 	_outro_text = _outro.find_child("Body", true, false)
+	_build_pause()
 	get_viewport().size_changed.connect(_resize_hud)
 	_resize_hud.call_deferred()
 	_sync_pause()
@@ -152,7 +158,7 @@ func bottom_height() -> float:
 
 
 func is_blocking() -> bool:
-	return _intro.visible or _outro.visible or _journal_page.visible or _forced
+	return _intro.visible or _outro.visible or _journal_page.visible or _pause.visible or _forced
 
 
 ## Darkens the screen above the bottom strip (the strip, with the speaker's tag, the line and Hint, stays lit). `force`
@@ -412,7 +418,7 @@ func flash_success() -> void:
 func _sync_pause() -> void:
 	var blocked := is_blocking()
 	if _focus_world != null and _focused:
-		_focus_world.visible = not (_intro.visible or _outro.visible or _journal_page.visible)
+		_focus_world.visible = not (_intro.visible or _outro.visible or _journal_page.visible or _pause.visible)
 	if get_tree().paused and not blocked:
 		# A key used while reading must not become a movement/exit on resume.
 		for action in ["ui_left", "ui_right", "ui_up", "ui_down", "ui_accept"]:
@@ -540,6 +546,36 @@ func _menu() -> void:
 	menu_pressed.emit()
 
 
+## The pause box: the menu icon opens it, and so does [esc] when nothing in the level used the key (Scroll passes it on).
+func open_pause() -> void:
+	if is_blocking() or _pause.visible:
+		return
+	TRACE.click("pause", "hud")
+	_pause.open()
+	_sync_pause()
+
+
+func close_pause() -> void:
+	if not _pause.visible:
+		return
+	_pause.close()
+	_sync_pause()
+
+
+func _build_pause() -> void:
+	_pause = PAUSE_BOX.new()
+	_root.add_child(_pause)
+	_pause.resumed.connect(close_pause)
+	_pause.restart_requested.connect(func():
+		close_pause()
+		_restart())
+	_pause.menu_requested.connect(_menu)
+	_pause.reset_confirmed.connect(func():
+		Scroll.begin_again()
+		_menu())
+	Scroll.open_pause = open_pause
+
+
 func _hint() -> void:
 	TRACE.click("hint", "hud")
 	Sound.play("hint")
@@ -550,8 +586,12 @@ func _hint() -> void:
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
+	if _pause.visible:
+		if _pause.handle_key(event):
+			get_viewport().set_input_as_handled()
+		return
 	if _intro.visible or _outro.visible:
-		if event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+		if event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] or (_intro.visible and event.keycode == KEY_ESCAPE):
 			if _intro.visible:
 				_enter_intro()
 			else:
@@ -600,7 +640,7 @@ func _build_top_bar() -> void:
 	row.add_child(title)
 	row.add_child(spacer)
 	row.add_child(UI.icon_button("restart", "Restart", _restart))
-	row.add_child(UI.icon_button("menu", "Menu", _menu))
+	row.add_child(UI.icon_button("menu", "Menu", open_pause))
 
 
 ## The strip: deep papyrus under the band (and, if BOXED, inside it along the screen's edges), the
@@ -761,6 +801,50 @@ func _build_overlay(title: String, body: String, button: String, on_press: Calla
 	return dim
 
 
+## The level's intro card, in the star border: the level's title over the shared double rule, the instructions at the
+## dialogue size, 900 px wide, and the red Play button. [enter], [space] and the click play; [esc] leaves.
+func _build_intro(title: String, body: String, on_press: Callable) -> Control:
+	var dim := ColorRect.new()
+	dim.color = Color(UI.DIM, 0.72)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	dim.visible = false
+	_root.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.add_child(center)
+	var box := STAR_BOX.new()
+	center.add_child(box)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	box.add_child(v)
+	var head := UI.heading(title)
+	v.add_child(head)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = INTRO_GAP
+	v.add_child(gap)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	v.add_child(scroll)
+	var b := _rich(UI.DIALOGUE)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.name = "Body"
+	b.custom_minimum_size.x = OVERLAY_W
+	b.text = _keys(body)
+	scroll.add_child(b)
+	var btn := UI.boxed_button("Play", true)
+	btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.pressed.connect(on_press)
+	var button_margin := MarginContainer.new()
+	button_margin.add_theme_constant_override("margin_top", INTRO_BUTTON_GAP)
+	button_margin.add_child(btn)
+	v.add_child(button_margin)
+	_overlay_layouts.append({"scroll": scroll, "body": b, "title": head.get_child(0), "button": btn, "stars": true})
+	return dim
+
+
 ## An icon button with a small word under it (the Journal's count, "hint").
 func _labelled_button(icon: String, word: String, tip: String, on_press: Callable) -> VBoxContainer:
 	var v := VBoxContainer.new()
@@ -803,17 +887,24 @@ func _rich(size: int) -> RichTextLabel:
 func _resize_hud() -> void:
 	var viewport := get_viewport().get_visible_rect().size
 	_title_label.add_theme_font_size_override("font_size", UI.SMALL if viewport.x < 900.0 else UI.BIG)
+	_pause.fit(viewport.x)
 	var journal_width := clampf(viewport.x - 100.0, 240.0, 960.0)
 	_journal_scroll.custom_minimum_size = Vector2(journal_width, clampf(viewport.y - top_height() - STRIP - 150.0, 80.0, 380.0))
 	_journal_grid.columns = maxi(1, floori((journal_width + 22.0) / 134.0))
 	for layout in _overlay_layouts:
-		var width := clampf(viewport.x - 120.0, 200.0, OVERLAY_W)
+		var starred: bool = layout.get("stars", false)
+		var width := clampf(viewport.x - (2.0 * STAR_BOX.INSET + 40.0 if starred else 120.0), 200.0, OVERLAY_W)
 		layout.body.custom_minimum_size.x = width
 		layout.title.custom_minimum_size.x = width
 		var available: float = viewport.y - 142.0 - layout.title.get_combined_minimum_size().y - layout.button.get_combined_minimum_size().y
-		var height: float = minf(maxf(40.0, available), layout.body.get_content_height() + 8.0)
+		if starred:   # the box's margins and border, the rules, the gaps, one tile of rounding, and a little air
+			available = viewport.y - 2.0 * STAR_BOX.INSET - STAR_BOX.TILE - 16.0 - 8.0 - INTRO_GAP - INTRO_BUTTON_GAP - 16.0 \
+					- layout.title.get_combined_minimum_size().y - layout.button.get_combined_minimum_size().y
+		var height: float = minf(maxf(40.0, available), layout.body.get_content_height() + (0.0 if starred else 8.0))
 		layout.scroll.custom_minimum_size = Vector2(width, maxf(40.0, height))
 
 
 func _exit_tree() -> void:
+	if Scroll.open_pause == open_pause:
+		Scroll.open_pause = Callable()
 	get_tree().paused = false

@@ -932,6 +932,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		Mode.WATER57:
 			if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.DRAG):
 				_leave57()
+				get_viewport().set_input_as_handled()
 			elif MINIGAME_VIEW.is_begin(event):
 				_begin57()
 			return
@@ -940,12 +941,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		Mode.TABLE:
 			if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.TAKE_PLACE):
 				tables.leave()
+				get_viewport().set_input_as_handled()
 			elif MINIGAME_VIEW.is_begin(event):
 				tables.begin_play()
 			return
 		Mode.MUMMY:
 			if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.TAKE_PLACE):
 				_leave45()
+				get_viewport().set_input_as_handled()
 			elif MINIGAME_VIEW.is_begin(event):
 				_begin45()
 			else:

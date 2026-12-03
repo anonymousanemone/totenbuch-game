@@ -17,34 +17,24 @@ const SPLICE_50_51 := 5708.5     ## he comes through it upside down
 const LINE_51_52 := 5450.5       ## headlong into 52, he eats filth
 const VIGNETTE_59 := Vector2(1593.0, 1849.0)
 const HALF := 75.0               ## about half the walking figure's width
-const SPLICE_REACH := 110.0      ## how near a splice line he is drawn in two parts
 
 const FIG := "res://assets/survival/figures/"
 const LOOKS := {
 	"43": preload(FIG + "avatar_43.png"),
-	"46": preload(FIG + "spell46_staff_bearer.png"),
+	"48": preload(FIG + "avatar_48.png"),
 	"50": preload(FIG + "avatar_50.png"),
-	"51": preload(FIG + "avatar_51.png"),
-}
-## Looks drawn facing right: their pictures are turned to face left like the others, so that he faces
-## the way he walks (the avatar mirrors a figure that walks right, and carries things to match).
-const DRAWN_RIGHT := ["46", "51"]
-## Gaps between arm and body in the drawn pictures (px in the PNG, before mirroring): not part of the
-## figure, so they are left open for the papyrus to show through (figure_mask.gd `open`).
-const ARM_HOLES := {
-	"51": [Vector2(34, 124), Vector2(47, 130)],
 }
 ## Looks whose head can fall: [the figure without its head, the head, the whole look's key in level.avatars,
 ## which way they are drawn facing].
 const HEADS := {
 	"43": ["spell43_worshipper", "spell43_head", "avatar_43", -1],
+	"48": ["spell48_walking_man", "spell48_head", "avatar_48", 1],
 	"50": ["spell50_walking_man", "spell50_head", "avatar_50", -1],
-	"51": ["spell51_walking_man", "spell51_head", "avatar_51", 1],
 }
 ## The figures the avatar stands in for; their drawings are hidden.
 const PLAYED := ["spell44_staff_bearer", "spell46_staff_bearer",
 	"spell48_walking_man", "spell49_staff_bearer", "spell50_walking_man", "spell51_walking_man"]
-const PLAYED_PIECES := ["spell43_head", "spell44_head", "spell50_head", "spell51_head"]
+const PLAYED_PIECES := ["spell43_head", "spell44_head", "spell48_head", "spell50_head", "spell51_head"]
 ## Figures with drawings cut out of them (_parts): hit, glowed and read as one.
 const PARTED := ["spell45_mummy", "spell50_mound", "spell52_seated_man", "spell53_seated_man", "spell63_water",
 	"spell47_caption_1038", "spell48_caption_1041", "spell45_caption_1033"]
@@ -55,7 +45,7 @@ const PAD := 2
 ## The looks whose picture ends at its last ink row stand this many px above the ground line, so their feet rest on the
 ## ground rule as the worshipper's do (his picture has transparent rows under his feet). Only upright: turned over, his head
 ## is what meets the ground.
-const FEET_LIFT := {"46": 3.0, "50": 3.0, "51": 3.0}
+const FEET_LIFT := {"48": 6.0, "50": 3.0}
 const TABLES := preload("res://scripts/survival/offering_tables.gd")
 const BREATHS := preload("res://scripts/survival/breaths.gd")
 const WIDEN := preload("res://scripts/survival/widen.gd")
@@ -136,7 +126,6 @@ const TRAY_KEEP := 0.6           ## ... never below this share of the furthest i
 const BEND := preload("res://scripts/survival/bend.gdshader")
 const BEND_PAD := 60             ## room round the 57 man's picture for his bend (px)
 const BEND_BAND := 24.0          ## px above his waist over which the bend eases in (bend.gdshader `band`)
-const STAND_57 := 48.0 + HALF
 const DROP_EVERY := 0.05         ## s between drops off the stream when his hands miss it
 const DROP_FALL := 900.0         ## px/s² they fall at
 
@@ -158,7 +147,6 @@ var upside := false
 var _sceptres: Array[MoveableObject] = []
 var _carried: Array[MoveableObject] = []
 var _masked := {}
-var _splice: Sprite2D
 var _dying: Sprite2D             ## the worshipper crumbling at the black door
 var _look := ""
 var _dark: ColorRect
@@ -231,7 +219,7 @@ func _ready() -> void:
 
 func _setup_rites() -> void:
 	_ready_done = true
-	avatar.process_priority = -1          # he moves first; his second half follows him each frame
+	avatar.process_priority = -1          # he moves before the level adjusts his pose
 	for i in 3:
 		var obj := MoveableObject.new()
 		obj.name = "Sceptre%d" % (i + 1)
@@ -275,9 +263,6 @@ func _setup_rites() -> void:
 	_drop_layer.z_index = 3
 	_drop_layer.draw.connect(_draw_drops)
 	$Figures/Spell57.add_child(_drop_layer)
-	_splice = Sprite2D.new()
-	_splice.centered = true
-	avatar.add_child(_splice)
 	var layer := CanvasLayer.new()
 	layer.layer = hud.layer
 	_gauge = Control.new()
@@ -385,8 +370,8 @@ func _restart() -> void:
 	blocks.reset()
 	_arena_done()
 	widen.close(true)
-	_set_look(_look_at(avatar.position.x))
-	_update_splice()
+	_set_look(_walking_look())
+	_update_avatar_look()
 
 
 ## Lost: his head falls, and what is left of him reddens and crumbles. Then back to the start
@@ -458,7 +443,7 @@ func _headless(look: String, at: Vector2, facing: int, turned := false) -> Array
 		var key: String = spec[i]
 		var it: Dictionary = level.figures[key] if i == 0 else level.pieces[key]
 		var s := Sprite2D.new()
-		s.texture = (pieces[key] if i == 1 else figures[key]).texture if (i == 1 or figures.has(key)) else load(FIG + key + ".png")   # (the drawn worshipper is no sprite of the scene)
+		s.texture = pieces[key].texture if i == 1 else load(FIG + key + ".png")
 		s.centered = true
 		var local := Vector2(it.x - whole.x - whole.w / 2.0 + it.w / 2.0, it.y - whole.y - whole.h + it.h / 2.0)
 		if facing != spec[3]:
@@ -543,46 +528,37 @@ func _put_door(shown: bool) -> void:
 	door.modulate.a = 1.0
 
 
-# ---------------------------------------------------------------- looks and splicing
+# ---------------------------------------------------------------- avatar looks
 
 ## The nearest he stands to the barred line before the gate: as the worshipper, his picture touching it.
 func _gate_barrier() -> float:
 	return LINE_44_45 + _masked_look("43").get_width() / 2.0
 
 
-func _look_at(x: float) -> String:
-	if not gate_used:
-		return "43"
-	return "46" if x >= SPLICE_50_51 else "51"
+func _walking_look() -> String:
+	return "48" if gate_used else "43"
 
 
 func _masked_look(look: String) -> Texture2D:
 	if not _masked.has(look):
 		var picture: Texture2D = LOOKS[look]
-		var open: Array = []
-		if look in DRAWN_RIGHT:
-			# a copy: get_image() hands back the shared picture, and flipping it would mirror it again on the next scene
+		if HEADS[look][3] == 1:
+			# Mirror a copy so the cached texture still faces as drawn.
 			var image: Image = picture.get_image().duplicate()
 			if image.is_compressed():
 				image.decompress()
 			image.flip_x()
 			picture = ImageTexture.create_from_image(image)
-			for hole in ARM_HOLES.get(look, []):
-				open.append(Vector2(image.get_width() - 1 - hole.x, hole.y))
-		_masked[look] = FIGURE_MASK.create_texture(picture, PAD, open)
+		_masked[look] = FIGURE_MASK.create_texture(picture, PAD)
 	return _masked[look]
 
 
 func _set_look(look: String) -> void:
 	_look = look
 	var old_offset: float = avatar.sprite.offset.y
-	_dress(avatar.sprite, look)
+	_dress_texture(avatar.sprite, _masked_look(look))
 	avatar.sprite.offset = Vector2(0, -avatar.sprite.texture.get_height() / 2.0 + PAD)
 	avatar.sprite.position.y += (avatar.sprite.offset.y - old_offset) * (1.0 - avatar.upturn)
-
-
-func _dress(sprite: Sprite2D, look: String) -> void:
-	_dress_texture(sprite, _masked_look(look))
 
 
 ## A figure.gdshader drawing: opaque, filled with the papyrus.
@@ -594,35 +570,12 @@ func _dress_texture(sprite: Sprite2D, texture: Texture2D) -> void:
 		sprite.material = mat
 
 
-## Near a splice line he is drawn in two halves: what has passed it in the new look.
-func _update_splice() -> void:
-	avatar.sprite.position.x = blocks.drawing_offset(avatar.facing) if mode == Mode.BLOCKS50 else 0.0
-	if mode == Mode.BLOCKS50:   # in the game he is the man of the picture, whole, wherever he stands
-		if _look != blocks.LOOK:
-			_set_look(blocks.LOOK)
-		_splice.visible = false
-		(avatar.sprite.material as ShaderMaterial).set_shader_parameter("clip_min", -1e9)
-		return
-	var x: float = avatar.position.x
-	var line := SPLICE_50_51 if gate_used and absf(x - SPLICE_50_51) < SPLICE_REACH else 0.0
-	var right := _look_at(x + 0.5 if line == 0.0 else line + 1.0)
-	var left := _look_at(line - 1.0) if line != 0.0 else right
-	var main_look := right if line != 0.0 else _look_at(x)
-	if main_look != _look:
-		_set_look(main_look)
-	(avatar.sprite.material as ShaderMaterial).set_shader_parameter("clip_min", line if line != 0.0 else -1e9)
-	_splice.visible = line != 0.0 and avatar.visible
-	if not _splice.visible:
-		return
-	_dress(_splice, left)
-	var mat := _splice.material as ShaderMaterial
-	mat.set_shader_parameter("clip_max", line)
-	_splice.offset = Vector2(0, -_splice.texture.get_height() / 2.0 + PAD)
-	var turn := -1.0 if left == "51" and (upside or x >= line) else 1.0
-	var bob: float = avatar.sprite.position.y - avatar.sprite.offset.y * (1.0 - avatar.upturn)
-	_splice.flip_h = avatar.sprite.flip_h
-	_splice.scale.y = turn
-	_splice.position.y = bob + _splice.offset.y * (1.0 - turn)
+func _update_avatar_look() -> void:
+	var in_blocks := mode == Mode.BLOCKS50
+	avatar.sprite.position.x = blocks.drawing_offset(avatar.facing) if in_blocks else 0.0
+	var look: String = blocks.LOOK if in_blocks else _walking_look()
+	if look != _look:
+		_set_look(look)
 
 
 # ---------------------------------------------------------------- each frame
@@ -771,10 +724,9 @@ func _process(delta: float) -> void:
 	pieces.spell47_seat.modulate = Color.WHITE.lerp(UI.inked(UI.RED), pulse)
 	_was_x = x
 	if mode == Mode.WALK:
-		# upside down only where he is drawn whole as the 51 man; at the line his 51 half is turned
-		avatar.upturn = -1.0 if upside and gate_used and x <= SPLICE_50_51 - SPLICE_REACH else 1.0
+		avatar.upturn = -1.0 if upside and gate_used and x < SPLICE_50_51 else 1.0
 	_lift_feet()
-	_update_splice()
+	_update_avatar_look()
 	breaths.turn()
 	_gauge.visible = mode == Mode.MUMMY
 	if _gauge.visible:
@@ -1031,11 +983,7 @@ func _use(id: String, point: Vector2) -> void:
 			avatar.stop()
 			_flip_from = point.y
 		"#water57":
-			var waist_x := _waist().x
-			var right := waist_x + STAND_57
-			var right_edge: float = widen.CELLS[57].y - widen.DOUBLE
-			var stand_x := right if avatar.position.x >= waist_x and right + HALF < right_edge else waist_x - STAND_57
-			walk_then(stand_x, _start57)
+			walk_then(stand_marker(57).global_position.x, _start57)
 		"#claim":
 			_claim()
 		"#breath_loc1", "#breath_loc2", "#breath_loc3", "#breath_loc4":
@@ -1050,11 +998,10 @@ func _use(id: String, point: Vector2) -> void:
 		"#spell53_offering_table":
 			hud.say("Scribe", _hints.message("survival.altar53"))
 		"#spell50_mound":
-			walk_then(blocks.centre(blocks.START), blocks.start)
+			walk_then(stand_marker(50).global_position.x, blocks.start)
 		"#seat52", "#seat53":
 			var sp := int(id.trim_prefix("#seat"))
-			var chair: Dictionary = level.pieces["spell%d_chair" % sp]
-			walk_then(chair.x + chair.w / 2.0, func(): tables.start(sp))
+			walk_then(stand_marker(sp).global_position.x, tables.start.bind(sp))
 		_:
 			_line59(id.trim_prefix("#"))
 	_set_hover("")
@@ -1137,8 +1084,8 @@ func _respawn47() -> void:
 		_carried.append(_sceptres[i])
 	_set_imprints()
 	breaths.to_pylon()
-	_set_look(_look_at(x))
-	_update_splice()
+	_set_look(_walking_look())
+	_update_avatar_look()
 	hud.say("Scribe", _hints.message("survival.respawn47"))
 
 
@@ -1350,7 +1297,7 @@ func _steady45() -> void:
 	t.tween_interval(DARK + 0.2)
 	t.tween_callback(func():
 		if run == _run:
-			_become_46())
+			_enter46())
 
 
 ## It falls over forward, away from Anubis, against the frame line, and its head comes off. With a sceptre left he is back
@@ -1529,14 +1476,14 @@ func _reset_mummy() -> void:
 	head.z_index = 0
 
 
-func _become_46() -> void:
+func _enter46() -> void:
 	var drawn: Dictionary = level.figures.spell46_staff_bearer
 	avatar.position.x = drawn.x + drawn.w / 2.0
 	avatar.facing = -1
 	avatar.max_x = LINE_45_46 - HALF
 	avatar.modulate = Color.WHITE
 	avatar.visible = true
-	_set_look("46")
+	_set_look("48")
 	_mend_carried()
 	_was_x = avatar.position.x
 	_fade_dark(0.0).tween_callback(func():
@@ -1572,7 +1519,7 @@ func _eat_filth() -> void:
 	# set upright.
 	upside = false
 	if _carried.is_empty():
-		_die("51", avatar.position, avatar.facing)
+		_die("48", avatar.position, avatar.facing)
 		return
 	_lose_sceptre()
 	hud.say("Scribe", _hints.message("survival.filth"))
@@ -1598,6 +1545,7 @@ func _start57() -> void:
 	if mode != Mode.WALK or _solved.has(57):
 		return
 	TRACE.attempt_open("survival.57")
+	_place_at_stand(57)
 	widen.close(true)
 	_update_camera(1.0)
 	mode = Mode.WATER57
@@ -1726,16 +1674,28 @@ func _leave57() -> void:
 func _end57(duration: float) -> void:
 	_bending = false
 	_bend_waiting = false
+	_place_at_stand(57)
 	mode = Mode.WALK
 	widen.close()
 	_bend_tween = create_tween()
 	_bend_tween.tween_method(_set_bend, _bend, 0.0, duration)
 
 
-## He stands up as the 51 man at `x`, beside where he sat or stood; the drawn figure stays.
-func _stand_at(x: float) -> void:
-	avatar.position.x = x
-	_was_x = x
+func stand_marker(sp: int) -> Marker2D:
+	return get_node("Figures/Spell%d/AvatarStand" % sp)
+
+
+func _place_at_stand(sp: int) -> void:
+	var marker := stand_marker(sp)
+	avatar.position.x = marker.global_position.x
+	avatar.facing = int(marker.get_meta("facing"))
+	avatar.sprite.flip_h = avatar.facing != avatar.drawn_facing
+	_was_x = avatar.position.x
+
+
+## The walker fades back in beside the scene.
+func _stand_at(sp: int) -> void:
+	_place_at_stand(sp)
 	avatar.visible = true
 	avatar.modulate.a = 0.0
 	var t := create_tween()
@@ -1799,6 +1759,7 @@ func _solve59() -> void:
 	mode = Mode.SCENE
 	avatar.keys = false
 	avatar.stop()
+	_place_at_stand(59)
 	var stream: Sprite2D = pieces.spell59_stream
 	var man: Sprite2D = pieces.spell59_seated_man
 	var run := _run
@@ -1818,8 +1779,7 @@ func _solve59() -> void:
 
 ## He stands beside the chair again, and the water's reward, a sail, flies to him from the seated man's hands.
 func _stand59() -> void:
-	var it: Dictionary = level.pieces.spell59_chair
-	_stand_at(it.x + it.w + HALF)
+	_stand_at(59)
 	var man: Sprite2D = pieces.spell59_seated_man
 	breaths.give_sail(pieces.breath_loc1.texture, man.global_position + man.texture.get_size() / 2.0)   # 59's caption has no breath sign: the water gives one
 	_descriptions.show("breath_sign", hud)
@@ -1857,7 +1817,5 @@ func debug_setup50() -> void:
 		return
 	gate_used = true
 	avatar.min_x = min_x()
-	avatar.position.x = blocks.centre(blocks.START)
-	_was_x = avatar.position.x
 	blocks.start()
 	blocks.begin_play()

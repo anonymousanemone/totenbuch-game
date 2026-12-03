@@ -212,6 +212,7 @@ func start() -> void:
 	game._set_hover("")
 	game.avatar.keys = false
 	game.avatar.stop()
+	game._place_at_stand(50)
 	game.avatar.upturn = 1.0
 	game._set_look(LOOK)
 	var mound: Sprite2D = game.figures[FIGURE]
@@ -288,8 +289,7 @@ func leave() -> void:
 		return
 	TRACE.attempt_end("quit", {"rounds": g.round, "hits": g.hits}, PUZZLE)
 	game.hud.end_instructions()
-	var at := centre(g.index)
-	_leave_view(func(): game._stand_at(at))
+	_leave_view(game._stand_at.bind(50))
 
 
 ## As at the start of the level: no game, the mound whole.
@@ -579,8 +579,7 @@ func _after_cut(lost: bool) -> void:
 	if lost:       # with a was-sceptre to lose he is whole again and the game is over: he stands at his block
 		game._mend_avatar()
 		game.avatar.modulate = Color.WHITE
-		var at := centre(g.index)
-		_leave_view(func(): game._stand_at(at))
+		_leave_view(game._stand_at.bind(50))
 		return
 	_token += 1
 	g = {}
@@ -594,12 +593,11 @@ func _win() -> void:
 	TRACE.attempt_end("win", {"flesh": g.flesh, "hits": g.hits}, PUZZLE)
 	game._solved[50] = true
 	game.hud.end_instructions()
-	var at := centre(g.index)
 	game.hud.say("Scribe", game._hints.message("survival.blocks50_won"))
 	game.hud.flash_success()
 	_leave_view(func():
 		UI.success_flash(game.figures[FIGURE])
-		game._stand_at(at))
+		game._stand_at(50))
 
 
 ## Ends the game's view: the blocks gone, the vignette closes, the mound is drawn as before and `then`.

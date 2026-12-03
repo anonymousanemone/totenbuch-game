@@ -42,7 +42,8 @@
 [ext_resource type="Texture2D" uid="uid://dnebhj53g1fc1" path="res://assets/survival/figures/spell48_caption_1041.png" id="spell48_caption_1041"]
 [ext_resource type="Texture2D" uid="uid://b0o0jq8mkfoux" path="res://assets/survival/figures/spell48_feather.png" id="spell48_feather"]
 [ext_resource type="Texture2D" uid="uid://cagooaerxfayk" path="res://assets/survival/figures/spell48_oar.png" id="spell48_oar"]
-[ext_resource type="Texture2D" uid="uid://ombneehedemn" path="res://assets/survival/figures/spell48_walking_man.png" id="spell48_walking_man"]
+[ext_resource type="Texture2D" uid="uid://bfauej1m7lvr8" path="res://assets/survival/figures/spell48_head.png" id="spell48_head"]
+[ext_resource type="Texture2D" uid="uid://ce5fnujh0raxy" path="res://assets/survival/figures/avatar_48.png" id="avatar_48"]
 [ext_resource type="Texture2D" uid="uid://c3p70u23ycd8k" path="res://assets/survival/figures/spell49_caption_1042.png" id="spell49_caption_1042"]
 [ext_resource type="Texture2D" uid="uid://b1i448treh6vi" path="res://assets/survival/figures/spell49_staff_bearer.png" id="spell49_staff_bearer"]
 [ext_resource type="Texture2D" uid="uid://bdstuta1vub3x" path="res://assets/survival/figures/spell50_caption_1046.png" id="spell50_caption_1046"]
@@ -508,9 +509,16 @@ metadata/registry_id = "spell48_caption_1041"
 
 [node name="spell48_walking_man" type="Sprite2D" parent="Figures/Spell48" unique_id=1409239978]
 position = Vector2(6906, 258)
-texture = ExtResource("spell48_walking_man")
+texture = ExtResource("avatar_48")
 centered = false
 metadata/registry_id = "spell48_walking_man"
+
+[node name="spell48_head" type="Sprite2D" parent="Figures/Spell48"]
+visible = false
+position = Vector2(6922, 258)
+texture = ExtResource("spell48_head")
+centered = false
+metadata/piece_id = "spell48_head"
 
 [node name="spell48_oar" type="Sprite2D" parent="Figures/Spell48" unique_id=1449301500]
 position = Vector2(6912, 69)
@@ -523,46 +531,6 @@ position = Vector2(6881, 71)
 texture = ExtResource("spell48_feather")
 centered = false
 metadata/piece_id = "spell48_feather"
-
-[node name="spell48_walking_man" type="Sprite2D" parent="Figures" unique_id=413695084]
-position = Vector2(4385, 257)
-texture = ExtResource("spell48_walking_man")
-centered = false
-metadata/registry_id = "spell48_walking_man"
-
-[node name="spell48_walking_man" type="Sprite2D" parent="Figures/spell48_walking_man" unique_id=597392442]
-position = Vector2(766, 2)
-texture = ExtResource("spell48_walking_man")
-centered = false
-metadata/registry_id = "spell48_walking_man"
-
-[node name="spell48_walking_man" type="Sprite2D" parent="Figures/spell48_walking_man/spell48_walking_man" unique_id=1538523585]
-position = Vector2(653, -2)
-texture = ExtResource("spell48_walking_man")
-centered = false
-flip_h = true
-metadata/registry_id = "spell48_walking_man"
-
-[node name="spell48_walking_man3" type="Sprite2D" parent="Figures/spell48_walking_man" unique_id=2116700695]
-position = Vector2(-1242, 3)
-texture = ExtResource("spell48_walking_man")
-centered = false
-flip_h = true
-metadata/registry_id = "spell48_walking_man"
-
-[node name="spell48_walking_man2" type="Sprite2D" parent="Figures/spell48_walking_man" unique_id=715819560]
-position = Vector2(-2639, 3)
-texture = ExtResource("spell48_walking_man")
-centered = false
-flip_h = true
-metadata/registry_id = "spell48_walking_man"
-
-[node name="spell48_walking_man2" type="Sprite2D" parent="Figures/spell48_walking_man/spell48_walking_man2" unique_id=144476020]
-position = Vector2(-1330, -2)
-texture = ExtResource("spell48_walking_man")
-centered = false
-flip_h = true
-metadata/registry_id = "spell48_walking_man"
 
 [node name="Spell49" type="Node2D" parent="Figures" unique_id=691580142]
 
@@ -579,6 +547,10 @@ centered = false
 metadata/registry_id = "spell49_caption_1042"
 
 [node name="Spell50" type="Node2D" parent="Figures" unique_id=1811065045]
+
+[node name="AvatarStand" type="Marker2D" parent="Figures/Spell50" unique_id=1538523585]
+position = Vector2(5856, 527)
+metadata/facing = -1
 
 [node name="spell50_head" type="Sprite2D" parent="Figures/Spell50" unique_id=1288402917]
 position = Vector2(5853, 234)
@@ -644,6 +616,10 @@ metadata/piece_id = "spell51_head"
 
 [node name="Spell52" type="Node2D" parent="Figures" unique_id=265613337]
 
+[node name="AvatarStand" type="Marker2D" parent="Figures/Spell52" unique_id=597392442]
+position = Vector2(5203, 529)
+metadata/facing = 1
+
 [node name="spell52_seated_man" type="Sprite2D" parent="Figures/Spell52" unique_id=946924467]
 position = Vector2(5146, 258)
 texture = ExtResource("spell52_seated_man")
@@ -706,6 +682,10 @@ metadata/piece_id = "spell52_forearm"
 position = Vector2(82.2, 20.1)
 
 [node name="Spell53" type="Node2D" parent="Figures" unique_id=2051552503]
+
+[node name="AvatarStand" type="Marker2D" parent="Figures/Spell53" unique_id=413695084]
+position = Vector2(4437, 527)
+metadata/facing = 1
 
 [node name="spell53_seated_man" type="Sprite2D" parent="Figures/Spell53" unique_id=1256669688]
 position = Vector2(4291, 58)
@@ -909,6 +889,10 @@ metadata/piece_id = "spell56_sail"
 
 [node name="Spell57" type="Node2D" parent="Figures" unique_id=678966886]
 
+[node name="AvatarStand" type="Marker2D" parent="Figures/Spell57" unique_id=2116700695]
+position = Vector2(3195, 530)
+metadata/facing = -1
+
 [node name="spell57_tree" type="Sprite2D" parent="Figures/Spell57" unique_id=975657839]
 position = Vector2(2859, 187)
 texture = ExtResource("spell57_tree")
@@ -987,6 +971,10 @@ centered = false
 metadata/piece_id = "breath_loc1"
 
 [node name="Spell59" type="Node2D" parent="Figures" unique_id=1411700698]
+
+[node name="AvatarStand" type="Marker2D" parent="Figures/Spell59" unique_id=715819560]
+position = Vector2(1798, 530)
+metadata/facing = -1
 
 [node name="spell59_tree" type="Sprite2D" parent="Figures/Spell59" unique_id=1187353207]
 position = Vector2(1590, 153)
@@ -1115,6 +1103,10 @@ centered = false
 metadata/piece_id = "spell62_sail"
 
 [node name="Spell63" type="Node2D" parent="Figures" unique_id=2050916888]
+
+[node name="AvatarStand" type="Marker2D" parent="Figures/Spell63" unique_id=144476020]
+position = Vector2(468, 528)
+metadata/facing = -1
 
 [node name="spell63_water" type="Sprite2D" parent="Figures/Spell63" unique_id=1509947238]
 position = Vector2(54, 55)

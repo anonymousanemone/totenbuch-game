@@ -25,21 +25,19 @@ func _run() -> void:
 		expect(scene.figures.size() == 44 and scene.level.figures.size() == 45, tag + "all figures and captions are loaded across the complete scroll")
 		expect(scene.figures.values().all(func(n): return n in authored), tag + "runtime reuses saved figure sprites")
 		expect(scene.get_node("Avatar/Sprite").texture != null, tag + "avatar uses the deceased cutout")
-		# the arm holes of the right-drawn looks are outside the figure (G = 0), so the papyrus shows through;
-		# the body beside them stays inside. Points are in the drawn picture and mirrored, as in survival.gd.
-		# Each size is a new scene, so this also checks that the shared picture is not mirrored twice.
-		for look in ["46", "51"]:
-			var masked: Image = scene._masked_look(look).get_image()
-			var width: int = scene.LOOKS[look].get_width()
-			for hole in scene.ARM_HOLES.get(look, []):
-				var at := Vector2i(width - 1 - int(hole.x) + scene.PAD, int(hole.y) + scene.PAD)
-				expect(masked.get_pixel(at.x, at.y).g < 0.5, tag + "look %s: the arm hole at %s shows the papyrus" % [look, hole])
-		var body_46: Image = scene._masked_look("46").get_image()
-		for point in [Vector2i(47, 104), Vector2i(61, 113), Vector2i(55, 150)]:
-			var x: int = scene.LOOKS["46"].get_width() - 1 - point.x + scene.PAD
-			expect(body_46.get_pixel(x, point.y + scene.PAD).g > 0.5, tag + "look 46: the waist and robe are solid at %s" % point)
-		var body_51: Image = scene._masked_look("51").get_image()
-		expect(body_51.get_pixel(scene.LOOKS["51"].get_width() - 1 - 60 + scene.PAD, 100 + scene.PAD).g > 0.5, tag + "look 51: the body beside the arm hole stays figure")
+		var body: Image = scene._masked_look("48").get_image()
+		var whole: Dictionary = scene.level.avatars.avatar_48
+		expect(body.get_size() == Vector2i(whole.w + 2 * scene.PAD, whole.h + 2 * scene.PAD),
+			tag + "the assembled 48 avatar keeps the source figure's size")
+		var head: Dictionary = scene.level.pieces.spell48_head
+		var head_x: int = whole.w - (head.x - whole.x) - head.w + scene.PAD
+		var head_y: int = head.y - whole.y + scene.PAD
+		var head_ink := false
+		for x in range(head_x, head_x + int(head.w)):
+			for y in range(head_y, head_y + 12):
+				head_ink = head_ink or body.get_pixel(x, y).r > 0.5
+		expect(head_ink, tag + "the walking mask includes the separately cut head")
+		expect(scene.figures.spell48_walking_man.texture == scene.LOOKS["48"], tag + "the journal and plate use the complete walking figure")
 		scene.hud.dismiss_intro()
 		expect(not paused, tag + "Begin resumes exploration")
 		scene.avatar.set_process(false)

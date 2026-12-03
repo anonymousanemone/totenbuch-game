@@ -46,7 +46,6 @@ var done := false                 ## it has played to its end
 var stage := ""                   ## "walk", "become", "pour"
 var clock := 0.0                  ## s since the pour began
 var life := 0.0                   ## s since the ending began (the flame's flicker runs on it)
-var home_x := 0.0                 ## the libation man's place (strip x)
 var _token := 0                   ## bumped when it ends or is cancelled: a callback of an older run does nothing
 var _layer: Node2D                ## draws the flame and the streams
 var _wave_layer: CanvasLayer
@@ -60,9 +59,6 @@ func _init(level) -> void:
 
 
 func setup() -> void:
-	var figure: Sprite2D = game.figures[FIGURE]
-	var ink := figure.texture.get_image().get_used_rect()
-	home_x = figure.position.x + ink.get_center().x
 	for key in POTS:          # the pots tip about their middles: the origin moves to the middle, the drawing stays where it was
 		var pot: Sprite2D = game.pieces[key]
 		var half := pot.texture.get_size() / 2.0
@@ -106,7 +102,7 @@ func begin() -> void:
 	game.upside = false
 	game.avatar.upturn = 1.0
 	game.pieces[FLAME].visible = false      # drawn from now on by the flicker
-	game.avatar.walk_to(home_x, _become)
+	game.avatar.walk_to(game.stand_marker(63).global_position.x, _become)
 
 
 ## He has reached the place: he fades out as the libation man fades in.
@@ -114,6 +110,7 @@ func _become() -> void:
 	if not active or stage != "walk":
 		return
 	stage = "become"
+	game._place_at_stand(63)
 	var man: Sprite2D = game.figures[FIGURE]
 	man.visible = true
 	man.modulate.a = 0.0

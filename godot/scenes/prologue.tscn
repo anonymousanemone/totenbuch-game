@@ -40,6 +40,7 @@
 [ext_resource type="Texture2D" uid="uid://bsndkoa1w34oh" path="res://assets/prologue/figures/spell152_caption_title.png" id="spell152_caption_title"]
 [ext_resource type="Texture2D" uid="uid://k7n6pidc5umx" path="res://assets/prologue/figures/spell152_kneeling_woman.png" id="spell152_kneeling_woman"]
 [ext_resource type="Texture2D" uid="uid://yndt4o6v1hnd" path="res://assets/prologue/figures/spell152_seated_man.png" id="spell152_seated_man"]
+[ext_resource type="Texture2D" path="res://assets/prologue/figures/spell152_chair.png" id="spell152_chair"]
 [ext_resource type="Texture2D" uid="uid://eo5nr5nq2oya" path="res://assets/prologue/figures/spell152_stream.png" id="spell152_stream"]
 [ext_resource type="Texture2D" uid="uid://bxr23uq4d8b57" path="res://assets/prologue/figures/spell152_water_jar.png" id="spell152_water_jar"]
 [ext_resource type="Texture2D" uid="uid://bsemqpmenklmt" path="res://assets/prologue/figures/spell154_bier.png" id="spell154_bier"]
@@ -453,8 +454,14 @@ metadata/registry_id = "spell152_kneeling_woman"
 metadata/source_layer_id = "2112"
 
 [node name="spell152_seated_man" type="Sprite2D" parent="Figures/Spell152" unique_id=1078737742]
-position = Vector2(1169.5, 2569.5)
+position = Vector2(1167.5, 2569.5)
 texture = ExtResource("spell152_seated_man")
+metadata/registry_id = "spell152_seated_man"
+metadata/source_layer_id = "2165"
+
+[node name="spell152_chair" type="Sprite2D" parent="Figures/Spell152"]
+position = Vector2(1169.5, 2640)
+texture = ExtResource("spell152_chair")
 metadata/registry_id = "spell152_seated_man"
 metadata/source_layer_id = "2113"
 

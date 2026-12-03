@@ -95,7 +95,7 @@ def check(godot, project):
         interrupted = path.with_name("interrupted.jsonl")
         with tempfile.TemporaryFile(mode="w+t") as log, subprocess.Popen(
             [*base, "--", "--playtest-trace", "--playtest-run-id=interrupted",
-             "--level=procession", "--water"], env={**os.environ, "HOME": home},
+             "--level=procession", "--pour=0.0"], env={**os.environ, "HOME": home},
             stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
         ) as game:
             try:

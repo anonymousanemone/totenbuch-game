@@ -451,7 +451,47 @@
   },
   {
    "column": "production",
+   "file": "handoffs/2026-12-02-qa-to-tech-dodge.md",
+   "from": "qa",
+   "kind": "",
+   "routed": false,
+   "to": "tech"
+  },
+  {
+   "column": "production",
    "file": "handoffs/2026-12-02-tech-to-qa-dodge.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-02-tech-to-qa-prologue-151c-signs.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-02-tech-to-qa-prologue-balance.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-02-tech-to-qa-release-acts.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-02-tech-to-qa-survival-ending.md",
    "from": "tech",
    "kind": "",
    "routed": false,

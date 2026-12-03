@@ -173,9 +173,9 @@
    "source_layer_id": "2099",
    "source_rect": {
     "x": 1787,
-    "y": 2133,
+    "y": 2185,
     "w": 151,
-    "h": 265
+    "h": 213
    }
   },
   "spell151c_nephthys_ball": {
@@ -193,9 +193,9 @@
    "source_layer_id": "2100",
    "source_rect": {
     "x": 2289,
-    "y": 2160,
+    "y": 2218,
     "w": 115,
-    "h": 238
+    "h": 180
    }
   },
   "spell151c_isis_ball": {
@@ -506,6 +506,26 @@
     "y": 3068,
     "w": 229,
     "h": 28
+   }
+  },
+  "spell151c_nephthys_head": {
+   "stage": "151c",
+   "source_layer_id": "2162",
+   "source_rect": {
+    "x": 1832,
+    "y": 2133,
+    "w": 51,
+    "h": 60
+   }
+  },
+  "spell151c_isis_head": {
+   "stage": "151c",
+   "source_layer_id": "2161",
+   "source_rect": {
+    "x": 2330,
+    "y": 2160,
+    "w": 29,
+    "h": 63
    }
   }
  },

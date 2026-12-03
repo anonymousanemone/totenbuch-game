@@ -213,6 +213,18 @@
       ],
       "volume_db": -12.0
     },
+    "survival.ending_pour": {
+      "files": [
+        "sfx/ending_pour.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "survival.ending_wave": {
+      "files": [
+        "sfx/ending_wave.wav"
+      ],
+      "volume_db": -10.0
+    },
     "field.splash": {
       "files": [
         "sfx/splash.wav"

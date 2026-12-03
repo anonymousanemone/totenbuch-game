@@ -40,15 +40,23 @@
   "spell151c_nephthys": {
    "name": "Nephthys",
    "descriptions": {
-    "default": "Nephthys kneels at the head of the bier, the sign of her name on her head."
+    "default": "Nephthys kneels at the head of the bier. She stamps a seal on the ground, the emblem of reproduction, regeneration, and resurrection."
+   },
+   "journal": false,
+   "reference": "Davis 1894; the head of the bier is as drawn"
+  },
+  "spell151c_nephthys_head": {
+   "name": "Crown of Nephthys",
+   "descriptions": {
+    "default": "The sign of her name, worn on the head of Nephthys."
    },
    "journal": false,
    "reference": "as drawn"
   },
   "spell151c_nephthys_ball": {
-   "name": "Round sign",
+   "name": "Seal of Nephthys",
    "descriptions": {
-    "default": "A small round sign rests on the ground in front of Nephthys."
+    "default": "The round seal Nephthys stamps on the ground."
    },
    "journal": false,
    "reference": "as drawn"
@@ -56,24 +64,31 @@
   "spell151c_isis": {
    "name": "Isis",
    "descriptions": {
-    "default": "Isis kneels at the foot of the bier, the sign of her name on her head."
+    "default": "Isis kneels at the foot of the bier. She stamps a seal on the ground, the emblem of reproduction, regeneration, and resurrection."
    },
    "journal": true,
    "journal_card": {
     "title": "Isis and Nephthys at the bier",
     "related_figures": [
      "spell151c_nephthys",
-     "spell151c_mummy",
-     "spell151c_bier"
+     "spell151c_mummy"
     ],
     "note": "Isis and Nephthys kneel facing the mummy, one at its head and one at its feet."
    },
+   "reference": "Davis 1894; the foot of the bier is as drawn"
+  },
+  "spell151c_isis_head": {
+   "name": "Crown of Isis",
+   "descriptions": {
+    "default": "The sign of her name, worn on the head of Isis."
+   },
+   "journal": false,
    "reference": "as drawn"
   },
   "spell151c_isis_ball": {
-   "name": "Round sign",
+   "name": "Seal of Isis",
    "descriptions": {
-    "default": "A small round sign rests on the ground in front of Isis."
+    "default": "The round seal Isis stamps on the ground."
    },
    "journal": false,
    "reference": "as drawn"
@@ -82,14 +97,6 @@
    "name": "Mummy",
    "descriptions": {
     "default": "The mummy of the deceased lies on a bier, with his head lined up with the head of the bier."
-   },
-   "journal": false,
-   "reference": "as drawn"
-  },
-  "spell151c_bier": {
-   "name": "Lion bier",
-   "descriptions": {
-    "default": "A bier shaped like a lion, its head at one end and its tail curled up at the other."
    },
    "journal": false,
    "reference": "as drawn"
@@ -257,7 +264,7 @@
   "spell151c_caption": {
    "name": "Spell 151",
    "descriptions": {
-    "default": "Anubis sets his hands on him to make him live."
+    "default": "Speech of Anubis who resides in the sacred place: I set my hands upon thee, Osiris N, for thy welfare, to make thee live."
    },
    "journal": false,
    "reference": "Davis 1894; placement is my reading"
@@ -265,7 +272,7 @@
   "spell151c_caption_nephthys": {
    "name": "Spell 151",
    "descriptions": {
-    "default": "Nephthys watches over him."
+    "default": "Speech of Nephthys: I watch over thee, Osiris N."
    },
    "journal": false,
    "reference": "Davis 1894; placement is my reading"
@@ -273,7 +280,7 @@
   "spell151c_caption_isis": {
    "name": "Spell 151",
    "descriptions": {
-    "default": "Isis comes with the winds to give him breath."
+    "default": "Speech of Isis: I come with the winds, I come to be thy protectress. I give the breaths to thy nostril, the North-wind sprung from Tmu."
    },
    "journal": false,
    "reference": "Davis 1894; placement is my reading"

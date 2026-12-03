@@ -916,10 +916,10 @@
    "source_layer": 1168
   },
   "spell63_fire": {
-   "x": 186,
-   "y": 203,
-   "w": 156,
-   "h": 326,
+   "x": 245,
+   "y": 467,
+   "w": 97,
+   "h": 62,
    "figure": "spell63_water",
    "source_layer": 1169
   },
@@ -942,7 +942,7 @@
   "spell63_stream2": {
    "x": 399,
    "y": 281,
-   "w": 1080,
+   "w": 8,
    "h": 251,
    "figure": "spell63_water",
    "source_layer": 1172
@@ -978,6 +978,14 @@
    "h": 66,
    "figure": "spell50_caption_1046",
    "source_layer": 1181
+  },
+  "spell63_flame": {
+   "x": 186,
+   "y": 203,
+   "w": 155,
+   "h": 317,
+   "figure": "spell63_water",
+   "source_layer": 1175
   }
  },
  "avatars": {

@@ -44,12 +44,25 @@
       "success": "You record the body on the bier in the Journal.",
       "feedback": {
         "journal_title": "The mummy on the lion bier",
-        "journal_note": "The wrapped body lies on its back on a bier shaped like a lion."
+        "journal_note": "The wrapped body lies on its back on a bier shaped like a lion.",
+        "blocked": "You haven't looked at everything yet."
       },
       "hints": {
         "find": {
-          "default": "Look for the wrapped body lying on a lion-shaped bier."
+          "default": "You haven't looked at everything important yet."
         },
+        "phases": {}
+      }
+    },
+    "prologue.signs": {
+      "instructions": "Also read the caption text, as they may also contain specific clues and objects.",
+      "success": "You put the signs back where they belong.",
+      "feedback": {
+        "wrong_drop": "The sign does not belong there.",
+        "spotted": "Well spotted.",
+        "blocked": "You have not fixed what is wrong."
+      },
+      "hints": {
         "phases": {}
       }
     },

@@ -381,7 +381,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if in_standards:    # with the standard-bearers: drag the standards; a click never walks you off
 		_standards_input(event)
 		return
-	if haul.active:     # the rope is taken up: Enter starts the call, then Space or a click pulls; Esc, Left or Right lets go
+	if haul.held():     # the rope is taken up: Enter starts the call, then Space or a click pulls; Esc, Left or Right lets go
 		if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.DRAG):
 			haul.quit()
 		elif MINIGAME_VIEW.is_begin(event):
@@ -1741,7 +1741,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	avatar.min_x = min_x()
 	avatar.max_x = max_x()
-	if haul.active:     # you hold the rope where the hauler is drawn, leaning on the beat
+	if haul.held():     # you hold the rope where the hauler is drawn, leaning on the beat
 		var h: Dictionary = level.sprites.haul_hauler
 		avatar.position.x = h.x + h.w / 2.0 + haul.offset
 	elif _hauling:      # let go: walk again
@@ -1764,7 +1764,7 @@ func _process(delta: float) -> void:
 ## Fit the scene's height into the space between the HUD bars; keep at least ~1000 px of
 ## scroll visible on narrow windows.
 func _update_camera(delta: float) -> void:
-	var focus := "mouth" if mouth.active else "table" if in_table else "water" if water.active else "standards" if in_standards else "haul" if haul.active else "bulls" if bulls.active else ""
+	var focus := "mouth" if mouth.active else "table" if in_table else "water" if water.active else "standards" if in_standards else "haul" if haul.held() else "bulls" if bulls.active else ""
 	if _camera_hold.get("focus", "") != focus:
 		_camera_hold.clear()
 	elif not _camera_hold.is_empty():
@@ -1777,8 +1777,8 @@ func _update_camera(delta: float) -> void:
 	var fit := (vp.y - top - bottom - 10.0) / (SCROLL_CAMERA.view_height(level) - VIEW_TOP)
 	var z := clampf(minf(fit, vp.x / (1000.0 * unit)), 0.4 / unit, 2.4 / unit)
 	var target_x := avatar.position.x - vp.x / z * 0.05
-	if in_table or water.active or in_standards or haul.active or bulls.active:   # hold on the whole scene: the table, the water, the hauling, the bulls
-		var v: Vector2 = _standards_view if in_standards else (water.view() if water.active else _haul_view() if haul.active else bulls.view() if bulls.active else Vector2(level.table.view[0], level.table.view[1]))
+	if in_table or water.active or in_standards or haul.held() or bulls.active:   # hold on the whole scene: the table, the water, the hauling, the bulls
+		var v: Vector2 = _standards_view if in_standards else (water.view() if water.active else _haul_view() if haul.held() else bulls.view() if bulls.active else Vector2(level.table.view[0], level.table.view[1]))
 		z = clampf(minf(fit, vp.x / (v.y - v.x + 2.0 * SCENE_MARGIN)), 0.2 / unit, 2.4 / unit)
 		target_x = (v.x + v.y) / 2.0
 	if mouth.active:

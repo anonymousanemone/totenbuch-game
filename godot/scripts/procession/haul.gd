@@ -46,6 +46,7 @@ const PIECES := ["haul_sledge", "haul_hauler", "haul_driver"]
 const RATE := 22050
 
 var active := false           ## the rope is taken up
+var released := false         ## let go with [esc], [←] or [→]: he walks off at once while the vignette closes
 var instant := false          ## the autotest: open and close at once
 var done := false             ## the sledge stands where it is drawn
 var phase := Phase.IDLE
@@ -145,6 +146,7 @@ func start() -> void:
 		return
 	TRACE.attempt_open("procession.haul")
 	active = true
+	released = false
 	Sound.duck(-14.0)
 	_shy_t = 0.0             # taken up mid-shudder: the rope is still at once
 	_rope.rotation = 0.0
@@ -168,10 +170,16 @@ func start() -> void:
 	instructed.emit("Ox-driver", PUZZLES.text("procession.haul", "instructions"))
 
 
+## True while the rope is held: taken up and not let go.
+func held() -> bool:
+	return active and not released
+
+
 ## Let go of the rope: the train stands where it stalled, and you can take it up again.
 func quit() -> void:
 	if not active or phase == Phase.CLOSING:
 		return
+	released = true
 	_close(false)
 	_say("Scribe", PUZZLES.text("procession.haul", "feedback", "left_haul"))
 

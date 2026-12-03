@@ -255,7 +255,61 @@ def scuttle():
     return normalise(out, 0.45)
 
 
+def _smooth(k):
+    k = max(0.0, min(1.0, k))
+    return k * k * (3 - 2 * k)
+
+
+def ending_pour():
+    """The Survival ending's two streams (7 s, from the moment the pour begins): a thin hiss as the water
+    leaves the pots and falls (0.15 to 0.7 s), then a steady running pour that pulses about 2.4 times a
+    second, as the drawn streams do, and gives way over the last second to the wave."""
+    seconds = 7.0
+    n = int(RATE * seconds)
+    run = wet(seconds, 211, 700, 4600, 90)
+    hiss = band(noise(seconds, 213), 3000, 8000)
+    out = []
+    for i in range(n):
+        t = i / RATE
+        fall = _smooth((t - 0.15) / 0.55)                      # the head falls, then the water runs
+        steady = _smooth((t - 0.6) / 0.5)
+        pulse = 0.82 + 0.18 * math.sin(2 * math.pi * 2.4 * t)
+        away = 1.0 - 0.6 * _smooth((t - 5.8) / 1.2)              # the wave takes over
+        out.append((run[i] * steady * pulse + hiss[i] * 0.35 * fall * (1.0 - 0.6 * steady)) * away)
+    return fade_edges(normalise(out, 0.4), 0.05)
+
+
+def ending_wave():
+    """The Survival ending's wave (4.8 s, from the moment it starts to rise): a low rumble and a roar of water
+    that grow with the rise (slow, fast, slow, as the picture does over 4 s), a slosh that slows, more bubbles
+    near the top, and a tail as the screen fills."""
+    rise = 4.0
+    seconds = 4.8
+    n = int(RATE * seconds)
+    low = lowpass(noise(seconds, 221), 220)
+    roar = band(noise(seconds, 223), 300, 3200)
+    spray = band(noise(seconds, 227), 2500, 7000)
+    out = []
+    for i in range(n):
+        t = i / RATE
+        up = _smooth(t / rise)                                   # how much of the screen the water has covered
+        tail = 1.0 - 0.7 * _smooth((t - rise) / (seconds - rise))
+        slosh = 0.75 + 0.25 * math.sin(2 * math.pi * (3.4 - 2.0 * up) * t)
+        out.append((low[i] * (0.4 + 1.2 * up) + roar[i] * 0.8 * up * slosh + spray[i] * 0.25 * up * up) * tail)
+    rng = random.Random(229)
+    for _ in range(46):                                          # bubbles, more of them as it rises
+        at = rise * rng.random() ** 0.6
+        bubble = tone(rng.uniform(450, 1400), 0.07, 45, -0.8)
+        for j, v in enumerate(bubble):
+            k = int(at * RATE) + j
+            if k < n:
+                out[k] += v * 0.25 * (0.3 + _smooth(at / rise))
+    return fade_edges(normalise(out, 0.45), 0.08)
+
+
 NEW_SOUNDS = {
+    "ending_pour.wav": ending_pour,
+    "ending_wave.wav": ending_wave,
     "unroll.wav": lambda: paper(0.9, 41),
     "paper.wav": lambda: paper(0.35, 43),
     "scratch.wav": lambda: fade_edges(normalise(swell(band(noise(0.3, 47), 2500, 8000), 0.5, 0.6), 0.45), 0.01),

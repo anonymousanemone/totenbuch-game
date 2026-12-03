@@ -49,6 +49,14 @@
 
 **Out.** New levels, puzzles in other levels, the Weighing of the Heart's puzzles, companion agents.
 
+## Release decisions, Dec 2
+
+- Production focuses on Prologue, Procession, Survival and Dangers. The itch and test releases hide Act III onward and keep the existing Acts I–II walk-only levels. Survival is playable on itch and walk-only in the review export.
+- Survival's Spell 63 fire-dodge is replaced in the release scope by the water ending, which starts after the player wins the last minigame.
+- **G4 accepted defect (minor).** The author decided to leave the Procession Offerings placement marks and four round breads as they are. Players figure out the placements and can finish the puzzle. This does not block release. [Notion task](https://app.notion.com/p/42867ab14ecf812a9c48ce36b18b49d5)
+
+## Production estimates and acceptance
+
 **Estimates.** Procession and Dangers about six hours together, Survival six, Prologue six, playtests not counted. The sprint and the Apep change are built and need no further estimate.
 
 **Fallbacks.** Drafted from risks 5 to 9 and the estimates.

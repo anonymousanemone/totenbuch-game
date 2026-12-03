@@ -48,6 +48,7 @@ def main():
     suites.append(("survival_rites", ["--script", "res://tests/survival_rites_regressions.gd"], "SURVIVAL RITES REGRESSIONS OK"))
     suites.append(("survival_minigames", ["--script", "res://tests/survival_minigames_regressions.gd"], "SURVIVAL MINIGAMES REGRESSIONS OK"))
     suites.append(("survival_fixes", ["--script", "res://tests/survival_fixes_regressions.gd"], "SURVIVAL FIXES REGRESSIONS OK"))
+    suites.append(("survival_ending", ["--script", "res://tests/survival_ending_regressions.gd"], "SURVIVAL ENDING REGRESSIONS OK"))
     suites.append(("mouth", ["--script", "res://tests/opening_mouth_regressions.gd"], "MOUTH REGRESSIONS OK"))
     suites.append(("ui", ["--script", "res://tests/ui_regressions.gd"], "UI REGRESSIONS OK"))
     suites.append(("menu_scenes", ["--script", "res://tests/menu_scene_regressions.gd"], "MENU SCENE REGRESSIONS OK"))

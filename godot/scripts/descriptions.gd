@@ -7,6 +7,7 @@ var entries: Dictionary
 var _level: String
 var _outlines := {}          ## texture -> its drawing's filled outlines (polygons, in texture px)
 var _boxes := {}             ## registry ID -> Area2D: the few targets hit by their box, not their drawing
+const JOURNAL_LEVELS := ["prologue", "procession", "dangers"]   ## the levels with a Journal button (Survival and the rest have none)
 static var _ink_bounds := {}
 
 
@@ -14,6 +15,11 @@ func _init(level: String) -> void:
 	_level = level
 	var content: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/%s/registry.json" % level))
 	entries = content.entries
+
+
+## Whether this level's HUD has the Journal button.
+func journal_enabled() -> bool:
+	return _level in JOURNAL_LEVELS
 
 
 ## The journal's key for entry `id`.
@@ -47,8 +53,9 @@ func show(id: String, hud: CanvasLayer, variant := "default", spoken := false,
 	hud.say(content.speaker, content.text, "default", hud.MESSAGE_SECONDS, item)
 
 
+## `x` is the figure's place on the scroll (world x), which orders the Journal's row of icons; NAN where it has none.
 func remember(id: String, hud: CanvasLayer, journal: Array[String], image: Texture2D,
-		total: int, variant := "default", spoken := false) -> void:
+		total: int, variant := "default", spoken := false, x := NAN) -> void:
 	if not entries[id].get("journal", true):
 		return
 	if id not in journal:
@@ -56,13 +63,13 @@ func remember(id: String, hud: CanvasLayer, journal: Array[String], image: Textu
 		Sound.play("journal.entry")
 	var content := line(id, variant, spoken)
 	hud.add_journal_entry(entries[id].name, content.text, image, journal.size(), total,
-		key(id), content.speaker)
+		key(id), content.speaker, x)
 
 
 func inspect(id: String, hud: CanvasLayer, journal: Array[String], image: Texture2D,
-		total: int, variant := "default", spoken := false) -> void:
+		total: int, variant := "default", spoken := false, x := NAN) -> void:
 	show(id, hud, variant, spoken)
-	remember(id, hud, journal, image, total, variant, spoken)
+	remember(id, hud, journal, image, total, variant, spoken, x)
 
 
 ## The level's Hitboxes node: one box per figure, an editor reference only, except boxes marked

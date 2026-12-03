@@ -276,6 +276,7 @@ func _ready() -> void:
 	hud.setup(self, {
 		"title": "The Funeral Procession",
 		"journal_hint": "Click figures in the scroll to record them here.",
+		"journal": _descriptions.journal_enabled(),
 		"intro_title": "Spells 1–15: The Funeral Procession",
 		"intro_body": "The bier has stalled on its way to the tomb. Help put the procession in order.\n\nWalk [b]right to left[/b] with [←] [→] or click the papyrus. Click a figure to look or act. Each task explains its controls; Hint offers help.",
 		"outro_title": "The procession reaches the tomb",
@@ -619,7 +620,7 @@ func _trace_hot_click(spot: Dictionary, puzzle_action := false) -> void:
 
 ## Clicking a figure in view: only its description (nothing reads out, recites or starts).
 func _view_record(h: Dictionary) -> void:
-	_descriptions.inspect(h.id, hud, journal, _inspection_picture(h), hotspots.size(), _description_variant(h.id))
+	_descriptions.inspect(h.id, hud, journal, _inspection_picture(h), hotspots.size(), _description_variant(h.id), false, _hot_x(h.id))
 
 
 ## What is under the pointer: a loose offering, a hidden piece of the offering stand or its place,
@@ -808,6 +809,12 @@ func _hot_hit(id: String, p: Vector2) -> bool:
 
 
 ## Where figure `id` is now: its drawings' bounds (the sledge parts: their box, moving with it).
+## A figure's place on the scroll (the middle of its drawing), which orders the Journal's icons; NAN if it has no drawing.
+func _hot_x(id: String) -> float:
+	var rect := _hot_rect(id)
+	return rect.get_center().x if rect.has_area() else NAN
+
+
 func _hot_rect(id: String) -> Rect2:
 	if id in SLEDGE_PARTS:
 		return $Pieces/Hauling/sledge/Sprite.global_transform * _sledge_boxes[id]
@@ -1524,7 +1531,7 @@ func record(h: Dictionary) -> void:
 		say_game("Lector priest", PUZZLES.text("procession.offerings", "feedback", "speaking"))
 		offerings.speak()
 		return
-	_descriptions.inspect(h.id, hud, journal, _inspection_picture(h), hotspots.size(), _description_variant(h.id))
+	_descriptions.inspect(h.id, hud, journal, _inspection_picture(h), hotspots.size(), _description_variant(h.id), false, _hot_x(h.id))
 
 
 func _description_variant(id: String) -> String:
@@ -1543,7 +1550,7 @@ func _description_variant(id: String) -> String:
 
 
 func _add_journal(h: Dictionary) -> void:
-	_descriptions.remember(h.id, hud, journal, _inspection_picture(h), hotspots.size(), _description_variant(h.id))
+	_descriptions.remember(h.id, hud, journal, _inspection_picture(h), hotspots.size(), _description_variant(h.id), false, _hot_x(h.id))
 
 
 func _inspection_picture(h: Dictionary) -> Texture2D:

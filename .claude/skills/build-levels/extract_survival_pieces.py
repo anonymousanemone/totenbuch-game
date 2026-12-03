@@ -82,6 +82,7 @@ PIECES = {
     1155: ('spell58_nw', 'spell58_drinking'),
     1168: ('spell63_caption', 'spell63_water'),
     1169: ('spell63_fire', 'spell63_water'),
+    1175: ('spell63_flame', 'spell63_water'),
     1170: ('spell63_pot2', 'spell63_water'),
     1171: ('spell63_pot1', 'spell63_water'),
     1172: ('spell63_stream2', 'spell63_water'),
@@ -98,9 +99,17 @@ NEW_FIGURES = {1129: ('spell53_caption_1129', 53)}
 # The frame's vertical double lines that can move away (the "moveable-vert" layer), drawn over the strip
 # as a sprite of their own, so a vignette that opens out can take a line whole.
 MOVEABLE_VERT = 1180
-# Layers the strip leaves out besides the figures, captions, pieces and splits: the flame drawn over the
-# fire pot (spell 63), and the scan's clipping layers.
-NOT_FRAME = {1175}
+# Layers the strip leaves out besides the figures, captions, pieces and splits (the scan's clipping layers
+# are left out as well).
+NOT_FRAME = set()
+# Ink to drop from a piece, as the column its ink may reach (strip x, exclusive): a stray speck far from
+# the stream would make the piece as wide as the speck's distance.
+CROP_RIGHT = {'spell63_stream2': 430}
+# The Survival ending's water (spell 63): the Field's strip, read only, cut to one band of its water lines
+# (the rules above and below it and the wavy lines between), saved to godot/assets/survival/ending/.
+FIELD_STRIP = ROOT / 'godot/assets/field/figures/strip.png'
+ENDING_BAND = (2938, 160, 5338, 340)    # x0, y0, x1, y1 on that strip: inside the Field's long water register,
+                                        # and wider than any window shows the scroll (2150 px at 3440 wide)
 # The seated men's arms, turned about their joints in the game: (upper arm, forearm, hand or None).
 # Each joint is where the two pieces overlap; the shoulder is the far end of the upper arm, and with no
 # hand the tip is the far end of the forearm. Strip px, in level.json "rigs".
@@ -189,6 +198,8 @@ def main(keys):
     canvases = {}
     for lid, (key, figure) in wanted.items():
         alpha = ink(by_id[lid], chunks)
+        if key in CROP_RIGHT:
+            alpha[:, CROP_RIGHT[key]:] = 0
         canvases[key] = alpha
         x0, y0, x1, y1 = bbox(alpha)
         save_ink(alpha[y0:y1, x0:x1], key)
@@ -248,6 +259,9 @@ def main(keys):
             x, y, w_, h_ = item['x'], item['y'], item['w'], item['h']    # the figure's own bounds: he stands where he did
             save_ink(whole[y:y + h_, x:x + w_], name)
             level.setdefault('avatars', {})[name] = dict(x=x, y=y, w=w_, h=h_)
+    if not keys or 'ending_water_band' in keys:
+        (OUT / 'ending').mkdir(exist_ok=True)
+        Image.open(FIELD_STRIP).crop(ENDING_BAND).save(OUT / 'ending/water_band.png')
     if not keys or 'frame' in keys:
         frame(layers, chunks, level)
     level['sha256'] = digest

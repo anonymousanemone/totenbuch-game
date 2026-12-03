@@ -59,7 +59,7 @@ const FEET_LIFT := {"46": 3.0, "50": 3.0, "51": 3.0}
 const TABLES := preload("res://scripts/survival/offering_tables.gd")
 const BREATHS := preload("res://scripts/survival/breaths.gd")
 const WIDEN := preload("res://scripts/survival/widen.gd")
-const FIRE63 := preload("res://scripts/survival/fire63.gd")
+const ENDING63 := preload("res://scripts/survival/ending63.gd")
 const BLOCKS50 := preload("res://scripts/survival/blocks50.gd")
 const VIGNETTE_FRAME := preload("res://scripts/vignette_frame.gd")
 const DANGERS := preload("res://scripts/dangers/dangers.gd")
@@ -146,7 +146,7 @@ const GLOW_WAIT := 1.2           ## s a minigame's success glow shows before he 
 const FLASH := 0.45
 const FLASH_GAP := 0.15
 
-enum Mode { WALK, SCENE, FLIP, WATER57, TABLE, MUMMY, FIRE63, BLOCKS50 }
+enum Mode { WALK, SCENE, FLIP, WATER57, TABLE, MUMMY, ENDING63, BLOCKS50 }
 
 var pieces := {}                 ## piece key -> saved Sprite2D
 var mode := Mode.WALK
@@ -199,9 +199,9 @@ var _ready_done := false
 var tables = TABLES.new(self)    ## 52, 53: the seated man at his altar
 var breaths = BREATHS.new(self)  ## 54–62: the sails for the seven raised hands
 var widen = WIDEN.new(self)      ## a minigame's vignette opens out a little (widen.gd)
-var fire = FIRE63.new(self)      ## 63: the fire dodge at the libation man's place (fire63.gd)
+var ending = ENDING63.new(self)  ## 63: the ending once every game is won: the pour and the wave (ending63.gd)
 var blocks = BLOCKS50.new(self)  ## 50: the execution blocks (blocks50.gd)
-var arena                        ## 50, 63: the vignette opened out across the screen, as in Dangers (vignette_frame.gd)
+var arena                        ## 50: the vignette opened out across the screen, as in Dangers (vignette_frame.gd)
 var arena_state := {}            ## its state while it is open (empty when not)
 var _arena_tween: Tween
 var _press_at := Vector2.INF     ## where a drag of a carried sail began (a click reads it)
@@ -308,7 +308,7 @@ func _setup_rites() -> void:
 	widen.setup()
 	arena = VIGNETTE_FRAME.new(self, $Strip.texture, $Papyrus.material)
 	move_child(arena.node, $Figures.get_index())
-	fire.setup()
+	ending.setup()
 	blocks.setup()
 
 
@@ -381,7 +381,7 @@ func _restart() -> void:
 	for key in LINE_ORDER:
 		pieces[key].modulate = Color.WHITE
 	tables.reset()
-	fire.reset()
+	ending.reset()
 	blocks.reset()
 	_arena_done()
 	widen.close(true)
@@ -597,10 +597,9 @@ func _dress_texture(sprite: Sprite2D, texture: Texture2D) -> void:
 ## Near a splice line he is drawn in two halves: what has passed it in the new look.
 func _update_splice() -> void:
 	avatar.sprite.position.x = blocks.drawing_offset(avatar.facing) if mode == Mode.BLOCKS50 else 0.0
-	if mode == Mode.BLOCKS50 or mode == Mode.FIRE63:   # in the games he is the man of the picture, whole, wherever he stands
-		var look: String = blocks.LOOK if mode == Mode.BLOCKS50 else fire.LOOK
-		if _look != look:
-			_set_look(look)
+	if mode == Mode.BLOCKS50:   # in the game he is the man of the picture, whole, wherever he stands
+		if _look != blocks.LOOK:
+			_set_look(blocks.LOOK)
 		_splice.visible = false
 		(avatar.sprite.material as ShaderMaterial).set_shader_parameter("clip_min", -1e9)
 		return
@@ -633,7 +632,7 @@ func _lift_feet() -> void:
 	avatar.sprite.position.y -= FEET_LIFT.get(_look, 0.0) * clampf((1.0 + avatar.upturn) / 2.0, 0.0, 1.0)
 
 
-var _camera_lock := {}           ## in a minigame (57, 52, 53, 50, 63): the view, held still
+var _camera_lock := {}           ## in a minigame (57, 52, 53, 50): the view, held still
 
 
 ## In a minigame the view stays where it was when it began (minigame view, AGENTS.md): it no
@@ -651,10 +650,10 @@ func _update_camera(delta: float) -> void:
 
 func _in_minigame_view() -> bool:
 	return not tables.g.is_empty() or not arena_state.is_empty() \
-		or mode in [Mode.WATER57, Mode.MUMMY, Mode.FIRE63, Mode.BLOCKS50]
+		or mode in [Mode.WATER57, Mode.MUMMY, Mode.BLOCKS50]
 
 
-# ---------------------------------------------------------------- 50, 63: the vignette opened out
+# ---------------------------------------------------------------- 50: the vignette opened out
 
 ## A minigame's vignette opens out across the screen as the Dangers fights' do (vignette_frame.gd): its frame
 ## moves out to the edges of the screen, its foot down to the bottom of the screen (the floor drops away), and the
@@ -736,6 +735,12 @@ func _place_arena() -> void:
 		arena_state.signs[i].position = p.at + (arena_state.homes[i] - cell.position) * p.k
 
 
+## The hint button says nothing while the ending plays.
+func hint() -> void:
+	if not ending.active:
+		super.hint()
+
+
 func _trace_can_explore() -> bool:
 	return (Scroll.viewing or _ready_done) and mode == Mode.WALK and super._trace_can_explore()
 
@@ -756,7 +761,9 @@ func _process(delta: float) -> void:
 			_rock45(delta)
 	_move_drops(delta)
 	tables.process(delta)
-	fire.process(delta)
+	if ending.ready_to_start():
+		ending.begin()
+	ending.process(delta)
 	blocks.process(delta)
 	_place_arena()
 	# 47: the seat sign pulses red until the dwelling is claimed
@@ -830,9 +837,7 @@ func _pick(point: Vector2) -> String:
 			return "#spell52_altar"
 		if not _solved.has(53) and _descriptions.hit(pieces.spell53_offering_table, point):
 			return "#spell53_offering_table"
-		# the two games lie beyond the gate: before it is used, their figures are only read
-		if gate_used and not _solved.has(63) and fire.pots_hit(point):
-			return "#spell63_water"
+		# the game lies beyond the gate: before it is used, its figure is only read
 		if gate_used and not _solved.has(50) and _special_sprites("#spell50_mound").any(func(s): return _descriptions.hit(s, point)):
 			return "#spell50_mound"
 		if not _solved.has(57) and _descriptions.hit(pieces.spell57_stream, point):
@@ -849,7 +854,7 @@ func _pick(point: Vector2) -> String:
 ## under a text column.
 func _pick_figure(point: Vector2) -> String:
 	for id in PARTED:
-		# (63's man may be away from his picture while its pieces stay)
+		# (63's man is away from his picture until the ending, while its pieces stay)
 		if (figures[id].is_visible_in_tree() or id == "spell63_water") and _parts(id).any(func(s): return _descriptions.hit(s, point)):
 			return id
 	return super._pick(point)
@@ -867,8 +872,8 @@ func _parts(id: String) -> Array:
 		return [pieces.spell48_oar, pieces.spell48_feather]
 	if id == "spell45_caption_1033":      # the sign for "not" is part of its caption
 		return [pieces.spell45_tm]
-	if id == "spell63_water":         # its heading, fire, pots and streams, cut apart for the fire game (63)
-		return fire.pieces().filter(func(p): return p.visible) if _ready_done else []
+	if id == "spell63_water":         # its heading, fire, flame and pots, cut apart for the ending (63)
+		return ending.pieces().filter(func(p): return p.visible) if _ready_done else []
 	var hips := get_node_or_null("Figures/Spell%s/Hips" % id.substr(5, 2))
 	return hips.find_children("*", "Sprite2D", true, false) if hips else []
 
@@ -918,8 +923,6 @@ func _special_sprites(id: String) -> Array:
 			return [pieces.spell52_chair]
 		"#seat53":
 			return [pieces.spell53_chair]
-		"#spell63_water":
-			return fire.pots()
 		"#spell50_mound":
 			return [figures.spell50_mound, pieces.spell50_knife]
 		"#flip":
@@ -969,8 +972,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				_mummy_input(event)
 			return
-		Mode.FIRE63:
-			fire.input(event)
+		Mode.ENDING63:        # the ending takes no input: nothing to click, no key skips it (as Dangers' ending)
 			return
 		Mode.BLOCKS50:
 			blocks.input(event)
@@ -1047,8 +1049,6 @@ func _use(id: String, point: Vector2) -> void:
 			hud.say("Scribe", _hints.message("survival.altar52"))
 		"#spell53_offering_table":
 			hud.say("Scribe", _hints.message("survival.altar53"))
-		"#spell63_water":
-			walk_then(fire.place(1), fire.start)
 		"#spell50_mound":
 			walk_then(blocks.centre(blocks.START), blocks.start)
 		"#seat52", "#seat53":
@@ -1115,7 +1115,7 @@ func _respawn47() -> void:
 	_sequence_busy = false
 	_clear_dark()
 	tables.reset()
-	fire.reset()
+	ending.reset()
 	blocks.reset()
 	_arena_done()
 	widen.close(true)
@@ -1829,23 +1829,26 @@ func _stand59() -> void:
 
 func playtest_actions() -> Array:
 	return [
-		["Setup: fire dodge (63)", debug_setup63],
-		["Complete fire dodge (63)", fire.debug_complete],
+		["Complete Survival: play the ending (63)", debug_ending63],
 		["Setup: execution blocks (50)", debug_setup50],
 		["Complete execution blocks (50)", blocks.debug_complete],
 	]
 
 
-## Setup: he stands at the libation man's place (past the gate, as the dev jump does) and the game begins (no wait for [enter]).
-func debug_setup63() -> void:
-	if mode != Mode.WALK or _solved.has(63):
+## Complete: every game that has a win is marked won (their pictures are left as they are) and the ending begins.
+func debug_ending63() -> void:
+	if mode != Mode.WALK or ending.active:
 		return
+	for n in ending.GAMES:
+		_solved[n] = true
 	gate_used = true
 	avatar.min_x = min_x()
-	avatar.position.x = fire.place(1)
-	_was_x = avatar.position.x
-	fire.start()
-	fire.begin_play()
+	ending.begin()
+
+
+## The debug menu's shared Complete level waits while the ending plays (it would cut it short).
+func playtest_is_finishing() -> bool:
+	return ending.active
 
 
 ## Setup: he stands before the middle execution block (past the gate) and the game begins (no wait for [enter]).

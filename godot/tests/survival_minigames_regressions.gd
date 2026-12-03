@@ -1,4 +1,4 @@
-## Survival's two new minigames: spell 63's fire dodge (fire63.gd) and spell 50's execution blocks (blocks50.gd).
+## Survival's new minigame, spell 50's execution blocks (blocks50.gd). (Spell 63 is the ending now: survival_ending_regressions.gd.)
 ## Grid: each figure picks as its entry until it is solved; each game is entered, won, lost (with and without a
 ## was-sceptre) and left with Esc; the view is held while a game runs; the layout fits at 1280x720 and 800x600.
 ## The timelines are driven step by step (process(delta)) so that each landing is known in advance.
@@ -65,25 +65,6 @@ func pick_point(scene, sprite: Sprite2D, pick: String) -> Vector2:
 	return Vector2.INF
 
 
-## Fire 63: advance its lunge timeline until the phase is `phase` (or the game ends).
-func fire_until(scene, phase: String, limit := 900) -> void:
-	var n := 0
-	while not scene.fire.g.is_empty() and scene.fire.g.get("phase", "") != phase and n < limit:
-		scene.fire.process(0.02)
-		n += 1
-
-
-## Fire 63: one lash. Wait for its warning, step to `lane` (0 the fire's left, 1 its right, -1 stays), and run it through.
-## Returns the side it came from (-1 left, 1 right).
-func burst(scene, lane: int) -> int:
-	fire_until(scene, "warn")
-	var side: int = scene.fire.g.side
-	if lane >= 0:
-		scene.fire.dodge(lane)
-	fire_until(scene, "wait")
-	return side
-
-
 ## Blocks 50: advance the round timeline until the phase is `phase` (or the game ends).
 func blocks_until(scene, phase: String, limit := 900) -> void:
 	var n := 0
@@ -114,25 +95,9 @@ func _check(dimensions: Vector2i) -> void:
 	scene.avatar.set_process(false)
 	scene.reset()
 	await frames()
-	var fire = scene.fire
 	var blocks = scene.blocks
 	blocks.side_chance = 0.0     # the falling knives alone, but where the dodge is tested (_dodge)
-	var figure: Sprite2D = scene.figures.spell63_water
 	var mound: Sprite2D = scene.figures.spell50_mound
-
-	# --- layout: the pieces the games use lie in their pictures, and the fire lanes clear the text
-	var sign: Sprite2D = scene.pieces[fire.FIRE]
-	expect(is_equal_approx(fire.fire_axis, sign.position.x + sign.texture.get_width() / 2.0), tag + "63: the fire's axis is the middle of the fire sign as drawn")
-	expect(absf(fire.place(1) - (figure.position.x + 400.0)) < 30.0 and fire.place(1) > sign.position.x + sign.texture.get_width(),
-		tag + "63: his place on the fire's right is where the man is drawn")
-	expect(is_equal_approx(fire.place(0) + fire.place(1), 2.0 * fire.fire_axis), tag + "63: his place on the fire's left mirrors it about the fire")
-	expect(absf(fire.fire_axis + fire.BEND_REACH - fire.place(1)) < 10.0 and absf(fire.fire_axis - fire.BEND_REACH - fire.place(0)) < 10.0,
-		tag + "63: at the full lash the flame's tip is over his place on that side")
-	# the man is away from the picture until the game is won; its pieces stay, his pots in the air where he holds them
-	expect(not figure.visible and fire.pieces().size() == 6 and fire.pieces().all(func(p): return p.visible),
-		tag + "63: the picture is shown without the man: heading, fire, pots and streams as drawn")
-	expect(fire.pots().all(func(p): return p.get_parent() == figure.get_parent()), tag + "63: the pots belong to the 63 picture")
-	expect(scene._masked.has(fire.LOOK), tag + "63: the man's drawing, pots in hand, is ready as his look")
 
 	# --- flesh signs: one per life, centred over the head, laid out as dangers.gd lays them out
 	var signs: Array[Sprite2D] = FLESH_SIGNS.make(scene, 3, 10)
@@ -146,141 +111,6 @@ func _check(dimensions: Vector2i) -> void:
 		and is_equal_approx(signs[0].position.y, 300.0 - DANGERS.FLESH_LIFT - size.y), tag + "flesh: spaced and lifted as the Dangers signs are")
 	for s in signs:
 		s.queue_free()
-
-	# --- 63: before the gate is used, the picture and its pots are only read; after it, the pots enter until solved
-	expect(pick_point(scene, scene.pieces[fire.FIRE], "spell63_water") != Vector2.INF and pick_point(scene, fire.pots()[0], "spell63_water") != Vector2.INF
-		and pick_point(scene, fire.pots()[1], "#spell63_water") == Vector2.INF, tag + "63: before the gate is used, the picture and the pots are read, not entered")
-	expect(scene._parts("spell63_water") == fire.pieces(), tag + "63: its pieces, the pots in the air among them, glow and read with the picture")
-	scene.gate_used = true
-	var at63 := pick_point(scene, fire.pots()[0], "#spell63_water")
-	expect(at63 != Vector2.INF, tag + "63: the pots pick as the game's entry once the gate is used, until it is solved")
-	expect(pick_point(scene, scene.pieces[fire.FIRE], "spell63_water") != Vector2.INF and pick_point(scene, scene.pieces[fire.FIRE], "#spell63_water") == Vector2.INF
-		and pick_point(scene, scene.pieces[fire.CAPTION], "#spell63_water") == Vector2.INF, tag + "63: the rest of the picture (the fire, the heading) is still only read")
-	expect(scene._special_sprites("#spell63_water") == fire.pots(), tag + "63: hovering the entry glows the pots")
-	expect(fire._gap(1) == 2.5 and is_equal_approx(fire._gap(2), 2.4) and is_equal_approx(fire._gap(8), 1.8) and is_equal_approx(fire._gap(12), 1.8),
-		tag + "63: lashes come 2.5 s apart, 0.1 s closer each time, never closer than 1.8 s")
-	expect(is_equal_approx(fire.WARN, 1.2), tag + "63: the fire flickers 1.2 s before each lash")
-
-	# enter: the click walks him to the libation man's place, and the game begins there
-	scene.avatar.min_x = scene.min_x()
-	scene.avatar.position.x = 3000.0
-	var walking_zoom: Vector2 = scene.camera.zoom
-	scene._click_rite(at63)
-	scene.avatar._process(100.0)
-	scene.avatar._process(0.1)
-	scene._process(0.016)
-	expect(scene.mode == scene.Mode.FIRE63 and not fire.g.is_empty() and fire.g.get("flesh", -9) == fire.FLESH, tag + "63: the click walks him to the place and begins the game")
-	expect(fire.g.lane == 1 and is_equal_approx(scene.avatar.position.x, fire.place(1)), tag + "63: he stands in the libation man's place, on the fire's right")
-	expect(scene._look == fire.LOOK and fire.pots().all(func(p): return not p.visible), tag + "63: he becomes the libation man, the pots in his hands")
-	expect(not figure.visible and scene.pieces[fire.CAPTION].visible and fire.pieces().filter(func(p): return p.visible) == [scene.pieces[fire.CAPTION]],
-		tag + "63: of the picture only the heading stays drawn")
-	expect(fire.g.phase == "wait" and fire.g.next == fire._gap(1), tag + "63: the first lunge is due after the first gap")
-	expect(fire.g.get("waiting", false) and not fire.g.playing, tag + "63: the view is open and the game waits for [enter]")
-	fire.process(5.0)
-	fire.dodge(0)
-	scene._unhandled_input(key_press(KEY_SPACE))
-	expect(fire.g.clock == 0.0 and fire.g.lane == 1 and fire.g.phase == "wait", tag + "63: before [enter] no time passes and he does not step")
-	scene._unhandled_input(key_press(KEY_ENTER))
-	expect(fire.g.playing and not fire.g.waiting, tag + "63: [enter] begins the game")
-
-	# the vignette opens out across the screen as the Dangers fights' do, at the walking zoom; then the view holds
-	await seconds(1.0)
-	check_arena(scene, tag + "63", fire.OUTER, walking_zoom)
-	expect(fire._fire.scale == Vector2.ONE and scene.avatar.scale == Vector2.ONE, tag + "63: he and the fire keep their drawn size")
-	expect(scene.avatar.facing == -1 and not scene.avatar.sprite.flip_h, tag + "63: on the fire's right he faces it, as the man is drawn")
-	var zoom_held: Vector2 = scene.camera.zoom
-	var x_held: float = scene.camera.position.x
-	scene.avatar.position.x = 5000.0
-	scene._update_camera(1.0)
-	expect(scene.camera.position.x == x_held and scene.camera.zoom == zoom_held, tag + "63: the camera holds while the game runs, however the avatar moves")
-
-	# Esc leaves: the figure whole again, the game not kept
-	scene._unhandled_input(key_press(KEY_ESCAPE))
-	await seconds(1.5)
-	expect(scene.mode == scene.Mode.WALK and fire.g.is_empty() and not scene._solved.has(63), tag + "63: esc leaves the game, unsolved")
-	expect(scene.arena_state.is_empty() and figure.position == Vector2(54, 55), tag + "63: the vignette closes back as drawn")
-	expect(not figure.visible and fire.pieces().all(func(p): return p.visible) and scene.avatar.keys,
-		tag + "63: after esc the picture is back without the man, the pots in the air, and he walks")
-	expect(is_equal_approx(scene.avatar.position.x, fire.STAND_AFTER) and scene._look != fire.LOOK, tag + "63: he stands clear of the pots, in his walking look")
-
-	# a lash on his side burns him: the side of the fire he stands on decides it
-	scene.reset()
-	await frames()
-	scene._take_sceptres()
-	fire.sides_to_come = [-1, 1, -1, 1, -1, 1, -1, 1]
-	fire.start()
-	fire.begin_play()
-	expect(scene.mode == scene.Mode.FIRE63, tag + "63: the game starts at the place")
-	var flesh: int = fire.g.get("flesh", -9)
-	expect(burst(scene, 1) == -1 and fire.g.get("flesh", -9) == flesh, tag + "63: a lash to the left misses him on the fire's right")
-	expect(burst(scene, 0) == 1 and fire.g.get("flesh", -9) == flesh, tag + "63: a lash to the right misses him on the fire's left")
-	while fire._move and fire._move.is_running():
-		await process_frame
-	scene.avatar._process(0.0)
-	expect(scene.avatar.facing == 1 and scene.avatar.sprite.flip_h, tag + "63: on the fire's left he turns to face it (mirrored)")
-	# the warning of the next lash (to the left): the flame turns its tail that way, and the left pot on the screen drips
-	fire_until(scene, "warn")
-	fire.process(0.02)
-	expect(fire.g.side == -1 and fire.g.turned == -1 and fire._fire.uv[0].x == 0.0, tag + "63: warned of a lash to the left, the flame keeps its tail to the left, as drawn")
-	expect(fire._pot_base(0).x < fire._pot_base(1).x and fire._fire_pot() == 0, tag + "63: the pot dripping is the one on the screen's left, though he faces right")
-	expect(fire._drips.size() > 0 and fire._drips.all(func(d): return absf(d.pos.x - fire._pot_base(0).x) < 1.0 or d.pos.y > fire._pot_base(0).y),
-		tag + "63: the drips fall from the left pot, the steady pour is the right one")
-	expect(burst(scene, -1) == -1 and fire.g.get("flesh", -9) == flesh - 1, tag + "63: a lash to the left catches him on the fire's left and costs a flesh sign")
-	fire_until(scene, "warn")
-	fire.process(0.02)
-	expect(fire.g.side == 1 and fire._fire.uv[0].x == scene.pieces[fire.FIRE].texture.get_width(), tag + "63: warned of a lash to the right, the flame turns its tail to the right")
-	while fire.g.phase != "struck":
-		fire.process(0.02)
-	for i in int((fire.LASH + 0.05) / 0.02):
-		fire.process(0.02)
-	var tip: float = (fire._fire.polygon[0].x + fire._fire.polygon[1].x) / 2.0
-	var foot: float = (fire._fire.polygon[fire.BEND_ROWS * 2 - 2].x + fire._fire.polygon[fire.BEND_ROWS * 2 - 1].x) / 2.0
-	expect(absf(tip - fire.place(1)) < 20.0 and absf(foot - fire.fire_axis) < 1.0, tag + "63: at the lash the flame bends from its foot, its tip over his place on the right")
-	expect(fire.g.get("flesh", -9) == flesh - 1, tag + "63: a lash to the right misses him on the fire's left again")
-	fire_until(scene, "wait")
-	expect(burst(scene, 1) == -1 and fire.g.get("flesh", -9) == flesh - 1, tag + "63: a lash to the left misses him on the fire's right")
-	expect(burst(scene, 0) == 1 and fire.g.get("flesh", -9) == flesh - 1, tag + "63: a lash to the right misses him on the fire's left")
-	expect(burst(scene, 1) == -1 and fire.g.get("flesh", -9) == flesh - 1, tag + "63: a lash to the left misses him on the fire's right")
-	expect(burst(scene, 0) == 1, tag + "63: the eighth lash goes to the right, and he is on the fire's left")
-	await seconds(1.5)
-	expect(scene._solved.has(63) and scene.mode == scene.Mode.WALK and fire.g.is_empty(), tag + "63: eight lashes survived win the game")
-	expect(figure.visible and fire.pieces().all(func(p): return p.visible) and not fire._fire.visible,
-		tag + "63: after the win the picture is drawn whole again, the man with his pots")
-	expect(scene._pick(at63) == "spell63_water", tag + "63: once won, the pots no longer enter the game: they read with the picture")
-
-	# --- 63: a lost game with a was-sceptre to lose begins again with its flesh signs restored
-	scene.reset()
-	await frames()
-	scene._take_sceptres()
-	scene.avatar.position.x = fire.place(1)
-	fire.sides_to_come = [1, 1, 1, -1, -1, -1, -1, -1]
-	fire.start()
-	fire.begin_play()
-	var sceptres: int = scene._carried.size()
-	for i in 3:
-		burst(scene, -1)                        # he stays on the fire's right: every lash to the right reaches him
-	expect(not fire.g.get("playing", true) and scene._carried.size() == sceptres - 1, tag + "63: the last flesh sign loses the game and a was-sceptre")
-	await seconds(2.2)
-	expect(scene.mode == scene.Mode.FIRE63 and fire.g.get("waiting", false) and not fire.g.get("playing", true) and fire.g.get("flesh", -9) == fire.FLESH,
-		tag + "63: after a loss with a sceptre the game starts over, and waits for [enter]")
-	fire.begin_play()
-	expect(fire.g.get("playing", false), tag + "63: [enter] begins it again")
-	scene._unhandled_input(key_press(KEY_ESCAPE))
-	await seconds(1.5)
-
-	# --- 63: lost with none left: he dies (his head falls) and the level begins again from the start
-	scene.reset()
-	await frames()
-	scene._carried.clear()
-	scene.avatar.position.x = fire.place(1)
-	fire.sides_to_come = [1, 1, 1, -1, -1, -1, -1, -1]
-	fire.start()
-	fire.begin_play()
-	for i in 3:
-		burst(scene, -1)
-	expect(fire.g.is_empty() or not fire.g.get("playing", true), tag + "63: with no sceptre left, the last flesh sign ends the game")
-	await seconds(5.0)
-	expect(scene.mode == scene.Mode.WALK and fire.g.is_empty() and scene.avatar.visible, tag + "63: after his death he is back at the start, walking")
 
 	# --- 50: the blocks; the layout first (the mound is only read before the gate is used)
 	scene.reset()
@@ -437,21 +267,13 @@ func _check(dimensions: Vector2i) -> void:
 
 	# debug playtest: a setup starts each game and a complete wins it, once
 	var actions: Array = scene.playtest_actions()
-	expect(actions.size() == 4 and _all_callable(actions), tag + "debug: a setup and a complete for each new game")
+	expect(actions.size() == 3 and _all_callable(actions), tag + "debug: the ending, and a setup and a complete for the blocks")
 	scene.reset()
 	await frames()
 	scene._carried.clear()
-	actions[0][1].call()
-	expect(scene.mode == scene.Mode.FIRE63 and not fire.g.is_empty(), tag + "debug: the fire game's setup begins the game")
 	actions[1][1].call()
-	expect(scene._solved.has(63) and fire.g.is_empty(), tag + "debug: the fire game's complete wins it")
-	actions[1][1].call()
-	expect(scene._solved.has(63) and fire.g.is_empty(), tag + "debug: completing a finished game again does nothing")
-	scene.reset()
-	await frames()
-	actions[2][1].call()
 	expect(scene.mode == scene.Mode.BLOCKS50 and not blocks.g.is_empty(), tag + "debug: the blocks' setup begins the game")
-	actions[3][1].call()
+	actions[2][1].call()
 	await seconds(0.8)
 	expect(scene._solved.has(50) and blocks.g.is_empty() and scene.mode == scene.Mode.WALK, tag + "debug: the blocks' complete wins it")
 

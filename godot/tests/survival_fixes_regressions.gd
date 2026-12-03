@@ -129,8 +129,8 @@ func _run() -> void:
 
 	# the flesh signs are the one filled-in drawing in every minigame
 	var tex: Texture2D = scene.tables.FLESH_SIGNS.texture()
-	expect(scene.tables._flesh[0].texture == tex and scene.blocks._flesh[0].texture == tex and scene.fire._flesh[0].texture == tex,
-		"the offering tables, the blocks and the fire draw the same filled-in flesh sign")
+	expect(scene.tables._flesh[0].texture == tex and scene.blocks._flesh[0].texture == tex,
+		"the offering tables and the blocks draw the same filled-in flesh sign")
 
 	# what he carries goes with him when he fades
 	scene.reset()

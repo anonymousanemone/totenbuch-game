@@ -82,6 +82,7 @@ func _update_carry_material() -> void:
 		_carry_texture = sprite.texture
 		_carry_material = ShaderMaterial.new()
 		_carry_material.shader = FIGURE_SHADER
+		UI.paper(_carry_material)
 		_carry_material.set_shader_parameter("use_carry_mask", true)
 		_carry_material.set_shader_parameter("carry_mask", FIGURE_MASK.create_texture(_carry_texture, 0))
 	sprite.material = _carry_material

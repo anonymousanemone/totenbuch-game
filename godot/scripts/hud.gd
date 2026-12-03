@@ -431,7 +431,7 @@ func _show_line(who: String, text: String, category: String) -> void:
 		category = "hint"
 	var color: Color = UI.TAG_HINT if category == "hint" else UI.TAG_MINIGAME if category == "minigame" else UI.TAG
 	_tag.add_theme_stylebox_override("panel", UI.box(color, UI.INK, 4, 12, 0))
-	_tag_label.add_theme_color_override("font_color", UI.INK if category == "hint" else UI.CREAM)
+	_tag_label.add_theme_color_override("font_color", UI.INK if category == "hint" else UI.LIGHTTEXT)
 	if _flash:
 		_flash.kill()
 		_say.remove_theme_color_override("default_color")
@@ -832,7 +832,7 @@ func _build_strip() -> void:
 	_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tag.visible = false
 	_tag_label = Label.new()
-	_tag_label.add_theme_color_override("font_color", UI.CREAM)
+	_tag_label.add_theme_color_override("font_color", UI.LIGHTTEXT)
 	_tag_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_tag.add_child(_tag_label)
 	strip.add_child(_tag)

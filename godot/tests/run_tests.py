@@ -53,6 +53,7 @@ def main():
     suites.append(("ui", ["--script", "res://tests/ui_regressions.gd"], "UI REGRESSIONS OK"))
     suites.append(("menu_scenes", ["--script", "res://tests/menu_scene_regressions.gd"], "MENU SCENE REGRESSIONS OK"))
     suites.append(("popup_boxes", ["--script", "res://tests/popup_boxes_regressions.gd"], "POPUP BOXES REGRESSIONS OK"))
+    suites.append(("palette", ["--script", "res://tests/palette_regressions.gd"], "PALETTE REGRESSIONS OK"))
     suites.append(("debug_menu", ["--script", "res://tests/debug_menu_regressions.gd"], "DEBUG MENU REGRESSIONS OK"))
     suites.append(("view_mode", ["--script", "res://tests/view_mode_regressions.gd"], "VIEW MODE REGRESSIONS OK"))
     suites.append(("playtest_trace", ["--script", "res://tests/playtest_trace_regressions.gd"], "PLAYTEST TRACE REGRESSIONS OK"))

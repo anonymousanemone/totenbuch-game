@@ -18,7 +18,11 @@ const OCHRE := Color("62380e")
 const TAG := Color("963e28")         ## speakers' tags, headings, the main button
 const TAG_MINIGAME := Color("456137") ## minigame instructions, clues and feedback
 const TAG_HINT := Color("d2ad46")     ## Hint-button messages
-const CREAM := Color("f1e7cd")
+const LIGHTTEXT := Color("f1e7cd")
+const BUTTON_HOVER := Color("efe0bb") ## a button under the cursor: a lighter papyrus
+const FIBRE := Color("785929")       ## the fibres and blotches in the scroll paper (the paper itself is PAPYRUS)
+const LIGHT := Color("fff2c7")       ## the warm light of the finale (Procession) and of the slit in the doors
+const LIGHT_CORE := Color("fffae6")  ## the heart of that light
 
 # Display colors and ink multipliers are deliberately separate.
 const RED := Color("b55b3c")         ## the red: anything red ends exactly this, at 100%
@@ -30,23 +34,108 @@ const GLOW := Color(1.0, 0.76, 0.28, 0.6)   ## the hover glow, gold (#ffc247), o
 const GLOW_REACH := 9.0       ## texture px the hover glow reaches out, everywhere
 ## Matches the level selector in glow.gdshader.
 enum Glow { DEFAULT, PROCESSION, SUCCESS }
-const SUCCESS_GLOW := Color(160.0 / 255.0, 170.0 / 255.0, 114.0 / 255.0, 0.4)  ## dull olive green #a0aa72, opacity in the colour: every level
-const SUCCESS_GLOW_REACH := 17.0   ## texture px the success glow reaches out, everywhere
+const SUCCESS_GLOW := Color(156.0 / 255.0, 184.0 / 255.0, 79.0 / 255.0, 0.4)  ## light green #9cb84f (the midterm's), opacity in the colour: every level
+const SUCCESS_GLOW_REACH := 20.0   ## texture px the success glow reaches out, everywhere
 const SUCCESS_IN := 0.8       ## s for a success glow to come up ...
 const SUCCESS_OUT := 3.2      ## ... and to fade
 const HOVER_FADE := 0.15      ## s for a hover glow to fade in (Dangers and Procession fade it out over the same time)
 const SUCCESS_INK := Color("3f7a2a")  ## a success line in the strip turns this green, then back to ink
-const VIEW := Color(1.7, 1.25, 0.45)  ## tints the frame band while only walking and reading a restored scroll
 const DIM := Color(0.12, 0.08, 0.04, 0.5)
 const GLOW_SHADER := preload("res://scripts/glow.gdshader")
 
 const IMAGES := "res://assets/ui/%s.png"
+
+## The palette by name: what a scene's `palette` metadata names (see `paint`).
+const NAMES := {
+	"INK": INK, "PAPYRUS": PAPYRUS, "DARK_PAPYRUS": DARK_PAPYRUS, "RULE": RULE, "OCHRE": OCHRE, "TAG": TAG,
+	"LIGHTTEXT": LIGHTTEXT, "RED": RED, "BUTTON_HOVER": BUTTON_HOVER, "FIBRE": FIBRE,
+}
+const PAPER_SHADER := "res://scripts/papyrus.gdshader"
+const FIGURE_SHADER_PATH := "res://scripts/figure.gdshader"
 
 
 ## The modulate that turns a drawing in ink into `color` exactly (its alpha is kept). Palette
 ## colours are shown as they are; a sprite drawn in ink is tinted with `UI.inked(UI.RED)`.
 static func inked(color: Color) -> Color:
 	return Color(color.r / INK.r, color.g / INK.g, color.b / INK.b, color.a)
+
+
+## A palette colour by name: "INK", or ["DARK_PAPYRUS", 0.5] for that colour at that opacity.
+static func named(spec) -> Color:
+	if spec is Array:
+		return Color(NAMES[spec[0]], spec[1])
+	return NAMES[spec]
+
+
+## A scene never writes a palette colour out. A node, style box, theme or material names it in its
+## `palette` metadata ({"color": "INK"}, {"bg_color": ["DARK_PAPYRUS", 0.5]}, a theme's
+## "Button/colors/font_color", a material's "shader_parameter/x"), and the scene's script calls this
+## on its root once. It also gives the paper and figure shaders their colours (`paper`).
+static func paint(root: Node) -> void:
+	_paint_node(root, {})
+
+
+static func _paint_node(node: Node, done: Dictionary) -> void:
+	_apply(node, done)
+	if node is CanvasItem:
+		var material = (node as CanvasItem).material
+		if material is ShaderMaterial:
+			_apply(material, done)
+			paper(material)
+	if node is Control:
+		var control := node as Control
+		for property in control.get_property_list():
+			if String(property.name).begins_with("theme_override_styles/"):
+				_apply(control.get(property.name), done)
+		if control.theme != null:
+			_paint_theme(control.theme, done)
+	for child in node.get_children():
+		_paint_node(child, done)
+
+
+static func _paint_theme(theme: Theme, done: Dictionary) -> void:
+	_apply(theme, done)
+	for type in theme.get_type_list():
+		for style in theme.get_stylebox_list(type):
+			_apply(theme.get_stylebox(style, type), done)
+
+
+static func _apply(object: Object, done: Dictionary) -> void:
+	if object == null or not object.has_meta("palette") or done.has(object.get_instance_id()):
+		return
+	done[object.get_instance_id()] = true
+	var spec: Dictionary = object.get_meta("palette")
+	for key in spec:
+		var color := named(spec[key])
+		if object is Theme:   # "Button/colors/font_color"
+			var parts: PackedStringArray = String(key).split("/")
+			(object as Theme).set_color(parts[2], parts[0], color)
+		else:
+			object.set(key, color)
+
+
+## The scroll paper's colours for a papyrus or figure material: the paper is `PAPYRUS`, so a figure
+## filled with it hides the lines behind it. Any other material is left alone.
+static func paper(material: ShaderMaterial) -> void:
+	if material.shader == null:
+		return
+	var path := material.shader.resource_path
+	if path == PAPER_SHADER or path == FIGURE_SHADER_PATH:
+		material.set_shader_parameter("base", PAPYRUS)
+		material.set_shader_parameter("fibre", FIBRE)
+	if path == FIGURE_SHADER_PATH:
+		material.set_shader_parameter("ink", INK)
+
+
+## The warm light of the finale and of the slit of light, for `light.gdshader` and `slit_light.gdshader`.
+static func light(material: ShaderMaterial) -> void:
+	material.set_shader_parameter("light", LIGHT)
+	material.set_shader_parameter("core", LIGHT_CORE)
+
+
+## The red rim of a crumbling drawing, for `dissolve.gdshader`: exactly `RED`.
+static func dissolve(material: ShaderMaterial) -> void:
+	material.set_shader_parameter("rim", RED)
 
 
 ## Only walking and reading a restored scroll (`Scroll.viewing`, looked up by name so this script
@@ -56,15 +145,14 @@ static func viewing() -> bool:
 	return tree != null and tree.root.has_node("Scroll") and tree.root.get_node("Scroll").viewing
 
 
-## A tiled run of the frame band (`image` in assets/ui), laid along one side of `parent`.
+## A tiled run of the frame band (`image` in assets/ui), laid along one side of `parent`. While only walking and
+## reading a restored scroll it is the band's `_view` image (the fourth border of art/border-tiles.png) where there is one.
 static func band(parent: Control, image: String, preset: int, offsets: Rect2) -> void:
 	var t := TextureRect.new()
-	t.texture = load(IMAGES % image)
+	t.texture = load(IMAGES % (image + "_view" if viewing() and ResourceLoader.exists(IMAGES % (image + "_view")) else image))
 	t.stretch_mode = TextureRect.STRETCH_TILE
 	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if viewing():
-		t.modulate = VIEW
 	t.set_anchors_preset(preset)
 	t.offset_left = offsets.position.x
 	t.offset_top = offsets.position.y
@@ -134,10 +222,10 @@ static func boxed_button(text: String, main := false) -> Button:
 	b.add_theme_stylebox_override("hover", box(INK if main else PAPYRUS, INK, 4, 16, 8))
 	b.add_theme_stylebox_override("pressed", box(INK if main else PAPYRUS, INK, 4, 16, 8))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new() if main else box(TAG, INK, 4, 16, 8))
-	b.add_theme_color_override("font_color", CREAM if main else INK)
-	b.add_theme_color_override("font_hover_color", CREAM if main else TAG)
-	b.add_theme_color_override("font_pressed_color", CREAM if main else TAG)
-	b.add_theme_color_override("font_focus_color", CREAM)
+	b.add_theme_color_override("font_color", LIGHTTEXT if main else INK)
+	b.add_theme_color_override("font_hover_color", LIGHTTEXT if main else TAG)
+	b.add_theme_color_override("font_pressed_color", LIGHTTEXT if main else TAG)
+	b.add_theme_color_override("font_focus_color", LIGHTTEXT)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	return b
 
@@ -156,7 +244,7 @@ static func theme() -> Theme:
 	th.set_color("font_pressed_color", "Button", INK)
 	th.set_color("font_focus_color", "Button", INK)
 	th.set_stylebox("normal", "Button", box(PAPYRUS, INK, 4, 16, 8))
-	th.set_stylebox("hover", "Button", box(Color("efe0bb"), INK, 4, 16, 8))
+	th.set_stylebox("hover", "Button", box(BUTTON_HOVER, INK, 4, 16, 8))
 	th.set_stylebox("pressed", "Button", box(DARK_PAPYRUS, INK, 4, 16, 8))
 	th.set_stylebox("focus", "Button", StyleBoxEmpty.new())   # menu buttons turn red instead (menu.gd)
 	th.set_stylebox("panel", "TooltipPanel", box(PAPYRUS, INK, 2, 8, 4))

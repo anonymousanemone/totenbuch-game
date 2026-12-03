@@ -62,7 +62,7 @@ func _run() -> void:
 		and p.hud._tag_label.get_theme_color("font_color") == UI.INK, "hints override minigame context with a yellow tag and dark readable text")
 	p._descriptions.show("calf", p.hud)
 	expect(p.hud._tag.get_theme_stylebox("panel").bg_color == UI.TAG
-		and p.hud._tag_label.get_theme_color("font_color") == UI.CREAM, "character descriptions restore the default red tag and cream text")
+		and p.hud._tag_label.get_theme_color("font_color") == UI.LIGHTTEXT, "character descriptions restore the default red tag and light text")
 	p.avatar.position.x = p.start_x
 	p.hud.hint_pressed.emit()
 	expect(p.hud._text == reader.find("procession.haul") and p._hints._steps.is_empty(), "exploration Find identifies unfinished work without consuming puzzle hints")

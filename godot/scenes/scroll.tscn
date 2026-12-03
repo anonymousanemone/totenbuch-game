@@ -33,615 +33,559 @@ content_margin_left = 16.0
 content_margin_top = 8.0
 content_margin_right = 16.0
 content_margin_bottom = 8.0
-bg_color = Color(0.9372549, 0.8784314, 0.73333335, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "BUTTON_HOVER", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_iuf6s"]
 content_margin_left = 16.0
 content_margin_top = 8.0
 content_margin_right = 16.0
 content_margin_bottom = 8.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8b48n"]
 content_margin_left = 16.0
 content_margin_top = 8.0
 content_margin_right = 16.0
 content_margin_bottom = 8.0
-bg_color = Color(0.79607844, 0.6901961, 0.4862745, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "DARK_PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1r33x"]
 content_margin_left = 8.0
 content_margin_top = 4.0
 content_margin_right = 8.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="Theme" id="Theme_irvca"]
 default_font = ExtResource("1_apkfn")
 default_font_size = 16
-Button/colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
-Button/colors/font_focus_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
-Button/colors/font_hover_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
-Button/colors/font_pressed_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 Button/styles/focus = SubResource("StyleBoxEmpty_pbf8f")
 Button/styles/hover = SubResource("StyleBoxFlat_uu2ls")
 Button/styles/normal = SubResource("StyleBoxFlat_iuf6s")
 Button/styles/pressed = SubResource("StyleBoxFlat_8b48n")
-Label/colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 Label/constants/line_spacing = 6
-RichTextLabel/colors/default_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 RichTextLabel/constants/line_separation = 6
 RichTextLabel/constants/paragraph_separation = 10
-TooltipLabel/colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 TooltipPanel/styles/panel = SubResource("StyleBoxFlat_1r33x")
+metadata/palette = { "Button/colors/font_color": "INK", "Button/colors/font_focus_color": "INK", "Button/colors/font_hover_color": "INK", "Button/colors/font_pressed_color": "INK", "Label/colors/font_color": "INK", "RichTextLabel/colors/default_color": "INK", "TooltipLabel/colors/font_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uw31b"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "TAG" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8o6vq"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_adbhe"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xlf1g"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lcyyb"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cegp7"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rj12l"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uhlsy"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hxuea"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bqy3d"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yppf6"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_utbis"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qcrfk"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4muor"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w0smp"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vfivh"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ydb1m"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2qlsw"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_o0ejj"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pt5da"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dlci3"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2g65i"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_u51n0"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mhgs7"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_66my3"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sveu3"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uwtk7"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pvy0f"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x20ea"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r1eub"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_koduq"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hweyd"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yagbt"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ax5sy"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tn2lx"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bbsab"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yac5k"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2yvm4"]
 content_margin_left = 8.0
 content_margin_top = 0.0
 content_margin_right = 8.0
 content_margin_bottom = 0.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0emas"]
 content_margin_left = 16.0
 content_margin_top = 8.0
 content_margin_right = 16.0
 content_margin_bottom = 8.0
-bg_color = Color(0.79607844, 0.6901961, 0.4862745, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "DARK_PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_34pe2"]
 content_margin_left = 16.0
 content_margin_top = 8.0
 content_margin_right = 16.0
 content_margin_bottom = 8.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ejt37"]
 content_margin_left = 16.0
 content_margin_top = 8.0
 content_margin_right = 16.0
 content_margin_bottom = 8.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_drs81"]
 content_margin_left = 16.0
 content_margin_top = 8.0
 content_margin_right = 16.0
 content_margin_bottom = 8.0
-bg_color = Color(0.79607844, 0.6901961, 0.4862745, 0.5)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.56078434, 0.44313726, 0.25882354, 1)
+metadata/palette = { "bg_color": ["DARK_PAPYRUS", 0.5], "border_color": "RULE" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ptxi0"]
 content_margin_left = 16.0
 content_margin_top = 8.0
 content_margin_right = 16.0
 content_margin_bottom = 8.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="tag_box"]
 content_margin_left = 12.0
 content_margin_right = 12.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="here_box"]
 content_margin_left = 10.0
 content_margin_right = 10.0
-bg_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="frame_box"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.8862745, 0.8156863, 0.6509804, 1)
+metadata/palette = { "bg_color": "PAPYRUS", "border_color": "PAPYRUS" }
 
 [node name="Scroll" type="ColorRect"]
 script = ExtResource("scroll_logic")
@@ -649,7 +593,7 @@ offset_right = 7124.0
 offset_bottom = 720.0
 mouse_filter = 2
 theme = SubResource("Theme_irvca")
-color = Color(0.8862745, 0.8156863, 0.6509804, 1)
+metadata/palette = { "color": "PAPYRUS" }
 
 [node name="Levels" type="ScrollContainer" parent="."]
 layout_mode = 1
@@ -689,7 +633,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 4.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="OuterBottom" type="ColorRect" parent="Levels/Acts/CapRight"]
 layout_mode = 1
@@ -702,7 +646,7 @@ offset_top = -4.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="OuterSide" type="ColorRect" parent="Levels/Acts/CapRight"]
 layout_mode = 1
@@ -715,7 +659,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="InnerTop" type="ColorRect" parent="Levels/Acts/CapRight"]
 layout_mode = 1
@@ -728,7 +672,7 @@ offset_top = 8.0
 offset_right = 4.0
 offset_bottom = 12.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="InnerBottom" type="ColorRect" parent="Levels/Acts/CapRight"]
 layout_mode = 1
@@ -741,7 +685,7 @@ offset_top = -12.0
 offset_right = 4.0
 offset_bottom = -8.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="InnerSide" type="ColorRect" parent="Levels/Acts/CapRight"]
 layout_mode = 1
@@ -754,7 +698,7 @@ offset_top = 8.0
 offset_right = 4.0
 offset_bottom = -8.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Prologue" type="VBoxContainer" parent="Levels/Acts"]
 layout_mode = 2
@@ -777,7 +721,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 4.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Inner" type="ColorRect" parent="Levels/Acts/Prologue/Top"]
 layout_mode = 1
@@ -790,7 +734,7 @@ offset_top = -4.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Caption" type="MarginContainer" parent="Levels/Acts/Prologue"]
 custom_minimum_size = Vector2(0, 68)
@@ -806,16 +750,16 @@ horizontal_alignment = 1
 autowrap_mode = 3
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 theme_override_font_sizes/font_size = 24
 text = "Prologue"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "TAG" }
 
 [node name="Rule" type="ColorRect" parent="Levels/Acts/Prologue"]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Cards" type="HBoxContainer" parent="Levels/Acts/Prologue"]
 layout_mode = 2
@@ -880,10 +824,10 @@ theme_override_styles/panel = SubResource("here_box")
 custom_minimum_size = Vector2(0, 20)
 vertical_alignment = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "You are here"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }
 
 [node name="Gap" type="Control" parent="Levels/Acts/Prologue/Cards/prologue"]
 custom_minimum_size = Vector2(0, 10)
@@ -895,10 +839,10 @@ custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 24
 text = "Guarding the Body"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts/Prologue/Cards/prologue"]
 custom_minimum_size = Vector2(0, 6)
@@ -909,10 +853,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "Spells 151–154 — pl. LXXIV–LXXV"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="Bottom" type="Control" parent="Levels/Acts/Prologue"]
 custom_minimum_size = Vector2(0, 12)
@@ -930,7 +874,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 4.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Outer" type="ColorRect" parent="Levels/Acts/Prologue/Bottom"]
 layout_mode = 1
@@ -943,7 +887,7 @@ offset_top = -4.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Gap1" type="Control" parent="Levels/Acts"]
 custom_minimum_size = Vector2(12, 0)
@@ -961,7 +905,7 @@ offset_top = 0.0
 offset_right = 4.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Right" type="ColorRect" parent="Levels/Acts/Gap1"]
 layout_mode = 1
@@ -974,7 +918,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="ActI" type="VBoxContainer" parent="Levels/Acts"]
 layout_mode = 2
@@ -997,7 +941,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 4.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Inner" type="ColorRect" parent="Levels/Acts/ActI/Top"]
 layout_mode = 1
@@ -1010,7 +954,7 @@ offset_top = -4.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Caption" type="MarginContainer" parent="Levels/Acts/ActI"]
 custom_minimum_size = Vector2(0, 68)
@@ -1026,16 +970,16 @@ horizontal_alignment = 1
 autowrap_mode = 3
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 theme_override_font_sizes/font_size = 24
 text = "Act I — Burial and going forth"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "TAG" }
 
 [node name="Rule" type="ColorRect" parent="Levels/Acts/ActI"]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Cards" type="HBoxContainer" parent="Levels/Acts/ActI"]
 layout_mode = 2
@@ -1100,10 +1044,10 @@ theme_override_styles/panel = SubResource("here_box")
 custom_minimum_size = Vector2(0, 20)
 vertical_alignment = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "You are here"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }
 
 [node name="Gap" type="Control" parent="Levels/Acts/ActI/Cards/procession"]
 custom_minimum_size = Vector2(0, 10)
@@ -1115,10 +1059,10 @@ custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 24
 text = "The Funeral Procession"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts/ActI/Cards/procession"]
 custom_minimum_size = Vector2(0, 6)
@@ -1129,10 +1073,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "Spells 1–15 — pl. I–VI"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="DividerCosmos" type="Control" parent="Levels/Acts/ActI/Cards"]
 custom_minimum_size = Vector2(12, 0)
@@ -1150,7 +1094,7 @@ offset_top = 0.0
 offset_right = 4.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Right" type="ColorRect" parent="Levels/Acts/ActI/Cards/DividerCosmos"]
 layout_mode = 1
@@ -1163,7 +1107,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="cosmos" type="VBoxContainer" parent="Levels/Acts/ActI/Cards"]
 custom_minimum_size = Vector2(380, 0)
@@ -1222,10 +1166,10 @@ theme_override_styles/panel = SubResource("here_box")
 custom_minimum_size = Vector2(0, 20)
 vertical_alignment = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "You are here"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }
 
 [node name="Gap" type="Control" parent="Levels/Acts/ActI/Cards/cosmos"]
 custom_minimum_size = Vector2(0, 10)
@@ -1237,10 +1181,10 @@ custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 24
 text = "The Night Journey"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts/ActI/Cards/cosmos"]
 custom_minimum_size = Vector2(0, 6)
@@ -1251,10 +1195,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "Spells 17 — pl. VII–XI"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="DividerCouncils" type="Control" parent="Levels/Acts/ActI/Cards"]
 custom_minimum_size = Vector2(12, 0)
@@ -1272,7 +1216,7 @@ offset_top = 0.0
 offset_right = 4.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Right" type="ColorRect" parent="Levels/Acts/ActI/Cards/DividerCouncils"]
 layout_mode = 1
@@ -1285,7 +1229,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="councils" type="VBoxContainer" parent="Levels/Acts/ActI/Cards"]
 custom_minimum_size = Vector2(380, 0)
@@ -1344,10 +1288,10 @@ theme_override_styles/panel = SubResource("here_box")
 custom_minimum_size = Vector2(0, 20)
 vertical_alignment = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "You are here"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }
 
 [node name="Gap" type="Control" parent="Levels/Acts/ActI/Cards/councils"]
 custom_minimum_size = Vector2(0, 10)
@@ -1359,10 +1303,10 @@ custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 24
 text = "The Councils"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts/ActI/Cards/councils"]
 custom_minimum_size = Vector2(0, 6)
@@ -1373,10 +1317,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "Spells 18 — pl. XI–XIII"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="DividerMouth" type="Control" parent="Levels/Acts/ActI/Cards"]
 custom_minimum_size = Vector2(12, 0)
@@ -1394,7 +1338,7 @@ offset_top = 0.0
 offset_right = 4.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Right" type="ColorRect" parent="Levels/Acts/ActI/Cards/DividerMouth"]
 layout_mode = 1
@@ -1407,7 +1351,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="mouth" type="VBoxContainer" parent="Levels/Acts/ActI/Cards"]
 custom_minimum_size = Vector2(380, 0)
@@ -1466,10 +1410,10 @@ theme_override_styles/panel = SubResource("here_box")
 custom_minimum_size = Vector2(0, 20)
 vertical_alignment = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "You are here"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }
 
 [node name="Gap" type="Control" parent="Levels/Acts/ActI/Cards/mouth"]
 custom_minimum_size = Vector2(0, 10)
@@ -1481,10 +1425,10 @@ custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 24
 text = "Mouth and Heart"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts/ActI/Cards/mouth"]
 custom_minimum_size = Vector2(0, 6)
@@ -1495,10 +1439,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "Spells 21–30 — pl. XIV–XV"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="Bottom" type="Control" parent="Levels/Acts/ActI"]
 custom_minimum_size = Vector2(0, 12)
@@ -1516,7 +1460,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 4.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Outer" type="ColorRect" parent="Levels/Acts/ActI/Bottom"]
 layout_mode = 1
@@ -1529,7 +1473,7 @@ offset_top = -4.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts"]
 custom_minimum_size = Vector2(12, 0)
@@ -1547,7 +1491,7 @@ offset_top = 0.0
 offset_right = 4.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Right" type="ColorRect" parent="Levels/Acts/Gap2"]
 layout_mode = 1
@@ -1560,7 +1504,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="ActII" type="VBoxContainer" parent="Levels/Acts"]
 layout_mode = 2
@@ -1583,7 +1527,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 4.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Inner" type="ColorRect" parent="Levels/Acts/ActII/Top"]
 layout_mode = 1
@@ -1596,7 +1540,7 @@ offset_top = -4.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Caption" type="MarginContainer" parent="Levels/Acts/ActII"]
 custom_minimum_size = Vector2(0, 68)
@@ -1612,16 +1556,16 @@ horizontal_alignment = 1
 autowrap_mode = 3
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 theme_override_font_sizes/font_size = 24
 text = "Act II — Survival"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "TAG" }
 
 [node name="Rule" type="ColorRect" parent="Levels/Acts/ActII"]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Cards" type="HBoxContainer" parent="Levels/Acts/ActII"]
 layout_mode = 2
@@ -1686,10 +1630,10 @@ theme_override_styles/panel = SubResource("here_box")
 custom_minimum_size = Vector2(0, 20)
 vertical_alignment = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "You are here"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }
 
 [node name="Gap" type="Control" parent="Levels/Acts/ActII/Cards/dangers"]
 custom_minimum_size = Vector2(0, 10)
@@ -1701,10 +1645,10 @@ custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 24
 text = "Dangers on the Road"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts/ActII/Cards/dangers"]
 custom_minimum_size = Vector2(0, 6)
@@ -1715,10 +1659,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "Spells 31–42 — pl. XVI–XIX"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="DividerSurvival" type="Control" parent="Levels/Acts/ActII/Cards"]
 custom_minimum_size = Vector2(12, 0)
@@ -1736,7 +1680,7 @@ offset_top = 0.0
 offset_right = 4.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Right" type="ColorRect" parent="Levels/Acts/ActII/Cards/DividerSurvival"]
 layout_mode = 1
@@ -1749,7 +1693,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="survival" type="VBoxContainer" parent="Levels/Acts/ActII/Cards"]
 custom_minimum_size = Vector2(380, 0)
@@ -1808,10 +1752,10 @@ theme_override_styles/panel = SubResource("here_box")
 custom_minimum_size = Vector2(0, 20)
 vertical_alignment = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "You are here"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }
 
 [node name="Gap" type="Control" parent="Levels/Acts/ActII/Cards/survival"]
 custom_minimum_size = Vector2(0, 10)
@@ -1823,10 +1767,10 @@ custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 24
 text = "Survival and Sustenance"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts/ActII/Cards/survival"]
 custom_minimum_size = Vector2(0, 6)
@@ -1837,10 +1781,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "Spells 43–63 — pl. XX–XXIII"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="Bottom" type="Control" parent="Levels/Acts/ActII"]
 custom_minimum_size = Vector2(0, 12)
@@ -1858,7 +1802,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 4.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Outer" type="ColorRect" parent="Levels/Acts/ActII/Bottom"]
 layout_mode = 1
@@ -1871,7 +1815,7 @@ offset_top = -4.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Gap3" type="Control" parent="Levels/Acts"]
 custom_minimum_size = Vector2(12, 0)
@@ -1889,7 +1833,7 @@ offset_top = 0.0
 offset_right = 4.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Right" type="ColorRect" parent="Levels/Acts/Gap3"]
 layout_mode = 1
@@ -1902,7 +1846,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="ActIII" type="VBoxContainer" parent="Levels/Acts"]
 layout_mode = 2
@@ -1925,7 +1869,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 4.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Inner" type="ColorRect" parent="Levels/Acts/ActIII/Top"]
 layout_mode = 1
@@ -1938,7 +1882,7 @@ offset_top = -4.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Caption" type="MarginContainer" parent="Levels/Acts/ActIII"]
 custom_minimum_size = Vector2(0, 68)
@@ -1954,16 +1898,16 @@ horizontal_alignment = 1
 autowrap_mode = 3
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 theme_override_font_sizes/font_size = 24
 text = "Act III — Food, breath and transformations"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "TAG" }
 
 [node name="Rule" type="ColorRect" parent="Levels/Acts/ActIII"]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Cards" type="HBoxContainer" parent="Levels/Acts/ActIII"]
 layout_mode = 2
@@ -2028,10 +1972,10 @@ theme_override_styles/panel = SubResource("here_box")
 custom_minimum_size = Vector2(0, 20)
 vertical_alignment = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "You are here"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }
 
 [node name="Gap" type="Control" parent="Levels/Acts/ActIII/Cards/forth"]
 custom_minimum_size = Vector2(0, 10)
@@ -2043,10 +1987,10 @@ custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 24
 text = "Coming Forth by Day"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts/ActIII/Cards/forth"]
 custom_minimum_size = Vector2(0, 6)
@@ -2057,10 +2001,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "Spells 64–75 — pl. XXIII–XXVII"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="DividerForms" type="Control" parent="Levels/Acts/ActIII/Cards"]
 custom_minimum_size = Vector2(12, 0)
@@ -2078,7 +2022,7 @@ offset_top = 0.0
 offset_right = 4.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Right" type="ColorRect" parent="Levels/Acts/ActIII/Cards/DividerForms"]
 layout_mode = 1
@@ -2091,7 +2035,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="forms" type="VBoxContainer" parent="Levels/Acts/ActIII/Cards"]
 custom_minimum_size = Vector2(380, 0)
@@ -2150,10 +2094,10 @@ theme_override_styles/panel = SubResource("here_box")
 custom_minimum_size = Vector2(0, 20)
 vertical_alignment = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "You are here"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }
 
 [node name="Gap" type="Control" parent="Levels/Acts/ActIII/Cards/forms"]
 custom_minimum_size = Vector2(0, 10)
@@ -2165,10 +2109,10 @@ custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 24
 text = "Transformations"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts/ActIII/Cards/forms"]
 custom_minimum_size = Vector2(0, 6)
@@ -2179,10 +2123,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "Spells 76–88 — pl. XXVIII–XXXIII"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="DividerBa" type="Control" parent="Levels/Acts/ActIII/Cards"]
 custom_minimum_size = Vector2(12, 0)
@@ -2200,7 +2144,7 @@ offset_top = 0.0
 offset_right = 4.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Right" type="ColorRect" parent="Levels/Acts/ActIII/Cards/DividerBa"]
 layout_mode = 1
@@ -2213,7 +2157,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="ba" type="VBoxContainer" parent="Levels/Acts/ActIII/Cards"]
 custom_minimum_size = Vector2(380, 0)
@@ -2272,10 +2216,10 @@ theme_override_styles/panel = SubResource("here_box")
 custom_minimum_size = Vector2(0, 20)
 vertical_alignment = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "You are here"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }
 
 [node name="Gap" type="Control" parent="Levels/Acts/ActIII/Cards/ba"]
 custom_minimum_size = Vector2(0, 10)
@@ -2287,10 +2231,10 @@ custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 24
 text = "Ba and Tomb"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts/ActIII/Cards/ba"]
 custom_minimum_size = Vector2(0, 6)
@@ -2301,10 +2245,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "Spells 89–92 — pl. XXXIII"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="DividerBoats" type="Control" parent="Levels/Acts/ActIII/Cards"]
 custom_minimum_size = Vector2(12, 0)
@@ -2322,7 +2266,7 @@ offset_top = 0.0
 offset_right = 4.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Right" type="ColorRect" parent="Levels/Acts/ActIII/Cards/DividerBoats"]
 layout_mode = 1
@@ -2335,7 +2279,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="boats" type="VBoxContainer" parent="Levels/Acts/ActIII/Cards"]
 custom_minimum_size = Vector2(380, 0)
@@ -2394,10 +2338,10 @@ theme_override_styles/panel = SubResource("here_box")
 custom_minimum_size = Vector2(0, 20)
 vertical_alignment = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "You are here"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }
 
 [node name="Gap" type="Control" parent="Levels/Acts/ActIII/Cards/boats"]
 custom_minimum_size = Vector2(0, 10)
@@ -2409,10 +2353,10 @@ custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 24
 text = "Thoth and the Boats"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts/ActIII/Cards/boats"]
 custom_minimum_size = Vector2(0, 6)
@@ -2423,10 +2367,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "Spells 93–109 — pl. XXXIV–XXXIX"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="Bottom" type="Control" parent="Levels/Acts/ActIII"]
 custom_minimum_size = Vector2(0, 12)
@@ -2444,7 +2388,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 4.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Outer" type="ColorRect" parent="Levels/Acts/ActIII/Bottom"]
 layout_mode = 1
@@ -2457,7 +2401,7 @@ offset_top = -4.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Gap4" type="Control" parent="Levels/Acts"]
 custom_minimum_size = Vector2(12, 0)
@@ -2475,7 +2419,7 @@ offset_top = 0.0
 offset_right = 4.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Right" type="ColorRect" parent="Levels/Acts/Gap4"]
 layout_mode = 1
@@ -2488,7 +2432,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="ActIV" type="VBoxContainer" parent="Levels/Acts"]
 layout_mode = 2
@@ -2511,7 +2455,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 4.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Inner" type="ColorRect" parent="Levels/Acts/ActIV/Top"]
 layout_mode = 1
@@ -2524,7 +2468,7 @@ offset_top = -4.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Caption" type="MarginContainer" parent="Levels/Acts/ActIV"]
 custom_minimum_size = Vector2(0, 68)
@@ -2540,16 +2484,16 @@ horizontal_alignment = 1
 autowrap_mode = 3
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 theme_override_font_sizes/font_size = 24
 text = "Act IV — The Field of Reeds"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "TAG" }
 
 [node name="Rule" type="ColorRect" parent="Levels/Acts/ActIV"]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Cards" type="HBoxContainer" parent="Levels/Acts/ActIV"]
 layout_mode = 2
@@ -2614,10 +2558,10 @@ theme_override_styles/panel = SubResource("here_box")
 custom_minimum_size = Vector2(0, 20)
 vertical_alignment = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "You are here"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }
 
 [node name="Gap" type="Control" parent="Levels/Acts/ActIV/Cards/field"]
 custom_minimum_size = Vector2(0, 10)
@@ -2629,10 +2573,10 @@ custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 24
 text = "The Field of Offerings"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts/ActIV/Cards/field"]
 custom_minimum_size = Vector2(0, 6)
@@ -2643,10 +2587,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "Spells 110 — pl. XL–XLII"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="DividerSouls" type="Control" parent="Levels/Acts/ActIV/Cards"]
 custom_minimum_size = Vector2(12, 0)
@@ -2664,7 +2608,7 @@ offset_top = 0.0
 offset_right = 4.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Right" type="ColorRect" parent="Levels/Acts/ActIV/Cards/DividerSouls"]
 layout_mode = 1
@@ -2677,7 +2621,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="souls" type="VBoxContainer" parent="Levels/Acts/ActIV/Cards"]
 custom_minimum_size = Vector2(380, 0)
@@ -2736,10 +2680,10 @@ theme_override_styles/panel = SubResource("here_box")
 custom_minimum_size = Vector2(0, 20)
 vertical_alignment = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "You are here"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }
 
 [node name="Gap" type="Control" parent="Levels/Acts/ActIV/Cards/souls"]
 custom_minimum_size = Vector2(0, 10)
@@ -2751,10 +2695,10 @@ custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 24
 text = "The Souls of the Towns"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts/ActIV/Cards/souls"]
 custom_minimum_size = Vector2(0, 6)
@@ -2765,10 +2709,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "Spells 112–124 — pl. XLIII–XLV"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="Bottom" type="Control" parent="Levels/Acts/ActIV"]
 custom_minimum_size = Vector2(0, 12)
@@ -2786,7 +2730,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 4.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Outer" type="ColorRect" parent="Levels/Acts/ActIV/Bottom"]
 layout_mode = 1
@@ -2799,7 +2743,7 @@ offset_top = -4.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Gap5" type="Control" parent="Levels/Acts"]
 custom_minimum_size = Vector2(12, 0)
@@ -2817,7 +2761,7 @@ offset_top = 0.0
 offset_right = 4.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Right" type="ColorRect" parent="Levels/Acts/Gap5"]
 layout_mode = 1
@@ -2830,7 +2774,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="ActV" type="VBoxContainer" parent="Levels/Acts"]
 layout_mode = 2
@@ -2853,7 +2797,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 4.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Inner" type="ColorRect" parent="Levels/Acts/ActV/Top"]
 layout_mode = 1
@@ -2866,7 +2810,7 @@ offset_top = -4.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Caption" type="MarginContainer" parent="Levels/Acts/ActV"]
 custom_minimum_size = Vector2(0, 68)
@@ -2882,16 +2826,16 @@ horizontal_alignment = 1
 autowrap_mode = 3
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 theme_override_font_sizes/font_size = 24
 text = "Act V — Gates and guardians"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "TAG" }
 
 [node name="Rule" type="ColorRect" parent="Levels/Acts/ActV"]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Cards" type="HBoxContainer" parent="Levels/Acts/ActV"]
 layout_mode = 2
@@ -2956,10 +2900,10 @@ theme_override_styles/panel = SubResource("here_box")
 custom_minimum_size = Vector2(0, 20)
 vertical_alignment = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "You are here"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }
 
 [node name="Gap" type="Control" parent="Levels/Acts/ActV/Cards/lake"]
 custom_minimum_size = Vector2(0, 10)
@@ -2971,10 +2915,10 @@ custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 24
 text = "The Lake of Fire"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts/ActV/Cards/lake"]
 custom_minimum_size = Vector2(0, 6)
@@ -2985,10 +2929,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "Spells 126–143 — pl. LI–LIX"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="DividerGates" type="Control" parent="Levels/Acts/ActV/Cards"]
 custom_minimum_size = Vector2(12, 0)
@@ -3006,7 +2950,7 @@ offset_top = 0.0
 offset_right = 4.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Right" type="ColorRect" parent="Levels/Acts/ActV/Cards/DividerGates"]
 layout_mode = 1
@@ -3019,7 +2963,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="gates" type="VBoxContainer" parent="Levels/Acts/ActV/Cards"]
 custom_minimum_size = Vector2(380, 0)
@@ -3078,10 +3022,10 @@ theme_override_styles/panel = SubResource("here_box")
 custom_minimum_size = Vector2(0, 20)
 vertical_alignment = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "You are here"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }
 
 [node name="Gap" type="Control" parent="Levels/Acts/ActV/Cards/gates"]
 custom_minimum_size = Vector2(0, 10)
@@ -3093,10 +3037,10 @@ custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 24
 text = "The Gates"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts/ActV/Cards/gates"]
 custom_minimum_size = Vector2(0, 6)
@@ -3107,10 +3051,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "Spells 144–146 — pl. LX–LXVII"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="DividerMounds" type="Control" parent="Levels/Acts/ActV/Cards"]
 custom_minimum_size = Vector2(12, 0)
@@ -3128,7 +3072,7 @@ offset_top = 0.0
 offset_right = 4.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Right" type="ColorRect" parent="Levels/Acts/ActV/Cards/DividerMounds"]
 layout_mode = 1
@@ -3141,7 +3085,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="mounds" type="VBoxContainer" parent="Levels/Acts/ActV/Cards"]
 custom_minimum_size = Vector2(380, 0)
@@ -3200,10 +3144,10 @@ theme_override_styles/panel = SubResource("here_box")
 custom_minimum_size = Vector2(0, 20)
 vertical_alignment = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "You are here"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }
 
 [node name="Gap" type="Control" parent="Levels/Acts/ActV/Cards/mounds"]
 custom_minimum_size = Vector2(0, 10)
@@ -3215,10 +3159,10 @@ custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 24
 text = "The Fourteen Mounds"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts/ActV/Cards/mounds"]
 custom_minimum_size = Vector2(0, 6)
@@ -3229,10 +3173,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "Spells 149 — pl. LXXI–LXXIII"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="Bottom" type="Control" parent="Levels/Acts/ActV"]
 custom_minimum_size = Vector2(0, 12)
@@ -3250,7 +3194,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 4.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Outer" type="ColorRect" parent="Levels/Acts/ActV/Bottom"]
 layout_mode = 1
@@ -3263,7 +3207,7 @@ offset_top = -4.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Gap6" type="Control" parent="Levels/Acts"]
 custom_minimum_size = Vector2(12, 0)
@@ -3281,7 +3225,7 @@ offset_top = 0.0
 offset_right = 4.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Right" type="ColorRect" parent="Levels/Acts/Gap6"]
 layout_mode = 1
@@ -3294,7 +3238,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="ActVI" type="VBoxContainer" parent="Levels/Acts"]
 layout_mode = 2
@@ -3317,7 +3261,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 4.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Inner" type="ColorRect" parent="Levels/Acts/ActVI/Top"]
 layout_mode = 1
@@ -3330,7 +3274,7 @@ offset_top = -4.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Caption" type="MarginContainer" parent="Levels/Acts/ActVI"]
 custom_minimum_size = Vector2(0, 68)
@@ -3346,16 +3290,16 @@ horizontal_alignment = 1
 autowrap_mode = 3
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
 theme_override_font_sizes/font_size = 24
 text = "Act VI — The Weighing of the Heart"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "TAG" }
 
 [node name="Rule" type="ColorRect" parent="Levels/Acts/ActVI"]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Cards" type="HBoxContainer" parent="Levels/Acts/ActVI"]
 layout_mode = 2
@@ -3420,10 +3364,10 @@ theme_override_styles/panel = SubResource("here_box")
 custom_minimum_size = Vector2(0, 20)
 vertical_alignment = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "You are here"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }
 
 [node name="Gap" type="Control" parent="Levels/Acts/ActVI/Cards/doors"]
 custom_minimum_size = Vector2(0, 10)
@@ -3435,10 +3379,10 @@ custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 24
 text = "Thoth Opens the Sky"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts/ActVI/Cards/doors"]
 custom_minimum_size = Vector2(0, 6)
@@ -3449,10 +3393,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "Spells 161 — pl. LXXVI"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="DividerHall" type="Control" parent="Levels/Acts/ActVI/Cards"]
 custom_minimum_size = Vector2(12, 0)
@@ -3470,7 +3414,7 @@ offset_top = 0.0
 offset_right = 4.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Right" type="ColorRect" parent="Levels/Acts/ActVI/Cards/DividerHall"]
 layout_mode = 1
@@ -3483,7 +3427,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="hall" type="VBoxContainer" parent="Levels/Acts/ActVI/Cards"]
 custom_minimum_size = Vector2(380, 0)
@@ -3542,10 +3486,10 @@ theme_override_styles/panel = SubResource("here_box")
 custom_minimum_size = Vector2(0, 20)
 vertical_alignment = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 16
 text = "You are here"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }
 
 [node name="Gap" type="Control" parent="Levels/Acts/ActVI/Cards/hall"]
 custom_minimum_size = Vector2(0, 10)
@@ -3557,10 +3501,10 @@ custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 theme_override_constants/line_spacing = 2
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 24
 text = "The Weighing of the Heart"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Gap2" type="Control" parent="Levels/Acts/ActVI/Cards/hall"]
 custom_minimum_size = Vector2(0, 6)
@@ -3571,10 +3515,10 @@ mouse_filter = 2
 custom_minimum_size = Vector2(350, 0)
 size_flags_horizontal = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "Spells 125 — pl. L"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="Bottom" type="Control" parent="Levels/Acts/ActVI"]
 custom_minimum_size = Vector2(0, 12)
@@ -3592,7 +3536,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 4.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="Outer" type="ColorRect" parent="Levels/Acts/ActVI/Bottom"]
 layout_mode = 1
@@ -3605,7 +3549,7 @@ offset_top = -4.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="CapLeft" type="Control" parent="Levels/Acts"]
 custom_minimum_size = Vector2(12, 0)
@@ -3624,7 +3568,7 @@ offset_top = 0.0
 offset_right = 0.0
 offset_bottom = 4.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="OuterBottom" type="ColorRect" parent="Levels/Acts/CapLeft"]
 layout_mode = 1
@@ -3637,7 +3581,7 @@ offset_top = -4.0
 offset_right = 0.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="OuterSide" type="ColorRect" parent="Levels/Acts/CapLeft"]
 layout_mode = 1
@@ -3650,7 +3594,7 @@ offset_top = 0.0
 offset_right = 4.0
 offset_bottom = 0.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="InnerTop" type="ColorRect" parent="Levels/Acts/CapLeft"]
 layout_mode = 1
@@ -3663,7 +3607,7 @@ offset_top = 8.0
 offset_right = 0.0
 offset_bottom = 12.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="InnerBottom" type="ColorRect" parent="Levels/Acts/CapLeft"]
 layout_mode = 1
@@ -3676,7 +3620,7 @@ offset_top = -12.0
 offset_right = 0.0
 offset_bottom = -8.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="InnerSide" type="ColorRect" parent="Levels/Acts/CapLeft"]
 layout_mode = 1
@@ -3689,7 +3633,7 @@ offset_top = 8.0
 offset_right = 0.0
 offset_bottom = -8.0
 mouse_filter = 2
-color = Color(0.18039216, 0.11372549, 0.0627451, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="PadLeft" type="Control" parent="Levels/Acts"]
 custom_minimum_size = Vector2(28, 0)
@@ -3709,18 +3653,18 @@ offset_bottom = -138.0
 grow_horizontal = 0
 grow_vertical = 0
 horizontal_alignment = 2
-theme_override_colors/font_color = Color(0.38431373, 0.21960784, 0.05490196, 1)
 theme_override_font_sizes/font_size = 16
 text = "0 of 18 scenes restored"
 metadata/font_size = 16
+metadata/palette = { "theme_override_colors/font_color": "OCHRE" }
 
 [node name="Header" type="ColorRect" parent="."]
 layout_mode = 1
 anchor_right = 1.0
 offset_bottom = 46.0
 mouse_filter = 2
-color = Color(0.79607844, 0.6901961, 0.4862745, 1)
 metadata/_edit_lock_ = true
+metadata/palette = { "color": "DARK_PAPYRUS" }
 
 [node name="Band" type="TextureRect" parent="Header"]
 texture_filter = 1
@@ -3745,10 +3689,10 @@ theme_override_constants/separation = 22
 size_flags_horizontal = 3
 size_flags_vertical = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 32
 text = "The Scroll"
 metadata/font_size = 32
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Settings" type="TextureButton" parent="Header/Row"]
 texture_filter = 1
@@ -3773,8 +3717,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = -120.0
 mouse_filter = 2
-color = Color(0.79607844, 0.6901961, 0.4862745, 1)
 metadata/_edit_lock_ = true
+metadata/palette = { "color": "DARK_PAPYRUS" }
 
 [node name="Band" type="TextureRect" parent="Footer"]
 texture_filter = 1
@@ -3800,19 +3744,15 @@ size_flags_vertical = 4
 autowrap_mode = 3
 theme_override_constants/line_spacing = 0
 layout_mode = 2
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
 theme_override_font_sizes/font_size = 32
 text = "Guarding the Body"
 metadata/font_size = 32
+metadata/palette = { "theme_override_colors/font_color": "INK" }
 
 [node name="Play" type="Button" parent="Footer/Selection"]
 custom_minimum_size = Vector2(240, 52)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
-theme_override_colors/font_focus_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
-theme_override_colors/font_hover_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
-theme_override_colors/font_disabled_color = Color(0.56078434, 0.44313726, 0.25882354, 1)
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxFlat_0emas")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_34pe2")
@@ -3820,16 +3760,13 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_ejt37")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_drs81")
 theme_override_styles/focus = SubResource("StyleBoxFlat_ptxi0")
 text = "Play"
+metadata/palette = { "theme_override_colors/font_color": "INK", "theme_override_colors/font_focus_color": "LIGHTTEXT", "theme_override_colors/font_hover_color": "TAG", "theme_override_colors/font_disabled_color": "RULE" }
 
 [node name="View" type="Button" parent="Footer/Selection"]
 visible = false
 custom_minimum_size = Vector2(240, 52)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.18039216, 0.11372549, 0.0627451, 1)
-theme_override_colors/font_focus_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
-theme_override_colors/font_hover_color = Color(0.5882353, 0.24313726, 0.15686275, 1)
-theme_override_colors/font_disabled_color = Color(0.56078434, 0.44313726, 0.25882354, 1)
 theme_override_font_sizes/font_size = 32
 theme_override_styles/normal = SubResource("StyleBoxFlat_0emas")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_34pe2")
@@ -3837,6 +3774,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_ejt37")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_drs81")
 theme_override_styles/focus = SubResource("StyleBoxFlat_ptxi0")
 text = "View"
+metadata/palette = { "theme_override_colors/font_color": "INK", "theme_override_colors/font_focus_color": "LIGHTTEXT", "theme_override_colors/font_hover_color": "TAG", "theme_override_colors/font_disabled_color": "RULE" }
 
 [node name="Tag" type="PanelContainer" parent="Footer"]
 layout_mode = 0
@@ -3850,7 +3788,7 @@ theme_override_styles/panel = SubResource("tag_box")
 [node name="Name" type="Label" parent="Footer/Tag"]
 size_flags_vertical = 4
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94509804, 0.90588236, 0.8039216, 1)
 theme_override_font_sizes/font_size = 24
 text = "Guarding the Body"
 metadata/font_size = 24
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT" }

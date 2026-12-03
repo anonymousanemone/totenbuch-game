@@ -79,7 +79,7 @@ func _run() -> void:
 	check_box(intro_box, "the intro")
 	var play: Button = hud._overlay_layouts[0].button
 	expect(play.text == "Play" and play.get_theme_stylebox("normal").bg_color == UI.TAG
-		and play.get_theme_color("font_color") == UI.CREAM, "the intro's button reads Play, tag red with cream letters")
+		and play.get_theme_color("font_color") == UI.LIGHTTEXT, "the intro's button reads Play, tag red with light letters")
 	await key(KEY_ESCAPE)
 	expect(not hud._intro.visible and not paused, "[esc] leaves the intro")
 	hud._intro.visible = true

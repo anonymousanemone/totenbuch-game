@@ -16,13 +16,14 @@ func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	var scroll: Node = root.get_node("Scroll")
 	scroll.viewing = true
-	expect(UI.VIEW != Color.WHITE, "view mode has its own frame tint")
+	var view_band := load("res://assets/ui/band_top_view.png")
+	expect(view_band != load("res://assets/ui/band_top.png"), "view mode has its own frame band")
 
 	var procession := _load("procession")
 	for i in 6:
 		await process_frame
-	var tinted: bool = procession.hud.find_children("*", "TextureRect", true, false).any(func(t): return t.modulate == UI.VIEW)
-	expect(tinted, "the frame band is tinted while viewing")
+	var bands: Array = procession.hud.find_children("*", "TextureRect", true, false).filter(func(t): return t.stretch_mode == TextureRect.STRETCH_TILE)
+	expect(not bands.is_empty() and bands.all(func(t): return t.texture == view_band and t.modulate == Color.WHITE), "the frame band is the view band, untinted, while viewing")
 	expect(procession.solved.values().all(func(v): return v) and not procession.finished, "procession: every rite is shown done, with no ending")
 	expect(procession.haul.done and procession.water.done and procession.bulls.done and procession.mouth.done() \
 		and procession.offerings.complete() and procession.offerings.goose_returned() and procession.ending.complete(), "procession: each puzzle is restored")

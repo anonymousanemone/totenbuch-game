@@ -29,6 +29,11 @@ var _finish_download: Button
 var _finish_note: Label
 
 
+## The scene's palette is painted before any child's _ready reads it (UI.paint).
+func _enter_tree() -> void:
+	UI.paint(self)
+
+
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	for a in args:
@@ -61,7 +66,7 @@ func _ready() -> void:
 	buttons.get_node("Quit").visible = not OS.has_feature("web")   # a browser tab cannot be quit from inside
 	for name in ["TheScroll", "Settings", "Quit"]:
 		var button: Button = buttons.get_node(name)
-		button.focus_entered.connect(func(): button.add_theme_color_override("font_hover_color", UI.CREAM))
+		button.focus_entered.connect(func(): button.add_theme_color_override("font_hover_color", UI.LIGHTTEXT))
 		button.focus_exited.connect(func(): button.add_theme_color_override("font_hover_color", UI.TAG))
 	_build_finish()
 	_build_record(buttons)
@@ -144,7 +149,7 @@ func _build_record(buttons: GridContainer) -> void:
 			_record_note.text = PUZZLES.message("session.not_started")
 		_refresh_record()
 		_record.release_focus())
-	_record.focus_entered.connect(func(): _record.add_theme_color_override("font_hover_color", UI.CREAM))
+	_record.focus_entered.connect(func(): _record.add_theme_color_override("font_hover_color", UI.LIGHTTEXT))
 	_record.focus_exited.connect(func(): _record.add_theme_color_override("font_hover_color", UI.TAG))
 	_record_note = _label("", UI.SMALL, UI.OCHRE)
 	_record_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -193,7 +198,7 @@ func _build_finish() -> void:
 		_finish_download.release_focus())
 	back.pressed.connect(func(): _show(_title))
 	for button in [_finish_download, back]:
-		button.focus_entered.connect(func(): button.add_theme_color_override("font_hover_color", UI.CREAM))
+		button.focus_entered.connect(func(): button.add_theme_color_override("font_hover_color", UI.LIGHTTEXT))
 		button.focus_exited.connect(func(): button.add_theme_color_override("font_hover_color", UI.TAG))
 	_finish_note = _label("", UI.SMALL, UI.OCHRE)
 	_finish_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

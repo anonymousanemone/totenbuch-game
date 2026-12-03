@@ -47,6 +47,7 @@ func _ready() -> void:
 	sprite.texture = FIGURE_MASK.create_texture(sprite.texture, pad)
 	var mat := ShaderMaterial.new()
 	mat.shader = FIGURE_SHADER
+	UI.paper(mat)
 	sprite.material = mat
 	# origin at the feet, so flipping and bobbing pivot on the ground line
 	sprite.centered = true

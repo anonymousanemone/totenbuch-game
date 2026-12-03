@@ -205,6 +205,7 @@ func _ready() -> void:
 	var mummy: Sprite2D = $Figures/Spell154/spell154_mummy
 	var material := ShaderMaterial.new()
 	material.shader = FIGURE_SHADER
+	UI.paper(material)
 	material.set_shader_parameter("use_carry_mask", true)
 	material.set_shader_parameter("carry_mask", FIGURE_MASK.create_texture(mummy.texture, 0))
 	mummy.material = material

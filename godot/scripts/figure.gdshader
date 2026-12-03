@@ -6,9 +6,9 @@ shader_type canvas_item;
 
 #include "res://scripts/papyrus.gdshaderinc"
 
-uniform vec4 base : source_color = vec4(0.906, 0.839, 0.682, 1.0);
-uniform vec4 fibre : source_color = vec4(0.47, 0.35, 0.16, 1.0);
-uniform vec4 ink : source_color = vec4(0.180392, 0.113725, 0.062745, 1.0);
+uniform vec4 base : source_color;    // set by UI.paper: UI.PAPYRUS
+uniform vec4 fibre : source_color;   // set by UI.paper: UI.FIBRE
+uniform vec4 ink : source_color;     // set by UI.paper: UI.INK
 uniform bool use_carry_mask = false;
 uniform sampler2D carry_mask : filter_nearest;
 // Only the part between these world x is drawn (a figure spliced at a frame line).

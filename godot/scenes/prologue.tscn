@@ -58,8 +58,6 @@
 
 [sub_resource type="ShaderMaterial" id="paper"]
 shader = ExtResource("papyrus")
-shader_parameter/base = Color(0.906, 0.839, 0.682, 1)
-shader_parameter/fibre = Color(0.47, 0.35, 0.16, 1)
 
 [sub_resource type="Gradient" id="Gradient_spotlight"]
 offsets = PackedFloat32Array(0.98, 1)

@@ -15,7 +15,7 @@ GD = f'{ROOT}/godot/scripts/scroll.gd'
 INK = 'Color(0.18039216, 0.11372549, 0.0627451, 1)'
 TAG = 'Color(0.5882353, 0.24313726, 0.15686275, 1)'
 OCHRE = 'Color(0.38431373, 0.21960784, 0.05490196, 1)'
-CREAM = 'Color(0.94509804, 0.90588236, 0.8039216, 1)'
+LIGHTTEXT = 'Color(0.94509804, 0.90588236, 0.8039216, 1)'
 DEEP = 'Color(0.79607844, 0.6901961, 0.4862745, 1)'
 PAPYRUS = 'Color(0.8862745, 0.8156863, 0.6509804, 1)'
 
@@ -323,7 +323,7 @@ def main():
             s.node('Current', 'PanelContainer', f'{c}/Frame/Picture', visible='false', layout_mode=0, offset_left='-7.0',
                    offset_top='-54.0', offset_right='-7.0', offset_bottom='-54.0', mouse_filter=2,
                    theme_override_styles__panel='SubResource("here_box")')
-            s.label('Label', f'{c}/Frame/Picture/Current', 'You are here', 16, CREAM, custom_minimum_size='Vector2(0, 20)',
+            s.label('Label', f'{c}/Frame/Picture/Current', 'You are here', 16, LIGHTTEXT, custom_minimum_size='Vector2(0, 20)',
                     vertical_alignment=1)
             s.node('Gap', 'Control', c, custom_minimum_size='Vector2(0, 10)', layout_mode=2, mouse_filter=2)
             s.label('Title', c, sc['title'], 24, INK, custom_minimum_size=f'Vector2({PIC_W}, 0)', size_flags_horizontal=4,
@@ -371,7 +371,7 @@ def main():
     }
     for name in ['Play', 'View']:
         props = dict(custom_minimum_size='Vector2(240, 52)', layout_mode=2, size_flags_vertical=4,
-                     theme_override_colors__font_color=INK, theme_override_colors__font_focus_color=CREAM,
+                     theme_override_colors__font_color=INK, theme_override_colors__font_focus_color=LIGHTTEXT,
                      theme_override_colors__font_hover_color=TAG,
                      theme_override_colors__font_disabled_color='Color(0.56078434, 0.44313726, 0.25882354, 1)',
                      theme_override_font_sizes__font_size=32)
@@ -382,7 +382,7 @@ def main():
         s.node(name, 'Button', 'Footer/Selection', **props, text=f'"{name}"')
     s.node('Tag', 'PanelContainer', 'Footer', layout_mode=0, offset_left='24.0', offset_top='-10.0', offset_right='24.0',
            offset_bottom='26.0', mouse_filter=2, theme_override_styles__panel='SubResource("tag_box")')
-    s.label('Name', 'Footer/Tag', scenes[0]['title'], 24, CREAM, size_flags_vertical=4)
+    s.label('Name', 'Footer/Tag', scenes[0]['title'], 24, LIGHTTEXT, size_flags_vertical=4)
 
     open(OUT, 'w').write(header(scenes) + '\n'.join(s.out))
     print('wrote', OUT, len(scenes), 'cards in', len(order), 'acts,', length, 'px long')

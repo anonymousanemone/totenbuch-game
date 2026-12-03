@@ -125,6 +125,11 @@ var _caption_inks := {}         ## caption id -> the strip's ink inside its cell
 @onready var column: Node2D = $Foreground/Column
 
 
+## The scene's palette is painted before any child's _ready reads it (UI.paint).
+func _enter_tree() -> void:
+	UI.paint(self)
+
+
 func _ready() -> void:
 	level = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
 	_descriptions.use_boxes($Hitboxes)
@@ -811,7 +816,7 @@ static func _sweep(tree: SceneTree, tex: Texture2D, start: Rect2, vs: Vector2, m
 	layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	tree.root.add_child(layer)
 	var paper := ColorRect.new()
-	paper.color = UI.CREAM
+	paper.color = UI.PAPYRUS
 	paper.size = Vector2.ZERO
 	layer.add_child(paper)
 	var aspect := tex.get_size().x / tex.get_size().y
@@ -1571,6 +1576,7 @@ func _disintegrate(e: Dictionary) -> void:
 	_trace_fight_end("failure")
 	var mat := ShaderMaterial.new()
 	mat.shader = DISSOLVE
+	UI.dissolve(mat)
 	mat.set_shader_parameter("grain", 3.0 * unit)
 	for nm in [e.spear, e.spear + "_pole"]:
 		_picture(actors[nm]).material = mat

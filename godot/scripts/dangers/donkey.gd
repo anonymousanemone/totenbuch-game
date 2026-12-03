@@ -103,6 +103,7 @@ func _donkey_dress(e: Dictionary) -> void:
 	ds.offset -= Vector2(2, 2)
 	var fm := ShaderMaterial.new()
 	fm.shader = FIGURE
+	UI.paper(fm)
 	ds.material = fm
 	game.actors[e.foe].z_index = 1
 	var sp: Sprite2D = game._picture(game.actors[e.foe])
@@ -334,6 +335,7 @@ func _donkey_eaten() -> void:
 		_donkey_unfill()
 		var mat := ShaderMaterial.new()
 		mat.shader = game.DISSOLVE
+		UI.dissolve(mat)
 		mat.set_shader_parameter("grain", 3.0 * game.unit)
 		for n in [e.donkey, e.tail]:
 			game._picture(game.actors[n]).material = mat

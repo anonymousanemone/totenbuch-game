@@ -3,8 +3,8 @@ shader_type canvas_item;
 
 #include "res://scripts/papyrus.gdshaderinc"
 
-uniform vec4 base : source_color = vec4(0.906, 0.839, 0.682, 1.0);
-uniform vec4 fibre : source_color = vec4(0.47, 0.35, 0.16, 1.0);
+uniform vec4 base : source_color;    // set by UI.paper: UI.PAPYRUS
+uniform vec4 fibre : source_color;   // set by UI.paper: UI.FIBRE
 
 varying vec2 world_pos;
 

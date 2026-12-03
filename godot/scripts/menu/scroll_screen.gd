@@ -24,6 +24,11 @@ var cards: Array[Control] = []    ## every scene's card, in playing order
 @onready var chosen_view: Button = $Footer/Selection/View
 
 
+## The scene's palette is painted before any child's _ready reads it (UI.paint).
+func _enter_tree() -> void:
+	UI.paint(self)
+
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	levels.clip_contents = true
@@ -51,7 +56,7 @@ func _ready() -> void:
 		TRACE.click("view:" + chosen, "map")
 		Scroll.open(chosen, true))
 	for button in [chosen_go, chosen_view]:
-		button.focus_entered.connect(func(): button.add_theme_color_override("font_hover_color", UI.CREAM))
+		button.focus_entered.connect(func(): button.add_theme_color_override("font_hover_color", UI.LIGHTTEXT))
 		button.focus_exited.connect(func(): button.add_theme_color_override("font_hover_color", UI.TAG))
 	for card in cards:
 		var key: String = card.get_meta("key")

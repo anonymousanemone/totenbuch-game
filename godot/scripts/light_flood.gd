@@ -20,6 +20,7 @@ func _init(shader: Shader) -> void:
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
+	UI.light(mat)
 	rect.material = mat
 	add_child(rect)
 	off()

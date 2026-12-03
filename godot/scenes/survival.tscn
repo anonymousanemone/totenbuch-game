@@ -133,8 +133,6 @@
 
 [sub_resource type="ShaderMaterial" id="paper"]
 shader = ExtResource("papyrus")
-shader_parameter/base = Color(0.906, 0.839, 0.682, 1)
-shader_parameter/fibre = Color(0.47, 0.35, 0.16, 1)
 
 [sub_resource type="AtlasTexture" id="Line43_44"]
 atlas = ExtResource("strip")
@@ -398,7 +396,7 @@ offset_top = 274.0
 offset_right = 8336.0
 offset_bottom = 508.0
 mouse_filter = 2
-color = Color(0.18, 0.113, 0.063, 1)
+metadata/palette = { "color": "INK" }
 
 [node name="spell44_door" type="Sprite2D" parent="Figures/Spell44" unique_id=390206022]
 position = Vector2(8228, 270)

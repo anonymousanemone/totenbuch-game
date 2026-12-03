@@ -29,6 +29,11 @@ var _unit := 1.5
 @onready var hud: CanvasLayer = $HUD
 
 
+## The scene's palette is painted before any child's _ready reads it (UI.paint).
+func _enter_tree() -> void:
+	UI.paint(self)
+
+
 func _ready() -> void:
 	level = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
 	_unit = level.get("scale", 1.5)

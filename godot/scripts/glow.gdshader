@@ -6,7 +6,7 @@ shader_type canvas_item;
 // Hover colors are UI.GLOW and success is UI.SUCCESS_GLOW, set in UI.glow_material. Unknown levels use default_color.
 uniform vec4 default_color : source_color = vec4(1.0, 0.76, 0.28, 0.6);
 uniform vec4 procession : source_color = vec4(1.0, 0.76, 0.28, 0.6);
-uniform vec4 success : source_color;   // UI.SUCCESS_GLOW: transparent dull olive green
+uniform vec4 success : source_color;   // UI.SUCCESS_GLOW: transparent light green
 uniform int level : hint_enum("Default", "Procession", "Success") = 0;
 uniform float pad = 9.0;                       // texture px the glow reaches out (UI.GLOW_REACH, UI.SUCCESS_GLOW_REACH)
 uniform vec4 region = vec4(0.0, 0.0, 1.0, 1.0); // the drawing's UV rect (an AtlasTexture's region)

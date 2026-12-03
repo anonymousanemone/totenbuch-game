@@ -466,6 +466,7 @@ func _headless(look: String, at: Vector2, facing: int, turned := false) -> Array
 func _crumble(sprite: Sprite2D, then := Callable()) -> Tween:
 	var mat := ShaderMaterial.new()
 	mat.shader = DISSOLVE
+	UI.dissolve(mat)
 	sprite.material = mat
 	var t := sprite.create_tween()
 	t.tween_property(sprite, "modulate", UI.inked(UI.RED), CRUMBLE_RED)
@@ -570,6 +571,7 @@ func _dress_texture(sprite: Sprite2D, texture: Texture2D) -> void:
 	if not sprite.material is ShaderMaterial or (sprite.material as ShaderMaterial).shader != FIGURE_SHADER:
 		var mat := ShaderMaterial.new()
 		mat.shader = FIGURE_SHADER
+		UI.paper(mat)
 		sprite.material = mat
 
 

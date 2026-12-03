@@ -86,6 +86,7 @@ func _lunge_dress(e: Dictionary) -> void:
 	game._bearer_pose(e.spear, game._spear_out())
 	var fm := ShaderMaterial.new()
 	fm.shader = SNAKE_FIGURE
+	UI.paper(fm)
 	bs.material = fm
 	var a: Node2D = game.actors[e.foe]
 	var sp: Sprite2D = game._picture(a)

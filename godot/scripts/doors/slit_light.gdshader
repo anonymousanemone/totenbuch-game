@@ -11,8 +11,8 @@ uniform float aspect = 1.7778;                  // width / height of the screen
 uniform float spread = 0.0;                     // 0..1: how far the glow reaches
 uniform float flood = 0.0;                      // 0..1: the light fills the screen
 uniform float turn = 0.0;                       // s: the rays drift slowly
-uniform vec4 light : source_color = vec4(1.0, 0.95, 0.78, 1.0);   // lighter than the papyrus, warm
-uniform vec4 core : source_color = vec4(1.0, 0.98, 0.9, 1.0);     // the heart of the slit
+uniform vec4 light : source_color;   // set by UI.light: UI.LIGHT, lighter than the papyrus, warm
+uniform vec4 core : source_color;    // set by UI.light: UI.LIGHT_CORE, the heart of the slit
 
 void fragment() {
 	// distance from the slit (a vertical segment), in screen-height units

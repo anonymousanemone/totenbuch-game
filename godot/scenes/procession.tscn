@@ -882,11 +882,6 @@ rotation = 0.5305801
 texture = ExtResource("4_avatar_tex")
 offset = Vector2(0, -148)
 
-[node name="Sprite" type="Sprite2D" parent="Avatar/Sprite" unique_id=268977992]
-position = Vector2(-3406, 6)
-texture = ExtResource("4_avatar_tex")
-offset = Vector2(0, -148)
-
 [node name="Camera" type="Camera2D" parent="." unique_id=1768884048]
 position = Vector2(14132.378, 418.56757)
 zoom = Vector2(0.77894735, 0.77894735)

@@ -385,6 +385,7 @@ func _test_procession_scenes() -> void:
 	level._table_now()
 	expect(level.hud._text == level.PUZZLES.text("procession.offerings", "instructions"), "table entry after restart shows instructions")
 	level.leave_table()
+	var haul_y: float = level.avatar.position.y
 	var driver: Dictionary = level.hotspots.filter(func(h): return h.label == "Ox-driver")[0]
 	var driver_ink := procession_ink(level, driver)
 	expect(driver_ink.is_finite(), "the ox-driver has clickable ink")
@@ -393,6 +394,8 @@ func _test_procession_scenes() -> void:
 	level.avatar._process(100.0)
 	level.avatar._process(0.1)
 	expect(level.haul.active and level.haul.phase != HaulSledge.Phase.PLAYING, "clicking the ox-driver takes up the rope, and nothing begins yet")
+	expect(level.avatar.position == Vector2(11407.0, haul_y) and not level.avatar.sprite.flip_h,
+		"taking up the rope uses the authored position and facing")
 	level.haul._tween.custom_step(1.0)
 	expect(level.haul.phase == HaulSledge.Phase.WAITING and level.hud._text == level.PUZZLES.text("procession.haul", "instructions"),
 		"the open view waits for [enter], showing the instructions")
@@ -400,6 +403,8 @@ func _test_procession_scenes() -> void:
 	level.haul._tween.custom_step(2.0)
 	level._process(0.0)
 	expect(not level.haul.active and level.avatar.visible, "[esc] leaves before [enter]")
+	expect(level.avatar.position == Vector2(11407.0, haul_y) and not level.avatar.sprite.flip_h,
+		"letting go of the rope returns to the authored position and facing")
 	level.avatar._process(100.0)
 	var hauler: Dictionary = level.hotspots.filter(func(h): return h.id == "hauler")[0]
 	var rope_ink := procession_ink(level, hauler)

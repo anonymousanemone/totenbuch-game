@@ -77,6 +77,9 @@ AVATAR_HEIGHT = 296
 # Stages in playing order; the column stages are left by walking out past their left wall, the row is one walk.
 ORDER = ['151ab', '151c', '151de', '152', '154']
 COLUMN = ['151ab', '151c']
+# The row's shared double lines (one line is two stages' wall) are drawn by the strips and the moveable lines alone:
+# no frame rule sprite, papyrus strip or foreground node is made for them.
+ROW_SHARED = [('152', 'left'), ('152', 'right'), ('154', 'right'), ('151de', 'left')]
 ROW = ['151de', '152', '154']
 # Figures: stage, layer name -> (id thing, name, description). Ids read spell<stage>_<thing>.
 FIGURES = {
@@ -270,7 +273,8 @@ def export(src, out):
         s = stages[key]
         cx, cy = canvas(s['source_rect'])
         for side, a, b in (('left', s['outer_left'], s['wall_left']), ('right', s['wall_right'], s['outer_right'])):
-            save_ink(everything[cy + s['top']:cy + s['bottom'], cx + a:cx + b], out, f'rule{key}_{side}')
+            if (key, side) not in ROW_SHARED:
+                save_ink(everything[cy + s['top']:cy + s['bottom'], cx + a:cx + b], out, f'rule{key}_{side}')
     return stages, figures
 
 
@@ -361,6 +365,8 @@ def export_moveable_vert(src, out, base):
         s = level['stages'][key]
         cx, cy = canvas(s['source_rect'])
         for side, a in (('left', s['outer_left']), ('right', s['wall_right'])):
+            if (key, side) in ROW_SHARED:
+                continue
             was = np.array(Image.open(ROOT / f'godot/assets/prologue/figures/rule{key}_{side}.png'))[..., 3]
             x0, y0 = cx + a, cy + s['top']
             under = crop(alpha, y0, y0 + was.shape[0], x0, x0 + was.shape[1]) > 0
@@ -392,6 +398,8 @@ def write_scene(base, level):
     for k in ORDER:
         parts.append(f'[ext_resource type="Texture2D" path="res://assets/prologue/figures/strip{k}.png" id="strip{k}"]')
         for side in ('left', 'right'):
+            if (k, side) in ROW_SHARED:
+                continue
             parts.append(f'[ext_resource type="Texture2D" path="res://assets/prologue/figures/rule{k}_{side}.png" '
                          f'id="rule{k}_{side}"]')
     for fid in figures:
@@ -441,10 +449,14 @@ offset = Vector2(0, {-AVATAR_HEIGHT / 2:g})''')
     nodes.append('[node name="Foreground" type="Node2D" parent="."]\nz_index = 6')
     for k in ORDER:
         s = stages[k]
+        if (k, 'left') in ROW_SHARED and (k, 'right') in ROW_SHARED:
+            continue      # both of its lines are shared: nothing of it stands in the foreground
         x, y = scene_xy(s['source_rect'])
         nodes.append(f'[node name="Frame{k}" type="Node2D" parent="Foreground"]\nposition = Vector2({x}, {y + s["top"]})\n'
                      f'metadata/stage = "{k}"')
         for side, a, b in (('Left', s['outer_left'], s['wall_left']), ('Right', s['wall_right'], s['outer_right'])):
+            if (k, side.lower()) in ROW_SHARED:
+                continue
             node = f'Foreground/Frame{k}/{side}'
             # a column stage is left past its left wall: the papyrus there runs an avatar's width further out,
             # so he goes out of sight behind the frame as he leaves

@@ -10,8 +10,8 @@ saved scene. The MDP is only read, and checked unchanged at the end.
 their `level.json` entries (source layer and rectangle); nothing else is touched.
 `--captions` writes only the seven caption sprites in CAPTIONS and their `level.json` entries.
 `--moveable-vert` writes only the `moveable-vert` layer (the row's vertical double lines that slide away, in the
-`guidelines` group) as `moveable_vert.png` with its `level.json` entry, and cuts that ink out of the strips that held it
-(the other strips are left alone). Survival does the same (extract_survival_pieces.py, MOVEABLE_VERT).
+`guidelines` group) as `moveable_vert.png` with its `level.json` entry, and cuts that ink out of the strips and the
+frame's rule sprites (`rule<stage>_<side>.png`) that held it (the other files are left alone). Survival does the same (extract_survival_pieces.py, MOVEABLE_VERT).
 The full run below predates the 2026-12-02 re-save, which moved `horizont` and `vertical` out of the stage folders into
 one `guidelines` group over the whole canvas; it refuses to run until it reads the lines clipped per stage.
 Bottom text, including the repeated 151ab text under 151de, stays in the strips without sprites or registry entries.
@@ -87,9 +87,11 @@ FIGURES = {
     ('151ab', 'anubis'): ('anubis', 'Anubis', 'Anubis, as a jackal, lies on top of a shrine with his tail hanging down.'),
     ('151ab', 'shrine'): ('shrine', 'Shrine', 'A low shrine with a panelled front stands on four legs.'),
     ('151c', 'nepthys'): ('nephthys', 'Nephthys', 'A goddess kneels at one end of the bier, the sign of her name on her head.'),
-    ('151c', 'nepthys ball'): ('nephthys_ball', 'Round sign', 'A small round sign rests on the ground in front of Nephthys.'),
+    ('151c', 'nepthys head'): ('nephthys_head', 'Crown of Nephthys', 'The sign of her name, worn on the head of Nephthys.'),   # cut from `nepthys` (2026-12-02 re-save): a piece to drag back
+    ('151c', 'nepthys ball'): ('nephthys_ball', 'Seal of Nephthys', 'The round seal Nephthys stamps on the ground.'),   # a piece to drag back, like the crowns
     ('151c', 'isis'): ('isis', 'Isis', 'A goddess kneels at one end of the bier, the sign of her name on her head.'),
-    ('151c', 'isis ball'): ('isis_ball', 'Round sign', 'A small round sign rests on the ground in front of Isis.'),
+    ('151c', 'isis head'): ('isis_head', 'Crown of Isis', 'The sign of her name, worn on the head of Isis.'),
+    ('151c', 'isis ball'): ('isis_ball', 'Seal of Isis', 'The round seal Isis stamps on the ground.'),
     ('151c', 'mummy'): ('mummy', 'Mummy', 'The wrapped body lies on its back on the bier.'),
     ('151c', 'bier'): ('bier', 'Lion bier', 'A bier shaped like a lion, its head at one end and its tail curled up at the other.'),
     ('151de', 'mummy left'): ('mummy_left', 'Mummiform figure',
@@ -353,6 +355,18 @@ def export_moveable_vert(src, out, base):
         now = np.where(under, text, was)
         save_ink(now, out, f'strip{key}')
         print(f'strip{key}: {int(under.sum())} px of line ink taken out ({int((was > 0).sum())} -> {int((now > 0).sum())})')
+    # The frame's rule sprites (the vertical double lines drawn over the avatar) held the same ink: the shared lines'
+    # moving part comes out of them too, or the old line stays where the sprite has slid away.
+    for key in ORDER:
+        s = level['stages'][key]
+        cx, cy = canvas(s['source_rect'])
+        for side, a in (('left', s['outer_left']), ('right', s['wall_right'])):
+            was = np.array(Image.open(ROOT / f'godot/assets/prologue/figures/rule{key}_{side}.png'))[..., 3]
+            x0, y0 = cx + a, cy + s['top']
+            under = crop(alpha, y0, y0 + was.shape[0], x0, x0 + was.shape[1]) > 0
+            if under.any():
+                save_ink(np.where(under, 0, was), out, f'rule{key}_{side}')
+                print(f'rule{key}_{side}: {int(under.sum())} px of the moving line taken out')
     level_path.write_text(json.dumps(level, indent=1, ensure_ascii=False) + '\n')
 
 

@@ -158,7 +158,7 @@ func _check(dimensions: Vector2i) -> void:
 		tag + "input: no key skips it, a click does nothing, the hint button says nothing")
 	expect(pot_at == Vector2.INF or scene._hover == "", tag + "input: nothing glows under the pointer")
 	expect(await until(func(): return ending.stage == "become"), tag + "become: he reaches the libation man's place")
-	expect(is_equal_approx(scene.avatar.position.x, ending.home_x), tag + "become: he stands where the man is drawn")
+	expect(scene.avatar.position.x == 468.0 and scene.avatar.facing == -1, tag + "become: he uses the authored pose for the ending")
 	expect(await until(func(): return ending.stage == "pour"), tag + "pour: the man is there and the water begins")
 	expect(figure.visible and figure.modulate.a == 1.0 and not scene.avatar.visible, tag + "pour: he has become the libation man")
 	expect(heard.count("survival.ending_pour") >= 1 and not heard.has("survival.ending_wave"), tag + "pour: the pouring sound starts with the pour, the wave's not yet")

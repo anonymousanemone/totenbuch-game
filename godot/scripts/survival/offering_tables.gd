@@ -12,7 +12,6 @@ const FLESH_SIGNS := preload("res://scripts/survival/flesh_signs.gd")
 const FLESH := 3                 ## flesh signs (lives) per game
 const FALL_SPEED := 160.0        ## strip px/s
 const FALL_EVERY := 1.2          ## s between pieces
-const CLEAR_WALL := 56.0         ## px from the vertical-text column's right rule to his middle when he stands up beside it (his ink is about 110 wide)
 const LOAF_REST := 0.15          ## 53: s a caught part stays on the cup before it falls to its place
 const LOAF_GRAVITY := 1800.0     ## 53: strip px/s² it falls at
 const FALL_FROM := 190.0         ## strip y they start from (the top of the picture band)
@@ -173,6 +172,7 @@ func start(sp: int) -> void:
 	game.mode = game.Mode.TABLE
 	game.avatar.keys = false
 	game.avatar.stop()
+	game._place_at_stand(sp)
 	g = {"sp": sp, "playing": false}
 	game.widen.open(sp)
 	pose(r, r.T0.x)
@@ -549,8 +549,4 @@ func _stop_seat_transition() -> void:
 
 func _stand_up(sp: int) -> void:
 	game.widen.close()
-	game.avatar.facing = 1       # beside the chair, facing the table and the man who sat there
-	var x: float = float(game.level.pieces["spell%d_chair" % sp].x) - game.HALF
-	if game.widen.WALLS.has(sp):    # the column of text beside the vignette is drawn over him: he stands clear of it
-		x = maxf(x, game.widen.WALLS[sp].y + CLEAR_WALL)
-	game._stand_at(x)
+	game._stand_at(sp)

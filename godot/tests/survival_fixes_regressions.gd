@@ -111,7 +111,8 @@ func _run() -> void:
 		scene.avatar._process(0.016)
 		scene._process(0.016)
 	print("look ", scene._look, " y ", scene.avatar.sprite.position.y, " x ", scene.avatar.position.x, " upturn ", scene.avatar.upturn)
-	expect(scene._look in ["46", "51"] and is_equal_approx(scene.avatar.sprite.position.y, -scene.FEET_LIFT[scene._look]), "the 46 and 51 men stand %s px higher" % scene.FEET_LIFT["46"])
+	expect(scene._look == "48" and is_equal_approx(scene.avatar.sprite.position.y, -scene.FEET_LIFT["48"]),
+		"the 48 man's feet sit on the ground rule")
 
 	# the blocks: his picture's side offset, by the way he faces
 	var blocks = scene.blocks
@@ -119,13 +120,13 @@ func _run() -> void:
 		and blocks.RIGHT_DRAWING_OFFSET > 0.0 and blocks.LEFT_DRAWING_OFFSET < 0.0, "in the blocks he sits further right facing right and further left facing left")
 	scene.mode = scene.Mode.BLOCKS50
 	scene.avatar.facing = 1
-	scene._update_splice()
+	scene._update_avatar_look()
 	expect(is_equal_approx(scene.avatar.sprite.position.x, blocks.RIGHT_DRAWING_OFFSET), "facing right his picture is moved right")
 	scene.avatar.facing = -1
-	scene._update_splice()
+	scene._update_avatar_look()
 	expect(is_equal_approx(scene.avatar.sprite.position.x, blocks.LEFT_DRAWING_OFFSET), "facing left his picture is moved left")
 	scene.mode = scene.Mode.WALK
-	scene._set_look(scene._look_at(scene.avatar.position.x))
+	scene._update_avatar_look()
 
 	# the flesh signs are the one filled-in drawing in every minigame
 	var tex: Texture2D = scene.tables.FLESH_SIGNS.texture()

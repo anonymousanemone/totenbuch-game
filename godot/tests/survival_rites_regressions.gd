@@ -67,9 +67,9 @@ func _run() -> void:
 	# 43|44: he stays the adoring worshipper, whole, all the way to the gate
 	scene.avatar.position.x = scene.SPLICE_43_44 + 20.0
 	scene._process(0.016)
-	expect(not scene._splice.visible and scene._look == "43", "at the old 43|44 line he is not drawn in two parts")
+	expect(scene._look == "43", "at the old 43|44 line he is not drawn in two parts")
 	walk(scene, scene.SPLICE_43_44 - 200.0)
-	expect(scene._look == "43" and not scene._splice.visible, "past the old 43|44 line he is still the worshipper")
+	expect(scene._look == "43", "past the old 43|44 line he is still the worshipper")
 	expect(scene.get_node("Figures/Spell44/DoorDark").visible, "in 44 the door turns black")
 	walk(scene, scene.SPLICE_43_44 + 200.0)
 	expect(scene._look == "43", "walking back he is the worshipper still")
@@ -162,7 +162,7 @@ func _run() -> void:
 	await until_mode(scene, scene.Mode.WALK)
 	expect(scene.widen.amount == 0.0 and not scene.widen.layer.visible, "45: won, the vignette is back as drawn")
 	expect(not gauge.visible, "45: won, the steadiness bar is gone")
-	expect(scene.gate_used and scene._look == "46" and scene.mode == scene.Mode.WALK, "after the mummy he walks on as the 46 man")
+	expect(scene.gate_used and scene._look == "48" and scene.mode == scene.Mode.WALK, "after the mummy he walks on as the 48 man")
 	expect(scene._carried.size() == 2 and scene._carried.all(func(o): return o.sprite.visible and o.sprite.material == o._carry_material and o.sprite.modulate == Color.WHITE), "he keeps the two sceptres left, whole")
 	expect(is_equal_approx(scene.avatar.max_x, scene.LINE_45_46 - scene.HALF), "there is no way back past 45|46")
 	scene.avatar.set_process(false)
@@ -176,9 +176,11 @@ func _run() -> void:
 
 	# He walks past the blocks in his usual shape and turns at 50|51.
 	walk(scene, scene.blocks.CENTRE)
-	expect(scene._look == "46" and not scene._splice.visible, "walking past the blocks keeps the ordinary avatar whole")
-	walk(scene, scene.SPLICE_50_51 - 200.0)
-	expect(scene.upside and scene._look == "51" and scene.avatar.upturn < 0.0, "through 50|51 he comes out as the 51 man, upside down")
+	expect(scene._look == "48" and scene.avatar.upturn == 1.0, "walking past the blocks keeps the 48 man upright")
+	var border_texture: Texture2D = scene.avatar.sprite.texture
+	walk(scene, scene.SPLICE_50_51 - 1.0)
+	expect(scene.upside and scene._look == "48" and scene.avatar.upturn < 0.0 and scene.avatar.sprite.texture == border_texture,
+		"crossing 50|51 turns the same 48 figure upside down")
 	var sceptre: MoveableObject = scene._carried[0]
 	for turn in [-1.0, -0.02, 0.02, 1.0]:
 		scene.avatar.upturn = turn
@@ -207,25 +209,18 @@ func _run() -> void:
 	walk(scene, scene.LINE_51_52 - 100.0)
 	expect(scene._carried.size() == 1 and not scene.upside, "headlong into 52 costs a sceptre")
 
-	# Both walking looks face the way he walks, wherever the frame lines lie.
-	for case in [["51", 5500.0], ["46", 5970.0], ["46", 7000.0]]:
-		scene.avatar.position.x = case[1]
-		scene._was_x = case[1]
+	# The same figure faces the way he walks on either side of the border.
+	for x in [5500.0, 5970.0, 7000.0]:
+		scene.avatar.position.x = x
+		scene._was_x = x
 		for facing in [-1, 1]:
 			scene.avatar.facing = facing
 			scene._process(0.016)
 			scene.avatar._process(0.0)
 			scene._process(0.016)
-			expect(scene._look == case[0] and trail(scene.avatar.sprite) * -facing > 0.0, "%s: walking %s he faces %s" % [case[0], "left" if facing < 0 else "right", "left" if facing < 0 else "right"])
+			expect(scene.avatar.sprite.texture == border_texture and scene.avatar.sprite.flip_h == (facing == 1),
+				"48 faces the way he walks at X %s" % x)
 	scene.avatar.facing = -1
-	for line in [[scene.SPLICE_50_51 + 20.0, "46", "51"]]:
-		scene.avatar.position.x = line[0]
-		scene._was_x = line[0]
-		scene._process(0.016)
-		scene.avatar._process(0.0)
-		scene._process(0.016)
-		expect(scene._look == line[1] and scene._splice.visible and trail(scene.avatar.sprite) > 0.0 and trail(scene._splice) > 0.0,
-			"at the %s|%s change both halves of him face left" % [line[1], line[2]])
 	scene.avatar.position.x = scene.LINE_51_52 - 100.0
 	scene._was_x = scene.avatar.position.x
 	scene._process(0.016)
@@ -239,7 +234,7 @@ func _run() -> void:
 	var stream := target_ink(scene, scene.pieces.spell57_stream, "#water57")
 	expect(stream.is_finite() and scene._click_rite(stream), "the stream's ink can be clicked")
 	arrive(scene)
-	expect(scene.avatar.position.x == scene._waist().x - scene.STAND_57 and scene.avatar.visible, "the avatar stands beside the man inside the vignette")
+	expect(scene.avatar.position.x == 3195.0 and scene.avatar.facing == -1 and scene.avatar.visible, "the avatar stands beside the man inside the vignette")
 	expect(scene._bend_waiting and not scene._bending, "57: the view is open and the water waits for [enter]")
 	scene._water57(0.5)
 	scene._unhandled_input(key_press(KEY_SPACE))
@@ -293,6 +288,7 @@ func _run() -> void:
 	expect(scene._solved.has(57), "kept in the stream, the tray comes all the way out")
 	await seconds(2.5)
 	expect(scene.mode == scene.Mode.WALK and scene.avatar.visible and scene.pieces.spell57_man.visible, "he stands up beside the 57 man, who stays")
+	expect(scene.avatar.position.x == 3195.0 and scene.avatar.facing == -1, "57: finishing returns him to the authored pose")
 	expect(scene.widen.amount == 0.0, "57: done, the vignette is back as drawn")
 
 	# 59: the lines in their order make the water flow
@@ -311,6 +307,7 @@ func _run() -> void:
 	await seconds(0.4 + scene.STREAM.RUN + scene.GLOW_WAIT + 0.6)
 	expect(scene.mode == scene.Mode.WALK and scene.avatar.visible and scene.pieces.spell59_seated_man.visible,
 		"the scene glows, then he stands again on his own; the seated man stays")
+	expect(scene.avatar.position.x == 1798.0 and scene.avatar.facing == -1, "59: he returns at the authored pose beside the chair")
 	expect(scene.breaths.flying.size() + scene.breaths.carried.size() == 1, "the water's sail flies to him as he comes back")
 
 	# 52, 53: the seated man's arm moves his hand along a level line, leaning in only once it is straight
@@ -328,11 +325,14 @@ func _run() -> void:
 		scene.avatar.min_x = scene.min_x()
 		expect(chair.is_finite() and scene._click_rite(chair), "%d: the chair can be clicked" % sp)
 		arrive(scene)
+		var stand_x := 5203.0 if sp == 52 else 4437.0
+		expect(scene.avatar.position.x == stand_x and scene.avatar.facing == 1, "%d: he approaches the chair in the authored pose" % sp)
 		expect(scene.mode == scene.Mode.TABLE and not t.g.get("playing", true), "%d: the chair begins seating" % sp)
 		scene._unhandled_input(key_press(KEY_ESCAPE))
 		await seconds(1.1)
 		expect(scene.mode == scene.Mode.WALK and t.g.is_empty() and scene.avatar.visible and scene.avatar.modulate.a == 1.0,
 			"%d: Esc during seating safely restores the walking avatar" % sp)
+		expect(scene.avatar.position.x == stand_x and scene.avatar.facing == 1, "%d: he stands beside the chair in the same pose" % sp)
 	for sp in [52, 53]:
 		var r: Dictionary = t.rigs[sp]
 		t.pose(r, r.T0.x)
@@ -505,7 +505,7 @@ func _run() -> void:
 	scene._lose_sceptre()
 	expect(scene._imprints[0].modulate == Color.WHITE and scene._imprints[1].modulate.a < 0.5, "47: only the spent sceptre fades")
 	scene._lose_sceptre()
-	scene._die("51", scene.avatar.position, -1)
+	scene._die("48", scene.avatar.position, -1)
 	await seconds(4.0)
 	expect(scene.mode == scene.Mode.WALK and scene.claimed and is_equal_approx(scene.avatar.position.x, scene.RESPAWN_X), "47: dead, claimed: he comes back at the pylon")
 	expect(scene._carried.size() == 2 and scene._imprints[0].modulate == Color.WHITE and scene._imprints[1].modulate == Color.WHITE
@@ -802,7 +802,7 @@ func _run() -> void:
 	scene.gate_used = true
 	scene.avatar.min_x = scene.min_x()
 	scene.avatar.position.x = scene.LINE_51_52 + 60.0
-	scene._set_look("51")
+	scene._set_look("48")
 	scene.upside = true
 	scene.avatar.upturn = -1.0
 	scene._was_x = scene.avatar.position.x
@@ -816,7 +816,7 @@ func _run() -> void:
 	for p in loose2:
 		var rect := Rect2(p.global_position - p.texture.get_size() / 2.0, p.texture.get_size())
 		span = rect if span == Rect2() else span.merge(rect)
-	var whole: Dictionary = scene.level.avatars.avatar_51
+	var whole: Dictionary = scene.level.avatars.avatar_48
 	expect(absf(span.end.y - feet.y) < 1.5 and absf(span.size.y - float(whole.h)) < 1.5
 		and absf((span.position.x + span.end.x) / 2.0 - feet.x) < 70.0, "they fill the place he was drawn in, from his feet line up")
 	var body2: Sprite2D = loose2[0]
@@ -833,7 +833,7 @@ func _run() -> void:
 	scene.reset()
 	await frames()
 	scene.avatar.upturn = 1.0
-	scene._die("51", scene.avatar.position, -1)
+	scene._die("48", scene.avatar.position, -1)
 	var loose3: Array = scene.get_children().filter(func(n): return n is Sprite2D and n.z_index == 4)
 	var up_start: float = loose3[0].global_position.y
 	await seconds(0.7)
@@ -848,7 +848,7 @@ func _run() -> void:
 	scene.gate_used = true
 	scene.avatar.min_x = scene.min_x()
 	scene.avatar.position.x = scene.LINE_51_52 + 100.0
-	scene._set_look("51")
+	scene._set_look("48")
 	scene.upside = true
 	scene._was_x = scene.avatar.position.x
 	var sb = scene.breaths
@@ -995,20 +995,6 @@ func target_ink(scene, sprite: Sprite2D, id: String) -> Vector2:
 			if scene._pick(point) == id:
 				return point
 	return Vector2.INF
-
-## Which side of a drawing its ink trails to as it is shown (+: to the right, so it faces left): a walker's
-## staff and arm trail behind him.
-func trail(sprite: Sprite2D) -> float:
-	var image := sprite.texture.get_image()
-	var total := 0.0
-	var moment := 0.0
-	for y in image.get_height():
-		for x in image.get_width():
-			var ink := image.get_pixel(x, y).r
-			total += ink
-			moment += ink * (x + 0.5)
-	var offset := moment / maxf(total, 0.001) - image.get_width() / 2.0
-	return -offset if sprite.flip_h else offset
 
 ## An ink pixel of a drawing nearest its ink's centre, in world coordinates.
 func ink_point(sprite: Sprite2D) -> Vector2:

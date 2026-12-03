@@ -179,6 +179,7 @@ func _ready() -> void:
 	hud.setup(self, {
 		"title": "Dangers on the Road",
 		"journal_hint": "Each creature you overcome is recorded here.",
+		"journal": _descriptions.journal_enabled(),
 		"intro_title": "Spells 31–42: Dangers on the Road",
 		"intro_body": _hints.message("dangers.intro"),
 		"outro_title": "The road is clear",

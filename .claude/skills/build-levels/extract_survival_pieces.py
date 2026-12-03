@@ -3,7 +3,7 @@ without re-cutting the rest of the level, and the frame: the strip and the frame
 
 Each piece is saved as godot/assets/survival/figures/<key>.png and listed in level.json under
 "pieces". The figures they were cut from are cut again at their saved bounds, so the scene's
-sprites keep their positions. Three avatar looks are also made: the 43, 50 and 51 men with their heads.
+sprites keep their positions. Three avatar looks are also made: the 43, 48 and 50 men with their heads.
 
     python .claude/skills/build-levels/extract_survival_pieces.py            # all pieces
     python .claude/skills/build-levels/extract_survival_pieces.py KEY ...    # only these pieces (and their figures), or figures
@@ -45,6 +45,7 @@ PIECES = {
     1159: ('spell47_seat', 'spell47_caption_1038'),
     1088: ('spell48_oar', 'spell48_caption_1041'),
     1089: ('spell48_feather', 'spell48_caption_1041'),
+    1182: ('spell48_head', 'spell48_walking_man'),
     1166: ('spell50_knife', 'spell50_mound'),
     1181: ('spell50_sign', 'spell50_caption_1046'),
     1090: ('spell51_head', 'spell51_walking_man'),
@@ -117,8 +118,8 @@ RIGS = {'spell52': ('spell52_arm', 'spell52_forearm', None),
         'spell53': ('spell53_arm', 'spell53_forearm', 'spell53_hand')}
 # Whole looks for the walking avatar: a figure with the head cut from it put back on.
 AVATARS = {'avatar_43': ('spell43_worshipper', 'spell43_head'),
-           'avatar_50': ('spell50_walking_man', 'spell50_head'),
-           'avatar_51': ('spell51_walking_man', 'spell51_head')}
+           'avatar_48': ('spell48_walking_man', 'spell48_head'),
+           'avatar_50': ('spell50_walking_man', 'spell50_head')}
 
 
 def ink(layer, chunks):

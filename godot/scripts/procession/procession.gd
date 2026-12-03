@@ -59,6 +59,7 @@ const POLES := ["pole1", "pole2", "pole3", "pole4", "pole5", "pole6", "pole7", "
 const FIXED := ["ox"]
 ## The figures in the haul vignette.
 const HAUL_FIGURES := ["hauler", "ox_driver", "funerary_bier"]
+const HAUL_STAND_X := 11407.0
 const INTO_POSE := 0.5        ## s for you to fade into the hauler's pose on the rope (and out again)
 const HAUL_AHEAD := 200.0     ## plate px of the road ahead of the ox the camera shows while hauling
 ## Only the jar priest starts the purifying-water minigame; nearby figures are inspected.
@@ -275,6 +276,7 @@ func _ready() -> void:
 	hud.setup(self, {
 		"title": "The Funeral Procession",
 		"journal_hint": "Click figures in the scroll to record them here.",
+		"journal": _descriptions.journal_enabled(),
 		"intro_title": "Spells 1–15: The Funeral Procession",
 		"intro_body": "The bier has stalled on its way to the tomb. Help put the procession in order.\n\nWalk [b]right to left[/b] with [←] [→] or click the papyrus. Click a figure to look or act. Each task explains its controls; Hint offers help.",
 		"outro_title": "The procession reaches the tomb",
@@ -567,8 +569,7 @@ func _click_world(p: Vector2) -> void:
 	elif h.spot.id in HAUL_FIGURES and not haul.done:
 		_trace_hot_click(h.spot, h.spot.id in ["hauler", "ox_driver"])
 		if h.spot.id in ["ox_driver", "hauler"]:     # the driver or the hauler: you take the hauler's place
-			var hl: Dictionary = level.sprites.haul_hauler
-			walk_then(hl.x + hl.w / 2.0, take_rope.bind(h.spot))
+			walk_then(HAUL_STAND_X, take_rope.bind(h.spot))
 		else:
 			walk_then(avatar.reach(h.rect), record.bind(h.spot))
 	elif h.spot.id == "hauler":   # home: he has his rope again
@@ -619,7 +620,7 @@ func _trace_hot_click(spot: Dictionary, puzzle_action := false) -> void:
 
 ## Clicking a figure in view: only its description (nothing reads out, recites or starts).
 func _view_record(h: Dictionary) -> void:
-	_descriptions.inspect(h.id, hud, journal, _inspection_picture(h), hotspots.size(), _description_variant(h.id))
+	_descriptions.inspect(h.id, hud, journal, _inspection_picture(h), hotspots.size(), _description_variant(h.id), false, _hot_x(h.id))
 
 
 ## What is under the pointer: a loose offering, a hidden piece of the offering stand or its place,
@@ -808,6 +809,12 @@ func _hot_hit(id: String, p: Vector2) -> bool:
 
 
 ## Where figure `id` is now: its drawings' bounds (the sledge parts: their box, moving with it).
+## A figure's place on the scroll (the middle of its drawing), which orders the Journal's icons; NAN if it has no drawing.
+func _hot_x(id: String) -> float:
+	var rect := _hot_rect(id)
+	return rect.get_center().x if rect.has_area() else NAN
+
+
 func _hot_rect(id: String) -> Rect2:
 	if id in SLEDGE_PARTS:
 		return $Pieces/Hauling/sledge/Sprite.global_transform * _sledge_boxes[id]
@@ -1284,8 +1291,10 @@ func take_rope(h: Dictionary) -> void:
 	_add_journal(h)
 	_set_hover({})
 	avatar.stop()
+	avatar.position.x = HAUL_STAND_X
 	avatar.set_process(false)   # you stand on the rope in the hauler's place (see _process)
 	avatar.facing = -1
+	avatar.sprite.flip_h = false
 	_hauling = true
 	haul.start()
 	var hauler: CanvasItem = haul.sprite_of("haul_hauler")   # you fade into his pose
@@ -1333,6 +1342,7 @@ func _drop_stand_piece(point: Vector2) -> void:
 ## Off the rope (let go, or the sledge is home): you fade back in and walk again.
 func _off_rope() -> void:
 	_hauling = false
+	avatar.position.x = HAUL_STAND_X
 	avatar.rotation = 0.0
 	avatar.set_process(true)
 	if haul.instant:
@@ -1460,7 +1470,6 @@ func _check() -> void:
 		var sl: Dictionary = level.sprites.haul_sledge
 		_kick_dust(Rect2(o.x, 0, sl.x + sl.w - o.x, 0))
 		_success([_pieces.ox] + ["haul_sledge", "haul_rope", "haul_hauler", "haul_driver", "haul_driver_arm"].map(haul.sprite_of))
-		avatar.position.x = level.sprites.haul_hauler.x + level.sprites.haul_hauler.w + BESIDE * unit
 		_off_rope()
 	if solved.t2 and not was.t2:
 		say_game("Standard-bearers", PUZZLES.text("procession.standards", "success"))
@@ -1522,7 +1531,7 @@ func record(h: Dictionary) -> void:
 		say_game("Lector priest", PUZZLES.text("procession.offerings", "feedback", "speaking"))
 		offerings.speak()
 		return
-	_descriptions.inspect(h.id, hud, journal, _inspection_picture(h), hotspots.size(), _description_variant(h.id))
+	_descriptions.inspect(h.id, hud, journal, _inspection_picture(h), hotspots.size(), _description_variant(h.id), false, _hot_x(h.id))
 
 
 func _description_variant(id: String) -> String:
@@ -1541,7 +1550,7 @@ func _description_variant(id: String) -> String:
 
 
 func _add_journal(h: Dictionary) -> void:
-	_descriptions.remember(h.id, hud, journal, _inspection_picture(h), hotspots.size(), _description_variant(h.id))
+	_descriptions.remember(h.id, hud, journal, _inspection_picture(h), hotspots.size(), _description_variant(h.id), false, _hot_x(h.id))
 
 
 func _inspection_picture(h: Dictionary) -> Texture2D:
@@ -1742,8 +1751,7 @@ func _process(delta: float) -> void:
 	avatar.min_x = min_x()
 	avatar.max_x = max_x()
 	if haul.held():     # you hold the rope where the hauler is drawn, leaning on the beat
-		var h: Dictionary = level.sprites.haul_hauler
-		avatar.position.x = h.x + h.w / 2.0 + haul.offset
+		avatar.position.x = HAUL_STAND_X + haul.offset
 	elif _hauling:      # let go: walk again
 		_off_rope()
 
@@ -1984,7 +1992,6 @@ func _maybe_run_cli() -> void:
 			_set_hover(_pick(Vector2(xy[0].to_float(), xy[1].to_float())))
 	if "--haul" in args or "--haul-bot" in args:   # dev: take up the rope at once (and with --haul-bot, pull on the beats)
 		hud.dismiss_intro()
-		avatar.position.x = level.sprites.haul_hauler.x
 		take_rope(hotspots.filter(func(h): return h.label == "Hauler")[0])
 		if "--haul-bot" in args:
 			var bot := Timer.new()
@@ -2244,6 +2251,7 @@ func _autotest_haul(expect: Callable) -> void:
 	step.call(2.0)
 	expect.call(haul.done and solved.t1, "the sledge hauled home on the beat")
 	expect.call(not haul.active and haul.offset == 0.0 and avatar.modulate.a == 1.0, "the vignette closes, the train stands as drawn, you walk again")
+	expect.call(avatar.position.x == HAUL_STAND_X and not avatar.sprite.flip_h, "finishing the haul returns you to the rope's standing position")
 	expect.call(haul.hauler_shown(), "the hauler appears on the rope once the sledge is home")
 	expect.call(_success_glowing(haul.sprite_of("haul_sledge")) and _success_glowing(_pieces.ox), "hauled home, the train flashes pale green")
 	expect.call(whip.rotation == 0.0, "home again, the driver holds his whip as drawn")

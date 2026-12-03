@@ -147,9 +147,9 @@
    "name": "Kneeling woman",
    "descriptions": {
     "default": "A woman kneels in front of the deceased.",
-    "empty": "A woman kneels in front of the deceased, extending out her empty hands.",
-    "jar": "The woman kneels before the deceased, holding water up to him. One of her hands is still empty.",
-    "bowl": "The woman kneels before the deceased, holding food offerings up to him. One of her hands is still empty.",
+    "empty": "A woman kneels in front of an empty chair, extending out her empty hands.",
+    "jar": "The woman kneels before the empty chair, holding up water. One of her hands is still empty.",
+    "bowl": "The woman kneels before the empty chair, holding up food offerings. One of her hands is still empty.",
     "full": "The woman kneels holding up water and food offerings."
    },
    "journal": true,
@@ -165,8 +165,10 @@
   },
   "spell152_seated_man": {
    "name": "Seated man",
+   "speaker": "Empty chair",
    "descriptions": {
-    "default": "A man sits on a low seat, facing the kneeling woman."
+    "default": "A man sits on a low seat, facing the kneeling woman.",
+    "empty": "An empty chair, awaiting offerings."
    },
    "journal": false,
    "reference": "as drawn"

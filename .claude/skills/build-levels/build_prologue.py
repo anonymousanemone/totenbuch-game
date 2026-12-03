@@ -111,6 +111,7 @@ FIGURES = {
     ('152', 'bowl'): ('bowl', 'Bowl', 'A shallow bowl at the kneeling woman\'s knees.'),
     ('152', 'kneeling woman'): ('kneeling_woman', 'Kneeling woman', 'A woman kneels and reaches up toward the seated man.'),
     ('152', 'seated man'): ('seated_man', 'Seated man', 'A man sits on a low seat, facing the kneeling woman.'),
+    ('152', 'chair'): ('chair', 'Seat', ''),
     ('154', 'sun disk'): ('sun_disc', 'Sun disc', 'The sun disc hangs above the body on a short stem.'),
     ('154', 'sun'): ('sun_disc', 'Sun disc', 'The sun disc hangs above the body on a short stem.'),   # the same layer (id 2116), renamed in the 2026-11-30 re-save
     ('154', 'sky'): ('sky', 'Sky', 'The sign of the sky stretches over the bier.'),

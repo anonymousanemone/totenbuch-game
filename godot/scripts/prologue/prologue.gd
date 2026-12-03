@@ -60,6 +60,9 @@ const BOWL := "spell152_bowl"
 const CARRIED := {"spell151de_mummy_left_beard": "prologue.beards", "spell151de_mummy_right_beard": "prologue.beards",
 	JAR: "prologue.jar", BOWL: "prologue.bowl"}
 const WOMAN := "spell152_kneeling_woman"
+const SEATED_MAN := "spell152_seated_man"
+const SEAT_FADE := 0.4
+const OFFERING_HOLD := 1.5
 const JAR_NOTICE_DELAY := 2.0
 const BUMPS_BEFORE_NOTE := 3     ## pushes against 151ab's closed left wall before the line says why
 const STREAM_ID := "spell152_stream"
@@ -118,8 +121,9 @@ var beards_done := false
 var balance_done := false
 var turn_done := false
 var jar_done := false
-var _poured := false          ## the jar and the bowl are both back: the water runs
-var _stream_tween: Tween
+var _poured := false          ## the seated man is there and the water is running or has run
+var _offering_active := false
+var _offering_tween: Tween
 var _jar_help := ""
 var _jar_wait := 0.0
 var _pieces := {}             ## registry ID -> MoveableObject, for the pieces the lessons move
@@ -167,6 +171,8 @@ var _tutorial
 
 @onready var _pivot: Node2D = $Figures/Spell151de/MummyLeft
 @onready var _shrine_lines: Sprite2D = $Figures/Spell151de/spell151de_shrine_lines   ## the shrine's front lines: they go while the balance's bar stands there
+@onready var _chair: Sprite2D = $Figures/Spell152/spell152_chair
+@onready var _offering_stand: Marker2D = $Figures/Spell152/AvatarStand
 
 
 ## The right mummiform rocks about its feet as the left one does (the scene has a pivot for the left only).
@@ -242,8 +248,7 @@ func reset() -> void:
 		_figure_sprite(TURNED).scale = Vector2.ONE
 		balance_done = true
 		jar_done = true
-		_poured = true
-		STREAM.set_share(figures[STREAM_ID], 1.0)
+		_show_finished_offerings()
 	place(level.order[0])
 	_tutorial.start()
 
@@ -337,7 +342,7 @@ func _entry_for(key: String) -> float:
 
 
 func _input(event: InputEvent) -> void:
-	if _tutorial == null or hud.is_blocking():
+	if _tutorial == null or hud.is_blocking() or _offering_active:
 		return
 	if OS.is_debug_build() and (TRACE._debug_menu_visible or (event is InputEventKey and event.keycode in [KEY_T, KEY_UP, KEY_DOWN])):
 		return
@@ -410,7 +415,7 @@ func _jar_tutorial_input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _finishing:            # the ending plays out; nothing to walk to or read
+	if _finishing or _offering_active:
 		return
 	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_UP or event.keycode == KEY_DOWN:
@@ -511,7 +516,7 @@ func _debug_travel(direction: int) -> void:
 
 
 func _trace_can_explore() -> bool:
-	return not _changing and not _finishing and super._trace_can_explore()
+	return not _changing and not _finishing and not _offering_active and super._trace_can_explore()
 
 
 func walk_then(x: float, then := Callable()) -> void:
@@ -582,7 +587,7 @@ func _end_entry() -> void:
 ## Every lesson done: he walks to the head of 154's bier, the sun shines down its rays, the light floods the screen,
 ## and the prologue is restored: on to the funeral procession.
 func _check_done() -> void:
-	if not Scroll.viewing and all_done() and in_row() and not _finishing and not _tutorial.hint_before_ending():
+	if not Scroll.viewing and all_done() and in_row() and not _finishing and not _offering_active and not _tutorial.hint_before_ending():
 		_ending()
 
 
@@ -674,7 +679,7 @@ func _complete_jar_and_bowl() -> void:
 
 
 func _playtest_place(key: String) -> void:
-	if _changing:
+	if _changing or _offering_active:
 		return
 	avatar.keys = true
 	avatar.modulate.a = 1.0
@@ -716,7 +721,7 @@ func swap_all_read() -> bool:
 
 ## The tutorial may stop the game for a forced step only when nothing is in the middle of happening.
 func tutorial_can_force() -> bool:
-	return _drag.is_empty() and not _changing and not _minigame and not _finishing and _carried.is_empty()
+	return _drag.is_empty() and not _changing and not _minigame and not _finishing and not _offering_active and _carried.is_empty()
 
 
 func _toggle_tutorial() -> void:
@@ -726,7 +731,7 @@ func _toggle_tutorial() -> void:
 		_clear_jar_tutorial()
 		if _balance_wait:     # the dark goes; the game still waits for [enter]
 			hud.release_focus()
-		if not _minigame and not _changing and not _finishing:
+		if not _minigame and not _changing and not _finishing and not _offering_active:
 			avatar.keys = true
 	_tutorial.start()
 
@@ -734,6 +739,8 @@ func _toggle_tutorial() -> void:
 ## Hint: the lesson he is nearest to (the one in his hand, or the balance while it is on). Find, where to look, comes
 ## first; the next press climbs that lesson's ladder.
 func hint() -> void:
+	if _offering_active:
+		return
 	if Scroll.viewing:
 		super.hint()
 		return
@@ -825,7 +832,6 @@ func _reset_lessons() -> void:
 	balance_done = false
 	turn_done = false
 	jar_done = false
-	_poured = false
 	_wobble_time = 0.0
 	for id in _pieces:
 		_pieces[id].reset()
@@ -835,7 +841,7 @@ func _reset_lessons() -> void:
 	_show_figures(true)
 	_push_goal = 0.0
 	_set_push(0.0)
-	_hide_stream()
+	_reset_offerings()
 	_set_imprints()
 
 
@@ -876,6 +882,8 @@ func _pick(point: Vector2) -> String:
 
 ## A whole glows with the parts locked into it.
 func drawings(id: String) -> Array:
+	if id == SEATED_MAN and not figures[id].visible:
+		return [_chair]
 	var out: Array = super.drawings(id)
 	if id == ANUBIS:
 		out = out + drawings(SHRINE)
@@ -903,6 +911,8 @@ func _join_part_glows() -> void:
 		var whole_id := ""
 		if part_id == SHRINE:
 			whole_id = ANUBIS
+		if part == _chair and figures[SEATED_MAN].visible:
+			whole_id = SEATED_MAN
 		if PART_OF.has(part_id) and _pieces[part_id].locked_in_place:
 			whole_id = PART_OF[part_id]
 		if whole_id != "":
@@ -1021,6 +1031,9 @@ func _click(id: String) -> void:
 ## What a figure's click does: the walk's description and journal, or what the lesson says of it, and the lessons
 ## a click starts.
 func record(id: String) -> void:
+	if id == SEATED_MAN and not figures[id].visible:
+		_descriptions.show(id, hud, "empty", true)
+		return
 	if Scroll.viewing:
 		super.record(id)
 		return
@@ -1067,7 +1080,7 @@ func record(id: String) -> void:
 
 ## A figure's description in one of its registry states.
 func _read(id: String, variant: String) -> void:
-	_descriptions.inspect(id, hud, journal, figures[id].texture, figures.size(), variant)
+	_descriptions.inspect(id, hud, journal, figures[id].texture, figures.size(), variant, false, _scroll_x(id))
 
 
 func _beard_on(mummy: String) -> bool:
@@ -1785,8 +1798,7 @@ func _reset_balance() -> void:
 
 
 
-## 151de: the jar lies under the second Anubis. Put back in the woman's hands at 152 (with the bowl in her other
-## hand), the woman, jar and bowl glow green and the stream runs out from the jar down to the seated man's hand.
+## In Spell 152 the jar and bowl go back into the woman's hands before the deceased takes his seat.
 func _solve_jar() -> void:
 	if jar_done:
 		return
@@ -1798,22 +1810,59 @@ func _solve_jar() -> void:
 	_check_done()
 
 
-## Both the jar and the bowl are in the woman's hands: she glows green and the water runs.
 func _pour() -> void:
-	if _poured or not jar_done or not _pieces[BOWL].locked_in_place:
+	if _poured or _offering_active or not jar_done or not _pieces[BOWL].locked_in_place:
 		return
-	_poured = true
-	if _stream_tween != null:
-		_stream_tween.kill()
-	_stream_tween = create_tween()
-	STREAM.run(_stream_tween, figures[STREAM_ID])
-	# she glows green as one with the jar and the bowl in her hands: one glow, not three stacked (brighter where they overlap)
+	if not in_row():   # the debug action can complete the offering before reaching 152
+		_show_finished_offerings()
+		return
+	_offering_active = true
+	avatar.keys = false
+	_set_hover("")
+	avatar.walk_to(_offering_stand.global_position.x, _take_offering_seat)
+
+
+func _take_offering_seat() -> void:
+	var man: Sprite2D = figures[SEATED_MAN]
+	avatar.facing = -1
+	avatar.sprite.flip_h = false
+	man.modulate.a = 0.0
+	man.visible = true
+	_offering_tween = create_tween()
+	_offering_tween.tween_property(avatar, "modulate:a", 0.0, SEAT_FADE)
+	_offering_tween.parallel().tween_property(man, "modulate:a", 1.0, SEAT_FADE)
+	_offering_tween.tween_callback(func():
+		_show_figures(false)
+		_poured = true
+		Sound.play("prologue.water"))
+	STREAM.run(_offering_tween, figures[STREAM_ID])
+	_offering_tween.tween_callback(_offering_success)
+	_offering_tween.tween_interval(OFFERING_HOLD)
+	_offering_tween.tween_callback(func(): _show_figures(true))
+	_offering_tween.tween_property(avatar, "modulate:a", 1.0, SEAT_FADE)
+	_offering_tween.tween_callback(func(): avatar.walk_to(stand_x(bounds(SEATED_MAN)), _leave_offering_seat))
+
+
+func _offering_success() -> void:
 	var flash := UI.sprite_glow(figures[WOMAN], UI.Glow.SUCCESS)
 	UI.glow_include(flash, figures[JAR])
 	UI.glow_include(flash, figures[BOWL])
 	UI.flash_glow(flash)
-	Sound.play("prologue.water")
+	_flash_whole(SEATED_MAN)
 	_say("Scribe", PUZZLES.text("prologue.jar", "success"))
+
+
+func _leave_offering_seat() -> void:
+	_offering_active = false
+	_offering_tween = null
+	avatar.keys = true
+	_check_done()
+
+
+func _show_finished_offerings() -> void:
+	_poured = true
+	figures[SEATED_MAN].visible = true
+	STREAM.set_share(figures[STREAM_ID], 1.0)
 
 
 func _complete_jar() -> void:
@@ -1836,7 +1885,18 @@ func _clear_jar_tutorial() -> void:
 	_jar_help = ""
 
 
-func _hide_stream() -> void:
-	if _stream_tween != null:
-		_stream_tween.kill()
+func _reset_offerings() -> void:
+	if _offering_tween != null:
+		_offering_tween.kill()
+		_offering_tween = null
+	_offering_active = false
+	_poured = false
+	avatar.modulate.a = 1.0
+	var man: Sprite2D = figures[SEATED_MAN]
+	man.modulate.a = 1.0
+	man.visible = false
+	for id in [WOMAN, SEATED_MAN]:
+		for glow: Node in figures[id].get_children():
+			if glow.has_meta("flash"):
+				glow.queue_free()
 	STREAM.set_share(figures[STREAM_ID], 0.0)

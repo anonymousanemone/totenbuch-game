@@ -123,6 +123,7 @@ func _check(dimensions: Vector2i) -> void:
 	var walking_zoom50: Vector2 = scene.camera.zoom
 	scene.debug_setup50()
 	expect(scene.mode == scene.Mode.BLOCKS50 and blocks.g.get("flesh", -9) == blocks.FLESH, tag + "50: the game begins before the middle block")
+	expect(scene.avatar.position.x == 5856.0 and scene._look == "50", tag + "50: the animation starts from the authored standing spot")
 	expect(not mound.visible and blocks._blocks[0].get_parent() == mound.get_parent(), tag + "50: the mound gives way to the blocks, drawn behind him as the mound is")
 	var cell: Vector2 = blocks.OUTER
 	var rects: Array[Rect2] = []
@@ -154,14 +155,14 @@ func _check(dimensions: Vector2i) -> void:
 	expect(blocks.g.get("index", -9) == blocks.START, tag + "50: the other arrow steps him back")
 	for facing in [-1, 1]:
 		scene.avatar.facing = facing
-		scene._update_splice()
+		scene._update_avatar_look()
 		expect(is_equal_approx(scene.avatar.sprite.position.x, -18.0 if facing < 0 else 2.0),
 			tag + "50: the drawing sits a little left facing left and a little right facing right")
 
-	# he is the 50 man, whole, wherever he stands among the blocks (no splice)
+	# he is the 50 man wherever he stands among the blocks
 	scene.avatar.position.x = blocks.centre(0)
-	scene._update_splice()
-	expect(scene._look == "50" and not scene._splice.visible, tag + "50: he is the 50 man, whole, over the first block")
+	scene._update_avatar_look()
+	expect(scene._look == "50", tag + "50: he is the 50 man, whole, over the first block")
 
 	# steps stop at the ends of the row
 	for i in 6:
@@ -205,6 +206,8 @@ func _check(dimensions: Vector2i) -> void:
 		expect(blocks.g.get("flesh", -9) == flesh50, tag + "50: standing on the safe block, no knife lands on him")
 	await seconds(3.0)      # the last round rests, then the vignette closes and he walks
 	expect(scene._solved.has(50) and scene.mode == scene.Mode.WALK and blocks.g.is_empty(), tag + "50: ten counted waves survived win the game")
+	expect(scene.avatar.position.x == 5856.0 and scene.avatar.facing == -1 and scene._look == "48",
+		tag + "50: winning restores the 48 walker at the authored standing spot")
 	expect(scene.figures.spell50_mound.visible and not blocks._blocks[0].visible, tag + "50: the mound is drawn again and the blocks are gone")
 	expect(scene.arena_state.is_empty(), tag + "50: the vignette closes again")
 

@@ -330,11 +330,11 @@
   },
   "spell152_seated_man": {
    "stage": "152",
-   "source_layer_id": "2113",
+   "source_layer_id": "2165",
    "source_rect": {
-    "x": 1477,
+    "x": 1478,
     "y": 2945,
-    "w": 167,
+    "w": 161,
     "h": 267
    }
   },
@@ -526,6 +526,16 @@
     "y": 2160,
     "w": 29,
     "h": 63
+   }
+  },
+  "spell152_chair": {
+   "stage": "152",
+   "source_layer_id": "2113",
+   "source_rect": {
+    "x": 1477,
+    "y": 3086,
+    "w": 167,
+    "h": 126
    }
   }
  },

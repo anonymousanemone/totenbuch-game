@@ -1,6 +1,6 @@
 {
  "source": "art/survival43-63.mdp",
- "sha256": "06f37f3cd0e4612d95d9d3f48f8e07bb9df7e13a79dea65e15fc49b6ddd3e585",
+ "sha256": "943891feec544bdca37e83fbf1cf4a259a199712c747b77ede1f3fe8cc2cb41b",
  "width": 9094,
  "height": 1500,
  "ground": 534,
@@ -986,15 +986,17 @@
    "h": 317,
    "figure": "spell63_water",
    "source_layer": 1175
+  },
+  "spell48_head": {
+   "x": 6922,
+   "y": 258,
+   "w": 40,
+   "h": 35,
+   "figure": "spell48_walking_man",
+   "source_layer": 1182
   }
  },
  "avatars": {
-  "avatar_51": {
-   "x": 5528,
-   "y": 258,
-   "w": 125,
-   "h": 272
-  },
   "avatar_43": {
    "x": 8926,
    "y": 285,
@@ -1006,6 +1008,12 @@
    "y": 234,
    "w": 152,
    "h": 295
+  },
+  "avatar_48": {
+   "x": 6906,
+   "y": 258,
+   "w": 104,
+   "h": 270
   }
  },
  "rigs": {

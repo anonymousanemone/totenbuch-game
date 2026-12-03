@@ -261,7 +261,13 @@ func _run() -> void:
 		scene._complete_jar()
 		expect(not scene.playtest_is_finishing(), tag + "the ending waits for the bowl even after the jar is back")
 		scene._place_bowl()
-		expect(scene.playtest_is_finishing() and not scene.avatar.keys, tag + "the last lesson starts the ending")
+		expect(scene._offering_active and not scene.playtest_is_finishing(), tag + "the last lesson plays before the ending")
+		scene.avatar._process(100.0)
+		scene.avatar._process(0.1)
+		await create_timer(scene.SEAT_FADE * 2.0 + scene.STREAM.RUN + scene.OFFERING_HOLD + 0.15).timeout
+		scene.avatar._process(100.0)
+		scene.avatar._process(0.1)
+		expect(scene.playtest_is_finishing() and not scene.avatar.keys, tag + "standing up after the last offering starts the ending")
 		await create_timer(scene.ENDING_WAIT + 0.1).timeout
 		for i in 200:
 			scene.avatar._process(0.05)
@@ -531,6 +537,11 @@ func lessons(tag: String) -> void:
 	scene.reset()
 	scene.place("151de")
 	expect(not stream.visible and not scene.jar_done, tag + "the stream is dry until the jar is back")
+	var chair: Sprite2D = scene.get_node("Figures/Spell152/spell152_chair")
+	var man: Sprite2D = scene.figures[scene.SEATED_MAN]
+	scene.record(scene.SEATED_MAN)
+	expect(scene.drawings(scene.SEATED_MAN) == [chair] and not man.visible
+		and scene.hud._text == scene._descriptions.text(scene.SEATED_MAN, "empty"), tag + "the chair is empty and has its own description state")
 	scene.record(jar_id)
 	expect(scene._carried == [jar_id] and scene._pieces[jar_id].state == MoveableObject.State.WORN, tag + "the jar is taken into his hand")
 	scene._pieces[jar_id].follow()
@@ -571,20 +582,44 @@ func lessons(tag: String) -> void:
 	scene._press(scene.BOWL, bowl.global_position)
 	scene._drag_motion(bowl.global_position + Vector2(0, -80))
 	scene._drag_release(bowl.get_meta("solved_position"))
-	expect(scene._poured and scene._pieces[scene.BOWL].locked_in_place and scene.drawings(scene.WOMAN).has(bowl) and scene.drawings(scene.WOMAN).has(stream),
-		tag + "the bowl in her hand as well starts the water, and the bowl, jar and stream join the woman")
+	expect(scene._offering_active and not scene._poured and not man.visible and scene._pieces[scene.BOWL].locked_in_place,
+		tag + "the second offering sends the avatar to the chair before the water starts")
+	scene.avatar._process(100.0)
+	scene.avatar._process(0.1)
+	expect(scene.avatar.position.x == scene._offering_stand.global_position.x and scene.avatar.facing == -1 and man.visible,
+		tag + "he becomes the seated man at the reference pose")
+	await create_timer(scene.SEAT_FADE + scene.STREAM.RUN * 0.5).timeout
+	expect(not scene.avatar.visible and scene._poured and scene.drawings(scene.WOMAN).has(bowl) and scene.drawings(scene.WOMAN).has(stream),
+		tag + "seated, he receives the water and the bowl, jar and stream join the woman")
+	expect(stream.visible and stream.region_rect.size.y < stream.texture.get_height() and absf((stream.global_transform * stream.get_rect()).position.y - top) < 0.5,
+		tag + "the stream runs out from the jar, its top where it is drawn")
+	await create_timer(scene.STREAM.RUN * 0.5 + 0.2).timeout
 	var woman_sprite: Sprite2D = scene.figures["spell152_kneeling_woman"]
 	var flashes := woman_sprite.get_children().filter(func(c): return c.has_meta("flash"))
 	expect(flashes.size() == 1 and (flashes[0].material as ShaderMaterial).get_shader_parameter("extra_b_size").x > 0.0
 		and not jar.get_children().any(func(c): return c.has_meta("flash")),
 		tag + "the woman glows green when both are back, as one with the jar and bowl, not three stacked glows")
-	await create_timer(scene.STREAM.RUN * 0.5).timeout
-	expect(stream.visible and stream.region_rect.size.y < stream.texture.get_height() and absf((stream.global_transform * stream.get_rect()).position.y - top) < 0.5,
-		tag + "the stream runs out from the jar, its top where it is drawn")
-	await create_timer(scene.STREAM.RUN * 0.5 + 0.2).timeout
+	var man_flashes := man.get_children().filter(func(c): return c.has_meta("flash"))
+	expect(man_flashes.size() == 1 and (man_flashes[0].material as ShaderMaterial).get_shader_parameter("extra") == chair.texture,
+		tag + "the seated man and chair flash together")
 	expect(is_equal_approx(stream.region_rect.size.y, stream.texture.get_height()), tag + "the stream runs all the way to his hand")
+	await create_timer(scene.OFFERING_HOLD + scene.SEAT_FADE + 0.5).timeout
+	scene.avatar._process(100.0)
+	scene.avatar._process(0.1)
+	expect(not scene._offering_active and scene.avatar.visible and scene.avatar.keys and scene.drawings(scene.SEATED_MAN) == [man, chair],
+		tag + "he stands, walks clear and leaves the completed drawing in place")
+	scene.record(scene.SEATED_MAN)
+	expect(scene.hud._text == scene._descriptions.text(scene.SEATED_MAN), tag + "the completed group keeps its registry description")
+	scene.reset()
+	scene.place("152")
+	scene._place_bowl()
+	expect(not scene._offering_active and not man.visible, tag + "food alone also leaves the chair empty")
+	scene._complete_jar()
+	expect(scene._offering_active, tag + "returning the water second also starts the sequence")
 	# the gates: a column vignette waits for its lesson; the row waits for all of them
 	scene.reset()
+	expect(not scene._offering_active and not man.visible and not stream.visible and scene.avatar.keys and scene.avatar.modulate.a == 1.0,
+		tag + "restarting restores the empty chair, dry stream and walking avatar")
 	scene.place("151ab")
 	expect(not scene.stage_done(), tag + "151ab waits for its swap")
 	scene.place("151c")
@@ -1499,6 +1534,7 @@ func captions_and_menu(tag: String) -> void:
 	scene.place("154")
 	await frames(3)
 	act(scene, "Complete jar")
-	expect(scene.jar_done and scene._pieces[scene.BOWL].locked_in_place and scene._poured, tag + "(menu) Complete jar puts back the jar and the bowl, and the water runs")
+	expect(scene.jar_done and scene._pieces[scene.BOWL].locked_in_place and scene._offering_active,
+		tag + "(menu) Complete jar puts both offerings back and starts the seated sequence")
 	scene.queue_free()
 	await frames(2)

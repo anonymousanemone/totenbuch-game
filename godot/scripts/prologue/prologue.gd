@@ -1080,7 +1080,7 @@ func record(id: String) -> void:
 
 ## A figure's description in one of its registry states.
 func _read(id: String, variant: String) -> void:
-	_descriptions.inspect(id, hud, journal, figures[id].texture, figures.size(), variant)
+	_descriptions.inspect(id, hud, journal, figures[id].texture, figures.size(), variant, false, _scroll_x(id))
 
 
 func _beard_on(mummy: String) -> bool:

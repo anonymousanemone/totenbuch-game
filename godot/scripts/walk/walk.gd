@@ -65,6 +65,7 @@ func _ready() -> void:
 	hud.setup(self, {
 		"title": title,
 		"journal_hint": journal_hint,
+		"journal": _descriptions.journal_enabled(),
 		"intro_title": intro_title,
 		"intro_body": intro_body,
 		"outro_title": title,
@@ -173,7 +174,13 @@ func _set_hover(id: String) -> void:
 
 func record(id: String) -> void:
 	var total: int = _descriptions.journal_total() if only_present_entries else figures.size()
-	_descriptions.inspect(id, hud, journal, figures[id].texture, total)
+	_descriptions.inspect(id, hud, journal, figures[id].texture, total, "default", false, _scroll_x(id))
+
+
+## A figure's place on the scroll (the middle of its drawing), which orders the Journal's icons.
+func _scroll_x(id: String) -> float:
+	var sprite: Sprite2D = figures[id]
+	return (sprite.get_global_transform() * sprite.get_rect()).get_center().x
 
 
 func _process(delta: float) -> void:

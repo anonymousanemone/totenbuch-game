@@ -164,7 +164,7 @@ func _run() -> void:
 			expect(paused and level.avatar.position == before, label + " Journal blocks keyboard movement")
 			press.pressed = false
 			Input.parse_input_event(press)
-			expect(inside(hud._journal_scroll.get_parent().get_parent()), label + " Journal fits viewport")
+			expect(inside(hud._journal_sheet), label + " Journal fits viewport")
 			if dimensions.x == 640 and name == "procession":
 				await shot("journal-640")
 			Input.action_press("ui_down")
@@ -245,7 +245,8 @@ func _run() -> void:
 	await _test_feedback()
 	await _test_procession_scenes()
 	await _test_procession_camera_hold()
-	await _test_journal_removed()
+	await _test_journal_button()
+	await _test_journal_page()
 	await _test_success_over_hover()
 	print("UI REGRESSIONS ", "OK" if failures.is_empty() else "FAILED")
 	quit(0 if failures.is_empty() else 1)
@@ -490,24 +491,95 @@ func _test_procession_camera_hold() -> void:
 	await frames()
 
 
-## The Journal has no button and no J key in any level that uses the HUD; the page itself still opens for `toggle_journal`.
-func _test_journal_removed() -> void:
-	for key in ["hall", "procession", "dangers", "survival"]:
+## The Journal button is in the Prologue, Procession and Dangers strips and nowhere else; no level has a J key. The button opens
+## and closes the page, does nothing under the intro or a forced tutorial step, and shows the recorded count once there is one.
+func _test_journal_button() -> void:
+	for key in ["hall", "survival", "prologue", "procession", "dangers"]:
 		var level = load("res://scenes/%s.tscn" % key).instantiate()
 		root.add_child(level)
 		await frames(8)
 		var hud = level.hud
-		hud.dismiss_intro()
-		var journal_buttons := 0
+		var wanted: bool = key in ["prologue", "procession", "dangers"]
+		var buttons := []
 		for b in hud._root.find_children("*", "TextureButton", true, false):
 			if b.texture_normal != null and b.texture_normal.resource_path.contains("icon_journal"):
-				journal_buttons += 1
-		expect(journal_buttons == 0, "%s has no Journal button" % key)
+				buttons.append(b)
+		expect(buttons.size() == (1 if wanted else 0), "%s has %s Journal button" % [key, "a" if wanted else "no"])
 		hud._input(key_press(KEY_J))
 		expect(not hud._journal_page.visible, "%s: J does not open the Journal" % key)
+		if wanted and buttons.size() == 1:
+			var button: TextureButton = buttons[0]
+			button.pressed.emit()
+			expect(not hud._journal_page.visible, "%s: the Journal button does nothing under the intro" % key)
+			hud.dismiss_intro()
+			expect((hud._journal_box.get_child(1) as Label).text == "journal", "%s: the button's word is 'journal' before anything is recorded" % key)
+			button.pressed.emit()
+			expect(hud._journal_page.visible and paused, "%s: the Journal button opens the page and pauses" % key)
+			button.pressed.emit()
+			expect(not hud._journal_page.visible and not paused, "%s: the Journal button closes the page and resumes" % key)
+			hud.add_journal_entry("A figure", "Text.", load("res://assets/procession/figures/avatar.png"), 1, 12)
+			expect((hud._journal_box.get_child(1) as Label).text == "1/12", "%s: the button shows the recorded count" % key)
+			hud.focus(false)
+			expect(button.disabled, "%s: the Journal button is greyed out while the tutorial's dark is up" % key)
+			hud.focus(true)
+			button.pressed.emit()
+			expect(not hud._journal_page.visible, "%s: the Journal button does nothing in a forced step" % key)
+			hud.release_focus(false)
+			expect(not button.disabled, "%s: the Journal button comes back when the dark goes" % key)
+			hud.reset_view()
+			expect((hud._journal_box.get_child(1) as Label).text == "journal", "%s: a restart clears the count on the button" % key)
 		level.queue_free()
 		await frames(2)
 	await frames()
+
+
+## The Journal page (menus.html, B): the chosen entry's name and description on the page, one icon for each entry in a row in scroll
+## order (the first figure on the scroll at the right edge, entries with no place on the scroll newest first at the left end),
+## the chosen icon boxed, the scribe's strip hidden and the title bar's close sign in place of restart and menu while it is open.
+func _test_journal_page() -> void:
+	var level = load("res://scenes/prologue.tscn").instantiate()
+	root.add_child(level)
+	await frames(8)
+	var hud = level.hud
+	hud.dismiss_intro()
+	var tex: Texture2D = load("res://assets/procession/figures/avatar.png")
+	expect(hud._journal_empty.visible and not hud._journal_name.visible, "an empty Journal shows the level's hint, not an entry")
+	hud.add_journal_entry("Left figure", "Left text.", tex, 1, 9, "a", "Left", 100.0)
+	hud.add_journal_entry("Right figure", "Right text.", tex, 2, 9, "b", "Right", 300.0)
+	hud.add_journal_entry("Lesson", "Lesson text.", tex, 3, 9, "c")
+	hud.add_journal_entry("Later lesson", "Later text.", tex, 4, 9, "d")
+	var cells: Array = hud._journal_reel.get_children()
+	var expected := ["d", "c", "a", "b"]
+	expect(expected.all(func(id): return cells[expected.find(id)] == hud._journal_entries[id].node),
+		"the icons run: entries without a place on the scroll newest first at the left, then the figures from the scroll's end back, so the first sits at the right edge")
+	expect(hud._journal_sel == "d" and hud._journal_name.text == "Later lesson" and hud._journal_text.text == "Later text.",
+		"the page shows the entry just recorded")
+	hud.toggle_journal(true)
+	await frames(3)
+	expect(not hud._strip.visible and hud._journal_back.visible and not hud._bar_buttons.any(func(b): return b.visible),
+		"an open Journal hides the scribe's strip and shows the close sign in place of restart and menu")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	hud._journal_entries["a"].node.gui_input.emit(click)
+	expect(hud._journal_name.text == "Left figure" and hud._journal_text.text == "Left text.", "clicking an icon puts its entry on the page")
+	var chosen: StyleBoxFlat = hud._journal_entries["a"].frame.get_theme_stylebox("panel")
+	var other: StyleBoxFlat = hud._journal_entries["b"].frame.get_theme_stylebox("panel")
+	expect(chosen.border_color == UI.TAG and other.border_color.a == 0.0, "the chosen icon is boxed in red")
+	expect(hud._journal_pic.get_global_rect().size.y <= hud._journal_pic_max.y + 1.0 and hud._journal_sheet.get_global_rect().encloses(hud._journal_pic.get_global_rect()),
+		"the figure stays inside the sheet")
+	hud._journal_back.pressed.emit()
+	expect(not hud._journal_page.visible and hud._strip.visible and not hud._journal_back.visible and hud._bar_buttons.all(func(b): return b.visible),
+		"the close sign closes the Journal and gives back the strip, restart and menu")
+	hud.toggle_journal(true)
+	hud._input(key_press(KEY_ESCAPE))
+	expect(not hud._journal_page.visible and hud._strip.visible, "[esc] closes the Journal")
+	hud.reset_view()
+	await frames(2)
+	expect(hud._journal_entries.is_empty() and hud._journal_reel.get_child_count() == 0 and hud._journal_empty.visible,
+		"a restart clears the row and the page")
+	level.queue_free()
+	await frames(2)
 
 
 ## A success flash overtakes the hover glow of the same drawing, whichever came first, and the hover glow comes back after it.

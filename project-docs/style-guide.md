@@ -72,6 +72,7 @@ The star border's tiles, from `godot/assets/ui/` (corners c1 to c4 are top left,
 **Tag colours** (the speaker's tag on the band, with an ink border): tag red ![#963e28](https://placehold.co/14x14/963e28/963e28.png) `#963e28` (a UI colour, not one of the in-game colours) for everything else (the Scribe, figures, objects), with cream ![#f1e7cd](https://placehold.co/14x14/f1e7cd/f1e7cd.png) type; green ![#456137](https://placehold.co/14x14/456137/456137.png) `#456137` for minigame instructions, clues and feedback, with cream type; gold ![#d2ad46](https://placehold.co/14x14/d2ad46/d2ad46.png) `#d2ad46` for Hint-button messages, with ink type.
 
 **Band colours** (the scroll's frame band, `godot/assets/ui/band_*.png`): ink ![#2e1d10](https://placehold.co/14x14/2e1d10/2e1d10.png) `#2e1d10`, ochre ![#c8a864](https://placehold.co/14x14/c8a864/c8a864.png) `#c8a864`, terracotta ![#ac6446](https://placehold.co/14x14/ac6446/ac6446.png) `#ac6446`, sage green ![#74886a](https://placehold.co/14x14/74886a/74886a.png) `#74886a`, pale green ![#94a280](https://placehold.co/14x14/94a280/94a280.png) `#94a280`, grey-blue ![#708092](https://placehold.co/14x14/708092/708092.png) `#708092`. While only walking and reading a restored scroll the band is tinted warm (`UI.VIEW`).
+![The frame band](../godot/assets/ui/band_top.png)
 
 **Not yet categorized.** These are in use but not yet placed in the groups above. Several are written out by hand and need a `UI.*` name (see One place for colours):
 

@@ -52,7 +52,7 @@ func _run() -> void:
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	card.gui_input.emit(click)
-	expect(p.hud._text == observed.text, "journal clicks read the latest observed text rather than a captured old variant")
+	expect(p.hud._journal_name.visible and p.hud._journal_text.text == UI.plain(observed.text), "journal clicks show the latest observed text on the page rather than a captured old variant")
 	var calf: Dictionary = p.hotspots.filter(func(h): return h.id == "calf")[0]
 	p.record(calf)
 	expect(p.hud._text == p._descriptions.text("calf", "unsettled"), "unsettled calf uses its authored clue")

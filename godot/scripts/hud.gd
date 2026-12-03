@@ -21,6 +21,10 @@ const STRIP := 130.0          ## the scribe's strip, its band included
 const BOXED := false          ## the band also down the screen's sides and along its bottom, round the strip
 const EDGE := 12.0            ## that band, which has ink only on the strip's side
 const TAG_H := 32.0           ## the speaker's tag, centred on the band
+const JOURNAL_YELLOW := Color("d2ad46")   ## the band of yellow between the sheet's two inks
+const JOURNAL_ICON_H := 56.0              ## the icons in the row under the page, all this high
+const JOURNAL_ROW_H := 90.0
+const JOURNAL_TEXT_W := 336.0             ## the name and description column, at most
 const OVERLAY_W := 900.0      ## the intro and outro cards' text, at most this wide (at the dialogue size)
 const INTRO_GAP := 22.0       ## the intro card's double rule to its text (8 + 14, as in the pause box and Settings)
 const INTRO_BUTTON_GAP := 4   ## added to the 16 px the text label keeps below its last line: 20 px from the last line to the Play button
@@ -76,9 +80,20 @@ var _say: RichTextLabel
 var _tag: PanelContainer
 var _tag_label: Label
 var _journal_page: Control
-var _journal_grid: GridContainer
+var _journal_sheet: Control       ## the sheet (the page's border and all)
 var _journal_title: Label
-var _journal_empty: Label
+var _journal_empty: Label         ## the level's hint, in the text column until something is recorded
+var _journal_name: Label          ## the chosen entry's name and description, left of the divider
+var _journal_text: Label
+var _journal_pic: TextureRect     ## its figure, right of the divider, standing on the groundline
+var _journal_textbox: Control
+var _journal_picbox: Control
+var _journal_reel: HBoxContainer  ## the row of icons under the page
+var _journal_sel := ""            ## the chosen entry's id: the one last recorded or clicked
+var _journal_seq := 0
+var _journal_pic_max := Vector2(300.0, 240.0)   ## the most the figure may take of the page, px
+var _journal_back: TextureButton  ## the title bar's close sign, there while the Journal is open
+var _bar_buttons: Array[Control] = []   ## restart and menu, hidden while the Journal is open
 var _held: TextureRect
 var _intro: Control
 var _outro: Control
@@ -86,7 +101,7 @@ var _pause: Control            ## the pause box (pause_box.gd)
 var _outro_text: RichTextLabel
 var _text := ""
 var _journal_entries := {}
-var _journal_scroll: ScrollContainer
+var _journal_scroll: ScrollContainer   ## the row of icons, scrolled sideways
 var _overlay_layouts: Array = []
 var _revision := 0
 var _title_label: Label
@@ -96,6 +111,7 @@ var _instructions := {}
 var _showing_instructions := false
 var _flash: Tween              ## a success line turning green and back
 var _hint_box: Control         ## the Hint button with its word
+var _journal_box: Control      ## the Journal button with its word (its count once something is recorded); null where the level has none
 var _strip: Control            ## the bottom strip: the speaker's tag, the line and Hint, above the tutorial's dark
 var _focused := false          ## the tutorial's dark is up (or, once released, fading out)
 var _forced := false           ## the screen above the strip is blocked until `release_focus`
@@ -105,7 +121,7 @@ var _focus_figure: Sprite2D    ## the sprite whose outline is lit; followed ever
 var _hint_flash: Tween
 
 
-## cfg keys: title, journal_hint, intro_title, intro_body, outro_title.
+## cfg keys: title, journal_hint, intro_title, intro_body, outro_title, and `journal` (true: the strip has the Journal button).
 func setup(level: Node, cfg: Dictionary) -> void:
 	Sound.play("level.enter")
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -183,6 +199,7 @@ func focus(force := false) -> void:
 	_focused = true
 	_forced = force
 	set_hint_enabled(force)      # Hint can be pressed only in the forced step, which is about it
+	_set_journal_enabled(false)
 	flash_hint(force)
 	_focus_world.mouse_filter = Control.MOUSE_FILTER_STOP if force else Control.MOUSE_FILTER_IGNORE
 	_focus_world.show()
@@ -242,6 +259,7 @@ func release_focus(fade := true) -> void:
 	_focused = false
 	_forced = false
 	set_hint_enabled(true)
+	_set_journal_enabled(true)
 	flash_hint(false)
 	_focus_world.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if fade and _focus_world.visible:
@@ -266,6 +284,19 @@ func is_focused() -> bool:
 func set_hint_enabled(enabled: bool) -> void:
 	(_hint_box.get_child(0) as TextureButton).disabled = not enabled
 	_hint_box.modulate = Color.WHITE if enabled else Color(1.0, 1.0, 1.0, 0.45)
+
+
+## The Journal button is greyed out while the tutorial's dark is up. Levels without the button ignore this.
+func _set_journal_enabled(enabled: bool) -> void:
+	if _journal_box == null:
+		return
+	(_journal_box.get_child(0) as TextureButton).disabled = not enabled
+	_journal_box.modulate = Color.WHITE if enabled else Color(1.0, 1.0, 1.0, 0.45)
+
+
+func _set_journal_word(word: String) -> void:
+	if _journal_box != null:
+		(_journal_box.get_child(1) as Label).text = word
 
 
 ## The Hint button (its sign and its word) flashes red until `flash_hint(false)`, as Dangers' heka signs do: ink pulsing
@@ -296,16 +327,20 @@ func dismiss_intro() -> void:
 func reset_view() -> void:
 	release_focus(false)
 	set_hint_enabled(true)
+	_set_journal_enabled(true)
+	_set_journal_word("journal")
 	flash_hint(false)
 	_revision += 1
 	_instructions.clear()
 	_show_line("", "", "default")
 	_journal_entries.clear()
-	for c in _journal_grid.get_children():
+	for c in _journal_reel.get_children():
 		c.queue_free()
-	_journal_empty.visible = true
+	_journal_sel = ""
+	_journal_seq = 0
+	_show_journal_entry()
 	_journal_title.text = "JOURNAL"
-	_journal_page.visible = false
+	_apply_journal_open(false)
 	_outro.visible = false
 	_sync_pause()
 
@@ -453,49 +488,129 @@ func update_held(piece: String, tex: Texture2D, zoom: float) -> void:
 	_held.position = _root.get_local_mouse_position() + Vector2(14, 10)
 
 
-func add_journal_entry(label: String, note: String, tex: Texture2D, count: int, total: int, id := "", speaker := "") -> void:
-	_journal_empty.visible = false
+## Records an entry (or updates it, keeping its place). The row runs in the order the figures come on the scroll, which reads
+## right to left, so the first sits at the right edge; `x` is the figure's place on the scroll, and entries without one
+## (NAN) come newest first at the left end. The entry just recorded is the one the page shows.
+func add_journal_entry(label: String, note: String, tex: Texture2D, count: int, total: int, id := "", speaker := "",
+		x := NAN) -> void:
 	_journal_title.text = "Journal · %d/%d" % [count, total]
+	_set_journal_word("%d/%d" % [count, total])
 	if id == "":
 		id = label
 	if speaker == "":
 		speaker = label
 	if _journal_entries.has(id):
 		var old: Dictionary = _journal_entries[id]
-		old.label.text = label
+		old.name = label
 		old.picture.texture = tex
 		old.text = note
 		old.speaker = speaker
+		_size_journal_icon(old)
+		if not is_nan(x):
+			old.x = x
+		_arrange_journal()
+		if _journal_sel == id:
+			_show_journal_entry()
 		return
-	var entry := VBoxContainer.new()
-	entry.custom_minimum_size.x = 112
-	entry.mouse_filter = Control.MOUSE_FILTER_STOP
-	entry.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var cell := MarginContainer.new()
+	cell.add_theme_constant_override("margin_left", 16)
+	cell.add_theme_constant_override("margin_right", 16)
+	cell.add_theme_constant_override("margin_top", 9)
+	cell.add_theme_constant_override("margin_bottom", 9)
+	cell.mouse_filter = Control.MOUSE_FILTER_STOP
+	cell.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override("panel", UI.box(UI.DARK_PAPYRUS, UI.RULE, 2, 4, 4))
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pic := TextureRect.new()
-	pic.texture = tex
-	pic.custom_minimum_size = Vector2(104, 72)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pic.texture = tex
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(pic)
-	var name_label := Label.new()
-	name_label.text = label
-	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.custom_minimum_size.x = 112
-	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	entry.add_child(frame)
-	entry.add_child(name_label)
-	_journal_entries[id] = {"node": entry, "label": name_label, "picture": pic, "text": note, "speaker": speaker}
-	entry.gui_input.connect(func(e):
+	cell.add_child(frame)
+	_journal_seq += 1
+	var entry := {"node": cell, "frame": frame, "picture": pic, "name": label, "text": note, "speaker": speaker, "x": x,
+		"seq": _journal_seq}
+	_journal_entries[id] = entry
+	_size_journal_icon(entry)
+	cell.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-			var observed: Dictionary = _journal_entries[id]
-			say(observed.speaker, observed.text))
-	_journal_grid.add_child(entry)
-	_journal_grid.move_child(entry, 0)
+			select_journal(id))
+	_journal_reel.add_child(cell)
+	_journal_sel = id
+	_arrange_journal()
+	_show_journal_entry()
+
+
+## The page shows entry `id`.
+func select_journal(id: String) -> void:
+	if not _journal_entries.has(id):
+		return
+	_journal_sel = id
+	_show_journal_entry()
+
+
+## An icon is as wide as its figure's proportions make it, all the same height.
+func _size_journal_icon(entry: Dictionary) -> void:
+	var tex: Texture2D = entry.picture.texture
+	var aspect := 1.0 if tex == null else tex.get_width() / maxf(1.0, float(tex.get_height()))
+	entry.picture.custom_minimum_size = Vector2(clampf(JOURNAL_ICON_H * aspect, 24.0, 160.0), JOURNAL_ICON_H)
+
+
+## The row left to right: entries with no place on the scroll, newest first, then the rest from the scroll's end back to its
+## start (so the first on the scroll is at the right edge).
+func _arrange_journal() -> void:
+	var ids: Array = _journal_entries.keys()
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		var ea: Dictionary = _journal_entries[a]
+		var eb: Dictionary = _journal_entries[b]
+		var pa: bool = is_nan(ea.x)
+		var pb: bool = is_nan(eb.x)
+		if pa != pb:
+			return pa
+		return ea.seq > eb.seq if pa else ea.x < eb.x)
+	for i in ids.size():
+		_journal_reel.move_child(_journal_entries[ids[i]].node, i)
+	_scroll_journal_to_chosen.call_deferred()
+
+
+func _scroll_journal_to_chosen() -> void:
+	if _journal_entries.has(_journal_sel):
+		_journal_scroll.ensure_control_visible(_journal_entries[_journal_sel].node)
+
+
+## The page shows the chosen entry; its icon is boxed in red. With nothing recorded it shows the level's hint.
+func _show_journal_entry() -> void:
+	for id in _journal_entries:
+		var frame: PanelContainer = _journal_entries[id].frame
+		frame.add_theme_stylebox_override("panel", _journal_icon_box(id == _journal_sel))
+	var empty := not _journal_entries.has(_journal_sel)
+	_journal_empty.visible = empty
+	_journal_name.visible = not empty
+	_journal_text.visible = not empty
+	_journal_pic.visible = not empty
+	if empty:
+		return
+	var e: Dictionary = _journal_entries[_journal_sel]
+	_journal_name.text = e.name
+	_journal_text.text = UI.plain(e.text)
+	_journal_pic.texture = e.picture.texture
+	_fit_journal_pic()
+
+
+func _journal_icon_box(chosen: bool) -> StyleBoxFlat:
+	return UI.box(Color(0, 0, 0, 0), UI.TAG if chosen else Color(0, 0, 0, 0), 4, 4, 4)
+
+
+## The figure as large as the page lets it be, in its own proportions, standing on the groundline.
+func _fit_journal_pic() -> void:
+	var tex: Texture2D = _journal_pic.texture
+	if tex == null:
+		return
+	var size := tex.get_size()
+	var k := minf(_journal_pic_max.x / maxf(1.0, size.x), _journal_pic_max.y / maxf(1.0, size.y))
+	_journal_pic.custom_minimum_size = (size * k).round()
 
 
 func show_outro(body: String) -> void:
@@ -508,14 +623,33 @@ func show_outro(body: String) -> void:
 	_sync_pause()
 
 
-## The Journal opens over the scene; [j] or the button toggles it, [esc] or a click beside it closes it.
+## The Journal opens over the scene; the button toggles it (there is no key for it), the close sign in the title bar, [esc] or
+## a click beside the page closes it.
 func toggle_journal(open := not _journal_page.visible) -> void:
 	if _journal_page.visible != open:
 		TRACE.click("journal", "hud")
 		Sound.play("journal.open" if open else "journal.close")
 		TRACE.event("journal", {"open": open})
-	_journal_page.visible = open
+	_apply_journal_open(open)
 	_sync_pause()
+
+
+## While the Journal is open the scribe's strip is hidden, and the title bar has the close sign in place of restart and menu.
+func _apply_journal_open(open: bool) -> void:
+	_journal_page.visible = open
+	_strip.visible = not open
+	_journal_back.visible = open
+	for b in _bar_buttons:
+		b.visible = not open
+	if open:
+		_scroll_journal_to_chosen.call_deferred()
+
+
+## The Journal button: nothing happens under an intro, an outro or a forced tutorial step.
+func _journal_pressed() -> void:
+	if _intro.visible or _outro.visible or _forced:
+		return
+	toggle_journal()
 
 
 func _enter_intro() -> void:
@@ -598,14 +732,12 @@ func _input(event: InputEvent) -> void:
 				_go_on()
 			get_viewport().set_input_as_handled()
 		return
-	if _journal_page.visible and event.keycode in [KEY_UP, KEY_DOWN, KEY_PAGEUP, KEY_PAGEDOWN, KEY_HOME, KEY_END]:
+	if _journal_page.visible and event.keycode in [KEY_LEFT, KEY_RIGHT, KEY_HOME, KEY_END]:
 		match event.keycode:
-			KEY_UP: _journal_scroll.scroll_vertical -= 70
-			KEY_DOWN: _journal_scroll.scroll_vertical += 70
-			KEY_PAGEUP: _journal_scroll.scroll_vertical -= 240
-			KEY_PAGEDOWN: _journal_scroll.scroll_vertical += 240
-			KEY_HOME: _journal_scroll.scroll_vertical = 0
-			KEY_END: _journal_scroll.scroll_vertical = int(_journal_scroll.get_v_scroll_bar().max_value)
+			KEY_LEFT: _journal_scroll.scroll_horizontal += 120
+			KEY_RIGHT: _journal_scroll.scroll_horizontal -= 120
+			KEY_HOME: _journal_scroll.scroll_horizontal = 0
+			KEY_END: _journal_scroll.scroll_horizontal = int(_journal_scroll.get_h_scroll_bar().max_value)
 		get_viewport().set_input_as_handled()
 		return
 	if event.keycode == KEY_ESCAPE and _journal_page.visible:
@@ -639,8 +771,14 @@ func _build_top_bar() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(title)
 	row.add_child(spacer)
-	row.add_child(UI.icon_button("restart", "Restart", _restart))
-	row.add_child(UI.icon_button("menu", "Menu", open_pause))
+	var restart := UI.icon_button("restart", "Restart", _restart)
+	var menu := UI.icon_button("menu", "Menu", open_pause)
+	_bar_buttons = [restart, menu]
+	row.add_child(restart)
+	row.add_child(menu)
+	_journal_back = UI.icon_button("back", "Close", func(): toggle_journal(false))
+	_journal_back.visible = false
+	row.add_child(_journal_back)
 
 
 ## The strip: deep papyrus under the band (and, if BOXED, inside it along the screen's edges), the
@@ -679,6 +817,9 @@ func _build_strip() -> void:
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 16)
 	buttons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if _cfg.get("journal", false):
+		_journal_box = _labelled_button("journal", "journal", "Journal", _journal_pressed)
+		buttons.add_child(_journal_box)
 	_hint_box = _labelled_button("hint", "hint", "", _hint)
 	buttons.add_child(_hint_box)
 	row.add_child(buttons)
@@ -697,30 +838,45 @@ func _build_strip() -> void:
 	strip.add_child(_tag)
 
 
-## The Journal: a page over the scene, between the title bar and the strip.
+## The Journal: a sheet over the scene, between the title bar and the bottom of the screen (the strip is hidden meanwhile),
+## as in mockups/menus.html, "B · Page and strip": the chosen entry's name and description on the left, its figure on the
+## right standing on a groundline, and under them a row of icons, one for each entry, in scroll order.
 func _build_journal_page() -> void:
 	_journal_page = ColorRect.new()
 	(_journal_page as ColorRect).color = UI.DIM
 	_journal_page.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_journal_page.offset_top = top_height()
-	_journal_page.offset_bottom = -STRIP
 	_journal_page.mouse_filter = Control.MOUSE_FILTER_STOP
 	_journal_page.visible = false
 	_journal_page.gui_input.connect(func(e):    # a click beside the page closes it
 		if e is InputEventMouseButton and e.pressed:
 			toggle_journal(false))
 	_root.add_child(_journal_page)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_journal_page.add_child(center)
-	var sheet := PanelContainer.new()
-	sheet.add_theme_stylebox_override("panel", UI.box(UI.PAPYRUS, UI.INK, 4, 28, 20))
-	center.add_child(sheet)
+	var margin := MarginContainer.new()
+	margin.name = "Margin"
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_journal_page.add_child(margin)
+	# ink, yellow, ink: the outer ink and the yellow band are one panel, the inner ink another, round the papyrus
+	var outer := PanelContainer.new()
+	outer.add_theme_stylebox_override("panel", UI.box(JOURNAL_YELLOW, UI.INK, 4, 4, 4))
+	margin.add_child(outer)
+	_journal_sheet = outer
+	var inner := PanelContainer.new()
+	var paper := UI.box(UI.PAPYRUS, UI.INK, 4, 0, 0)
+	paper.content_margin_top = 12
+	paper.content_margin_bottom = 0
+	inner.add_theme_stylebox_override("panel", paper)
+	outer.add_child(inner)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 12)
-	sheet.add_child(v)
+	v.add_theme_constant_override("separation", 0)
+	inner.add_child(v)
+	var head_margin := MarginContainer.new()
+	head_margin.add_theme_constant_override("margin_left", 24)
+	head_margin.add_theme_constant_override("margin_right", 24)
+	v.add_child(head_margin)
 	var head := HBoxContainer.new()
+	head_margin.add_child(head)
 	_journal_title = Label.new()
 	_journal_title.text = "JOURNAL"
 	_journal_title.add_theme_font_size_override("font_size", UI.BIG)
@@ -728,31 +884,96 @@ func _build_journal_page() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var close := Label.new()
-	close.text = "↑↓ scroll · j/esc close"
+	close.text = "[esc]"
+	close.add_theme_font_size_override("font_size", 24)
 	close.add_theme_color_override("font_color", UI.OCHRE)
 	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(_journal_title)
 	head.add_child(spacer)
 	head.add_child(close)
-	v.add_child(head)
-	var rule := ColorRect.new()
-	rule.color = UI.INK
-	rule.custom_minimum_size.y = 4
-	v.add_child(rule)
+	v.add_child(_journal_rule(4, 4))      # the double rule: two lines of ink, a gap of papyrus between
+	# the page: text | divider | figure
+	var low := HBoxContainer.new()
+	low.add_theme_constant_override("separation", 0)
+	low.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(low)
+	var text_margin := MarginContainer.new()
+	text_margin.add_theme_constant_override("margin_left", 24)
+	text_margin.add_theme_constant_override("margin_right", 24)
+	text_margin.add_theme_constant_override("margin_top", 8)
+	text_margin.custom_minimum_size.x = JOURNAL_TEXT_W
+	low.add_child(text_margin)
+	_journal_textbox = text_margin
+	var texts := VBoxContainer.new()
+	texts.add_theme_constant_override("separation", 4)
+	text_margin.add_child(texts)
 	_journal_empty = Label.new()
 	_journal_empty.text = _cfg.get("journal_hint", "")
+	_journal_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_journal_empty.add_theme_font_size_override("font_size", 24)
 	_journal_empty.add_theme_color_override("font_color", UI.OCHRE)
-	v.add_child(_journal_empty)
-	var scroll := ScrollContainer.new()
-	_journal_scroll = scroll
-	scroll.custom_minimum_size = Vector2(600, 280)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_journal_grid = GridContainer.new()
-	_journal_grid.columns = 7
-	_journal_grid.add_theme_constant_override("h_separation", 22)
-	_journal_grid.add_theme_constant_override("v_separation", 14)
-	scroll.add_child(_journal_grid)
-	v.add_child(scroll)
+	texts.add_child(_journal_empty)
+	_journal_name = Label.new()
+	_journal_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_journal_name.add_theme_font_size_override("font_size", UI.BIG)
+	_journal_name.add_theme_color_override("font_color", UI.TAG)
+	texts.add_child(_journal_name)
+	_journal_text = Label.new()
+	_journal_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_journal_text.add_theme_font_size_override("font_size", 24)
+	texts.add_child(_journal_text)
+	var divider := ColorRect.new()
+	divider.color = UI.INK
+	divider.custom_minimum_size.x = 4
+	low.add_child(divider)
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 0)
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	low.add_child(page)
+	_journal_picbox = page
+	var above := Control.new()
+	above.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(above)
+	_journal_pic = TextureRect.new()
+	_journal_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_journal_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_journal_pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_journal_pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_journal_pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(_journal_pic)
+	var ground := ColorRect.new()          # the groundline the figure stands on, out to the divider and the border
+	ground.color = UI.INK
+	ground.custom_minimum_size.y = 4
+	page.add_child(ground)
+	v.add_child(_journal_rule(4, 0))      # the single rule over the row of icons
+	_journal_scroll = ScrollContainer.new()
+	_journal_scroll.custom_minimum_size.y = JOURNAL_ROW_H
+	_journal_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_journal_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_journal_scroll.gui_input.connect(func(e):    # the wheel moves the row sideways
+		if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			_journal_scroll.scroll_horizontal += 90 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -90
+			_journal_scroll.accept_event())
+	v.add_child(_journal_scroll)
+	_journal_reel = HBoxContainer.new()
+	_journal_reel.add_theme_constant_override("separation", 0)
+	_journal_reel.alignment = BoxContainer.ALIGNMENT_END          # a short row sits at the right edge, where the scroll starts
+	_journal_reel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_journal_reel.custom_minimum_size.y = JOURNAL_ROW_H
+	_journal_scroll.add_child(_journal_reel)
+	_show_journal_entry()
+
+
+## Ink lines of `thickness` px with `gap` px of papyrus between two of them (no gap: a single line).
+func _journal_rule(thickness: int, gap: int) -> Control:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", gap)
+	for i in (2 if gap > 0 else 1):
+		var line := ColorRect.new()
+		line.color = UI.INK
+		line.custom_minimum_size.y = thickness
+		box.add_child(line)
+	return box
 
 
 func _build_overlay(title: String, body: String, button: String, on_press: Callable) -> Control:
@@ -888,9 +1109,7 @@ func _resize_hud() -> void:
 	var viewport := get_viewport().get_visible_rect().size
 	_title_label.add_theme_font_size_override("font_size", UI.SMALL if viewport.x < 900.0 else UI.BIG)
 	_pause.fit(viewport.x)
-	var journal_width := clampf(viewport.x - 100.0, 240.0, 960.0)
-	_journal_scroll.custom_minimum_size = Vector2(journal_width, clampf(viewport.y - top_height() - STRIP - 150.0, 80.0, 380.0))
-	_journal_grid.columns = maxi(1, floori((journal_width + 22.0) / 134.0))
+	_resize_journal(viewport)
 	for layout in _overlay_layouts:
 		var starred: bool = layout.get("stars", false)
 		var width := clampf(viewport.x - (2.0 * STAR_BOX.INSET + 40.0 if starred else 120.0), 200.0, OVERLAY_W)
@@ -902,6 +1121,23 @@ func _resize_hud() -> void:
 					- layout.title.get_combined_minimum_size().y - layout.button.get_combined_minimum_size().y
 		var height: float = minf(maxf(40.0, available), layout.body.get_content_height() + (0.0 if starred else 8.0))
 		layout.scroll.custom_minimum_size = Vector2(width, maxf(40.0, height))
+
+
+## The sheet fills the screen under the title bar, less a margin; the figure takes what is left of the page.
+func _resize_journal(viewport: Vector2) -> void:
+	var side := clampf(viewport.x * 0.094, 12.0, 120.0)
+	var gap := clampf(viewport.y * 0.04, 8.0, 28.0)
+	var margin := _journal_page.get_node("Margin") as MarginContainer
+	for key in ["margin_left", "margin_right"]:
+		margin.add_theme_constant_override(key, int(side))
+	for key in ["margin_top", "margin_bottom"]:
+		margin.add_theme_constant_override(key, int(gap))
+	var sheet_w := viewport.x - 2.0 * side
+	_journal_textbox.custom_minimum_size.x = clampf(sheet_w * 0.28, 150.0, JOURNAL_TEXT_W)
+	# the height left after the head (52), the rules (16 + 4), the frame (8), the row of icons and the margins
+	var low_h := viewport.y - top_height() - 2.0 * gap - 52.0 - 16.0 - 4.0 - 8.0 - JOURNAL_ROW_H
+	_journal_pic_max = Vector2(maxf(40.0, sheet_w - _journal_textbox.custom_minimum_size.x - 52.0), clampf(low_h - 12.0, 48.0, 260.0))
+	_fit_journal_pic()
 
 
 func _exit_tree() -> void:

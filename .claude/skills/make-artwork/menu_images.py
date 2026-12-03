@@ -5,7 +5,7 @@ band standing up, and a few pixel icons.
 
 The screenshots dir holds 1280x720 frames of the built levels (`-- --level=<key> --screenshot=...`),
 named <key>.png, plus frontispiece.png (the procession at Ra). Scenes without a screenshot are cut
-from their Lepsius plate in art/og_300dpi. Writes godot/assets/menu/ and godot/assets/ui/.
+from their Lepsius plate in references/og_300dpi. Writes godot/assets/menu/ and godot/assets/ui/.
 The strip's Journal and Hint icons are authored in art/icons.png and are kept as cut.
 """
 import os, sys
@@ -163,7 +163,7 @@ def fit(im, size=SIZE):
 
 
 def plate(n, x0, y0, x1, y1):
-    im = Image.open(f'{ROOT}/art/og_300dpi/page_%04d.png' % n).convert('L')
+    im = Image.open(f'{ROOT}/references/og_300dpi/page_%04d.png' % n).convert('L')
     W, H = im.size
     im = im.crop((int(x0 * W), int(y0 * H), int(x1 * W), int(y1 * H)))
     return ImageOps.colorize(ImageOps.autocontrast(im, cutoff=1), INK, PAPYRUS)

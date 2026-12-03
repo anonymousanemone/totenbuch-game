@@ -504,6 +504,30 @@
    "kind": "",
    "routed": false,
    "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-03-qa-to-tech-ending-dodge.md",
+   "from": "qa",
+   "kind": "",
+   "routed": false,
+   "to": "tech"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-03-tech-to-qa-e39-feint.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-03-tech-to-qa-survival-mass-edits.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
   }
  ],
  "others": [
@@ -528,7 +552,7 @@
    "title": "Publishing and Release"
   }
  ],
- "rendered_on": "2026-12-02",
+ "rendered_on": "2026-12-03",
  "roles": {
   "art": {
    "docs": [

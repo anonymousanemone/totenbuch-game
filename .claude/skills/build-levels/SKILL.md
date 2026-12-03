@@ -48,6 +48,7 @@ Every level scene uses the same skeleton, in draw order (a scene has the ones it
 `Papyrus`, `Strip`, `Figures`, `Pieces`, `Overlay`, `Avatar`, `Foreground`, `Camera`, `HUD`,
 `Hitboxes`.
 
+- Colours: a scene or build tool never writes a palette colour as a hex code or `Color(...)` value; the script sets it from `UI.*` (`godot/scripts/ui.gd`). A missing colour is added to `ui.gd` and the style guide first, with the user's approval. Hand-written colours already in scenes are tracked in Notion ("Unify palette colours"); don't copy them into a new scene.
 - `Papyrus` is the backdrop `ColorRect`. Lock it in the editor (`metadata/_edit_lock_ = true`) so
   it is never picked or dragged by accident; a build tool writing a scene writes the lock too.
 - `Strip` is the plate artwork, a `Sprite2D`. A level of several panels makes it a `Node2D` holding

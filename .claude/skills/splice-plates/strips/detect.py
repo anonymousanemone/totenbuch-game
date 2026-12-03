@@ -4,7 +4,7 @@ import cv2
 from PIL import Image
 from scipy import ndimage as ndi
 
-PAGES = Path(__file__).resolve().parents[4] / 'art' / 'og_300dpi'   # page_NNNN.png = plate N, 300 dpi (read only)
+PAGES = Path(__file__).resolve().parents[4] / 'references' / 'og_300dpi'   # page_NNNN.png = plate N, 300 dpi (read only)
 P = 1.5                                                             # 300-dpi page px per 200-dpi plate px
 
 

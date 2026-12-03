@@ -10,7 +10,9 @@ splice** the plates (steps 1–9). Then the strip is **cut** into layers (Cuttin
 user may fix the spliced strip by hand between the two, so a splice never runs straight on into a cut.
 **Never start cutting without the user's command or approval.**
 Don't rescale, stretch, warp, redraw, clean or erase anything. A plate is placed 1:1 at 300 dpi.
-There are no exceptions to these rules unless the user explicitly approves one.
+There are no exceptions to these rules unless the user explicitly approves one. The style guide
+(`project-docs/style-guide.md`) holds the general guideline for scroll art; the rules and checks for
+splicing and cutting are the ones in this file.
 
 **Be cautious.** The source plates are read only, and other levels' `.mdp` files are never touched.
 Ask the user (AskUserQuestion) before deciding anything this skill doesn't settle. Ask especially about:
@@ -68,7 +70,7 @@ format only.
 
 - **Python:** `/Users/sophial/miniconda3/envs/general/bin/python`. It has numpy, cv2, PIL and scipy; the
   other Pythons don't.
-- **Plates:** `art/og_300dpi/page_NNNN.png` is plate N at 300 dpi, read only. Use these, not the
+- **Plates:** `references/og_300dpi/page_NNNN.png` is plate N at 300 dpi, read only. Use these, not the
   binarized `300dpi_2/` copies. Most plates are 2955×3073, but not all (plate 59 is 4067×3156).
 - **Which plates a level uses:**
   - `SCENES` in `godot/scripts/scroll.gd` gives each level's spells and plates in Roman numerals.

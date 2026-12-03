@@ -32,7 +32,7 @@ TOP, CAP, GROUND_UP, GROUND_LO = (30, 44), 180, 526, 540    # first rows of the 
 
 def plate(n, cache={}):
     if n in cache: return cache[n]
-    g = np.asarray(Image.open(f'{REPO}/art/og_300dpi/page_{n:04d}.png').convert('L'))
+    g = np.asarray(Image.open(f'{REPO}/references/og_300dpi/page_{n:04d}.png').convert('L'))
     ang = skew_angle(g < 128)
     h, w = g.shape
     R = cv2.getRotationMatrix2D((w / 2, h / 2), -ang, 1.0)

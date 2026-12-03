@@ -12,7 +12,7 @@ FROM_LAYER): the donkey of spell 40 (in `ass`, with the caption; its tail is its
 `snakeass40/tail`, cut as tail40) and the sheaf of spell 41 (now drawn only in its pieces, the
 `sheaf41` folder, which together are bundle41; before, in p19). The spear-bearers are taken out of the strip but not written: their sprites and spear tips
 stay as they are in level.json, since .claude/skills/make-artwork/spearers.py lays out its sheet from them. The player
-figure is the adoring deceased of spell 30 (plate XVI), cut from the 300-dpi plate (art/og_300dpi),
+figure is the adoring deceased of spell 30 (plate XVI), cut from the 300-dpi plate (references/og_300dpi),
 since that panel is not on this strip.
 
 Usage (always partial: only what is named is cut, into the level already there; the strip, the
@@ -21,7 +21,7 @@ other sprites and the rest of level.json are left as they are):
         NAME: a sprite of FROM_LAYERS (ankh38, sail38, snake33, ...), `tail40` (spell 40's donkey
         and its tail, cut apart; also `donkey40`) or `sheaf41` (spell 41's sheaf pieces)
 The whole level (strip, every sprite, level.json written anew) only when asked for:
-    python .claude/skills/build-levels/extract_dangers300.py --all art/dangers31-42.mdp art/og_300dpi godot/assets/dangers
+    python .claude/skills/build-levels/extract_dangers300.py --all art/dangers31-42.mdp references/og_300dpi godot/assets/dangers
 """
 import json
 import sys

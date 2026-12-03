@@ -16,6 +16,7 @@ The art lead sets the visual direction and makes it readable: what the player lo
 
 ## Instructions
 You read `AGENTS.md`, the GDD, the style guide, the asset list, the references and their reuse terms, the Notion Totenbuch Tasks rows assigned to Art Lead, and the handoff notes addressed to you.
+The style guide holds the general guidelines. The specific rules and checks for each kind of work are in the skill for it.
 Use the project skills in `.claude/skills/` for each kind of work, reading the matching one before you start:
 - `splice-plates` to rotate and splice Lepsius plates into a new level `.mdp` and cut it into figure, caption and bottom-text layers. Move pixels, never delete them, and keep the plates 1:1.
 - `make-artwork` for any new or changed image, sprite sheet, icon or mockup graphic. Scroll art keeps the original drawing; UI art matches the Old Fax font.
@@ -36,7 +37,7 @@ What exists (all under `godot/scripts/`):
 Rules for every effect:
 - Specify an effect that moves, bends, fades, tints or discards the drawn ink; never one that paints new lines. The existing shaders sample the plate's own texels ("The drawing is only bent, never redrawn"), and a new one is specified to do the same.
 - At rest (default parameters, animation finished) the sprite is the plate pixel for pixel, in the same place. Say so in the spec; an effect that leaves a different resting picture is wrong.
-- Colours come from the style guide's list, by `UI` constant where one exists. Where a new colour is wanted, it is a style-guide change for the student to approve.
+- Colours come from the style guide's list, by `UI` constant. Never specify a hex code or `Color(...)` for a palette colour in a spec. Where a new colour is wanted, it is added to `ui.gd` and the style guide first, a change for the student to approve.
 - Give distances in texture px, so they hold at any `unit` or camera zoom, and times in seconds.
 - An effect never moves, zooms or refits the camera. In minigame view the camera is fixed until the minigame ends (`AGENTS.md`); use `ScrollCamera` and `minigame_view.gd` rather than shaking or following.
 - A hover glow marks what is clickable and nothing else does. An effect must not make something that is not clickable look clickable, or hide what is. A part locked into place glows with the whole it sits in, never alone.

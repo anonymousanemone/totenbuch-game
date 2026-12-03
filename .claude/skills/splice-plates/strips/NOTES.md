@@ -3,7 +3,7 @@
 This records every step, so text (captions, columns, the hieroglyph blocks under the boxes) can later be added back or taken out without redoing the detection.
 
 ## Sources and units
-- **Plates:** the 300-dpi pages in `art/og_300dpi` (read only); `page_NNNN.png` is plate N, and PDF page = plate + 23.
+- **Plates:** the 300-dpi pages in `references/og_300dpi` (read only); `page_NNNN.png` is plate N, and PDF page = plate + 23.
   - Detection runs on each page shrunk to 200 dpi (`detect.plate`), so detections and `overrides.json` are in 200-dpi plate px; ink is darker than half.
   - The ink in the strips is taken from the 300-dpi page itself (`detect.page`).
 - **Plate px:** a pixel of that scan. All detections below are in plate px **after deskewing**, as a rotation about the page centre by `deskew_deg`.

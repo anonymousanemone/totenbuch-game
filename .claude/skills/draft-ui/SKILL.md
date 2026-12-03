@@ -24,7 +24,7 @@ explicitly approves one.
   `image-rendering: pixelated`. Text uses 16 or 32 px (24 px is fine for labels), as in the game.
 - **The palette as CSS variables**, named and valued as in `ui.gd` (`--pap: #e2d0a6`, `--deep: #cbb07c`,
   `--ink: #2e1d10`, `--rule`, `--ochre`, `--tag`, `--cream`, and the minigame and hint tag colours).
-  Don't add a colour that isn't there; propose it to the user as a change to `ui.gd`.
+  Don't add a colour that isn't there; propose it to the user as a change to `ui.gd`. The draft's CSS variables only mirror `ui.gd`; what gets built in Godot uses the `UI.*` constants, never a hex code.
 - **Several versions, labelled A, B, C, D.** A is what the game does now, for comparison. Every other
   version differs in one clear idea, said in one line under its title. Three or four versions are
   usually enough.

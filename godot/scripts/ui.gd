@@ -27,7 +27,7 @@ const LIGHT_CORE := Color("fffae6")  ## the heart of that light
 # Display colors and ink multipliers are deliberately separate.
 const RED := Color("b55b3c")         ## the red: anything red ends exactly this, at 100%
 const DARK_RED := Color("751c18")    ## the selected spear band (Dangers 41)
-const SUCCESS := Color(1.8, 1.4, 0.6)
+const ICON_HOVER := Color(OCHRE.r / INK.r, OCHRE.g / INK.g, OCHRE.b / INK.b)   ## an icon button's ink turns OCHRE while the pointer or focus is on it (the modulate that does it, as `inked` makes one)
 ## Faint ink: dark red-brown at 25% opacity. It marks where a piece is to be dragged.
 const FAINT_INK := Color("571d0a", 0.25)
 const GLOW := Color(1.0, 0.76, 0.28, 0.6)   ## the hover glow, gold (#ffc247), opacity in the colour: every level
@@ -39,7 +39,7 @@ const SUCCESS_GLOW_REACH := 20.0   ## texture px the success glow reaches out, e
 const SUCCESS_IN := 0.8       ## s for a success glow to come up ...
 const SUCCESS_OUT := 3.2      ## ... and to fade
 const HOVER_FADE := 0.15      ## s for a hover glow to fade in (Dangers and Procession fade it out over the same time)
-const SUCCESS_INK := Color("3f7a2a")  ## a success line in the strip turns this green, then back to ink
+const SUCCESS_INK := Color("74886a")  ## a success line in the strip turns this green, then back to ink
 const DIM := Color(0.12, 0.08, 0.04, 0.5)
 const GLOW_SHADER := preload("res://scripts/glow.gdshader")
 
@@ -171,9 +171,9 @@ static func icon_button(icon: String, tip: String, on_press: Callable, keyboard 
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.pressed.connect(on_press)
-	b.mouse_entered.connect(func(): b.modulate = SUCCESS)
+	b.mouse_entered.connect(func(): b.modulate = ICON_HOVER)
 	b.mouse_exited.connect(func(): b.modulate = Color.WHITE)
-	b.focus_entered.connect(func(): b.modulate = SUCCESS)
+	b.focus_entered.connect(func(): b.modulate = ICON_HOVER)
 	b.focus_exited.connect(func(): b.modulate = Color.WHITE)
 	return b
 

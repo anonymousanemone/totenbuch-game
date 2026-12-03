@@ -44,7 +44,7 @@ func _ready() -> void:
 	cards.sort_custom(func(a, b): return _index(a.get_meta("key")) < _index(b.get_meta("key")))
 	for button in [$Header/Row/Back, $Header/Row/Settings]:
 		for signal_name in ["mouse_entered", "focus_entered"]:
-			button.connect(signal_name, func(): button.modulate = UI.SUCCESS)
+			button.connect(signal_name, func(): button.modulate = UI.ICON_HOVER)
 		for signal_name in ["mouse_exited", "focus_exited"]:
 			button.connect(signal_name, func(): button.modulate = Color.WHITE)
 	$Header/Row/Back.pressed.connect(_back)

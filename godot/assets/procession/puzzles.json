@@ -30,7 +30,7 @@
       }
     },
     "procession.standards": {
-      "instructions": "Can you help us? Our standards are all mixed up. Drag each standard its rightful place.",
+      "instructions": "Can you help us? Our standards are all mixed up. Drag each standard to its rightful place.",
       "success": "All eight standards are in order.",
       "feedback": {
         "speaking": "He speaks to you.",

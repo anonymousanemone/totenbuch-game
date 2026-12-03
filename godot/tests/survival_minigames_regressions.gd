@@ -301,6 +301,11 @@ func _dodge(scene, tag: String) -> void:
 	blocks_until(scene, "rest")
 	expect(blocks.sides_to_come.size() == 2 and blocks.g.get("round", -1) == 0, tag + "50 dodge: the practice round sends no side knife")
 	expect(scene.hud._text == scene._hints.message("survival.blocks50_practice"), tag + "50 dodge: practice keeps its own instruction")
+	await frames()
+	var before: String = scene.hud._text
+	scene.hint()
+	expect((scene.hud._hint_box.get_child(0) as TextureButton).disabled and scene.hud._text == before,
+		tag + "50 dodge: in the game the Hint button is greyed out and the explore line is not shown")
 	# after the practice, the counted rounds' instruction mentions the crouch
 	blocks_until(scene, "shadow")
 	expect(scene.hud._text == scene._hints.message("survival.blocks50_dodge"), tag + "50 dodge: the counted rounds' instruction teaches [shift]")

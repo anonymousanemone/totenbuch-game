@@ -706,10 +706,15 @@ func _place_arena() -> void:
 		arena_state.signs[i].position = p.at + (arena_state.homes[i] - cell.position) * p.k
 
 
-## The hint button says nothing while the ending plays.
+## The hint button says nothing while the ending plays, or in a minigame (the explore line is about walking).
 func hint() -> void:
-	if not ending.active:
+	if _hint_allowed():
 		super.hint()
+
+
+## Hint is for walking about: greyed out in the ending and in each minigame, so it neither clicks nor speaks there.
+func _hint_allowed() -> bool:
+	return not ending.active and mode in [Mode.WALK, Mode.SCENE, Mode.FLIP]
 
 
 func _trace_can_explore() -> bool:
@@ -731,6 +736,7 @@ func _process(delta: float) -> void:
 		else:
 			_rock45(delta)
 	_move_drops(delta)
+	hud.set_hint_enabled(_hint_allowed())
 	tables.process(delta)
 	if ending.ready_to_start():
 		ending.begin()

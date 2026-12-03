@@ -9,6 +9,7 @@
 extends Node
 
 signal played(id: String)    ## a sound started (tests listen to this)
+signal stopped(id: String)   ## a sound was cut short
 
 const REGISTRY := "res://assets/audio.json"
 const FOLDER := "res://assets/audio/"
@@ -106,6 +107,15 @@ func play(id: String) -> void:
 	if _audible():
 		voice.play()
 	played.emit(id)
+
+
+## Cut sound `id` short if it is still playing (a restart in the middle of the ending's pour).
+func stop(id: String) -> void:
+	stopped.emit(id)
+	var entry := _entry(id)
+	for voice in _voices:
+		if voice.playing and entry.get("files", []).any(func(f): return _streams.get(f) == voice.stream):
+			voice.stop()
 
 
 func _entry(id: String) -> Dictionary:

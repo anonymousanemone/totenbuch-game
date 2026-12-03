@@ -9,6 +9,7 @@ extends SceneTree
 
 var failures: Array[String] = []
 var heard: Array[String] = []
+var cut: Array[String] = []
 
 
 func _initialize() -> void:
@@ -65,6 +66,7 @@ func pick_point(scene, sprite: Sprite2D, pick: String) -> Vector2:
 func _run() -> void:
 	Engine.time_scale = 4.0
 	root.get_node("Audio").played.connect(func(id): heard.append(id))
+	root.get_node("Audio").stopped.connect(func(id): cut.append(id))
 	for dimensions in [Vector2i(1280, 720), Vector2i(800, 600)]:
 		root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 		root.content_scale_size = Vector2i.ZERO
@@ -216,8 +218,13 @@ func _check(dimensions: Vector2i) -> void:
 	scene._process(0.016)
 	expect(ending.active, tag + "restart: the ending can play again after a restart")
 	await until(func(): return ending.stage == "pour")
+	expect((scene.hud._hint_box.get_child(0) as TextureButton).disabled, tag + "hint: the Hint button is greyed out during the ending")
+	cut.clear()
 	scene.reset()
 	await frames()
+	expect(cut.has("survival.ending_pour") and cut.has("survival.ending_wave"), tag + "restart: the pour and the wave's sounds are cut short")
+	scene._process(0.016)
+	expect(not (scene.hud._hint_box.get_child(0) as TextureButton).disabled, tag + "hint: after a restart the Hint button works again")
 	expect(not ending.active and not ending.done and scene.mode == scene.Mode.WALK and scene.avatar.visible and scene.avatar.keys and scene.arena_state.is_empty(),
 		tag + "restart: in the middle of the pour the level starts over, he walks")
 	expect(not figure.visible and ending.pieces().all(func(p): return p.visible) and ending.POTS.all(func(key): return scene.pieces[key].rotation == 0.0)

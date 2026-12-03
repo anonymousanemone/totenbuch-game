@@ -178,6 +178,8 @@ func reset() -> void:
 	done = false
 	stage = ""
 	_token += 1
+	Sound.stop("survival.ending_pour")
+	Sound.stop("survival.ending_wave")
 	if _fade:
 		_fade.kill()
 		_fade = null

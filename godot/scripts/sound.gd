@@ -16,3 +16,10 @@ static func duck(db: float) -> void:
 	var audio = Engine.get_main_loop().root.get_node_or_null("Audio")
 	if audio:
 		audio.duck(db)
+
+
+## Cut a sound short (the ending's pour when the level is restarted).
+static func stop(id: String) -> void:
+	var audio = Engine.get_main_loop().root.get_node_or_null("Audio")
+	if audio:
+		audio.stop(id)

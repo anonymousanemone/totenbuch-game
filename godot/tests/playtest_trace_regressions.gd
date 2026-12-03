@@ -375,6 +375,7 @@ func _run() -> void:
 	level._start57()
 	level._begin57()
 	level._leave57()
+	await create_timer(0.8).timeout      # the man fades away and he stands where he was
 	level._start57()
 	level._begin57()
 	level._water57(0.01)      # ([enter] that began it is let go)

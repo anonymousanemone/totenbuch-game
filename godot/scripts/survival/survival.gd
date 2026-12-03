@@ -69,10 +69,10 @@ const IMPRINT_AT := [Vector2(7367.0, 210.0), Vector2(7379.0, 210.0), Vector2(738
 const RESPAWN_X := 7363.0
 const CLAIM_MOST := 2            ## the most sceptres that stand in the pylon (the first spots in IMPRINT_AT)
 
-# 45: steadying the mummy (clicking the tm sign, "not", against its growing rocking)
-const MUMMY_START := 0.10        ## rad: its swing forward when he becomes the mummy
-const MUMMY_GROW := 0.04         ## rad/s the swing grows by itself
-const MUMMY_CLICK := 0.012       ## rad each click on the tm sign takes off (break-even ≈ 3.3 clicks/s)
+# 45: steadying the mummy (tapping [space], the tm sign "not" flashing, against its growing rocking)
+const MUMMY_START := 0.146       ## rad: its swing forward when he becomes the mummy (the bar starts half full: halfway between MUMMY_STILL and MUMMY_FALL)
+const MUMMY_GROW := 0.06         ## rad/s the swing grows by itself
+const MUMMY_CLICK := 0.012       ## rad each tap of [space] takes off (break-even = 5 taps/s)
 const MUMMY_FALL := 0.28         ## rad: a swing this wide and it falls over, against the 44|45 line
 const MUMMY_LEAN := 235.0        ## px up from its feet to where it meets that line, leaning on it
 const HEAD_GRAVITY := 1700.0     ## px/s² its head falls with once the line has knocked it off
@@ -86,7 +86,6 @@ const TM_FADE := 0.25
 const MUMMY_STILL := 0.012       ## rad: a swing this small and it stands still in Anubis's hands
 const MUMMY_PERIOD := 1.3        ## s for one rock forward and back
 const MUMMY_BACK := 0.3          ## share of the swing it leans back, into Anubis's hands
-const MUMMY_REACH := 14.0        ## px round the tm sign that still count as clicking it
 const DARK := 0.6                ## s for the screen to go dark or come back
 ## 45: the bar that shows how steady the mummy is, screen px: an upright papyrus box behind Anubis's back, its ink
 ## hatching rising as the swing dies down, a line along the top of the hatching, no words. Below GAUGE_DANGER of
@@ -130,7 +129,7 @@ const DROP_EVERY := 0.05         ## s between drops off the stream when his hand
 const DROP_FALL := 900.0         ## px/s² they fall at
 
 # 59: the water lines
-const LINE_ORDER := ["spell59_mw1", "spell59_mw4", "spell59_mw2", "spell59_mw5", "spell59_mw3", "spell59_mw6"]  ## placeholder
+const LINE_ORDER := ["spell59_mw2", "spell59_mw5", "spell59_mw6", "spell59_mw1", "spell59_mw3", "spell59_mw4"]  ## the order they flash and must be clicked: fixed, not a regular zigzag down the two columns
 const GLOW_WAIT := 1.2           ## s a minigame's success glow shows before he comes back (the glow takes UI.SUCCESS_IN to come up)
 const FLASH := 0.45
 const FLASH_GAP := 0.15
@@ -312,6 +311,9 @@ func _restart() -> void:
 	if not _ready_done:
 		_setup_rites()
 	_run += 1
+	if _win59:
+		_win59.kill()
+		_win59 = null
 	mode = Mode.WALK
 	gate_used = false
 	upside = false
@@ -355,7 +357,8 @@ func _restart() -> void:
 	_tray_best = 0.0
 	_drops.clear()
 	_set_bend(0.0)
-	pieces.spell57_man.visible = true
+	_stop_man57()
+	pieces.spell57_man.visible = false      # drawn only once he has joined the game, and after it
 	pieces.spell57_man.modulate = Color.WHITE
 	_set_tray(0.0)
 	STREAM.set_share(pieces.spell57_stream, 0.15)
@@ -586,6 +589,8 @@ func _lift_feet() -> void:
 
 
 var _camera_lock := {}           ## in a minigame (57, 52, 53, 50): the view, held still
+var _man57: Tween                ## 57: the avatar and the bending man cross-fading
+var _view_tween: Tween           ## the held view sliding to centre on a vignette (hold_view_at)
 
 
 ## In a minigame the view stays where it was when it began (minigame view, AGENTS.md): it no
@@ -593,12 +598,25 @@ var _camera_lock := {}           ## in a minigame (57, 52, 53, 50): the view, he
 func _update_camera(delta: float) -> void:
 	if not _ready_done or not _in_minigame_view():
 		_camera_lock = {}
+		if _view_tween:
+			_view_tween.kill()
 		super._update_camera(delta)
 		return
 	if _camera_lock.is_empty():
 		_camera_lock = {"zoom": camera.zoom, "y": camera.position.y, "x": camera.position.x}
 	camera.zoom = _camera_lock.zoom
 	camera.position = Vector2(_camera_lock.x, _camera_lock.y)
+
+
+## The held view slides sideways to centre on strip x `x` (once, before the minigame's room opens).
+func hold_view_at(x: float, seconds: float) -> void:
+	if _camera_lock.is_empty():
+		_camera_lock = {"zoom": camera.zoom, "y": camera.position.y, "x": camera.position.x}
+	if _view_tween:
+		_view_tween.kill()
+	_view_tween = create_tween()
+	_view_tween.tween_method(func(v: float): if not _camera_lock.is_empty(): _camera_lock.x = v,
+		float(_camera_lock.x), x, seconds).set_trans(Tween.TRANS_SINE)
 
 
 func _in_minigame_view() -> bool:
@@ -614,12 +632,12 @@ func _in_minigame_view() -> bool:
 ## drawing keeps its size; everything else fades, and the view moves once to centre the vignette. `outer`: the
 ## outer edges of its double lines (strip x); `keep`: the Figures nodes that stay (the game's own); `signs`: the
 ## caption's sprites (unscaled, uncentred), carried with it.
-func open_arena(outer: Vector2, keep: Array, signs: Array) -> void:
+func open_arena(outer: Vector2, keep: Array, signs: Array, view_x := INF) -> void:
 	var lw: float = RULES[0][1] - RULES[0][0]
 	var inner: float = 2.0 * lw + VIGNETTE_FRAME.FRAME_GAP + 2.0     # (not the edge of the lines beside it)
 	var cell := Rect2(outer.x + inner, CAPTION[0], outer.y - outer.x - 2.0 * inner, CAPTION[1] - CAPTION[0])
 	var st := {"open": 0.0, "signs": signs, "homes": signs.map(func(n): return n.position), "hidden": [],
-		"cam": Vector2(camera.position.x, (outer.x + outer.y) / 2.0)}
+		"cam": Vector2(camera.position.x, view_x if is_finite(view_x) else (outer.x + outer.y) / 2.0)}
 	arena.as_drawn(st, outer, CAPTION, RULES, cell)
 	var ink: Vector2 = arena.caption_ink(cell, signs.map(func(n): return Rect2(n.position + n.get_rect().position, n.get_rect().size)))
 	# the floor drops away as in Dangers: the foot double line moves down to just clear of the speaker's tag
@@ -827,7 +845,10 @@ func _parts(id: String) -> Array:
 	if id == "spell63_water":         # its heading, fire, flame and pots, cut apart for the ending (63)
 		return ending.pieces().filter(func(p): return p.visible) if _ready_done else []
 	var hips := get_node_or_null("Figures/Spell%s/Hips" % id.substr(5, 2))
-	return hips.find_children("*", "Sprite2D", true, false) if hips else []
+	var parts: Array = hips.find_children("*", "Sprite2D", true, false) if hips else []
+	if id in ["spell52_seated_man", "spell53_seated_man"]:      # his chair is part of him
+		parts.append(pieces["spell%s_chair" % id.substr(5, 2)])
+	return parts
 
 
 func _avatar_rect() -> Rect2:
@@ -871,10 +892,10 @@ func _special_sprites(id: String) -> Array:
 			return [pieces.spell44_door]
 		"#water57":
 			return [pieces.spell57_stream]
-		"#seat52":
-			return [pieces.spell52_chair]
+		"#seat52":     # the chair and the man on it are one figure
+			return [pieces.spell52_chair, figures.spell52_seated_man]
 		"#seat53":
-			return [pieces.spell53_chair]
+			return [pieces.spell53_chair, figures.spell53_seated_man]
 		"#spell50_mound":
 			return [figures.spell50_mound, pieces.spell50_knife]
 		"#flip":
@@ -998,7 +1019,7 @@ func _use(id: String, point: Vector2) -> void:
 		"#spell53_offering_table":
 			hud.say("Scribe", _hints.message("survival.altar53"))
 		"#spell50_mound":
-			walk_then(stand_marker(50).global_position.x, blocks.start)
+			walk_then(stand_marker(50).global_position.x, blocks.approach)
 		"#seat52", "#seat53":
 			var sp := int(id.trim_prefix("#seat"))
 			walk_then(stand_marker(sp).global_position.x, tables.start.bind(sp))
@@ -1164,8 +1185,8 @@ func _enter_gate() -> void:
 		_rock_mummy(run))
 
 
-## He is the mummy now, rocking in Anubis's hands, wider and wider. Clicking the tm sign ("not")
-## fast enough steadies it; past MUMMY_FALL it falls over and its head comes off. Once the swing
+## He is the mummy now, rocking in Anubis's hands, wider and wider. Tapping [space] (the tm sign, "not",
+## flashes with each tap) fast enough steadies it; past MUMMY_FALL it falls over and its head comes off. Once the swing
 ## is wide enough, a gap opens between Anubis's forward arm and its wig (drawn so in the art).
 func _rock_mummy(run: int) -> void:
 	_swing = MUMMY_START
@@ -1253,18 +1274,13 @@ func _draw_gauge() -> void:
 	_gauge.draw_style_box(UI.box(Color(0, 0, 0, 0), _gauge_frame(), GAUGE_FRAME, 0, 0), Rect2(Vector2.ZERO, GAUGE_SIZE))
 
 
+## Each tap of [space] (not a held key repeating) steadies it; clicks do nothing.
 func _mummy_input(event: InputEvent) -> void:
-	if not event is InputEventMouse:
-		return
-	var tm: Sprite2D = pieces.spell45_tm
-	var at := get_canvas_transform().affine_inverse() * (event as InputEventMouse).position
-	var over := (tm.global_transform * tm.get_rect()).grow(MUMMY_REACH).has_point(at)
-	_set_hover("#spell45_tm" if over else "")
-	if over and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
 		click_tm()
 
 
-## One click on the tm sign: it flashes red, and a little comes off the mummy's swing.
+## One tap of [space]: the tm sign flashes red, and a little comes off the mummy's swing.
 func click_tm() -> void:
 	if mode != Mode.MUMMY or _mummy_waiting:
 		return
@@ -1288,7 +1304,8 @@ func _steady45() -> void:
 	var t := create_tween()
 	t.tween_property(mummy, "rotation", 0.0, 0.3).set_trans(Tween.TRANS_SINE)
 	t.tween_callback(func():
-		UI.success_flash(pieces.spell45_mummy_body)
+		for glowing in [pieces.spell45_mummy_body, pieces.spell45_mummy_head, figures["spell45_mummy"]]:   # the mummy and Anubis
+			UI.success_flash(glowing)
 		widen.close())
 	t.tween_interval(0.8)
 	t.tween_callback(func():
@@ -1511,7 +1528,9 @@ func _flip_input(event: InputEvent) -> void:
 				return
 			upside = not up
 			mode = Mode.WALK
-			avatar.keys = true)
+			avatar.keys = true
+			if up:
+				hud.say("Scribe", _hints.message("survival.upright")))
 
 
 func _eat_filth() -> void:
@@ -1545,6 +1564,7 @@ func _start57() -> void:
 	if mode != Mode.WALK or _solved.has(57):
 		return
 	TRACE.attempt_open("survival.57")
+	_set_hover("")      # the stream's hover glow (the pointer is still over it) does not stay on through the game
 	_place_at_stand(57)
 	widen.close(true)
 	_update_camera(1.0)
@@ -1555,6 +1575,7 @@ func _start57() -> void:
 	_bend_v = 0.0
 	_set_bend(0.0)
 	widen.open(57)
+	_become57()
 	STREAM.set_share(pieces.spell57_stream, 1.0)
 	_bend_waiting = true
 	_trace_lifting = false
@@ -1658,27 +1679,68 @@ func _stop_bend_tween() -> void:
 		_bend_tween = null
 
 
+## He is the bending man: the avatar fades into him (he is not drawn before).
+func _become57() -> void:
+	_stop_man57()
+	var man: Sprite2D = pieces.spell57_man
+	man.visible = true
+	man.modulate.a = 0.0
+	_man57 = create_tween()
+	_man57.tween_property(avatar, "modulate:a", 0.0, 0.4)
+	_man57.parallel().tween_property(man, "modulate:a", 1.0, 0.4)
+	_man57.tween_callback(func(): avatar.visible = false)
+
+
+func _stop_man57() -> void:
+	if _man57:
+		_man57.kill()
+		_man57 = null
+
+
 func _solve57() -> void:
 	TRACE.attempt_end("win", {}, "survival.57")
 	_solved[57] = true
+	_bending = false
+	_bend_waiting = false
+	mode = Mode.SCENE
+	hud.end_instructions()
+	hud.say("Scribe", _hints.message("survival.water57_won"))
+	hud.flash_success()
+	UI.success_flash(pieces.spell57_man)
 	UI.success_flash(pieces.spell57_tray)
-	_end57(0.3)
+	_bend_tween = create_tween()
+	_bend_tween.tween_method(_set_bend, _bend, 0.0, 0.3)
+	var run := _run
+	var t := create_tween()
+	t.tween_interval(GLOW_WAIT)         # the man and the water glow green, then he is back beside the man, who stays
+	t.tween_callback(func():
+		if run != _run:
+			return
+		widen.close()
+		_stand_at(57)
+		breaths.give_sail(pieces.breath_loc1.texture, pieces.spell57_man.global_position + pieces.spell57_man.texture.get_size() / 2.0))
 
 
+## [esc]: the man fades away and he stands where he was, the game not kept.
 func _leave57() -> void:
 	TRACE.attempt_end("quit", {}, "survival.57")
 	STREAM.set_share(pieces.spell57_stream, 0.15)
-	_end57(0.2)
-
-
-func _end57(duration: float) -> void:
 	_bending = false
 	_bend_waiting = false
-	_place_at_stand(57)
-	mode = Mode.WALK
+	hud.end_instructions()
+	mode = Mode.SCENE
 	widen.close()
 	_bend_tween = create_tween()
-	_bend_tween.tween_method(_set_bend, _bend, 0.0, duration)
+	_bend_tween.tween_method(_set_bend, _bend, 0.0, 0.2)
+	_stop_man57()
+	var man: Sprite2D = pieces.spell57_man
+	var run := _run
+	_man57 = create_tween()
+	_man57.tween_property(man, "modulate:a", 0.0, 0.3)
+	_man57.tween_callback(func():
+		if run == _run:
+			man.visible = false
+			_stand_at(57))
 
 
 func stand_marker(sp: int) -> Marker2D:
@@ -1708,6 +1770,7 @@ func _stand_at(sp: int) -> void:
 # ---------------------------------------------------------------- 59: the water lines
 
 var _next := 0
+var _win59: Tween                ## 59's win: he fades into the seated man and back (stopped by a restart)
 
 
 func _flash_line(key: String, seconds: float) -> void:
@@ -1764,6 +1827,7 @@ func _solve59() -> void:
 	var man: Sprite2D = pieces.spell59_seated_man
 	var run := _run
 	var t := create_tween()           # he becomes the seated man, the water flows, the scene glows green, he is back
+	_win59 = t
 	t.tween_property(avatar, "modulate:a", 0.0, 0.4)
 	man.visible = true
 	man.modulate.a = 0.0
@@ -1801,6 +1865,7 @@ func debug_ending63() -> void:
 		return
 	for n in ending.GAMES:
 		_solved[n] = true
+	breaths.fill_all()
 	gate_used = true
 	avatar.min_x = min_x()
 	ending.begin()

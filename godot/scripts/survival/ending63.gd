@@ -1,5 +1,5 @@
 ## Spell 63 is the end of Survival, and it is no longer a minigame. Once every Survival game that has a win (50, 52, 53,
-## 57, 59) is won, the ending plays by itself and takes no input (as Dangers' ending takes none). Nothing opens out or
+## 57, 59) is won and all seven raised hands hold their sails, the ending plays by itself and takes no input (as Dangers' ending takes none). Nothing opens out or
 ## goes dark: the scroll stays as it is, and he walks over to the libation man's place (the camera follows him as it does
 ## in any walk) and becomes him (the drawn figure, which is away until now; his two nw-pots hang in the air where he
 ## holds them). The water pours from both pots, the fire sign flickers on its stand, and a wave of the Field's water
@@ -47,6 +47,7 @@ var stage := ""                   ## "walk", "become", "pour"
 var clock := 0.0                  ## s since the pour began
 var life := 0.0                   ## s since the ending began (the flame's flicker runs on it)
 var _token := 0                   ## bumped when it ends or is cancelled: a callback of an older run does nothing
+var _fade: Tween                  ## the cross-fade from the avatar to the man (stopped by a restart, which puts him back)
 var _layer: Node2D                ## draws the flame and the streams
 var _wave_layer: CanvasLayer
 var _wave: Control
@@ -79,7 +80,7 @@ func pieces() -> Array:
 ## Every game with a win is won, he is on his feet, and nothing is in the way.
 func ready_to_start() -> bool:
 	return not active and not done and game.mode == game.Mode.WALK and not game.hud.is_blocking() \
-		and GAMES.all(func(n): return game._solved.has(n))
+		and GAMES.all(func(n): return game._solved.has(n)) and game.breaths.all_filled()
 
 
 ## The ending begins where he stands: he walks over to the libation man's place.
@@ -116,6 +117,7 @@ func _become() -> void:
 	man.modulate.a = 0.0
 	var token := _token
 	var t: Tween = game.create_tween()
+	_fade = t
 	t.tween_property(game.avatar, "modulate:a", 0.0, BECOME)
 	t.parallel().tween_property(man, "modulate:a", 1.0, BECOME)
 	t.tween_callback(func():
@@ -176,6 +178,9 @@ func reset() -> void:
 	done = false
 	stage = ""
 	_token += 1
+	if _fade:
+		_fade.kill()
+		_fade = null
 	if _wave_layer != null:
 		_wave_layer.queue_free()
 		_wave_layer = null

@@ -90,6 +90,7 @@ func _won(scene, games: Array) -> void:
 	scene.avatar.min_x = scene.min_x()
 	for n in games:
 		scene._solved[n] = true
+	scene.breaths.fill_all()
 
 
 func _check(dimensions: Vector2i) -> void:
@@ -120,6 +121,9 @@ func _check(dimensions: Vector2i) -> void:
 	_won(scene, [50, 52, 53, 57])
 	expect(not ending.ready_to_start(), tag + "trigger: four of the five games won is not enough")
 	scene._solved[59] = true
+	scene.breaths.filled.erase("spell62_sail")
+	expect(not ending.ready_to_start(), tag + "trigger: all five won with a raised hand still empty is not enough")
+	scene.breaths.filled["spell62_sail"] = true
 	expect(ending.ready_to_start(), tag + "trigger: all five won, on his feet: the ending is due")
 	scene.mode = scene.Mode.SCENE
 	expect(not ending.ready_to_start(), tag + "trigger: not while another scene (a game, a fall) is playing")

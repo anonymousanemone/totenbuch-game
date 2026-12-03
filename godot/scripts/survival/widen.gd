@@ -5,13 +5,17 @@
 ## papyrus in between, the rule under the captions carried across. The top rules and the text
 ## below the ground stay where they are, and the neighbours still show beyond the pushed lines.
 ## (The camera holds still in a minigame, so what is pushed is a picture of the view as it was.)
-## A column of vertical text standing inside the double lines slides down whole as it opens, the
-## part above the ground and the text below it together, until its top rests under the ground
-## rule, which runs on across where it stood.
+## The columns of vertical text beside a vignette (WALLS) slide down first, each whole with the rules
+## that stand beside it: the part above the ground and the text below it together, until its top
+## rests under the ground rule, which runs on across where it stood. Then the lines spread. The left
+## line stays where it is for the vignettes in LEFT_STAYS (the dropped columns leave the room), and
+## for 52, 53 and 57 the view first slides to centre on the opened vignette.
 extends RefCounted
 
 const WIDEN := 120.0                 ## strip px everything beyond each double line moves outward
 const OPEN := 0.5                    ## s to open out, or to close back as drawn
+const DROP := 0.5                    ## s the columns take to slide down, before the lines spread
+const CAMERA_SLIDE := 0.4            ## s the view takes to centre on the vignette before it opens (52, 53, 57)
 const DOUBLE := 20.0                 ## a double line's width (two 6 px lines, 8 px apart)
 const TOP := 50.0                    ## strip y under the top rules, where the pushed part begins ...
 const RULE := Vector2(180.0, 186.0)  ## ... the rule under the captions (carried across the gap) ...
@@ -24,13 +28,16 @@ const CELLS := {
 	53: Vector2(4266.0, 4813.0),
 	57: Vector2(2489.0, 3314.0),
 }
-## The column of vertical text just inside a vignette's left double line, where it has one: from
-## the line's right edge to the column's right rule (strip x), from the caption rule to the strip's
-## foot.
+## The columns of vertical text that drop away, each from the rule or line on its left to the rule on
+## its right, that rule included (strip x), from the caption rule to the strip's foot. 52 and 57 have
+## theirs just inside the left line; 53 has one beyond its left line and the 52 pair beyond its right.
 const WALLS := {
-	52: Vector2(4813.0, 5069.0),
-	57: Vector2(2509.0, 2761.0),
+	52: [Vector2(4813.0, 5069.0)],
+	53: [Vector2(3867.0, 4003.0), Vector2(4813.0, 5069.0)],
+	57: [Vector2(2509.0, 2761.0)],
 }
+const LEFT_STAYS := [52, 57]         ## these vignettes' left double line does not move out
+const CENTRED := [52, 53, 57]        ## the view slides to centre on these once opened
 const GROUND_RULE := 6.0             ## the ground rule's height
 const SEAM := 2.0                    ## strip px a gap's papyrus reaches into the vignette, so no sliver of the original double line shows at its seam
 
@@ -42,11 +49,15 @@ var sides: Array[Sprite2D] = []      ## left, right: the view beyond each double
 var _home: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
 var _gaps: Array[ColorRect] = []     ## left band, left picture, right band, right picture
 var _rules: Array[Sprite2D] = []     ## the rule under the captions, across each gap
-var wall := Vector2.ZERO             ## this vignette's column (WALLS), or zero
-var _wall_paper: ColorRect           ## papyrus over the column as drawn
-var _wall_ink: Sprite2D              ## the whole column, sliding down
-var _wall_ground: Sprite2D           ## the ground rule carried across where it stood (under the column)
+var walls: Array = []                ## this vignette's columns (WALLS)
+var left_stays := false              ## its left double line stays (LEFT_STAYS)
+var lowered := 0.0                   ## 0 the columns as drawn, 1 slid down
+var _paper: Array[ColorRect] = []    ## papyrus over each column as drawn
+var _ink: Array[Sprite2D] = []       ## each whole column from the strip, sliding down
+var _lines: Array[Sprite2D] = []     ## and the rules standing beside it (the strip's moveable verticals), sliding with it
+var _ground: Array[Sprite2D] = []    ## the ground rule carried across where each stood (under the column)
 var _tween: Tween
+var _drop_tween: Tween
 var _token := 0                      ## bumped on each open and close: a stale open does nothing
 
 
@@ -78,19 +89,20 @@ func setup() -> void:
 		r.texture = game.get_node("Strip").texture
 		layer.add_child(r)
 		_rules.append(r)
-	_wall_paper = ColorRect.new()
-	_wall_paper.material = game.get_node("Papyrus").material
-	_wall_paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(_wall_paper)
-	for i in 2:
-		var w := Sprite2D.new()
-		w.centered = false
-		w.region_enabled = true
-		w.region_filter_clip_enabled = true    # no hairline from the rules beside it
-		w.texture = game.get_node("Strip").texture
-		layer.add_child(w)
-	_wall_ground = layer.get_child(-2)
-	_wall_ink = layer.get_child(-1)
+	for i in 2:      # a pair of columns at the most
+		var paper := ColorRect.new()
+		paper.material = game.get_node("Papyrus").material
+		paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(paper)
+		_paper.append(paper)
+		for kind in 3:
+			var w := Sprite2D.new()
+			w.centered = false
+			w.region_enabled = true
+			w.region_filter_clip_enabled = true    # no hairline from the rules beside it
+			w.texture = game.get_node("Strip/MoveableVert").texture if kind == 2 else game.get_node("Strip").texture
+			layer.add_child(w)
+			[_ground, _ink, _lines][kind].append(w)
 	layer.visible = false
 
 
@@ -99,26 +111,57 @@ func open(sp: int) -> void:
 	_token += 1
 	var token := _token
 	cell = CELLS[sp]
-	wall = WALLS.get(sp, Vector2.ZERO)
-	if DisplayServer.get_name() == "headless":    # nothing is drawn (tests): no picture to push
-		await game.get_tree().process_frame
-	else:
-		await RenderingServer.frame_post_draw
+	walls = WALLS.get(sp, [])
+	left_stays = sp in LEFT_STAYS
+	for s in sides:
+		s.visible = false
+	await _drawn()
 	if token != _token:
 		return
+	if sp in CENTRED:       # the view slides to centre on the vignette as it will be opened
+		var edges := Vector2(cell.x if left_stays else cell.x - WIDEN, cell.y + WIDEN)
+		game.hold_view_at((edges.x + edges.y) / 2.0, CAMERA_SLIDE)
+		await game.get_tree().create_timer(CAMERA_SLIDE).timeout
+		if token != _token:
+			return
+	if not walls.is_empty():      # the columns slide down first
+		_animate_walls(1.0, DROP)
+		await game.get_tree().create_timer(DROP).timeout
+		if token != _token:
+			return
+		await _drawn()
+		if token != _token:
+			return
 	_take_sides()
 	_animate(1.0)
 
 
-## Back as drawn: pulled in, or at once (while the screen is dark, or starting over).
+## Once the held view has been drawn.
+func _drawn() -> void:
+	if DisplayServer.get_name() == "headless":    # nothing is drawn (tests): no picture to push
+		await game.get_tree().process_frame
+	else:
+		await RenderingServer.frame_post_draw
+
+
+## Back as drawn: pulled in with the columns coming back up, or at once (while the screen is dark, or starting over).
 func close(instant := false) -> void:
 	_token += 1
-	if instant or amount == 0.0:
+	if instant or (amount == 0.0 and lowered == 0.0):
 		if _tween:
 			_tween.kill()
+		if _drop_tween:
+			_drop_tween.kill()
 		_set_amount(0.0)
-	else:
+		_set_walls(0.0)
+	else:      # the room closes, then the columns come back up
+		var token := _token
+		var wait := OPEN * amount
 		_animate(0.0)
+		if wait > 0.0:
+			await game.get_tree().create_timer(wait).timeout
+		if token == _token:
+			_animate_walls(0.0, DROP)
 
 
 ## What the view shows beyond each double line (between TOP and GROUND), as a picture in place.
@@ -133,6 +176,9 @@ func _take_sides() -> void:
 	var spans := [Vector2(view.position.x, cell.x + DOUBLE), Vector2(cell.y - DOUBLE, view.end.x)]
 	for i in 2:
 		var s := sides[i]
+		if i == 0 and left_stays:
+			s.texture = null
+			continue
 		var world := Rect2(spans[i].x, TOP, spans[i].y - spans[i].x, GROUND - TOP)
 		_home[i] = world.position
 		s.texture = null
@@ -156,45 +202,76 @@ func _animate(to: float) -> void:
 	_tween.tween_method(_set_amount, amount, to, OPEN * absf(to - amount)).set_trans(Tween.TRANS_SINE)
 
 
+func _animate_walls(to: float, seconds: float) -> void:
+	if _drop_tween:
+		_drop_tween.kill()
+	_drop_tween = game.create_tween()
+	_drop_tween.tween_method(_set_walls, lowered, to, seconds * absf(to - lowered)).set_trans(Tween.TRANS_SINE)
+
+
 func _set_amount(k: float) -> void:
 	amount = k
-	layer.visible = k > 0.0
-	if not layer.visible:
+	_place_walls()
+	if k <= 0.0:
+		for s in sides:
+			s.visible = false
+		for c in _gaps:
+			c.size = Vector2.ZERO
 		return
-	var d := WIDEN * k
-	sides[0].position = _home[0] - Vector2(d, 0.0)
-	sides[1].position = _home[1] + Vector2(d, 0.0)
+	var spread := [0.0 if left_stays else WIDEN * k, WIDEN * k]
+	sides[0].visible = not left_stays
+	sides[1].visible = true
+	sides[0].position = _home[0] - Vector2(spread[0], 0.0)
+	sides[1].position = _home[1] + Vector2(spread[1], 0.0)
 	# the gap each side opens: fresh papyrus, with the rule under the captions running across it
-	var gaps := [cell.x + DOUBLE - d, cell.y - DOUBLE]
+	var gaps := [cell.x + DOUBLE - spread[0], cell.y - DOUBLE]
 	for i in 2:
+		var d: float = spread[i]
 		var x: float = gaps[i]
 		var seam_x := x - (SEAM if i == 1 else 0.0)
 		_gaps[2 * i].position = Vector2(seam_x, TOP)
-		_gaps[2 * i].size = Vector2(d + SEAM, RULE.x - TOP)
+		_gaps[2 * i].size = Vector2(d + SEAM, RULE.x - TOP) if d > 0.0 else Vector2.ZERO
 		_gaps[2 * i + 1].position = Vector2(seam_x, RULE.y)
-		_gaps[2 * i + 1].size = Vector2(d + SEAM, GROUND - RULE.y)
+		_gaps[2 * i + 1].size = Vector2(d + SEAM, GROUND - RULE.y) if d > 0.0 else Vector2.ZERO
 		_rules[i].position = Vector2(x, RULE.x)
 		_rules[i].region_rect = Rect2(cell.x + DOUBLE + 4.0, RULE.x, d, RULE.y - RULE.x)
-	_set_wall(k)
 
 
-## The column slides down with the opening: at k 1 its top rests under the ground rule, which
+## The columns slide down with their rules: at k 1 each one's top rests under the ground rule, which
 ## fades in across where it stood; the strip's foot cuts it off below.
-func _set_wall(k: float) -> void:
-	var has := wall != Vector2.ZERO
-	_wall_paper.visible = has
-	_wall_ground.visible = has
-	_wall_ink.visible = has
-	if not has:
-		return
-	var w := wall.y - wall.x
+func _set_walls(k: float) -> void:
+	lowered = k
+	_place_walls()
+
+
+## A column beyond the lines is part of the picture pushed outward while the room is open.
+func _beyond(wall: Vector2) -> bool:
+	return wall.y <= cell.x or wall.x >= cell.y
+
+
+func _place_walls() -> void:
+	var k := lowered
+	layer.visible = k > 0.0 or amount > 0.0
 	var foot: float = game.get_node("Strip").texture.get_height()
 	var drop := (GROUND + GROUND_RULE - RULE.y) * k
-	_wall_paper.position = Vector2(wall.x, RULE.y)
-	_wall_paper.size = Vector2(w, foot - RULE.y)
-	_wall_ink.position = Vector2(wall.x, RULE.y + drop)
-	_wall_ink.region_rect = Rect2(wall.x, RULE.y, w, foot - RULE.y - drop)
-	# from the double line's outer edge, so the rule also bridges the gap between its two lines
-	_wall_ground.position = Vector2(cell.x, GROUND)
-	_wall_ground.region_rect = Rect2(wall.y + 4.0, GROUND, wall.y - cell.x, GROUND_RULE)
-	_wall_ground.modulate.a = k
+	var verticals: Sprite2D = game.get_node("Strip/MoveableVert")
+	for i in 2:
+		var has := i < walls.size() and k > 0.0 and not (amount > 0.0 and _beyond(walls[i]))
+		_paper[i].visible = has
+		_ground[i].visible = has
+		_ink[i].visible = has
+		_lines[i].visible = has
+		if not has:
+			continue
+		var wall: Vector2 = walls[i]
+		var w := wall.y - wall.x
+		_paper[i].position = Vector2(wall.x, RULE.y)
+		_paper[i].size = Vector2(w, foot - RULE.y)
+		_ink[i].position = Vector2(wall.x, RULE.y + drop)
+		_ink[i].region_rect = Rect2(wall.x, RULE.y, w, foot - RULE.y - drop)
+		_lines[i].position = Vector2(wall.x, verticals.position.y + drop)
+		_lines[i].region_rect = Rect2(wall.x - verticals.position.x, 0.0, w, verticals.texture.get_height())
+		# the ground rule, copied from the plain stretch just beyond the column
+		_ground[i].position = Vector2(wall.x, GROUND)
+		_ground[i].region_rect = Rect2(wall.y + 4.0, GROUND, w, GROUND_RULE)
+		_ground[i].modulate.a = k

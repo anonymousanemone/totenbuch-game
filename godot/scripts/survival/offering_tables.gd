@@ -170,6 +170,7 @@ func start(sp: int) -> void:
 	TRACE.attempt_open(_puzzle(sp))
 	var r: Dictionary = rigs[sp]
 	game.mode = game.Mode.TABLE
+	game._set_hover("")        # the seat's glow does not stay on through the game
 	game.avatar.keys = false
 	game.avatar.stop()
 	game._place_at_stand(sp)
@@ -420,6 +421,8 @@ func _hurt() -> void:
 
 ## Above his head, one sign for each flesh left, the rest closed up.
 func _place_flesh() -> void:
+	if game.mode != game.Mode.TABLE:       # won, dead or left: the signs stay gone
+		return
 	var n := int(g.get("flesh", 0)) if not g.is_empty() else 0
 	var head: Sprite2D = rigs[g.sp].head if not g.is_empty() else null
 	var top := Vector2.ZERO if head == null else head.global_position + Vector2(head.texture.get_width() / 2.0, 0.0)
@@ -502,7 +505,10 @@ func _win() -> void:
 	t.tween_interval(game.GLOW_WAIT)       # the seat and the table glow green, then he is back
 	t.tween_callback(func():
 		if run == game._run:
-			_stand_up(sp))
+			_stand_up(sp)
+			if sp == 53:       # the loaves heaped on the altar give him a sail (52 gives none)
+				var man: Sprite2D = r.body
+				game.breaths.give_sail(game.pieces.breath_loc1.texture, man.global_position + man.texture.get_size() / 2.0))
 
 
 ## [esc]: he gets up; the game is not kept.

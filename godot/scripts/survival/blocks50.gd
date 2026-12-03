@@ -29,13 +29,15 @@ const BLOCKS := 5
 const START := 2                  ## the block he stands before to begin (the middle one)
 const BLOCK_GAP := 14.0           ## strip px between blocks
 const OUTER := Vector2(5699.0, 6233.0)   ## the vignette: the outer edges of its two double lines (strip x)
-const CENTRE := 5966.0            ## the vignette's centre (strip x): the middle block's centre
+const MOUND_BLOCK := 3            ## the drawn mound is the block right of the middle one: it stands where it is drawn and the others fade in around it
+const START_HOLD := 0.35          ## s he stands at his place, facing as placed, before the vignette opens
+const BLOCKS_FADE := 0.4          ## s the other blocks take to fade in, once the vignette has opened (survival.gd DANGERS.CROC_OPEN)
 const LEFT_DRAWING_OFFSET := -18.0    ## px his picture sits left of his block's middle facing left, and right of it facing right, so his head is over the block's top
 const RIGHT_DRAWING_OFFSET := 2.0
 const KNIFE_PIECE := "spell50_knife"   ## the knife, cut out on its own in the .mdp
 const SIGN := "spell50_sign"      ## the sign cut from the caption (the author's), which flashes red before a side knife
 const SIDE_CHANCE := 0.5          ## the chance a counted round sends a knife in from the side (the author's, to be tuned later)
-const SIDE_WARN := 1.5            ## s the sign flashes red before the side knife flies (the shadow's warning, the author's)
+const SIDE_WARN := 0.5            ## s after the falling knives land that the side knife flies; the sign has flashed red since they began to fall
 const SIDE_SPEED := 1100.0        ## px/s the side knife flies across the screen
 const SIDE_TILT := 23.0           ## degrees the knife is turned from its drawing so that its tip leads (the drawing's tip rises 22.9 degrees)
 const SIDE_CLEAR := 4.0           ## px the side knife passes over his head when he is fully crouched (it touches him standing)
@@ -80,6 +82,9 @@ var _knives: Array[Sprite2D] = []
 var _flesh: Array[Sprite2D] = []
 var _cut_parts: Array[Sprite2D] = []  ## the knife and his cut head and body, while the cut plays
 var _pitch := 0.0
+var _mound_x := 0.0               ## the drawn mound's middle (strip x)
+var _blocks_fade: Tween
+var _hold_token := 0
 var _hidden: Array[CanvasItem] = []   ## the vignette's own figures put away for the game (the mound, the walking man)
 var _move: Tween
 var _shade: Tween
@@ -99,6 +104,7 @@ func setup() -> void:
 	shade.shader.code = SHADOW_SHADER
 	shade.set_shader_parameter("tint", SHADE)
 	_pitch = size.x + BLOCK_GAP
+	_mound_x = mound.position.x + size.x / 2.0
 	for i in BLOCKS:
 		var shadow := ColorRect.new()         # under the block's drawing
 		shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -200,7 +206,25 @@ func _top_row(image: Image) -> int:
 
 ## The middle of block `i` (strip x).
 func centre(i: int) -> float:
-	return CENTRE + (i - START) * _pitch
+	return _mound_x + (i - MOUND_BLOCK) * _pitch
+
+
+## He has walked to his place before the blocks: he stands there a moment, then `start`.
+func approach() -> void:
+	if not g.is_empty() or game.mode != game.Mode.WALK or game._solved.has(50):
+		return
+	game.mode = game.Mode.SCENE
+	game._set_hover("")
+	game.avatar.keys = false
+	game.avatar.stop()
+	game._place_at_stand(50)
+	_hold_token += 1
+	var token := _hold_token
+	game.get_tree().create_timer(START_HOLD).timeout.connect(func():
+		if token != _hold_token or game.mode != game.Mode.SCENE:
+			return
+		game.mode = game.Mode.WALK
+		start())
 
 
 ## He stands before the middle block and the game begins; the vignette opens out and the view moves once to frame it.
@@ -222,7 +246,7 @@ func start() -> void:
 			n.visible = false
 			_hidden.append(n)
 	var captions := mound.get_parent().get_children().filter(func(n): return n is Sprite2D and _is_caption(n))
-	game.open_arena(OUTER, [mound.get_parent()], captions)
+	game.open_arena(OUTER, [mound.get_parent()], captions, centre(START))
 	_load_crouch()
 	_begin(true)
 	game.hud.say_instructions("Scribe", game._hints.message("survival.blocks50_practice"), "minigame", Callable(self, "_active"))
@@ -241,7 +265,7 @@ func process(delta: float) -> void:
 		return
 	_crouching(delta)
 	g.timer -= delta
-	if g.phase == "warn":
+	if g.phase == "warn" or (g.phase == "knives" and g.side != 0):
 		_flash_sign(delta)
 	elif g.phase == "side":
 		_fly()
@@ -297,6 +321,7 @@ func reset() -> void:
 	if not g.is_empty():
 		TRACE.attempt_end("quit", {}, PUZZLE)
 	_token += 1
+	_hold_token += 1
 	g = {}
 	_clear_visuals()
 
@@ -315,9 +340,28 @@ func _active() -> bool:
 func _begin(practice: bool) -> void:
 	g = {"playing": false, "waiting": true, "animating": false, "flesh": FLESH, "hits": 0, "round": 0, "index": START,
 		"safe": 0, "phase": "shadow", "timer": 0.0, "practice": practice, "crouch": 0.0, "side": 0}
-	for block in _blocks:
-		block.visible = true
+	_show_blocks()
 	_slide(centre(START))
+
+
+## The drawn block stands where the mound was; the other four fade in once the vignette has opened.
+func _show_blocks() -> void:
+	if _blocks_fade:
+		_blocks_fade.kill()
+	_blocks_fade = null
+	var fresh := false
+	for i in BLOCKS:
+		if not _blocks[i].visible:
+			_blocks[i].visible = true
+			if i != MOUND_BLOCK:
+				_blocks[i].modulate.a = 0.0
+				fresh = true
+	if not fresh:
+		return
+	_blocks_fade = game.create_tween().set_parallel(true)
+	for i in BLOCKS:
+		if i != MOUND_BLOCK:
+			_blocks_fade.tween_property(_blocks[i], "modulate:a", 1.0, BLOCKS_FADE).set_delay(game.DANGERS.CROC_OPEN)
 
 
 ## [enter]: the first round begins.
@@ -349,6 +393,8 @@ func _new_round() -> void:
 func _knives_fall() -> void:
 	g.phase = "knives"
 	g.timer = _fall_until(_feet())
+	g.side = 0 if g.practice else _pick_side()     # a side knife's sign starts flashing as the knives fall
+	g.flash = 0.0
 	for i in BLOCKS:
 		if i != g.safe:
 			_fall(_knives[i], centre(i))
@@ -378,12 +424,11 @@ func _resolve() -> void:
 	if g.index != g.safe and not g.practice:
 		_hurt()
 	if not g.playing:
+		game.pieces[SIGN].modulate = Color.WHITE
 		return
-	g.side = 0 if g.practice else _pick_side()
 	if g.side != 0:
 		g.phase = "warn"
 		g.timer = SIDE_WARN
-		g.flash = 0.0
 	else:
 		g.phase = "rest"
 		g.timer = ROUND_REST
@@ -610,6 +655,9 @@ func _leave_view(then: Callable) -> void:
 
 
 func _clear_visuals() -> void:
+	if _blocks_fade:
+		_blocks_fade.kill()
+		_blocks_fade = null
 	if _shade:
 		_shade.kill()
 		_shade = null

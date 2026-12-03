@@ -154,7 +154,7 @@ func turn() -> void:
 ## The carried sail under `point` (the front one first), or null.
 func carried_at(point: Vector2) -> MoveableObject:
 	for i in range(carried.size() - 1, -1, -1):
-		if carried[i].contains_point(point):
+		if game._descriptions.hit(carried[i].sprite, point):     # its filled drawing and a little air, as every figure is hit
 			return carried[i]
 	return null
 
@@ -192,6 +192,7 @@ func drop(point := Vector2.INF) -> void:
 	carried.erase(obj)
 	filled[hand] = true
 	Sound.play("survival.sail_fill")
+	game.hud.say("Scribe", game._hints.message("survival.sail_returned"))
 	piece.visible = true
 	piece.modulate.a = 0.0
 	var t: Tween = piece.create_tween()
@@ -210,6 +211,19 @@ func _hand_near(p: Vector2) -> String:
 		if not filled.has(key) and p.distance_to(centre) < DROP_REACH:
 			return key
 	return ""
+
+
+## All seven raised hands hold their sails.
+func all_filled() -> bool:
+	return HANDS.all(func(k): return filled.has(k))
+
+
+## Debug: every hand filled at once, as drawn.
+func fill_all() -> void:
+	for key in HANDS:
+		filled[key] = true
+		game.pieces[key].visible = true
+		game.pieces[key].modulate.a = 1.0
 
 
 func dragging() -> bool:

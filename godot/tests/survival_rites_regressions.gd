@@ -46,7 +46,7 @@ func _run() -> void:
 	for key in ["spell43_sceptre1", "spell44_door", "spell45_mummy_body", "spell59_mw1"]:
 		expect(scene.pieces[key].visible, key + " is drawn in place")
 	expect(not scene.pieces.spell47_ba.visible, "the ba is missing until the dwelling is claimed")
-	expect(scene.pieces.spell57_man.visible, "the 57 man is drawn while walking")
+	expect(not scene.pieces.spell57_man.visible, "the 57 man is not drawn while walking")
 	expect(scene.pieces.spell57_stream.region_rect.size.y < scene.pieces.spell57_stream.texture.get_height() * 0.5, "the 57 water only dribbles")
 	expect(not scene.pieces.spell57_tray.visible, "the 57 tray is in the tree")
 	expect(not scene.pieces.spell59_seated_man.visible and not scene.pieces.spell59_stream.visible, "the 59 chair is empty and no water flows")
@@ -140,22 +140,28 @@ func _run() -> void:
 	scene._swing = swing_now + 0.05
 	var before_click: float = scene._gauge_share()
 	scene.click_tm()
-	expect(scene._gauge_share() < before_click and scene._gauge_fill() > 1.0 - before_click, "45: a click on the sign fills the bar a little more")
+	expect(scene._gauge_share() < before_click and scene._gauge_fill() > 1.0 - before_click, "45: a tap of [space] fills the bar a little more")
 	scene._swing = swing_now
 	var w = scene.widen
 	expect(is_equal_approx(w.amount, 1.0) and is_equal_approx(w.sides[0].position.x, w._home[0].x - w.WIDEN) and is_equal_approx(w.sides[1].position.x, w._home[1].x + w.WIDEN), "45: what lies beyond the vignette's double lines is pushed out WIDEN px each side")
 	expect(w._gaps.all(func(c): return c.position.y >= w.TOP and c.position.y + c.size.y <= w.GROUND and is_equal_approx(c.size.x, w.WIDEN + w.SEAM)), "45: the gaps are WIDEN wide (and the seam beyond) and stop at the ground rule; the text below stays")
 	var tm: Sprite2D = scene.pieces.spell45_tm
+	var tm_before: Color = tm.modulate
+	var swing_before: float = scene._swing
 	scene._mummy_input(_click(scene.get_canvas_transform() * (tm.global_position + tm.texture.get_size() / 2.0)))
-	expect(tm.modulate != Color.WHITE, "45: clicking the tm sign flashes it")
-	expect(scene._special_glows.size() == 2 and scene._special_glows.any(func(g): return g.get_parent() == tm) and scene._special_glows.any(func(g): return g.get_parent() == scene.figures.spell45_caption_1033),
-		"45: hovering the tm sign lights a glow behind it and behind the caption it is part of")
-	expect(scene._special_glows.all(func(g): return is_zero_approx(g.material.get_shader_parameter("strength"))), "45: that hover glow fades in instead of snapping on")
-	var tm_glow: Sprite2D = scene._special_glows[0]
-	scene._set_hover("#door")
-	await frames(2)
-	expect(not is_instance_valid(tm_glow) and scene._special_glows.size() == 1 and scene._special_glows[0].get_parent() == scene.pieces.spell44_door, "45: moving straight to another special target puts the first one's glow out")
-	scene._set_hover("")
+	expect(tm.modulate == tm_before and scene._swing == swing_before and scene._special_glows.is_empty(), "45: clicking the tm sign does nothing and it does not glow")
+	var tap := InputEventKey.new()
+	tap.keycode = KEY_SPACE
+	tap.pressed = true
+	scene._mummy_input(tap)
+	expect(tm.modulate != Color.WHITE, "45: a tap of [space] flashes the tm sign")
+	var held := InputEventKey.new()
+	held.keycode = KEY_SPACE
+	held.pressed = true
+	held.echo = true
+	var share_now: float = scene._swing
+	scene._mummy_input(held)
+	expect(scene._swing == share_now, "45: a held [space] repeating does not steady it")
 	while scene.mode == scene.Mode.MUMMY:
 		scene.click_tm()
 		await process_frame
@@ -175,7 +181,7 @@ func _run() -> void:
 	expect(scene.hud._text.contains(scene._hints.message("survival.dwelling")), "the dwelling figure asks him to claim his seat")
 
 	# He walks past the blocks in his usual shape and turns at 50|51.
-	walk(scene, scene.blocks.CENTRE)
+	walk(scene, scene.blocks.centre(scene.blocks.START))
 	expect(scene._look == "48" and scene.avatar.upturn == 1.0, "walking past the blocks keeps the 48 man upright")
 	var border_texture: Texture2D = scene.avatar.sprite.texture
 	walk(scene, scene.SPLICE_50_51 - 1.0)
@@ -225,16 +231,19 @@ func _run() -> void:
 	scene._was_x = scene.avatar.position.x
 	scene._process(0.016)
 
-	# 57: the stream is the target and the man stays drawn.
+	# 57: the stream is the target; the man is not drawn until he joins it.
 	prior = scene.hud._text
 	walk(scene, scene._waist().x + 40.0)
 	expect(scene.hud._text == prior, "walking into 57 keeps the line")
 	scene.record("spell57_tree")
 	expect(scene.mode == scene.Mode.WALK and scene.hud._text.contains(scene._hints.message("survival.water57")), "the sycamore goddess only explains the stream")
+	expect(not scene.pieces.spell57_man.visible, "57: the bending man is not drawn before the game")
 	var stream := target_ink(scene, scene.pieces.spell57_stream, "#water57")
 	expect(stream.is_finite() and scene._click_rite(stream), "the stream's ink can be clicked")
 	arrive(scene)
-	expect(scene.avatar.position.x == 3195.0 and scene.avatar.facing == -1 and scene.avatar.visible, "the avatar stands beside the man inside the vignette")
+	expect(scene.avatar.position.x == 3195.0 and scene.avatar.facing == -1, "the avatar stands at his place inside the vignette")
+	await seconds(0.6)
+	expect(scene.pieces.spell57_man.visible and not scene.avatar.visible, "57: he fades into the man")
 	expect(scene._bend_waiting and not scene._bending, "57: the view is open and the water waits for [enter]")
 	scene._water57(0.5)
 	scene._unhandled_input(key_press(KEY_SPACE))
@@ -252,16 +261,19 @@ func _run() -> void:
 	expect(scene._bend > 0.0, "holding Space immediately lifts the man in 57")
 	var best: float = scene._tray_best
 	scene._unhandled_input(key_press(KEY_LEFT))
-	expect(scene.mode == scene.Mode.WALK and scene.pieces.spell57_man.visible and scene._tray_best == best, "leaving 57 keeps the man and the best progress")
+	await seconds(0.8)
+	expect(scene.mode == scene.Mode.WALK and scene.avatar.visible and not scene.pieces.spell57_man.visible and scene._tray_best == best, "leaving 57: the man fades away, he stands there again, and the best progress is kept")
 	stream = target_ink(scene, scene.pieces.spell57_stream, "#water57")
 	if stream.is_finite():
 		scene._click_rite(stream)
 		arrive(scene)
 	expect(scene._bend_tween == null and scene._bend_waiting, "returning quickly cancels the bend reset, and the water waits for [enter] again")
 	await seconds(1.5)
-	expect(scene.mode == scene.Mode.WATER57 and scene.pieces.spell57_man.visible and scene.avatar.visible, "he stands beside the 57 man")
+	expect(scene.mode == scene.Mode.WATER57 and scene.pieces.spell57_man.visible and not scene.avatar.visible, "he is the 57 man again")
+	await seconds(scene.widen.CAMERA_SLIDE + scene.widen.DROP + scene.widen.OPEN + 0.3)
 	expect(scene.widen.amount == 1.0 and scene.widen.cell == scene.widen.CELLS[57], "57: the vignette opens out")
-	expect(scene.widen.wall == scene.widen.WALLS[57] and scene.widen._wall_ink.position.y == scene.widen.GROUND + scene.widen.GROUND_RULE, "57: its column of text has slid down whole, its top under the ground rule")
+	expect(scene.widen.walls == scene.widen.WALLS[57] and scene.widen.lowered == 1.0 and scene.widen._ink[0].position.y == scene.widen.GROUND + scene.widen.GROUND_RULE, "57: its column of text has slid down whole, its top under the ground rule")
+	expect(not scene.widen.sides[0].visible and scene.widen.sides[1].visible, "57: the left line stays where it is and only the right one pushes out")
 	expect(scene._bend_waiting and scene.pieces.spell57_stream.region_rect.size.y == scene.pieces.spell57_stream.texture.get_height(), "the water flows in full")
 	scene._unhandled_input(key_press(KEY_ENTER))
 	scene._water57(0.5)
@@ -286,7 +298,9 @@ func _run() -> void:
 		if scene._solved.has(57):
 			break
 	expect(scene._solved.has(57), "kept in the stream, the tray comes all the way out")
+	expect(scene.hud._text.contains(scene._hints.message("survival.water57_won")), "57: the success line shows")
 	await seconds(2.5)
+	expect(scene.breaths.carried.size() + scene.breaths.flying.size() == 1, "57: the water gives him a sail")
 	expect(scene.mode == scene.Mode.WALK and scene.avatar.visible and scene.pieces.spell57_man.visible, "he stands up beside the 57 man, who stays")
 	expect(scene.avatar.position.x == 3195.0 and scene.avatar.facing == -1, "57: finishing returns him to the authored pose")
 	expect(scene.widen.amount == 0.0, "57: done, the vignette is back as drawn")
@@ -296,6 +310,12 @@ func _run() -> void:
 	expect(scene._sequence_busy, "entering 59, the sequence plays")
 	await seconds((scene.LINE_ORDER.size() + 3) * (scene.FLASH + scene.FLASH_GAP))
 	expect(not scene._sequence_busy, "after the sequence the lines can be clicked")
+	var zigzag := true       # the first column's lines are 1-3, the second's 4-6: the order does not simply alternate between them
+	for i in range(1, scene.LINE_ORDER.size()):
+		zigzag = zigzag and (scene.LINE_ORDER[i] in ["spell59_mw1", "spell59_mw2", "spell59_mw3"]) != (scene.LINE_ORDER[i - 1] in ["spell59_mw1", "spell59_mw2", "spell59_mw3"])
+	var sorted_order: Array = scene.LINE_ORDER.duplicate()
+	sorted_order.sort()
+	expect(not zigzag and sorted_order.size() == 6 and sorted_order == ["spell59_mw1", "spell59_mw2", "spell59_mw3", "spell59_mw4", "spell59_mw5", "spell59_mw6"], "59: every line is in the order once, and the order is not a plain zigzag down the two columns")
 	scene._line59(scene.LINE_ORDER[1])
 	expect(scene._sequence_busy and scene._next == 0, "a wrong line replays the sequence")
 	await seconds((scene.LINE_ORDER.size() + 3) * (scene.FLASH + scene.FLASH_GAP))
@@ -308,7 +328,7 @@ func _run() -> void:
 	expect(scene.mode == scene.Mode.WALK and scene.avatar.visible and scene.pieces.spell59_seated_man.visible,
 		"the scene glows, then he stands again on his own; the seated man stays")
 	expect(scene.avatar.position.x == 1798.0 and scene.avatar.facing == -1, "59: he returns at the authored pose beside the chair")
-	expect(scene.breaths.flying.size() + scene.breaths.carried.size() == 1, "the water's sail flies to him as he comes back")
+	expect(scene.breaths.flying.size() + scene.breaths.carried.size() == 2, "the water's sail flies to him as he comes back (57 gave the first)")
 
 	# 52, 53: the seated man's arm moves his hand along a level line, leaning in only once it is straight
 	scene.reset()
@@ -348,9 +368,19 @@ func _run() -> void:
 	scene.reset()
 	await frames()
 
+	# 52: the man and his chair are one thing
+	var man52: Vector2 = target_ink(scene, scene.figures.spell52_seated_man, "#seat52")
+	var chair52: Vector2 = target_ink(scene, scene.pieces.spell52_chair, "#seat52")
+	expect(man52.is_finite() and chair52.is_finite(), "52: the man and his chair are one thing: a click on either starts the game")
+	scene._set_hover("#seat52")
+	expect(scene._special_glows.any(func(g): return g.get_parent() == scene.pieces.spell52_chair) and scene._special_glows.any(func(g): return g.get_parent() == scene.figures.spell52_seated_man),
+		"52: and they glow together")
+	scene._set_hover("")
 	# 52: excrement his arm meets is kept off; on the loaves it costs a flesh sign
 	t.start(52)
-	await seconds(0.6)
+	var seated_by := Time.get_ticks_msec() + 4000
+	while not t.g.get("waiting", false) and Time.get_ticks_msec() < seated_by:
+		await process_frame
 	expect(scene.mode == scene.Mode.TABLE and t.g.get("waiting", false) and not t.g.playing and t.g.flesh == t.FLESH and scene.figures.spell52_seated_man.visible,
 		"52: clicking the chair seats him, and the game waits for [enter]")
 	t.process(5.0)
@@ -358,9 +388,15 @@ func _run() -> void:
 	expect(t._falling().is_empty() and not t.g.playing, "52: before [enter] nothing falls")
 	scene._unhandled_input(key_press(KEY_ENTER))
 	expect(t.g.playing and not t.g.waiting, "52: [enter] begins the game")
+	await seconds(scene.widen.CAMERA_SLIDE + scene.widen.DROP + scene.widen.OPEN + 0.3)
 	expect(scene.widen.amount == 1.0 and scene.widen.cell == scene.widen.CELLS[52], "52: the vignette opens out")
-	expect(scene.widen.wall == scene.widen.WALLS[52] and scene.widen._wall_ink.position.y == scene.widen.GROUND + scene.widen.GROUND_RULE, "52: its column of text has slid down whole, its top under the ground rule")
+	expect(scene.widen.walls == scene.widen.WALLS[52] and scene.widen.lowered == 1.0 and scene.widen._ink[0].position.y == scene.widen.GROUND + scene.widen.GROUND_RULE, "52: its column of text has slid down whole, its top under the ground rule")
+	expect(not scene.widen.sides[0].visible and scene.widen.sides[1].visible, "52: the left line stays where it is and only the right one pushes out")
 	var r52: Dictionary = t.rigs[52]
+	t._clear_falling()          # (it has been falling by itself while the room opened)
+	t.g.blocked = 0
+	t.g.flesh = t.FLESH
+	t.pose(r52, r52.T0.x)
 	t.g.timer = 99.0
 	t._drop()
 	t.g.falling[-1].sprite.global_position = r52.eff.global_position
@@ -480,8 +516,15 @@ func _run() -> void:
 	t.process(0.0)
 	t.process(0.0)
 	expect(not scene._solved.has(53) and t.g.landing.size() == 1, "53: the table is not done while its last loaf is still falling")
+	while not scene._solved.has(53):
+		t.process(0.1)
+		await process_frame
+	t.process(0.1)
+	await frames(2)
+	expect(t._flesh.all(func(f): return not f.visible), "53: won, the flesh signs are gone and stay gone while the table glows")
 	await seconds(3.0)
 	expect(scene._solved.has(53) and scene.mode == scene.Mode.WALK and scene.pieces.spell53_whisp5.visible, "53: the table heaped, he stands up")
+	expect(scene.breaths.carried.size() + scene.breaths.flying.size() == 1, "53: the heaped altar gives him a sail")
 	expect(r53.hips.visible, "53: the seated man stays")
 
 	# 47: claimed, a death brings him back to the pylon, where he takes back the sceptres he claimed with
@@ -562,6 +605,14 @@ func _run() -> void:
 	expect(b.carried[1].sprite.global_position.y < b.carried[0].sprite.global_position.y, "his sails are held up, stacked")
 	var hand: Sprite2D = scene.pieces.spell55_sail
 	var front: MoveableObject = b.carried[1]
+	var sail_hit := Vector2.INF       # a point inside its outline where the drawing itself is clear: still the sail
+	var sail_image: Image = front.sprite.texture.get_image()
+	for y in range(0, sail_image.get_height(), 2):
+		for x in range(0, sail_image.get_width(), 2):
+			var p: Vector2 = front.sprite.to_global(front.sprite.get_rect().position + Vector2(x, y))
+			if not sail_hit.is_finite() and sail_image.get_pixel(x, y).a < 0.1 and not front.contains_point(p) and scene._descriptions.hit(front.sprite, p):
+				sail_hit = p
+	expect(sail_hit.is_finite() and b.carried_at(sail_hit) == front, "a carried sail is picked by its filled drawing and a little air, not by thin ink alone")
 	var grab: Vector2 = front.sprite.global_position + front.sprite.texture.get_size() / 2.0
 	b.start_drag(front, grab)
 	b.drag(Vector2(9999.0, 0.0))
@@ -574,6 +625,7 @@ func _run() -> void:
 	b.drop()
 	await seconds(0.5)
 	expect(b.filled.has("spell55_sail") and hand.visible and b.carried.size() == 1, "dropped onto an empty raised hand, the sail fills it as drawn")
+	expect(scene.hud._text.contains(scene._hints.message("survival.sail_returned")), "a sail returned to a hand says so")
 	scene.reset()
 	await frames()
 	expect(b.carried.is_empty() and b.taken.is_empty() and not hand.visible, "starting over, the sails are hidden again")
@@ -703,7 +755,7 @@ func _run() -> void:
 	scene.reset()
 	await seconds(0.4)
 	var man: Sprite2D = scene.pieces.spell57_man
-	expect(man.visible and man.material.get_shader_parameter("bend") == 0.0, "Restart clears the 57 bend and keeps the man drawn")
+	expect(not man.visible and man.material.get_shader_parameter("bend") == 0.0, "Restart clears the 57 bend and the man is not drawn")
 	# the black door fades in as he comes up to it, not at once
 	scene.reset()
 	await frames()

@@ -21,7 +21,7 @@ func expect(condition: bool, label: String) -> void:
 
 ## The opened-out vignette (vignette_frame.gd, as the Dangers fights): across the whole screen, its lines at their
 ## walking thickness, the camera at the walking zoom and centred on the vignette.
-func check_arena(scene, tag: String, outer: Vector2, walking_zoom: Vector2) -> void:
+func check_arena(scene, tag: String, outer: Vector2, walking_zoom: Vector2, view_x := INF) -> void:
 	var st: Dictionary = scene.arena_state
 	var vp: Vector2 = scene.get_viewport_rect().size
 	expect(not st.is_empty() and st.open == 1.0 and st.frame1.l == 0.0 and st.frame1.r == vp.x and st.frame1.top == st.frame0.top,
@@ -30,7 +30,7 @@ func check_arena(scene, tag: String, outer: Vector2, walking_zoom: Vector2) -> v
 		tag + ": the floor drops away: the foot double line moves down to the speaker's tag, as in Dangers")
 	expect(scene.camera.zoom == walking_zoom and is_equal_approx(st.line, 6.0 * walking_zoom.x),
 		tag + ": the camera keeps its walking zoom, and every line its walking thickness")
-	expect(is_equal_approx(scene.camera.position.x, (outer.x + outer.y) / 2.0), tag + ": the view centres the vignette")
+	expect(is_equal_approx(scene.camera.position.x, view_x if is_finite(view_x) else (outer.x + outer.y) / 2.0), tag + ": the view centres the vignette")
 	var hidden_faded := true
 	for n in st.hidden:
 		hidden_faded = hidden_faded and n.modulate.a == 0.0
@@ -138,9 +138,9 @@ func _check(dimensions: Vector2i) -> void:
 	expect(drawn and blocks._knives[0].scale == Vector2.ONE and blocks._knives[0].texture == scene.pieces.spell50_knife.texture,
 		tag + "50: each block is the mound and each knife the knife cut from it, at their drawn size")
 	expect(not scene.pieces.spell50_knife.visible and blocks._knives.all(func(k): return not k.visible), tag + "50: no knife rests on the blocks")
-	expect(is_equal_approx(blocks.centre(blocks.START), (cell.x + cell.y) / 2.0), tag + "50: the middle block is at the vignette's centre")
+	expect(is_equal_approx(scene.arena_state.cam.y, blocks.centre(blocks.START)) and scene.avatar.position.x == 5856.0, tag + "50: the view centres on the middle block, where he stands")
 	await seconds(1.0)
-	check_arena(scene, tag + "50", cell, walking_zoom50)
+	check_arena(scene, tag + "50", cell, walking_zoom50, blocks.centre(blocks.START))
 	var vp: Vector2 = scene.get_viewport_rect().size
 	var seen := Rect2(scene.camera.position - vp / 2.0 / scene.camera.zoom, vp / scene.camera.zoom)
 	expect(seen.position.x < rects[0].position.x and rects[rects.size() - 1].end.x < seen.end.x, tag + "50: the five blocks fit on the opened-out screen")

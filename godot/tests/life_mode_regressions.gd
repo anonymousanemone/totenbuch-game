@@ -91,9 +91,11 @@ func _run() -> void:
 				expect(scene.hud._text == speech and not scene.hud._journal_page.visible, "score updates are silent")
 				var score: int = scene._life_scores[id]
 				scene._record_actor(e.foe)
-				expect(str(score) in scene.hud._journal_entries["dangers/" + id].text, "inspection preserves the journal score")
+				expect(scene._journal_due.has(id), id + " the journal waits for the fight to be left")
 				scene.end_fight()
 				expect(not scene.fight.is_empty() and not scene.solved.has(id), "the ankh cannot complete a post-choice encounter")
+				scene.leave_fight()
+				expect(scene._hints.text("dangers." + id, "feedback", "life_score") % score in scene.hud._journal_entries["dangers/" + id].text, id + " leaving the fight records its score in the journal")
 			scene.leave_fight()
 		if item == "ankh38":
 			expect(GAME.AFTER_CHOICE.all(func(id): return scene.hud._journal_entries.has("dangers/" + id)), "the journal keeps a separate score for each post-choice spell")
@@ -197,15 +199,15 @@ func _test_optional_choice() -> void:
 	scene.free()
 
 
-## Each creature's journal entry from its first fight: how often, and for how long, it has been fought.
+## Each creature's journal entry once its first fight is left: how often, and for how long, it has been fought.
+## Nothing is written while a fight is on.
 func _test_fight_record() -> void:
 	var scene = level()
 	var e := encounter(scene, "e35")
 	var key: String = "dangers/" + e.id
 	expect(not scene.hud._journal_entries.has(key), "a creature not yet fought has no journal entry")
 	scene.start_fight(e)
-	expect(scene.hud._journal_entries.has(key) and not scene.solved.has(e.id), "its journal entry appears when it is first fought, before any win")
-	expect(scene.hud._journal_entries[key].text.ends_with(scene._hints.message("dangers.fought_once") % "0s"), "...Fought 1 time, for 0s total")
+	expect(not scene.hud._journal_entries.has(key), "starting its first fight does not record it in the journal")
 	expect(not scene.hud._journal_page.visible and scene.hud._text == scene._hints.text("dangers." + e.id, "instructions"), "...quietly: the journal does not open, nothing is said about it")
 	scene.fight.open = 0.0
 	scene._tick_stats(5.0)
@@ -225,14 +227,16 @@ func _test_fight_record() -> void:
 	expect(scene._stats[e.id].time == 0.0, "no time counts while it opens or closes, once lost, with the journal open, or away from the window")
 	for i in 75:
 		scene._tick_stats(1.0)
-	expect(scene.hud._journal_entries[key].text.ends_with(scene._hints.message("dangers.fought_once") % "1 min 15s"), "active fighting counts, shown in minutes and seconds")
+	expect(not scene.hud._journal_entries.has(key), "the seconds of fighting do not write to the journal while the fight is on")
 	scene.leave_fight()
+	expect(not scene.solved.has(e.id) and scene.hud._journal_entries[key].text.ends_with(scene._hints.message("dangers.fought_once") % "1 min 15s"), "leaving it records Fought 1 time, active fighting counted in minutes and seconds, before any win")
 	scene.start_fight(e)
 	expect(scene._stats[e.id].attempts == 2, "stepping out with Esc and back is a new attempt")
 	scene.fight.lost = true          # lost: the vignette closes, and he takes it up again
 	scene.leave_fight()
 	scene.start_fight(e)
 	scene._tick_stats(2.0)
+	scene.leave_fight()
 	expect(scene.hud._journal_entries[key].text.ends_with(scene._hints.message("dangers.fought") % [3, "1 min 17s"]), "every fight start counts, and the time adds up across them: Fought 3 times")
 	scene._solve(e)
 	expect(scene._descriptions.text(e.id, "settled") in scene.hud._journal_entries[key].text and scene.hud._journal_entries[key].text.ends_with(scene._hints.message("dangers.fought") % [3, "1 min 17s"]), "won, the entry is settled and keeps its count")

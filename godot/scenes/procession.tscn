@@ -96,6 +96,8 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_papyrus"]
 shader = ExtResource("6_papyrus")
+shader_parameter/base = Color(0, 0, 0, 1)
+shader_parameter/fibre = Color(0, 0, 0, 1)
 
 [sub_resource type="RectangleShape2D" id="inspection_mourners"]
 size = Vector2(342, 323)
@@ -228,7 +230,9 @@ offset_right = 17432.0
 offset_bottom = 1864.0
 mouse_filter = 2
 metadata/_edit_lock_ = true
-metadata/palette = { "color": "PAPYRUS" }
+metadata/palette = {
+"color": "PAPYRUS"
+}
 
 [node name="Strip" type="Sprite2D" parent="." unique_id=1255206714]
 texture = ExtResource("2_strip")

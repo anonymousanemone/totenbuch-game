@@ -291,6 +291,60 @@ def bray():
     return fade_edges(normalise(lowpass(mix(*parts), 3500), 0.5), 0.02)
 
 
+def struck_snake():
+    """A snake speared: a short, sharp squeal falling in pitch over a burst of hiss (0.3 s)."""
+    voice = tone(1700, 0.3, 9, 0.65)
+    vibrato = [v * (0.7 + 0.3 * math.sin(2 * math.pi * 40 * i / RATE)) for i, v in enumerate(voice)]
+    spit = shaped(band(noise(0.3, 111), 3000, 8500), 0.0, 12)
+    return fade_edges(normalise(mix(vibrato, [v * 0.8 for v in spit]), 0.5), 0.004)
+
+
+def struck_beetle():
+    """A beetle speared: a dry crunch and a thin squeak (0.25 s)."""
+    crunch = mix(clack(900.0), delayed(clack(1300.0), 0.025, 0.7), delayed(chip(2), 0.05, 0.6))
+    squeak = [v * 0.5 for v in tone(2600, 0.2, 18, 0.5)]
+    return fade_edges(normalise(mix(crunch, delayed(squeak, 0.03)), 0.5), 0.003)
+
+
+def struck_croc():
+    """A crocodile speared: a short low bark with a rasp (0.4 s)."""
+    n = int(RATE * 0.4)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / RATE
+        phase += 2 * math.pi * (150 - 110 * t) / RATE
+        body = math.sin(phase) + 0.7 * math.sin(2 * phase) + 0.5 * math.sin(3 * phase)
+        out.append(body * math.exp(-t * 7))
+    rasp = shaped(band(noise(0.4, 113), 150, 900), 0.0, 8)
+    return fade_edges(normalise(mix(out, [v * 0.8 for v in rasp]), 0.5), 0.004)
+
+
+def struck_apep():
+    """Apep pressed down: a deep roar that falls into a rumble (0.9 s)."""
+    n = int(RATE * 0.9)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / RATE
+        phase += 2 * math.pi * (90 - 45 * t) / RATE
+        flutter = 0.6 + 0.4 * math.sin(2 * math.pi * 22 * t)
+        out.append((math.sin(phase) + 0.6 * math.sin(2 * phase)) * flutter * math.exp(-t * 3))
+    rumble = shaped(lowpass(noise(0.9, 117), 400), 0.0, 3)
+    return fade_edges(normalise(mix(out, [v * 0.9 for v in rumble]), 0.55), 0.01)
+
+
+def bearer_hurt():
+    """The spear-bearer bitten: a digital 'ouch', three falling square-wave steps, bit-crushed (0.24 s)."""
+    out = []
+    for freq in (880.0, 660.0, 440.0):
+        for i in range(int(RATE * 0.08)):
+            t = i / RATE
+            out.append((1.0 if math.sin(2 * math.pi * freq * t) >= 0 else -1.0) * math.exp(-t * 14))
+    crushed = [round(v * 6) / 6 for v in out]
+    return fade_edges(normalise(crushed, 0.4), 0.003)
+
+
 def scuttle():
     rng = random.Random(31)
     out = [0.0] * int(RATE * 0.6)
@@ -373,8 +427,6 @@ NEW_SOUNDS = {
     "chip_3.wav": lambda: chip(3),
     "kneel.wav": kneel,
     "thrust.wav": lambda: whoosh(0.22, 700, 5000, 67, 0.35),
-    "hit.wav": lambda: thud(180.0, 0.18, 30),
-    "snap.wav": lambda: fade_edges(normalise(mix(clack(220.0), delayed(clack(260.0), 0.07, 0.8)), 0.5), 0.003),
     "hiss.wav": lambda: whoosh(0.8, 3500, 9000, 71, 0.3),
     "scuttle.wav": scuttle,
     "rumble.wav": lambda: fade_edges(normalise(swell(lowpass(noise(1.6, 73), 160), 0.4, 1.0), 0.5), 0.1),
@@ -390,6 +442,11 @@ NEW_SOUNDS = {
     "bray.wav": bray,
     "write.wav": write,
     "shimmer.wav": shimmer,
+    "struck_snake.wav": struck_snake,
+    "struck_beetle.wav": struck_beetle,
+    "struck_croc.wav": struck_croc,
+    "struck_apep.wav": struck_apep,
+    "bearer_hurt.wav": bearer_hurt,
 }
 SOUNDS.update(NEW_SOUNDS)
 

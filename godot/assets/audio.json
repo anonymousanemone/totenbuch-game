@@ -143,20 +143,38 @@
       "volume_db": -10.0,
       "pitch_jitter": 0.05
     },
-    "dangers.hit": {
-      "files": [
-        "sfx/hit.wav"
-      ],
-      "volume_db": -8.0,
-      "pitch_jitter": 0.05,
-      "cooldown": 0.1
-    },
     "dangers.bitten": {
       "files": [
-        "sfx/snap.wav"
+        "sfx/bearer_hurt.wav"
+      ],
+      "volume_db": -10.0
+    },
+    "dangers.struck.snake": {
+      "files": [
+        "sfx/struck_snake.wav"
+      ],
+      "volume_db": -9.0,
+      "pitch_jitter": 0.06
+    },
+    "dangers.struck.beetle": {
+      "files": [
+        "sfx/struck_beetle.wav"
+      ],
+      "volume_db": -9.0,
+      "pitch_jitter": 0.06
+    },
+    "dangers.struck.croc": {
+      "files": [
+        "sfx/struck_croc.wav"
       ],
       "volume_db": -8.0,
-      "cooldown": 0.1
+      "pitch_jitter": 0.06
+    },
+    "dangers.struck.apep": {
+      "files": [
+        "sfx/struck_apep.wav"
+      ],
+      "volume_db": -8.0
     },
     "dangers.hiss": {
       "files": [

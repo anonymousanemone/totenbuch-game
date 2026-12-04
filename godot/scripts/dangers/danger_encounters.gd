@@ -113,7 +113,7 @@ const ENCOUNTERS := [
 		"lift_from": 70.0, "lift_to": 96.0,        # where its lift starts and is whole (= hit area; picture px)
 		"tail_root": [1230, 529],                  # the donkey's tail pivot (strip px)
 		"caption": [581, 1437],
-		"need": 3,                 # strikes to win
+		"need": 5,                 # strikes to win
 		"crawl": [35.0, 55.0],     # crawl speed (px/s)
 		"walk": 70.0,              # bearer's step speed (px/s)
 		"lift_every": [1.4, 0.95], # between lifts (about)

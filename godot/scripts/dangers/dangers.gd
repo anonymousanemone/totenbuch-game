@@ -1110,11 +1110,11 @@ func _restore(n: String) -> void:
 		_bearer_pose(n.trim_suffix("_pole"), 0.0)
 
 
-## Out of a fight, not won: the bearer is not drawn (only a won fight leaves him standing), and the
-## spear lies as it is drawn on the plate again.
+## Out of a fight, not won: neither the bearer nor his spear is drawn, as before the fight (only a
+## won fight leaves him standing).
 func _unarm(e: Dictionary) -> void:
 	actors[e.spear].visible = false
-	_picture(actors[e.spear + "_pole"]).visible = true
+	actors[e.spear + "_pole"].visible = false
 
 
 ## Out of a fight, not won: the creature still awaits you.
@@ -2139,8 +2139,8 @@ func _autotest() -> void:
 		expect.call(fight.get("e", {}).get("id", "") == e.id, e.id + " fight starts on clicking the creature")
 		leave_fight()
 		expect.call(fight.is_empty() and not solved.has(e.id) and avatar.visible, e.id + " Esc steps out of the fight, not won")
-		expect.call(not actors[e.spear].visible and _picture(actors[e.spear + "_pole"]).visible,
-			e.id + " Esc: the bearer is not drawn (only a won fight leaves him standing), the spear lies on the plate")
+		expect.call(not actors[e.spear].visible and not actors[e.spear + "_pole"].visible,
+			e.id + " Esc: the bearer is not drawn (only a won fight leaves him standing)")
 		var card_key: String = _descriptions.key(_descriptions.card_of(e.id))
 		expect.call(hud._journal_entries.has(card_key), e.id + " leaving a fight records it in the journal")
 		var recorded: String = hud._journal_entries[card_key].text

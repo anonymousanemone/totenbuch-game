@@ -11,7 +11,7 @@
   },
   "puzzles": {
     "procession.haul": {
-      "instructions": "Can you help us haul the bier? Heave with [space] when my whip falls. Wait for my count, then pull on each beat. Press [esc] to exit and [enter] to begin.",
+      "instructions": "Help us haul the bier. After my count, press [space] each time my whip falls to pull. Press [esc] to exit and [enter] to begin.",
       "success": "Well hauled! The sledge stands where it should, and the mummy goes on toward the tomb.",
       "feedback": {
         "success_hauler": "You've helped the procession advance.",
@@ -169,7 +169,7 @@
       }
     },
     "procession.opening_mouth": {
-      "instructions": "Help me finish his face. Click with the adze tip within the faint eye and mouth. [esc] steps away.",
+      "instructions": "Help me open up his eyes and mouth. Line up the tip of the adze, the hooked tool, and click to carve. Press [esc] to step away.",
       "success": "The words are back over Ra. They read:",
       "feedback": {
         "success_opened": "You touch the adze to the mummy's mouth. Its mouth opens, and words come out.",
@@ -178,15 +178,23 @@
       },
       "hints": {
         "find": {
-          "default": "Look for the hooked adze lying on a small stand between two obelisks.",
+          "default": "Look to the low table in front of two obelisks.",
           "adze": "Touch the adze to the mummy that Anubis holds upright.",
           "words": "Carry the words above the mummy to Ra, at the far left."
         },
         "phases": {
           "carve": [
             {
+              "level": "notice",
+              "text": "Look at the faint lines of his eye and mouth."
+            },
+            {
+              "level": "interpret",
+              "text": "The handle follows your pointer. The blade lands a little away from it."
+            },
+            {
               "level": "act",
-              "text": "Touch the tip of the adze to the mummy's eyes and mouth and click to carve them."
+              "text": "Keep the blade tip inside each faint outline and click until the whole feature is dark."
             }
           ],
           "words": [

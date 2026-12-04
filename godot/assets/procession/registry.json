@@ -9,42 +9,42 @@
   "mourners": {
    "name": "Mourners",
    "descriptions": {
-    "default": "Two mourners with arms raised: the lament at the head of the procession."
+    "default": "A group of mourning men."
    },
    "reference": "Tawfik 2022"
   },
   "women_mourners": {
    "name": "Women mourners",
    "descriptions": {
-    "default": "Six women walk with their hands to their chests."
+    "default": "Two groups of women face each other, hodling their hands to their chests in mourning."
    },
    "reference": "Tawfik 2022"
   },
   "canopy_frame": {
-   "name": "Canopy frame",
+   "name": "Funerary chest",
    "descriptions": {
-    "default": "An empty canopy frame carried in the procession."
+    "default": "A man pulls a funerary chest."
    },
-   "reference": "as drawn"
+   "reference": "Tawfik 2022"
   },
   "anubis_on_a_chest": {
-   "name": "Anubis on a chest",
+   "name": "Anubis on a canopic chest",
    "descriptions": {
-    "default": "Anubis as a jackal on a chest, dragged on a sledge. You will meet him again at the judgment."
+    "default": "A recumbent Anubis lays on top of the chest for the canopic jars, holding the intestines of the deceased. You will meet him again at the judgment."
    },
    "reference": "Tawfik 2022 (the chest of the canopic jars)"
   },
   "funerary_bier": {
    "name": "The funerary bier",
    "descriptions": {
-    "default": "A processional boat with the funerary bier."
+    "default": "The mummy lies in an open shrine on a processional boat, mourned by the statuettes of the goddesses Isis and Nepthys."
    },
-   "reference": "Tawfik 2022"
+   "reference": "Tawfik 2022. 'In the front of the boat is a standard with a figure of a lion with a human head wearing a double-feather crown on ram horns, and in the back of the boat, a man holds an oar.' Add more pieces eventually maybe, splitting into the standard, and the man holding an oar?"
   },
   "priest_with_censer": {
    "name": "Priest with censer",
    "descriptions": {
-    "default": "A priest walks before the bier with a censer, offering incense."
+    "default": "A Sem-priest dressed in a leopard skin burns incense and walks in front of the boat."
    },
    "reference": "Tawfik 2022 (the Sem-priest)"
   },
@@ -58,24 +58,32 @@
   "ox_driver": {
    "name": "Ox-driver",
    "descriptions": {
-    "default": "A man with a stick drives the ox that pulls the sledge."
+    "default": "A man with a stick drives an ox that metaphorically pulls the boat shrine."
    },
    "reference": "Tawfik 2022"
   },
-  "ox": {
+  "two_women": {
+    "name": "Two women",
+    "descriptions": {
+     "default": "Two more mourning women walk in the procession."
+    },
+    "reference": "Tawfik 2022"
+  },
+   "carriers": {
+    "name": "Two carriers",
+    "descriptions": {
+     "default": "A man carries boxes on a shoulder yoke and another carries a chest with long legs."
+    },
+    "reference": "Tawfik 2022"
+   },
+
+  "plumed_ox": {
    "name": "Ox",
    "descriptions": {
-    "default": "The ox pulls the sledge with the mummy's bier."
+    "default": "The sacred apis bull, crowned with plumes, walks along the procession.",
+    "unresolved": "A bull walks towards the sacrifice."
    },
-   "reference": "Tawfik 2022"
-  },
-  "plumed_ox": {
-   "name": "Plumed ox",
-   "descriptions": {
-    "default": "The sacred apis bull, crowned with plumes, walking along the procession.",
-    "unresolved": "A bull walking towards the sacrifice."
-   },
-   "reference": ""
+   "reference": "Tawfik 2022, kind of. It is not stated that this is the Apis bull in this reference, but various searches and a somewhat hasty decision led this to become labeled as the Apis bull."
   },
   "calf": {
    "name": "Calf",
@@ -85,101 +93,80 @@
    },
    "reference": "Tawfik 2022 (the cow and calf scene)"
   },
-  "canopy_bearer": {
-   "name": "Canopy-bearer",
-   "descriptions": {
-    "default": "A man walks under a portable canopy."
-   },
-   "reference": "as drawn"
-  },
-  "yoke_bearer": {
-   "name": "Yoke-bearer",
-   "descriptions": {
-    "default": "A man carries two vessels on a shoulder yoke."
-   },
-   "reference": "Tawfik 2022"
-  },
-  "two_women": {
-   "name": "Two women",
-   "descriptions": {
-    "default": "Two women walk in the procession."
-   },
-   "reference": "Tawfik 2022"
-  },
   "sacrifice": {
-   "name": "The sacrifice",
+   "name": "Sacrificial bull",
    "descriptions": {
-    "default": "A bull is thrown down and butchered.",
+    "default": "A priest slaughters the sacrificial bull.",
     "unresolved": "The Apis bull should never be slaughtered. (Not even Cambyses did it, despite what Herodotus claimed.)"
    },
    "reference": "Tawfik 2022; Godley 1921 (Herodotus 3.27–29)"
   },
   "goose_bearer": {
-   "name": "The goose-bearer",
+   "name": "The offering-bearer",
    "descriptions": {
-    "default": "He holds a loaf where he should be carrying a goose.",
-    "empty": "His arms are empty. The goose lies among the fallen offerings.",
-    "restored": "He carries the goose in his arms again."
+    "default": "Odd that he's holding bread.",
+    "empty": "He stares forlornly at his empty hands.",
+    "restored": "He carries his goose with great joy and purpose."
    },
-   "reference": "as drawn (restored pose)"
+   "reference": "Tawfik 2022"
   },
   "lector_priest": {
    "name": "Lector priest",
    "descriptions": {
-    "default": "The lector priest reads from a scroll."
-   },
-   "reference": "as drawn"
-  },
-  "second_offering_table": {
-   "name": "Offering table",
-   "descriptions": {
-    "default": "Another large pile of offerings, with more architectural integrity."
+    "default": "A lector priest reads from a sheet."
    },
    "reference": "Tawfik 2022"
   },
-  "offering_table": {
-   "name": "Offering table",
-   "descriptions": {
-    "default": "A great heaped table of bread, meat, fowl and fruit, between palm leaves.",
-    "collapsed": "The offering table has collapsed. Only a few loaves, a small head and a pomegranate still stand; everything else lies on the floor between the bouquets. Speak with the lector priest beside it."
+   "offering_table": {
+    "name": "Offering table",
+    "descriptions": {
+     "default": "A great heaped table of bread, meat, fowl and fruit, between palm leaves.",
+     "collapsed": "The offering table has collapsed. Only a few loaves, a small head and a pomegranate still stand; everything else lies on the floor between the bouquets. Speak with the lector priest beside it."
+    },
+    "reference": "Tawfik 2022"
    },
-   "reference": "Tawfik 2022"
-  },
-  "man_with_a_water_jar": {
-   "name": "Man with a water jar",
-   "descriptions": {
-    "default": "A man holds a water jar over the offering table for purification."
+   "man_with_a_water_jar": {
+    "name": "Man with a water jar",
+    "descriptions": {
+     "default": "A priest pours water over the offering table for purification."
+    },
+    "reference": "Tawfik 2022"
    },
-   "reference": "Tawfik 2022"
-  },
-  "two_obelisks": {
-   "name": "Two obelisks",
-   "descriptions": {
-    "default": "Two obelisks stand on their bases."
+   "lector_with_plumes": {
+    "name": "Lector with plumes",
+    "descriptions": {
+     "default": "A lector priest in a two-feather headdress recites something from a papyrus roll."
+    },
+    "reference": "Tawfik 2022"
    },
-   "reference": "Tawfik 2022"
-  },
-  "offering_stand": {
-   "name": "Low table",
-   "descriptions": {
-    "default": "A small stand with two rods, a hooked adze, and a foreleg laid on it."
-   },
-   "reference": "Tawfik 2022 (the instruments for the Opening of the Mouth)"
-  },
   "priest_with_arm_censer": {
    "name": "Priest with arm-censer",
    "descriptions": {
-    "default": "He holds incense over the small stand, purifying the sacred implements for the Opening of the Mouth ritual."
-   },
-   "reference": "Tawfik 2022; Tawfik reads the object as the wer-hekaw (a ram-headed tool for the Opening of the Mouth), not a censer"
-  },
-  "lector_with_plumes": {
-   "name": "Lector with plumes",
-   "descriptions": {
-    "default": "A lector priest in a two-feather headdress reads something from a sheet."
+    "default": "A priest holds the wer-hekaw, an instrument used during the opening of the mouth ritual. More implements lie on the stand in front of him."
    },
    "reference": "Tawfik 2022"
   },
+   "offering_stand": {
+    "name": "Low table",
+    "descriptions": {
+     "default": "A small table holds instruments for the opening of the mouth ritual. Two odd looking rods, a hooked adze, and a bull's foreleg are stacked on it."
+    },
+    "reference": "Tawfik 2022 (the instruments for the Opening of the Mouth)"
+   },
+   "two_obelisks": {
+    "name": "Two obelisks",
+    "descriptions": {
+     "default": "Two obelisks mark the destination of the procession. The tomb is shortly ahead."
+    },
+    "reference": "Tawfik 2022"
+   },
+   "second_offering_table": {
+    "name": "Offering table",
+    "descriptions": {
+     "default": "Another large pile of offerings, with more architectural integrity."
+    },
+    "reference": "Tawfik 2022"
+   },
   "emb_e1": {
    "name": "Jackal standard",
    "descriptions": {
@@ -239,22 +226,22 @@
   "priest_with_jar": {
    "name": "Priest with jar",
    "descriptions": {
-    "default": "A priest raises a round jar and pours purifying water. The wavy line is the stream: it arches over Anubis and the mummy."
+    "default": "A priest pours purifying water on Anubis and the mummy."
    },
    "reference": "Tawfik 2022"
   },
   "kneeling_woman": {
    "name": "Kneeling woman",
    "descriptions": {
-    "default": "A woman kneels with her hands raised, under the stream of water."
+    "default": "The grieving widow kneels at the feet of the mummy."
    },
    "reference": "Tawfik 2022 (the widow)"
   },
   "anubis_and_the_mummy": {
    "name": "Anubis and the mummy",
    "descriptions": {
-    "default": "Anubis holds the mummy upright on a low base before the tomb.",
-    "unopened": "Anubis holds the mummy upright on a low base before the tomb. The mummy's mouth is not opened yet, and needs the right tool."
+    "default": "A priest embodying Anbuis holds the mummy upright on a low base before the tomb.",
+    "unopened": "A priest wearing a jackal mask holds the mummy upright before the tomb. The mummy's mouth is not opened yet, and needs the right tool."
    },
    "reference": "Tawfik 2022 (a priest in a jackal mask, as Anubis)"
   },
@@ -276,9 +263,9 @@
   "ra_enthroned": {
    "name": "Ra enthroned",
    "descriptions": {
-    "default": "Ra sits on his throne with the sun disc on his head and a staff in his hand."
+    "default": "Re-Horakhty sits on his throne, waiting for the deceased to come before him."
    },
-   "reference": "Tawfik 2022 (Re-Horakhty, the last scene of spell 1)"
+   "reference": "Tawfik 2022"
   },
   "caption_1": {
    "name": "Spell 1",

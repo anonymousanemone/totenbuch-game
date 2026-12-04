@@ -558,6 +558,39 @@ border_width_right = 4
 border_width_bottom = 4
 metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
 
+[sub_resource type="StyleBoxFlat" id="play_normal"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+metadata/palette = { "bg_color": "TAG", "border_color": "INK" }
+
+[sub_resource type="StyleBoxFlat" id="play_pressed"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+metadata/palette = { "bg_color": { "hover": "TAG" }, "border_color": "INK" }
+
+[sub_resource type="StyleBoxFlat" id="play_hover"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+metadata/palette = { "bg_color": { "hover": "TAG" }, "border_color": "INK" }
+
 [sub_resource type="StyleBoxFlat" id="tag_box"]
 content_margin_left = 12.0
 content_margin_right = 12.0
@@ -3754,17 +3787,17 @@ custom_minimum_size = Vector2(240, 52)
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_font_sizes/font_size = 32
-theme_override_styles/normal = SubResource("StyleBoxFlat_0emas")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_34pe2")
-theme_override_styles/hover = SubResource("StyleBoxFlat_ejt37")
+theme_override_styles/normal = SubResource("play_normal")
+theme_override_styles/pressed = SubResource("play_pressed")
+theme_override_styles/hover = SubResource("play_hover")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_drs81")
 theme_override_styles/focus = SubResource("StyleBoxFlat_ptxi0")
 text = "Play"
-metadata/palette = { "theme_override_colors/font_color": "INK", "theme_override_colors/font_focus_color": "LIGHTTEXT", "theme_override_colors/font_hover_color": "TAG", "theme_override_colors/font_disabled_color": "RULE" }
+metadata/palette = { "theme_override_colors/font_color": "LIGHTTEXT", "theme_override_colors/font_focus_color": "LIGHTTEXT", "theme_override_colors/font_hover_color": "LIGHTTEXT", "theme_override_colors/font_disabled_color": "RULE" }
 
 [node name="View" type="Button" parent="Footer/Selection"]
 visible = false
-custom_minimum_size = Vector2(240, 52)
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_font_sizes/font_size = 32

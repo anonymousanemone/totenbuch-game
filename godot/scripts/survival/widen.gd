@@ -44,6 +44,7 @@ const WALL_TEXT := {2509.0: "spell57_vert", 3867.0: "spell54_vert", 4813.0: "spe
 const STILL_TEXT := ["spell58_vert"]
 const CENTRED := [52, 53, 57]        ## the view slides to centre on these once opened
 const GROUND_RULE := 6.0             ## the ground rule's height
+const OVERHANG := 1.0                ## strip px the papyrus under a slid column (and the ground rule over it) reaches past its right edge, so no hairline of its line shows
 const SEAM := 2.0                    ## strip px a gap's papyrus reaches into the vignette, so no sliver of the original double line shows at its seam
 
 var game
@@ -245,7 +246,7 @@ func _set_amount(k: float) -> void:
 		for c in _gaps:
 			c.size = Vector2.ZERO
 		return
-	var spread := [0.0 if left_stays else WIDEN * k, (WIDEN + right_extra) * k]
+	var spread := _spread()
 	sides[0].visible = not left_stays
 	sides[1].visible = true
 	sides[0].position = _home[0] - Vector2(spread[0], 0.0)
@@ -271,9 +272,14 @@ func _set_walls(k: float) -> void:
 	_place_walls()
 
 
-## A column beyond the lines is part of the picture pushed outward while the room is open.
+## A column beyond the lines is part of the picture pushed outward while the room is open (above the ground).
 func _beyond(wall: Vector2) -> bool:
 	return wall.y <= cell.x or wall.x >= cell.y
+
+
+## How far each side (left, right) has been pushed out.
+func _spread() -> Array:
+	return [0.0 if left_stays else WIDEN * amount, (WIDEN + right_extra) * amount]
 
 
 func _place_walls() -> void:
@@ -283,8 +289,9 @@ func _place_walls() -> void:
 	var drop := (GROUND + GROUND_RULE - RULE.y) * k
 	var verticals: Sprite2D = game.get_node("Strip/MoveableVert")
 	var sliding := []
+	var covered := []       # the foreground columns whose text has slid away: nothing is left for them to hide
 	for i in 2:
-		var has := i < walls.size() and k > 0.0 and not (amount > 0.0 and _beyond(walls[i]))
+		var has := i < walls.size() and k > 0.0
 		_text[i].visible = has
 		_paper[i].visible = has
 		_ground[i].visible = has
@@ -294,21 +301,34 @@ func _place_walls() -> void:
 			continue
 		var wall: Vector2 = walls[i]
 		var w := wall.y - wall.x
+		# a column beyond the lines is in the picture pushed outward above the ground; below it, with the ground rule, it stays
+		var top := GROUND if amount > 0.0 and _beyond(wall) else RULE.y
 		var key: String = WALL_TEXT[wall.x]
 		sliding.append(key)
+		covered.append(_column_at(wall.x))
 		var item: Dictionary = game.level.pieces[key]
 		_text[i].texture = _text_home[key].texture
 		_text[i].position = Vector2(item.x, item.y + drop)
 		_text[i].region_rect = Rect2(0.0, 0.0, item.w, maxf(foot - item.y - drop, 0.0))      # the strip's foot cuts it off below
-		_paper[i].position = Vector2(wall.x, RULE.y)
-		_paper[i].size = Vector2(w, foot - RULE.y)
+		_paper[i].position = Vector2(wall.x, top)
+		_paper[i].size = Vector2(w + OVERHANG, foot - top)
 		_ink[i].position = Vector2(wall.x, RULE.y + drop)
 		_ink[i].region_rect = Rect2(wall.x, RULE.y, w, foot - RULE.y - drop)
 		_lines[i].position = Vector2(wall.x, verticals.position.y + drop)
 		_lines[i].region_rect = Rect2(wall.x - verticals.position.x, 0.0, w, verticals.texture.get_height())
 		# the ground rule, copied from the plain stretch just beyond the column
 		_ground[i].position = Vector2(wall.x, GROUND)
-		_ground[i].region_rect = Rect2(wall.y + 4.0, GROUND, w, GROUND_RULE)
+		_ground[i].region_rect = Rect2(wall.y + 4.0, GROUND, w + OVERHANG, GROUND_RULE)
 		_ground[i].modulate.a = k
 	for key in _text_home:
 		_text_home[key].visible = not key in sliding
+	for column in game.get_node("Foreground").get_children():
+		column.visible = not column in covered
+
+
+## The foreground column (the papyrus and ink that hide the avatar behind a column of text) that stands over strip x `x`.
+func _column_at(x: float) -> Node:
+	for column in game.get_node("Foreground").get_children():
+		if column.position.x <= x and x < column.position.x + column.get_node("Papyrus").offset_right:
+			return column
+	return null

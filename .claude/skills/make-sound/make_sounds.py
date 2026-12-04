@@ -413,7 +413,6 @@ NEW_SOUNDS = {
     "ending_wave.wav": ending_wave,
     "unroll.wav": lambda: paper(0.9, 41),
     "paper.wav": lambda: paper(0.35, 43),
-    "scratch.wav": lambda: fade_edges(normalise(swell(band(noise(0.3, 47), 2500, 8000), 0.5, 0.6), 0.45), 0.01),
     "complete.wav": complete,
     "pickup.wav": lambda: fade_edges(normalise(mix(swell(band(noise(0.18, 51), 900, 4000), 0.3, 1.3), [v * 0.3 for v in tone(420, 0.18, 25, -0.3)]), 0.5), 0.01),
     "drop.wav": lambda: thud(150.0, 0.22, 22),

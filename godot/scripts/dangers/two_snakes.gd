@@ -87,6 +87,18 @@ func _twin_tune(key: String) -> float:
 	return lerpf(float(v[0]), float(v[1]), _twin_k())
 
 
+## Before [enter]: both snakes sit coiled out of reach, breathing (squashing a little); none warns or strikes.
+func _twin_idle(dt: float) -> void:
+	game.fight.clock += dt
+	var breathe = 1.0 + 0.018 * sin(game.fight.clock * TAU / 1.6)
+	for s in game.fight.snakes:
+		s.off = float(game.fight.e.rest) * game.unit
+		s.sx = 2.0 - breathe
+		s.sy = breathe
+		s.w = 0.0
+	_twin_place()
+
+
 func _twin(dt: float) -> void:
 	var e: Dictionary = game.fight.e
 	if game.fight.open < 1.0 or game.fight.get("closing", false) or game.fight.lost:

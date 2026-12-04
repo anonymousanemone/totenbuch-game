@@ -488,8 +488,8 @@ func _dodge(scene, tag: String) -> void:
 	expect(blocks._crouch_frame > 0 and scene.pieces.spell50_sign.modulate != Color.WHITE, tag + "50 dodge: crouched while the sign flashes")
 	blocks.leave()
 	await seconds(1.0)
-	expect(scene.pieces.spell50_sign.modulate == Color.WHITE and blocks._crouch_frame == 0 and not blocks._side.visible and blocks.g.is_empty(),
-		tag + "50 dodge: leaving puts the sign, the knife and his pose back")
+	expect(blocks._crouch_frame == 0 and not blocks._side.visible and blocks.g.is_empty(),
+		tag + "50 dodge: leaving puts the knife and his pose back (the sign goes back to its pulse on the scroll)")
 
 	# the knife's rounds are chance: with the chance at 0 none comes, at 1 each counted round sends one
 	blocks.side_chance = 0.0

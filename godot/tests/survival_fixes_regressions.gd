@@ -66,6 +66,28 @@ func _run() -> void:
 	expect(w._gaps[1].position.x == w._gaps[0].position.x and w._gaps[3].position.x == w._gaps[2].position.x, "both of a side's gaps share the seam")
 	w._set_amount(0.0)
 
+	# a column that has slid away leaves its foreground column nothing to hide: its papyrus no longer covers the rules beside it
+	var fg: Node = scene.get_node("Foreground")
+	var col4: Node = scene.get_node("Foreground/Column4")
+	var col5: Node = scene.get_node("Foreground/Column5")
+	for sp in [52, 53]:
+		w.cell = w.CELLS[sp]
+		w.walls = w.WALLS[sp]
+		w.left_stays = sp in w.LEFT_STAYS
+		w.amount = 1.0
+		w.lowered = 1.0
+		w._place_walls()
+		expect(not col5.visible and col4.visible == (sp == 52), "%d: the foreground column over a slid column is hidden, the others are not" % sp)
+		expect(w._paper[0].visible and w._ground[0].visible, "%d: each slid column keeps its papyrus and its ground rule below the ground" % sp)
+		if sp == 53:
+			expect(w._paper[0].position.y == w.GROUND and w._paper[1].position.y == w.GROUND and not col4.visible,
+				"53: a column beyond the lines is drawn only below the ground; above it the pushed picture holds its place")
+	w.lowered = 0.0
+	w.amount = 0.0
+	w._place_walls()
+	expect(fg.get_children().all(func(c): return c.visible), "back as drawn, every foreground column shows again")
+	w._set_amount(0.0)
+
 	# the frame's double lines that can move away are a sprite of their own over the strip, which holds none of their ink
 	var lines: Sprite2D = scene.get_node("Strip/MoveableVert")
 	var drawn: Dictionary = scene.level.moveable_vert
@@ -96,6 +118,33 @@ func _run() -> void:
 	scene.claimed = true
 	expect(scene._pick(seat_at) == "spell47_caption_1038", "once the dwelling is claimed, the seat sign reads its caption")
 	scene.claimed = false
+
+	# the knife sign flashes red until the blocks are passed, glows alone and says what it is for (as Dangers' heka signs)
+	var knife: Sprite2D = scene.pieces.spell50_sign
+	var knife_at := ink_point(knife)
+	scene._solved.erase(50)
+	var reds := []
+	for i in 12:      # the pulse runs on wall-clock time: sample about a second of it
+		scene._process(0.016)
+		reds.append(knife.modulate.r)
+		await create_timer(0.1, true, false, true).timeout
+	expect(reds.max() > 1.2 and reds.max() > reds.min() + 0.2, "the knife sign pulses red while the blocks are not passed")
+	expect(scene._pick(knife_at) == "#spell50_sign" and scene._special_sprites("#spell50_sign") == [knife],
+		"the knife sign is picked on its own and glows alone")
+	var prior_line: String = scene.hud._text
+	scene._use("#spell50_sign", knife_at)
+	expect(scene.hud._text == scene._hints.message("survival.knife_sign") and scene._hints.message("survival.knife_sign") != "" and scene.hud._text != prior_line,
+		"clicking the knife sign says its own line")
+	scene._solved[50] = true
+	scene._process(0.016)
+	expect(knife.modulate.is_equal_approx(Color.WHITE) and scene._pick(knife_at) == "spell50_caption_1046",
+		"once the blocks are passed the knife sign stops flashing and reads its caption")
+	scene._solved.erase(50)
+
+	# the sign for filth is part of 52's caption: it is read as the caption and glows with it
+	var filth: Sprite2D = scene.pieces.spell52_excrement
+	expect(scene._pick(ink_point(filth)) == "spell52_caption_1049" and scene._parts("spell52_caption_1049").has(filth),
+		"52: the filth sign is read as its caption and glows with it")
 
 	# the later looks stand on the ground rule, not below it
 	scene.reset()

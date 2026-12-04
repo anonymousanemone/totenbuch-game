@@ -833,11 +833,15 @@ func signs(tag: String) -> void:
 		tag + "(signs) dropped on the other goddess's imprint, it is refused")
 	await create_timer(scene.SLIDE + 0.15).timeout
 	expect(crown_sprite.position.is_equal_approx(home) and scene._imprints[crown].visible, tag + "(signs) and slides back to where it was taken from")
+	var heard: Array = []
+	root.get_node("Audio").played.connect(func(id: String) -> void: heard.append(id))
 	scene._press(crown, crown_sprite.global_position)
 	scene._drag_motion(crown_sprite.global_position + Vector2(0, 40))
 	scene._drag_release(scene._descriptions.sprite_bounds(scene._imprints[crown]).get_center())
 	expect(scene._pieces[crown].locked_in_place and crown_sprite.position.is_equal_approx(crown_sprite.get_meta("solved_position")) and not scene._imprints[crown].visible,
 		tag + "(signs) on its own imprint it is put back and locked, and its imprint goes")
+	expect(heard.count("success") == 1 and crown_sprite.get_children().any(func(c: Node) -> bool: return c.has_meta("flash")),
+		tag + "(signs) a sign put back rings the success bell and flashes green, just the sign")
 	var whole: String = scene.SIGNS[crown]
 	expect(scene._pick(scene._descriptions.sprite_bounds(crown_sprite).get_center()) == whole and scene.drawings(whole).has(crown_sprite),
 		tag + "(signs) once on, it is picked as its goddess")
@@ -854,6 +858,7 @@ func signs(tag: String) -> void:
 			scene._drag_release(scene._descriptions.sprite_bounds(scene._imprints[id]).get_center())
 	expect(scene.signs_done and scene.SIGNS.keys().all(func(id: String) -> bool: return scene._pieces[id].locked_in_place),
 		tag + "(signs) all four back: the puzzle is done")
+	expect(heard.count("success") == 4, tag + "(signs) each of the four rings once")
 	expect(hud._text == scene.PUZZLES.text("prologue.signs", "success") and scene.stage_done(), tag + "(signs) with its success line, and 151c can be left")
 	scene.mummy_done = false     # signs back but the mummy not yet read: the other blocked line
 	scene._bump_frame = -10
@@ -1351,8 +1356,8 @@ func balance_sweep(tag: String) -> void:
 	scene._pivot.rotation = 0.0      # it sways while the game waits for [enter]; the gap is measured upright
 	var mummy: Rect2 = scene.bounds(scene.LEANING)
 	var body: Rect2 = scene.avatar.sprite.get_global_transform() * scene.avatar.sprite.get_rect()
-	expect(scene._balance_phase == "play" and is_equal_approx(scene.avatar.position.x, scene.min_x()) and body.end.x < mummy.position.x,
-		tag + "he walked straight to the fixed spot, as far left as the sweep lets him, clear of the left mummiform")
+	expect(scene._balance_phase == "play" and absf((mummy.position.x - body.end.x) - scene.STAND_GAP) < 2.0 and scene.avatar.position.x >= scene.min_x(),
+		tag + "he walked straight to the fixed spot, %s px clear of the left mummiform, not off to the far left" % scene.STAND_GAP)
 	scene._balance.quit()
 	await frames(3)
 	await create_timer(scene.PUSH_TIME + 0.2).timeout
@@ -1373,10 +1378,11 @@ func balance_sweep(tag: String) -> void:
 	expect(against_shrine > 25.0 and against_shrine < 60.0 and scene._fall.is_running(), tag + "swaying to the right, the left one falls on, past where it used to stop, until it hits the shrine (%.0f degrees)" % against_shrine)
 	await create_timer(scene.FALLEN_REST + scene.RISE + 0.3).timeout
 	expect(absf(left_pivot.rotation) < 0.2 and left_pivot.position.is_equal_approx(home[scene.LEANING]), tag + "then it stands up where it was")
+	scene.avatar.position.x = scene.min_x()
 	scene._fall_over(left_pivot, -1.0)
 	await create_timer(scene.FALL_TIME * 2.1 + 0.3).timeout
 	expect(-rad_to_deg(left_pivot.rotation) > 80.0 and left_pivot.position.y < home[scene.LEANING].y,
-		tag + "swaying to the left, with him at the fixed spot, it falls flat on the ground, tipping about its foot")
+		tag + "swaying to the left, with nothing in the way, it falls flat on the ground, tipping about its foot")
 	await create_timer(scene.FALLEN_REST + scene.RISE + 0.3).timeout
 	# standing right behind it (not where he is put for the game), it would hit him
 	var mummy_left: float = scene.bounds(scene.LEANING).position.x

@@ -23,9 +23,9 @@ const ACTS := {
 ## finale: Thoth opens the sky, then the weighing of the heart. Each scene's picture is assets/menu/<key>.png.
 const SCENES := [
 	{"key": "prologue", "act": "Prologue", "title": "Guarding the Body", "spells": "151–154", "plates": "LXXIV–LXXV",
-		"about": "The body is laid out and guarded, one vignette at a time, before the funeral procession."},
+		"about": "The body lies in its burial chamber, tended by Anubis and guarded by spells."},
 	{"key": "procession", "act": "I", "title": "The Funeral Procession", "spells": "1–15", "plates": "I–VI",
-		"about": "Haul the sledge, restore the standards, rebuild the offering table, pour the water, open the mouth, and set up the stand before Ra."},
+		"about": "On the day of burial, the dead is carried to the tomb to go forth by day."},
 	{"key": "cosmos", "act": "I", "title": "The Night Journey", "spells": "17", "plates": "VII–XI",
 		"about": "The lions of the horizon, the ba, the cat and the snake, the sun in Ra's boat."},
 	{"key": "councils", "act": "I", "title": "The Councils", "spells": "18", "plates": "XI–XIII",
@@ -33,9 +33,9 @@ const SCENES := [
 	{"key": "mouth", "act": "I", "title": "Mouth and Heart", "spells": "21–30", "plates": "XIV–XV",
 		"about": "Spells for the mouth and the heart."},
 	{"key": "dangers", "act": "II", "title": "Dangers on the Road", "spells": "31–42", "plates": "XVI–XIX",
-		"about": "Crocodiles, snakes, a beetle, Apep and the Eater of the Ass."},
+		"about": "In the netherworld, crocodiles, snakes and insects threaten the deceased."},
 	{"key": "survival", "act": "II", "title": "Survival and Sustenance", "spells": "43–63", "plates": "XX–XXIII",
-		"about": "Food, water and breath for the dead."},
+		"about": "In the netherworld, the dead needs his head, an upright world, air and water."},
 	{"key": "forth", "act": "III", "title": "Coming Forth by Day", "spells": "64–75", "plates": "XXIII–XXVII",
 		"about": "Going out into the daylight."},
 	{"key": "forms", "act": "III", "title": "Transformations", "spells": "76–88", "plates": "XXVIII–XXXIII",

@@ -4,6 +4,7 @@
   "survival.explore": "Walk with [←] [→] or click the papyrus. Click a glowing figure to look.",
   "survival.start": "Walk left through the scroll of food, water and breath. Click a figure to look, or open the Journal to read what you have seen.",
   "survival.finished": "The water meets the fire and you are not dried up. It rises over everything, and you go on to the watery rivers.",
+  "survival.knife_sign": "The knife does not just drop from above. Also watch your sides.",
   "survival.died": "His head has fallen. He begins again.",
   "survival.gate_died": "Without adequate protection, you die again."
  },

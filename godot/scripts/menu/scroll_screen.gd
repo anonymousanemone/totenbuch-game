@@ -10,8 +10,6 @@ signal settings_requested
 
 const WHEEL_STEP := 120.0
 const LONG := 120               ## a description longer than this is set small, to fit the strip
-const PROCESSION_ABOUT := 24
-const PROCESSION_ABOUT_COMPACT := 20
 const PROCESSION_FOOTER_MIN := 154.0
 
 var chosen := ""
@@ -55,9 +53,9 @@ func _ready() -> void:
 	chosen_view.pressed.connect(func():
 		TRACE.click("view:" + chosen, "map")
 		Scroll.open(chosen, true))
-	for button in [chosen_go, chosen_view]:
-		button.focus_entered.connect(func(): button.add_theme_color_override("font_hover_color", UI.LIGHTTEXT))
-		button.focus_exited.connect(func(): button.add_theme_color_override("font_hover_color", UI.TAG))
+	# Play is red with light text throughout; View's hover text follows its focus
+	chosen_view.focus_entered.connect(func(): chosen_view.add_theme_color_override("font_hover_color", UI.LIGHTTEXT))
+	chosen_view.focus_exited.connect(func(): chosen_view.add_theme_color_override("font_hover_color", UI.TAG))
 	for card in cards:
 		var key: String = card.get_meta("key")
 		card.focus_entered.connect(choose.bind(key))
@@ -180,12 +178,11 @@ func _resize() -> void:
 		if label.has_meta("font_size"):
 			var original: int = label.get_meta("font_size")
 			label.add_theme_font_size_override("font_size", maxi(UI.SMALL, original / 2) if compact else original)
-	if chosen == "procession":
-		chosen_about.add_theme_font_size_override("font_size", PROCESSION_ABOUT_COMPACT if compact else PROCESSION_ABOUT)
 	var narrow_procession := chosen == "procession" and viewport.x < 800.0
 	$Footer.offset_top = -PROCESSION_FOOTER_MIN if narrow_procession else -120.0
 	levels.offset_bottom = $Footer.offset_top - 54.0
 	for button in [chosen_go, chosen_view]:
 		button.add_theme_font_size_override("font_size", UI.SMALL if compact else UI.BIG)
 		button.custom_minimum_size = Vector2(125 if narrow_procession else 160, 40) if compact else Vector2(240, 52)
+	chosen_view.custom_minimum_size.x = 0.0   # View is as wide as its word; Play keeps the wide button, and the description the rest
 	$Footer/Tag.reset_size()

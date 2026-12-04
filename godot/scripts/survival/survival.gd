@@ -40,7 +40,7 @@ const PLAYED_PIECES := ["spell43_head", "spell44_head", "spell48_head", "spell50
 const BREATH_HANDS := {"spell54_breath": "spell54_sail", "spell55_breath": "spell55_sail", "spell56_ankh": "spell56_sail",
 	"spell58_drinking": "spell58_sail", "spell60_breath": "spell60_sail", "spell61_breath": "spell61_sail", "spell62_breath": "spell62_sail"}
 const PARTED := ["spell45_mummy", "spell50_mound", "spell52_seated_man", "spell53_seated_man", "spell63_fire",
-	"spell47_caption_1038", "spell48_caption_1041", "spell45_caption_1033", "spell50_caption_1046"]
+	"spell47_caption_1038", "spell48_caption_1041", "spell45_caption_1033", "spell50_caption_1046", "spell52_caption_1049"]
 const DISSOLVE := preload("res://scripts/dangers/dissolve.gdshader")
 const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
 const FIGURE_SHADER := preload("res://scripts/figure.gdshader")
@@ -159,6 +159,7 @@ var _dark: ColorRect
 var _head_path := PackedVector2Array()   ## 45: where its head goes once it is knocked off
 var _head_turns := PackedFloat32Array()
 var _head_tween: Tween
+var _knife_pulsing := false      ## 50: the knife sign is pulsing on the scroll (the game takes it over, plain)
 var _tm_flash: Tween             ## 45: the red flash of the tm sign
 var _gauge: Control              ## 45: the steadiness bar, on screen only while he is the mummy
 var _gauge_hatch: ImageTexture   ## its hatching, made when it is first drawn
@@ -775,6 +776,13 @@ func _process(delta: float) -> void:
 	# 47: the seat sign pulses red until the dwelling is claimed
 	var pulse := 0.0 if claimed or not gate_used else 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 5.0)
 	pieces.spell47_seat.modulate = Color.WHITE.lerp(UI.inked(UI.RED), pulse)
+	# 50: so does the knife sign on the scroll (as Dangers' heka signs do), until the execution blocks are passed; in the game it warns of the side knife
+	if arena_state.is_empty() and blocks.g.is_empty():
+		pieces.spell50_sign.modulate = Color.WHITE.lerp(UI.inked(UI.RED), 0.0 if _solved.has(50) else 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 5.0))
+		_knife_pulsing = true
+	elif _knife_pulsing:
+		pieces.spell50_sign.modulate = Color.WHITE
+		_knife_pulsing = false
 	_was_x = x
 	if mode == Mode.WALK:
 		avatar.upturn = -1.0 if upside and gate_used and x < SPLICE_50_51 else 1.0
@@ -844,6 +852,9 @@ func _pick(point: Vector2) -> String:
 			return "#spell52_altar"
 		if not _solved.has(53) and not upside and _descriptions.hit(pieces.spell53_offering_table, point):
 			return "#spell53_offering_table"
+		# part for whole, as a heka sign is in Dangers: the knife sign glows alone, and a click says what it is for
+		if not _solved.has(50) and not Scroll.viewing and _descriptions.hit(pieces.spell50_sign, point):
+			return "#spell50_sign"
 		# the game lies beyond the gate: before it is used, its figure is only read
 		if gate_used and not _solved.has(50) and _special_sprites("#spell50_mound").any(func(s): return _descriptions.hit(s, point)):
 			return "#spell50_mound"
@@ -874,6 +885,8 @@ func _parts(id: String) -> Array:
 		return [pieces.spell50_knife]
 	if id == "spell50_caption_1046":      # the knife sign is part of its caption
 		return [pieces.spell50_sign]
+	if id == "spell52_caption_1049":      # the sign for filth is part of its caption
+		return [pieces.spell52_excrement]
 	if id == "spell47_caption_1038":      # the seat sign is part of its caption
 		return [pieces.spell47_seat]
 	if id == "spell48_caption_1041":      # so are the oar and the feather, the signs for "voice" and "true"
@@ -1066,6 +1079,8 @@ func _use(id: String, point: Vector2) -> void:
 			walk_then(stand_marker(53).global_position.x, tables.start.bind(53))
 		"#spell50_mound":
 			walk_then(stand_marker(50).global_position.x, blocks.approach)
+		"#spell50_sign":
+			hud.say("Scribe", _hints.message("survival.knife_sign"))
 		"#seat52", "#seat53":
 			var sp := int(id.trim_prefix("#seat"))
 			walk_then(stand_marker(sp).global_position.x, tables.start.bind(sp))

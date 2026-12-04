@@ -406,9 +406,15 @@ func _run() -> void:
 	expect(is_equal_approx(scene.widen.sides[1].position.x, scene.widen._home[1].x + scene.widen.WIDEN + scene.widen.RIGHT_EXTRA[52]), "52: the right line pushes out RIGHT_EXTRA beyond the others")
 	var hand_to := Vector2.ZERO
 	var wrist := Vector2(-t.HAND_LEN, 0.0)
-	expect(t.hand_gap(Vector2(0.0, t.ARM_HALF - 0.5), wrist, hand_to) < 0.0 and t.hand_gap(Vector2(0.0, t.ARM_HALF + 0.5), wrist, hand_to) > 0.0, "52: at its tip the hand keeps off as thick as before")
-	expect(t.hand_gap(Vector2(-t.HAND_LEN, t.WRIST_HALF - 0.5), wrist, hand_to) < 0.0 and t.hand_gap(Vector2(-t.HAND_LEN, t.WRIST_HALF + 0.5), wrist, hand_to) > 0.0 and t.WRIST_HALF < t.ARM_HALF, "52: where it meets the wrist the hand is narrower")
-	expect(t.hand_gap(Vector2(-t.HAND_LEN / 2.0, (t.ARM_HALF + t.WRIST_HALF) / 2.0 - 0.5), wrist, hand_to) < 0.0 and t.hand_gap(Vector2(-t.HAND_LEN / 2.0, (t.ARM_HALF + t.WRIST_HALF) / 2.0 + 0.5), wrist, hand_to) > 0.0, "52: and narrows steadily between")
+	var tip_x: float = -t.TIP_TRIM                      # where the keep-off area's thick end is
+	var wrist_x: float = -t.HAND_LEN + t.WRIST_TRIM     # and its narrow end
+	expect(t.hand_gap(Vector2(tip_x, t.ARM_HALF - 0.5), wrist, hand_to) < 0.0 and t.hand_gap(Vector2(tip_x, t.ARM_HALF + 0.5), wrist, hand_to) > 0.0, "52: at its tip the hand keeps off as thick as before")
+	expect(t.hand_gap(Vector2(wrist_x, t.WRIST_HALF - 0.5), wrist, hand_to) < 0.0 and t.hand_gap(Vector2(wrist_x, t.WRIST_HALF + 0.5), wrist, hand_to) > 0.0 and t.WRIST_HALF < t.ARM_HALF, "52: where it meets the wrist the hand is narrower")
+	var mid_x := (tip_x + wrist_x) / 2.0
+	expect(t.hand_gap(Vector2(mid_x, (t.ARM_HALF + t.WRIST_HALF) / 2.0 - 0.5), wrist, hand_to) < 0.0 and t.hand_gap(Vector2(mid_x, (t.ARM_HALF + t.WRIST_HALF) / 2.0 + 0.5), wrist, hand_to) > 0.0, "52: and narrows steadily between")
+	var pr: float = t._filth_radius()
+	expect(t.hand_gap(Vector2(wrist_x - t.WRIST_HALF - pr + 0.5, 0.0), wrist, hand_to) < pr and t.hand_gap(Vector2(wrist_x - t.WRIST_HALF - pr - 0.5, 0.0), wrist, hand_to) > pr, "52: a piece's centre is stopped where the drawn hand begins, not out over the arm")
+	expect(t.hand_gap(Vector2(tip_x + t.ARM_HALF + pr - 0.5, 0.0), wrist, hand_to) < pr and t.hand_gap(Vector2(tip_x + t.ARM_HALF + pr + 0.5, 0.0), wrist, hand_to) > pr, "52: and stopped just past the fingertip")
 	var r52: Dictionary = t.rigs[52]
 	t._clear_falling()          # (it has been falling by itself while the room opened)
 	t.g.blocked = 0
@@ -424,15 +430,21 @@ func _run() -> void:
 	t.g.falling[-1].sprite.position = Vector2(r52.loaves.y, r52.loaves_top)
 	t._fall(0.0)
 	expect(t.g.flesh == t.FLESH - 1, "52: excrement on the loaves costs a flesh sign")
-	# the last flesh sign: a was-sceptre is lost and the game begins again
+	# the last flesh sign: a was-sceptre is lost, he stands up, and the game does not start again by itself
 	scene._carried.append(scene._sceptres[0])
 	t.g.flesh = 1
 	t._hurt()
-	expect(scene._carried.is_empty() and not t.g.playing, "52: the last flesh sign loses the game and a sceptre")
-	await seconds(2.0)
-	expect(t.g.get("waiting", false) and not t.g.playing and t.g.flesh == t.FLESH and t.g.blocked == 0, "52: then the game starts over, and waits for [enter]")
+	expect(scene._carried.is_empty() and not t.g.get("playing", false), "52: the last flesh sign loses the game and a sceptre")
+	await seconds(2.5)
+	expect(t.g.is_empty() and scene.mode == scene.Mode.WALK,
+		"52: then he stands up beside his chair, and nothing restarts")
+	t.start(52)      # the chair can be clicked again
+	seated_by = Time.get_ticks_msec() + 4000
+	while not t.g.get("waiting", false) and Time.get_ticks_msec() < seated_by:
+		await process_frame
+	expect(scene.mode == scene.Mode.TABLE and t.g.get("waiting", false) and t.g.flesh == t.FLESH and t.g.blocked == 0, "52: entered again, it waits for [enter] with all its signs")
 	t.begin_play()
-	expect(t.g.playing, "52: [enter] begins it again")
+	expect(t.g.playing, "52: [enter] begins it")
 	# 52: only his hand keeps excrement off the loaves, not the arm leading to it
 	t.g.timer = 99.0
 	var outcome := func(at: Vector2) -> String:

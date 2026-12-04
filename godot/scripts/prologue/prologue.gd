@@ -45,6 +45,7 @@ const FALLEN := 22.0          ## degrees a fall through which takes FALL_TIME; a
 const FALL_TIME := 0.35       ## s a fall through FALLEN degrees takes ...
 const FALL_STEP := 0.5        ## degrees at a time the fall is tried against what is in its way
 const TIP_EASE := 5.0         ## degrees over which a falling mummy goes over from rocking about its feet to tipping about its corner
+const STAND_GAP := 60.0       ## px between his body and the left mummiform when he stands behind it for the balance
 const FALL_BEAT := 0.5        ## s it lies after the thud before the screen slides back (and it stands up again)
 const BAR_FADE := 0.8         ## s the bar and its line take to fade out once the screen slides back after a loss: until then they stand frozen
 const FALLEN_REST := 0.7      ## s a fall with no screen to slide back lies there ...
@@ -1306,10 +1307,13 @@ func _drop_sign(p: Vector2, d: Dictionary) -> void:
 		_place_at_solved(id)
 		_set_imprints()
 		TRACE.drag_finish(id, p, SIGNS[id], "placed")
+		Sound.play("success")
 		if _goddess_whole(SIGNS[id]):
 			_journal_goddess(SIGNS[id])
 		if SIGNS.keys().all(func(sign_id: String) -> bool: return _pieces[sign_id].locked_in_place):
 			_solve_signs()
+		else:
+			UI.flash_glow(UI.sprite_glow(figures[id] as Sprite2D, UI.Glow.SUCCESS))   # just the sign; the wholes flash when all four are back
 	else:
 		var from: Vector2 = figures[id].global_position
 		_pieces[id].cancel_hold()
@@ -1462,10 +1466,11 @@ func _show_figures(shown: bool) -> void:
 		_pieces[id].visible = shown
 
 
-## Where he stands for the game, whichever mummiform was clicked: as far left as the sweep lets him, so the left mummiform
-## can fall flat behind it without meeting him.
+## Where he stands for the game, whichever mummiform was clicked: left of the left mummiform, STAND_GAP clear of it, in the
+## room the sweep gives. He walks there directly from where he is, not to the mummiform first.
 func _stand_x() -> float:
-	return min_x()
+	return maxf(min_x(), _pivot.global_position.x - _figure_sprite(LEANING).texture.get_width() / 2.0 \
+		- avatar.sprite.texture.get_width() / 2.0 - STAND_GAP)
 
 
 ## He is in place: he faces Anubis, the bar appears and the line starts (after the tutorial's pause, the first time).

@@ -620,8 +620,14 @@ func autotest(e: Dictionary, expect: Callable) -> void:
 	var far: Dictionary = game.fight.crocs.filter(func(c): return c.s == "crawl" or c.s == "wait")[0]
 	far.s = "crawl"
 	far.node.position = game.fight.pos + game._tip_offset() - _croc_head(far.node, far.dir) + Vector2(-400.0 * game.unit, 0.0)
+	var others: Array = game.fight.crocs.filter(func(c): return c != far and c.s == "crawl")    # the others wander where they will: keep them off the tip
+	for c in others:
+		c.s = "wait"
+	var killed0: int = game.fight.killed
 	_croc_strike()
-	expect.call(game.fight.killed == 0, e.id + " a crocodile out of reach is not struck")
+	for c in others:
+		c.s = "crawl"
+	expect.call(game.fight.killed == killed0, e.id + " a crocodile out of reach is not struck")
 	# one that reaches the bearer bites, and his body (not the spear) flushes red
 	var b0 = game.bites
 	far.node.position = game.fight.pos + game._tip_offset() - _croc_head(far.node, far.dir) + Vector2(200.0 * game.unit, 0.0)

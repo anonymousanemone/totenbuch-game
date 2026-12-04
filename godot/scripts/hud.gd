@@ -86,6 +86,7 @@ var _journal_page: Control
 var _journal_sheet: Control       ## the sheet (the page's border and all)
 var _journal_title: Label
 var _journal_empty: Label         ## the level's hint, in the text column until something is recorded
+var _journal_close: Label         ## the "[esc]" in the Journal head: a click closes the Journal
 var _journal_name: Label          ## the chosen entry's name and description, left of the divider
 var _journal_text: Label
 var _journal_pic: TextureRect     ## its figure, right of the divider, standing on the groundline
@@ -973,6 +974,14 @@ func _build_journal_page() -> void:
 	close.add_theme_font_size_override("font_size", 24)
 	close.add_theme_color_override("font_color", UI.OCHRE)
 	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	close.mouse_filter = Control.MOUSE_FILTER_STOP      # a click on it closes the Journal, as [esc] does
+	close.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	close.mouse_entered.connect(func(): close.add_theme_color_override("font_color", UI.TAG))
+	close.mouse_exited.connect(func(): close.add_theme_color_override("font_color", UI.OCHRE))
+	close.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			toggle_journal(false))
+	_journal_close = close
 	head.add_child(_journal_title)
 	head.add_child(spacer)
 	head.add_child(close)

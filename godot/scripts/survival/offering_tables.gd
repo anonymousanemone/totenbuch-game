@@ -25,6 +25,8 @@ const LEAN_MAX := 0.4            ## rad he leans at most ...
 const STRETCH_MAX := 14.0        ## ... and his torso stretches (strip px), once his arm is straight
 const ARM_HALF := 7.0            ## 52: half the hand's thickness that keeps a piece off
 const WRIST_HALF := 4.0           ## 52: half the hand's thickness where it meets the wrist; it widens to ARM_HALF at the tip
+const WRIST_TRIM := 14.0          ## 52: the keep-off area starts this far in from the wrist end of the hand (strip px), where the drawn hand begins
+const TIP_TRIM := 10.5            ## 52: and stops this far short of the tip, so a piece's centre is stopped 7.7 px past the fingertip
 const HAND_LEN := 36.0           ## 52: the hand, the hooked end of the forearm up to the tip (strip px); the rest of the arm keeps nothing off
 const THIGH := Vector2(1.0, 0.12)  ## along his lap, from the hip
 ## 53: what is heaped on the table, in the order it is caught (from the bottom up)
@@ -78,7 +80,7 @@ func setup() -> void:
 		rigs[sp] = r
 	# 52: where excrement lands on the loaves, as far as his hand can keep it off
 	var altar: Dictionary = game.level.pieces.spell52_altar
-	var reach: float = rigs[52].x_max + ARM_HALF + _filth_radius()
+	var reach: float = rigs[52].x_max + ARM_HALF - TIP_TRIM + _filth_radius()
 	rigs[52].loaves = Vector2(altar.x + 8.0, minf(altar.x + altar.w - 8.0, reach))
 	rigs[52].loaves_top = float(altar.y) + 4.0
 	_filth_tex = _white_ink(game.pieces.spell52_excrement.texture)
@@ -343,12 +345,14 @@ func _filth_radius() -> float:
 	return minf(size.x, size.y) / 2.0 * 0.8
 
 
-## How far `p` is outside the hand, which runs from the wrist `a` to the tip `b`: as thick as ARM_HALF at the tip,
-## narrowing to WRIST_HALF at the wrist. Negative inside it.
+## How far `p` is outside the hand, which runs from the wrist `a` to the tip `b`, less WRIST_TRIM at the wrist end and
+## TIP_TRIM at the tip end: as thick as ARM_HALF at the tip, narrowing to WRIST_HALF at the wrist. Negative inside it.
 static func hand_gap(p: Vector2, a: Vector2, b: Vector2) -> float:
-	var ab := b - a
-	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.001), 0.0, 1.0)
-	return p.distance_to(a + ab * t) - lerpf(WRIST_HALF, ARM_HALF, t)
+	var dir := (b - a).normalized()
+	var from := a + dir * WRIST_TRIM
+	var ab := (b - dir * TIP_TRIM) - from
+	var t := clampf((p - from).dot(ab) / maxf(ab.length_squared(), 0.001), 0.0, 1.0)
+	return p.distance_to(from + ab * t) - lerpf(WRIST_HALF, ARM_HALF, t)
 
 
 static func _to_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
@@ -437,11 +441,10 @@ func _place_flesh() -> void:
 	FLESH_SIGNS.place(_flesh, n, top)
 
 
-## The last flesh sign: the game is lost, and a was-sceptre with it; it starts again. With none left
-## he dies at his seat.
+## The last flesh sign: the game is lost, and a was-sceptre with it; he stands up from the table and the game can be entered
+## again. With none left he dies at his seat.
 func _lose() -> void:
 	Sound.play("fail")
-	_trace_end("failure")
 	game.hud.end_instructions()
 	g.playing = false
 	var sp: int = g.sp
@@ -451,13 +454,9 @@ func _lose() -> void:
 			_fade(f, 0.0)
 	if game._lose_sceptre():
 		game.hud.say("Scribe", game._hints.text(_puzzle(sp), "feedback", "table_lost"))
-		var run: int = game._run
-		game.get_tree().create_timer(1.6).timeout.connect(func():
-			if run == game._run and not g.is_empty() and g.sp == sp:
-				TRACE.attempt_open(_puzzle(sp))
-				_begin(sp)
-				game.hud.set_instructions("Scribe", _instructions(sp), "minigame", _in_play.bind(sp)))
+		leave("failure")
 	else:
+		_trace_end("failure")
 		_die(sp)
 
 
@@ -530,11 +529,11 @@ func debug_complete(sp: int) -> void:
 		_win()
 
 
-## [esc]: he gets up; the game is not kept.
-func leave() -> void:
+## [esc], or a lost game: he gets up; the game is not kept.
+func leave(outcome := "quit") -> void:
 	if g.is_empty():
 		return
-	_trace_end("quit")
+	_trace_end(outcome)
 	_stop_seat_transition()
 	game.hud.end_instructions()
 	var sp: int = g.sp

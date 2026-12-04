@@ -127,6 +127,12 @@ func _prologue() -> void:
 	expect(scene.journal == ["mummiform", "spell151ab_anubis"] and hud._journal_entries["prologue/spell151ab_anubis"].name == scene._descriptions.cards.spell151ab_anubis.title,
 		"Anubis is a card of his own, with his own title")
 	expect(hud._journal_title.text == "JOURNAL", "the page shows no count")
+	hud.toggle_journal(true)
+	var close_click := InputEventMouseButton.new()
+	close_click.button_index = MOUSE_BUTTON_LEFT
+	close_click.pressed = true
+	hud._journal_close.gui_input.emit(close_click)
+	expect(hud._journal_close.mouse_filter == Control.MOUSE_FILTER_STOP and not hud._journal_page.visible, "a click on the page's [esc] closes the Journal")
 	# the 151de pair says the same thing again: the card is not added twice, and the button flashes to say it was read again
 	scene.balance_done = true
 	for beard in scene.BEARDS:

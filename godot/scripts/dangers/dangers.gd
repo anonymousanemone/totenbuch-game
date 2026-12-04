@@ -1167,6 +1167,8 @@ func _update_fight(dt: float) -> void:
 		match fight.kind:
 			"lunge":
 				lunging_snake._lunge_idle(dt)
+			"twin":
+				two_snakes._twin_idle(dt)
 			"apep":
 				apep._apep_idle(dt)
 			"donkey":
@@ -2256,7 +2258,7 @@ func _autotest() -> void:
 	# before [enter] the creatures idle: nothing attacks, but the snakes squash, Apep makes faint waves, the donkey sways
 	# and whips its tail, and the sheaf stirs
 	reset()
-	for id in ["e33", "e39", "e40", "e41"]:
+	for id in ["e33", "e37", "e39", "e40", "e41"]:
 		var ie: Dictionary = ENCOUNTERS.filter(func(x): return x.id == id)[0]
 		avatar.position.x = span(ie).y - 100.0 * unit
 		_check_position()
@@ -2266,6 +2268,7 @@ func _autotest() -> void:
 		for i in 8:
 			_update_fight(0.37)
 			match id:
+				"e37": seen[str(fight.snakes.map(func(s): return s.node.scale))] = true
 				"e39": seen[str(fight.get("idle_waves", []).map(func(w): return snappedf(w.x, 0.1)))] = true
 				"e40": seen[str([actors[ie.donkey].rotation, donkey._donkey_tail_angle()])] = true
 				_: seen[str(actors[ie.foe].scale)] = true

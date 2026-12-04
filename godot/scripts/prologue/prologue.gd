@@ -98,6 +98,7 @@ const PUZZLES := preload("res://scripts/puzzles.gd")
 const BALANCE := preload("res://scripts/prologue/balance.gd")
 const REFLEX_BAR := preload("res://scripts/prologue/reflex_bar.gd")
 const PUSH_LINE := preload("res://scripts/prologue/push_line.gd")
+const BAND_COVER := preload("res://scripts/band_cover.gd")
 const MINIGAME_VIEW := preload("res://scripts/minigame_view.gd")
 const STREAM := preload("res://scripts/water_stream.gd")
 const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
@@ -158,6 +159,10 @@ var _falling: Node2D          ## the pivot of the mummiform that is lying or get
 var _push_goal := 0.0         ## how far out the left double line is meant to be (the avatar may walk that far left)
 var _push_amount := 0.0       ## how far out it is now
 var _push_tween: Tween
+var _band                     ## the caption band at walking size over the closer view (band_cover.gd)
+var _view_open := 0.0         ## how far the balance's view is framed closer (0 as walking, 1 ScrollCamera.OPEN_ZOOM)
+var _view_tween: Tween
+var _view_walk := {}          ## the walking view the closer one grew from: its zoom, and the screen y of the picture's top row
 var _push_line                ## push_line.gd: the slat and the figures left of 151de's left line, slid out to the left
 var _sweeps := 0              ## bumped on each start and end of a balance: a stale sweep does nothing
 var _bar                      ## reflex_bar.gd: the balance's bar
@@ -214,6 +219,7 @@ func _ready() -> void:
 	add_child(_light)
 	_push_line = PUSH_LINE.new($Strip/MoveableVert)
 	add_child(_push_line)
+	_band = BAND_COVER.new(self)
 	_bar = REFLEX_BAR.new()
 	_bar.balance = _balance
 	_bar.visible = false
@@ -227,6 +233,7 @@ func _ready() -> void:
 	super._ready()
 	_push_line.line_x = _row_line_x()      # the level's stage geometry is loaded now
 	avatar.bumped.connect(_on_left_wall)
+	Scroll.resume(self)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--stage="):
 			place(arg.trim_prefix("--stage="))
@@ -252,6 +259,55 @@ func reset() -> void:
 		_show_finished_offerings()
 	place(level.order[0])
 	_tutorial.start()
+
+
+## What the menu button keeps: each lesson finished (a lesson half done is not kept: one beard or sign placed, the balance
+## under way), the vignette he is in and where he stands, and the Journal. Empty when nothing is finished or read.
+func save_state() -> Dictionary:
+	var done := {"swap": swap_done, "mummy": mummy_done, "signs": signs_done, "beards": beards_done, "balance": balance_done,
+		"turn": turn_done, "jar": jar_done, "bowl": _pieces[BOWL].locked_in_place}
+	if not done.values().any(func(v): return v) and journal.is_empty():
+		return {}
+	return {"done": done, "stage": level.order[part], "x": avatar.position.x, "journal": journal,
+		"hud_journal": hud.journal_snapshot()}
+
+
+## Puts a saved run back on a freshly reset level: each finished lesson as drawn when it is done (as in viewing), with no
+## message or flash. The tutorial's first steps are over: he has already been through them.
+func load_state(state: Dictionary) -> void:
+	var done: Dictionary = state.done
+	if done.swap:
+		for id in SWAP:
+			_place_at_solved(id)
+		swap_done = true
+	mummy_done = done.mummy
+	if done.signs:
+		for id in SIGNS:
+			_place_at_solved(id)
+		signs_done = true
+		_set_imprints()
+	if done.beards:
+		for id in BEARDS:
+			_place_at_solved(id)
+		beards_done = true
+	balance_done = done.balance
+	if done.turn:
+		_figure_sprite(TURNED).scale = Vector2.ONE
+		turn_done = true
+	if done.jar:
+		_place_at_solved(JAR)
+		jar_done = true
+	if done.bowl:
+		_place_at_solved(BOWL)
+	if jar_done and _pieces[BOWL].locked_in_place:
+		_show_finished_offerings()
+	journal.assign(state.journal)
+	hud.journal_restore(state.hud_journal)
+	place(state.stage)
+	avatar.position.x = clampf(state.x, min_x(), max_x())
+	_update_camera(1.0)
+	_tutorial.resume()
+	_check_done()
 
 
 func in_row() -> bool:
@@ -313,7 +369,7 @@ func view() -> Dictionary:
 
 
 func _update_camera(delta: float) -> void:
-	if _minigame or _jar_help in ["pick", "place"] or _camera_hold > 0.0:   # the camera moved once to the balance's (or the jar's) framing and holds there
+	if _minigame or _view_open > 0.0 or _jar_help in ["pick", "place"] or _camera_hold > 0.0:   # the camera moved once to the balance's (or the jar's) framing and holds there
 		return
 	var entering := _changing and not _finishing
 	var panning := entering and _pan_progress < 1.0
@@ -1468,8 +1524,12 @@ func _sweep_out() -> void:
 	await _frame_balance()
 	if sweep != _sweeps or not _minigame:
 		return
+	await _hold_band()
+	if sweep != _sweeps or not _minigame:
+		return
 	_push_line.gather($Figures)
 	_push_out(PUSH)
+	_frame_closer(1.0)
 	walk_then(_stand_x(), _balance_ready)
 
 
@@ -1522,10 +1582,54 @@ func _set_push(amount: float) -> void:
 	_push_line.set_push(amount)
 
 
+## The picture below the rule under the captions is framed closer (ScrollCamera.OPEN_ZOOM) as the screen sweeps out, with
+## its top row kept where it is, so the ground sits lower; the caption band above it stays at walking size. This takes the
+## band, from the screen as drawn, before the view moves in.
+func _hold_band() -> void:
+	if not _view_walk.is_empty():
+		return
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+	var vp := get_viewport_rect().size
+	var pin_y: float = (_pin_row() - camera.position.y) * camera.zoom.x + vp.y / 2.0
+	_view_walk = {"zoom": camera.zoom.x, "pin_y": pin_y}
+	if DisplayServer.get_name() != "headless":
+		_band.hold(get_viewport().get_texture().get_image(), hud.top_height(), pin_y)
+
+
+## The strip row under the rule under the captions: the top of the slat that slides, the top of the picture.
+func _pin_row() -> float:
+	return $Strip/MoveableVert.position.y
+
+
+## The view goes to `to` (1 framed closer, 0 as walking) as the screen sweeps, with it.
+func _frame_closer(to: float) -> void:
+	if _view_walk.is_empty():
+		return
+	if _view_tween != null:
+		_view_tween.kill()
+	_view_tween = create_tween()
+	_view_tween.tween_method(_set_view_open, _view_open, to, PUSH_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _set_view_open(o: float) -> void:
+	_view_open = o
+	if _view_walk.is_empty():
+		return
+	var z: float = _view_walk.zoom * lerpf(1.0, SCROLL_CAMERA.OPEN_ZOOM, o)
+	camera.zoom = Vector2(z, z)
+	camera.position.y = SCROLL_CAMERA.y_keeping(_pin_row(), _view_walk.pin_y, get_viewport_rect().size.y, z)
+	if o <= 0.0:       # back as walking: the camera follows again
+		_view_walk = {}
+		_band.release()
+	else:
+		_band.follow()
+
+
 ## The camera moves once to centre the opened-out picture, and is there when this returns.
 func _frame_balance() -> void:
 	var v := view()
-	var visible := get_viewport_rect().size.x / camera.zoom.x
+	var visible := get_viewport_rect().size.x / (camera.zoom.x * SCROLL_CAMERA.OPEN_ZOOM)
 	var line_left: float = _row_line_x() - PUSH
 	var x := SCROLL_CAMERA.clamp_between((line_left + max_x() + WALL_GIVE) / 2.0, visible, v.left, v.right)
 	if _framing != null:
@@ -1794,6 +1898,7 @@ func _end_minigame() -> void:
 		_balance_wait = false
 		hud.release_focus()
 	_push_out(0.0)
+	_frame_closer(0.0)
 	if avatar.position.x < min_x():      # he comes back inside as the line does
 		walk_then(min_x() + 30.0)
 

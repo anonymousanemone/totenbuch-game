@@ -170,10 +170,45 @@ func restore() -> void:
 		objects[id].lock_in_place()
 		_authored[id].visible = true
 	bearer = "goose"
+	_bearer_sprite = null      # the loaf that was in his hands is on the table now: _show_bearer must not hide it
 	_show_bearer()
 	objects.goose.set_to_loc(_bearer_sprite.get_parent(), _bearer_sprite.transform, 0)
 	objects.goose.place()
 	objects.goose.lock_in_place()
+
+
+## What the menu button keeps: the pieces set on the table and what the goose-bearer holds ("" empty, the loaf, "goose").
+## What lies loose falls back as at the start, and a piece in hand goes back first. Empty while the table is as it began.
+func save_state() -> Dictionary:
+	put_back()
+	if placed.is_empty() and pieces.get(bearer, {}).get("kind", "") == "held":
+		return {}
+	return {"placed": placed.keys(), "bearer": bearer}
+
+
+## Puts a saved table back: the pieces in place, the bearer's hands as left, the rest scattered as at the start.
+func load_state(state: Dictionary) -> void:
+	reset()
+	for id in state.placed:
+		placed[id] = true
+		objects[id].place()
+		objects[id].lock_in_place()
+		_authored[id].visible = true
+	for b in _bodies.get_children():
+		if placed.has(b.get_meta("id")) or (b.get_meta("id") == "goose" and state.bearer == "goose"):
+			b.hide()
+			b.queue_free()
+	if placed.keys().any(func(id): return pieces[id].kind == "held"):
+		_bearer_sprite = null      # the loaf on the table is not the one in his hands: _show_bearer must not hide it
+	bearer = state.bearer
+	_show_bearer()
+	if bearer == "goose":
+		objects.goose.set_to_loc(_bearer_sprite.get_parent(), _bearer_sprite.transform, 0)
+		objects.goose.place()
+		objects.goose.lock_in_place()
+	for id in pieces:   # the loaf, out of his hands and not on the table, lies on the floor
+		if pieces[id].kind == "held" and not placed.has(id) and bearer != id:
+			_fall(id, Vector2(lerpf(floor_x.x, floor_x.y, 0.5), ground - 200.0), false)
 
 
 # ---------------------------------------------------------------- rules
@@ -359,6 +394,7 @@ func bearer_act() -> String:
 	_let_go()
 	var had := bearer
 	bearer = "goose"
+	_bearer_sprite = null      # the loaf that was in his hands is on the table now: _show_bearer must not hide it
 	_show_bearer()
 	objects.goose.set_to_loc(_bearer_sprite.get_parent(), _bearer_sprite.transform, 0)
 	objects.goose.place()

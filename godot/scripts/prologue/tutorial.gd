@@ -85,6 +85,15 @@ func start() -> void:
 	_begin("sprint" if _level.in_row() else "walk")
 
 
+## A saved run is put back: the first steps (walk, read, the Journal, Hint) are over, so none starts again; the sprint step
+## still comes if he has not yet been in the row.
+func resume() -> void:
+	stop()
+	_journal_done = true
+	hint_seen = true
+	_sprint_done = _level.in_row()
+
+
 func stop() -> void:
 	if step in ["read", "crown"]:
 		_level.avatar.keys = true

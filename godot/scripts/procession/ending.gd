@@ -122,6 +122,25 @@ func restore() -> void:
 	_kneeler.visible = true
 
 
+## What the menu button keeps: the pieces on you and the ones standing before Ra. A piece in hand goes back onto you first.
+## Empty when no piece has been found.
+func save_state() -> Dictionary:
+	unhold()
+	if worn.is_empty() and placed.is_empty():
+		return {}
+	return {"worn": worn.duplicate(), "placed": placed.keys()}
+
+
+## Puts a saved run back: each piece before Ra or on you, as when it was left, with no word said.
+func load_state(state: Dictionary) -> void:
+	reset()
+	for nm in state.placed:
+		placed[nm] = true
+		_set_at_place(nm)
+	for nm in state.worn:
+		take(nm, true)
+
+
 ## Where a piece lies hidden: on the scroll, or (the sun disc) on the bier.
 func _hide(nm: String) -> void:
 	objects[nm].reset()
@@ -173,8 +192,8 @@ func where(nm: String) -> Vector2:
 	return _nodes[nm].global_position if nm in _nodes else place_rect().get_center()
 
 
-## Take a piece from where it lies hidden: it goes onto you.
-func take(nm: String) -> void:
+## Take a piece from where it lies hidden: it goes onto you. `quiet`: no word said (a saved run put back).
+func take(nm: String, quiet := false) -> void:
 	if nm in worn or nm == held or placed.has(nm):
 		return
 	worn.append(nm)
@@ -185,7 +204,8 @@ func take(nm: String) -> void:
 	objects[nm].wear(_avatar, pose(nm))
 	_follow()
 	changed.emit()
-	said.emit("Scribe", PUZZLES.message("interaction.pick_up") % NAMES[nm])
+	if not quiet:
+		said.emit("Scribe", PUZZLES.message("interaction.pick_up") % NAMES[nm])
 
 
 ## Take a piece off you: it follows the pointer.

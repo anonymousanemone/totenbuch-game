@@ -63,6 +63,7 @@
 [ext_resource type="Texture2D" uid="uid://gwvlgwejfcw3" path="res://assets/survival/figures/spell52_forearm.png" id="spell52_forearm"]
 [ext_resource type="Texture2D" uid="uid://dcsy6rjsa7x74" path="res://assets/survival/figures/spell52_head.png" id="spell52_head"]
 [ext_resource type="Texture2D" uid="uid://bfbiw877ww6r7" path="res://assets/survival/figures/spell52_seated_man.png" id="spell52_seated_man"]
+[ext_resource type="Texture2D" uid="uid://bt74uf58gtai" path="res://assets/survival/figures/spell52_vert.png" id="spell52_vert"]
 [ext_resource type="Texture2D" uid="uid://d0cqbsfec0lcr" path="res://assets/survival/figures/spell53_arm.png" id="spell53_arm"]
 [ext_resource type="Texture2D" uid="uid://b3htblk3dems6" path="res://assets/survival/figures/spell53_caption_1129.png" id="spell53_caption_1129"]
 [ext_resource type="Texture2D" uid="uid://brgbd2romodwj" path="res://assets/survival/figures/spell53_chair.png" id="spell53_chair"]
@@ -86,6 +87,7 @@
 [ext_resource type="Texture2D" uid="uid://bck1l4m8toqr3" path="res://assets/survival/figures/spell54_breath.png" id="spell54_breath"]
 [ext_resource type="Texture2D" uid="uid://1ejxp4q37vg2" path="res://assets/survival/figures/spell54_caption_1059.png" id="spell54_caption_1059"]
 [ext_resource type="Texture2D" uid="uid://dhx46lkpefvyi" path="res://assets/survival/figures/spell54_sail.png" id="spell54_sail"]
+[ext_resource type="Texture2D" uid="uid://cvx8m7jyjq4od" path="res://assets/survival/figures/spell54_vert.png" id="spell54_vert"]
 [ext_resource type="Texture2D" uid="uid://y4ik6ayoye2j" path="res://assets/survival/figures/spell55_breath.png" id="spell55_breath"]
 [ext_resource type="Texture2D" uid="uid://d6wb6fdhlyov" path="res://assets/survival/figures/spell55_caption_1061.png" id="spell55_caption_1061"]
 [ext_resource type="Texture2D" uid="uid://dawbu0ayvksy7" path="res://assets/survival/figures/spell55_sail.png" id="spell55_sail"]
@@ -97,10 +99,12 @@
 [ext_resource type="Texture2D" uid="uid://x74vbk0cghub" path="res://assets/survival/figures/spell57_stream.png" id="spell57_stream"]
 [ext_resource type="Texture2D" uid="uid://macv2uykqvwi" path="res://assets/survival/figures/spell57_tray.png" id="spell57_tray"]
 [ext_resource type="Texture2D" uid="uid://d0pjl8uwiq74p" path="res://assets/survival/figures/spell57_tree.png" id="spell57_tree"]
+[ext_resource type="Texture2D" uid="uid://c33o7migo7ifp" path="res://assets/survival/figures/spell57_vert.png" id="spell57_vert"]
 [ext_resource type="Texture2D" uid="uid://hbpqpvirov0q" path="res://assets/survival/figures/spell58_caption_1069.png" id="spell58_caption_1069"]
 [ext_resource type="Texture2D" uid="uid://cvwavni71yr50" path="res://assets/survival/figures/spell58_drinking.png" id="spell58_drinking"]
 [ext_resource type="Texture2D" uid="uid://bpsbhdjedabb5" path="res://assets/survival/figures/spell58_nw.png" id="spell58_nw"]
 [ext_resource type="Texture2D" uid="uid://d23k2ttu7xxkx" path="res://assets/survival/figures/spell58_sail.png" id="spell58_sail"]
+[ext_resource type="Texture2D" uid="uid://cc66r4gprhjjf" path="res://assets/survival/figures/spell58_vert.png" id="spell58_vert"]
 [ext_resource type="Texture2D" uid="uid://ddlpjn7vn7v2p" path="res://assets/survival/figures/spell59_caption_1071.png" id="spell59_caption_1071"]
 [ext_resource type="Texture2D" uid="uid://k84jbsh7yich" path="res://assets/survival/figures/spell59_chair.png" id="spell59_chair"]
 [ext_resource type="Texture2D" uid="uid://dw582tuok46mw" path="res://assets/survival/figures/spell59_mw1.png" id="spell59_mw1"]
@@ -129,10 +133,6 @@
 [ext_resource type="Texture2D" uid="uid://cxy7cad78c7r2" path="res://assets/survival/figures/spell63_stream1.png" id="spell63_stream1"]
 [ext_resource type="Texture2D" uid="uid://px3i55fr0lil" path="res://assets/survival/figures/spell63_stream2.png" id="spell63_stream2"]
 [ext_resource type="Texture2D" uid="uid://c4mx2xmlwf4sb" path="res://assets/survival/figures/spell63_water.png" id="spell63_water"]
-[ext_resource type="Texture2D" uid="uid://bt74uf58gtai" path="res://assets/survival/figures/spell52_vert.png" id="spell52_vert"]
-[ext_resource type="Texture2D" uid="uid://cvx8m7jyjq4od" path="res://assets/survival/figures/spell54_vert.png" id="spell54_vert"]
-[ext_resource type="Texture2D" uid="uid://c33o7migo7ifp" path="res://assets/survival/figures/spell57_vert.png" id="spell57_vert"]
-[ext_resource type="Texture2D" uid="uid://cc66r4gprhjjf" path="res://assets/survival/figures/spell58_vert.png" id="spell58_vert"]
 [ext_resource type="Texture2D" uid="uid://cuxtfkbwwywl3" path="res://assets/survival/figures/strip.png" id="strip"]
 
 [sub_resource type="ShaderMaterial" id="paper"]
@@ -1230,7 +1230,7 @@ position = Vector2(4793, 180)
 
 [node name="Papyrus" type="ColorRect" parent="Foreground/Column5" unique_id=2042064893]
 material = SubResource("paper")
-offset_right = 279.0
+offset_right = 274.0
 offset_bottom = 357.0
 mouse_filter = 2
 

@@ -8,6 +8,9 @@ extends Node
 
 const TRACE := preload("res://scripts/playtest_trace.gd")
 const SAVE := "user://scroll.cfg"
+## A level left partway: what is finished, where the avatar stands and the Journal. One file per level, in the form
+## `{"version": 1, ...the level's own save_state()}`; the level reads it back in `load_state` (see `resume`).
+const PARTIAL := "user://partial_%s.json"
 const MENU := "res://scenes/menu.tscn"
 const LEVELS := "res://assets/levels.json"
 ## An export carrying the custom feature `review` uses this list instead.
@@ -194,6 +197,7 @@ func next_built(key: String) -> Dictionary:
 ## A view-only scene played with `unlock_all` is not restored.
 func finish(key: String) -> void:
 	get_tree().paused = false
+	clear_partial(key)
 	var newly_restored := restore(key)
 	TRACE.event("level_finish", {"level_key": key, "newly_restored": newly_restored})
 	TRACE.close_visit("progression")
@@ -203,6 +207,48 @@ func finish(key: String) -> void:
 	else:
 		show_finish = finish_screen and is_built(key)
 		get_tree().change_scene_to_file(MENU)
+
+
+## Leaving a level by the menu button: its progress is kept (`state` is the level's `save_state()`; an empty one means
+## nothing was finished or read, so there is nothing to keep). The map then says Continue, whether or not the level was
+## finished before. `restored` is never touched, so no unlocked level locks again.
+func save_partial(key: String, state: Dictionary) -> void:
+	if state.is_empty() or not is_built(key):
+		clear_partial(key)
+		return
+	var file := FileAccess.open(PARTIAL % key, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(state))
+
+
+func has_partial(key: String) -> bool:
+	return FileAccess.file_exists(PARTIAL % key)
+
+
+func clear_partial(key: String) -> void:
+	if has_partial(key):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(PARTIAL % key))
+
+
+## The saved run of `key`; empty if there is none or it cannot be read.
+func partial_state(key: String) -> Dictionary:
+	if not has_partial(key):
+		return {}
+	var data = JSON.parse_string(FileAccess.get_file_as_string(PARTIAL % key))
+	return data if data is Dictionary else {}
+
+
+## A level calls this at the end of `_ready`, after its `reset()`: a saved run is put back through the level's
+## `load_state`, and the intro, already read, is skipped. Not while viewing. True if a run was put back.
+func resume(level: Node) -> bool:
+	if viewing or not level.has_method("load_state"):
+		return false
+	var state := partial_state(level.scene_file_path.get_file().get_basename())
+	if state.is_empty():
+		return false
+	level.load_state(state)
+	level.hud.dismiss_intro()
+	return true
 
 
 ## Restore a built scene; true if it was not restored before.
@@ -240,6 +286,8 @@ func set_fullscreen(on: bool) -> void:
 ## Start again from the funeral procession.
 func begin_again() -> void:
 	restored.clear()
+	for entry in SCENES:
+		clear_partial(entry.key)
 	_save()
 
 

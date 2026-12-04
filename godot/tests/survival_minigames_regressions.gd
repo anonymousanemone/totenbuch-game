@@ -4,6 +4,7 @@
 ## The timelines are driven step by step (process(delta)) so that each landing is known in advance.
 extends SceneTree
 ## (The shared scripts are loaded at run time: Dangers reads the Scroll autoload, which a compile-time preload here runs too early.)
+const SCROLL_CAMERA := preload("res://scripts/scroll_camera.gd")
 var DANGERS = null
 var FLESH_SIGNS = null
 var failures: Array[String] = []
@@ -20,7 +21,7 @@ func expect(condition: bool, label: String) -> void:
 
 
 ## The opened-out vignette (vignette_frame.gd, as the Dangers fights): across the whole screen, its lines at their
-## walking thickness, the camera at the walking zoom and centred on the vignette.
+## walking thickness, the picture framed closer (ScrollCamera.OPEN_ZOOM) with its ground lower, centred on the vignette.
 func check_arena(scene, tag: String, outer: Vector2, walking_zoom: Vector2, view_x := INF) -> void:
 	var st: Dictionary = scene.arena_state
 	var vp: Vector2 = scene.get_viewport_rect().size
@@ -28,8 +29,13 @@ func check_arena(scene, tag: String, outer: Vector2, walking_zoom: Vector2, view
 		tag + ": the vignette opens out to the edges of the screen, as the Dangers fights' do")
 	expect(is_equal_approx(st.frame1.bot, vp.y - scene.hud.bottom_height() - scene.hud.tag_reach() - 4.0) and st.frame1.bot > st.frame0.bot,
 		tag + ": the floor drops away: the foot double line moves down to the speaker's tag, as in Dangers")
-	expect(scene.camera.zoom == walking_zoom and is_equal_approx(st.line, 6.0 * walking_zoom.x),
-		tag + ": the camera keeps its walking zoom, and every line its walking thickness")
+	expect(is_equal_approx(scene.camera.zoom.x, walking_zoom.x * SCROLL_CAMERA.OPEN_ZOOM) and is_equal_approx(st.line, 6.0 * walking_zoom.x),
+		tag + ": the picture is framed closer (ScrollCamera.OPEN_ZOOM), and every line keeps its walking thickness")
+	var cam_y: float = scene.camera.position.y
+	var top_row: float = (scene.OPEN_ROW - cam_y) * scene.camera.zoom.x + vp.y / 2.0
+	var ground: float = (scene.RULES[1][0] - cam_y) * scene.camera.zoom.x + vp.y / 2.0
+	expect(is_equal_approx(top_row, st.frame0.rule + st.line) and ground > st.frame0.rule + st.line + (scene.RULES[1][0] - scene.OPEN_ROW) * walking_zoom.x + 1.0,
+		tag + ": the picture's top row stays under the rule, so its ground sits lower than walking")
 	expect(is_equal_approx(scene.camera.position.x, view_x if is_finite(view_x) else (outer.x + outer.y) / 2.0), tag + ": the view centres the vignette")
 	var hidden_faded := true
 	for n in st.hidden:

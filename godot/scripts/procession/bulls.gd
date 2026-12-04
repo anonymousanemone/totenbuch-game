@@ -90,6 +90,26 @@ func restore() -> void:
 	done = true
 
 
+## What the menu button keeps: which way the calf faces, whether the plumes are on the plumed ox's head, and the
+## lines already said. Empty while the scene is as it began.
+func save_state() -> Dictionary:
+	if held != "":
+		release(Vector2.INF)
+	if not calf_turned() and not crowned():
+		return {}
+	return {"turned": calf_turned(), "crowned": crowned(), "told": _told.keys()}
+
+
+## Puts a saved scene back: the calf and the plumes as left, no message or bow.
+func load_state(state: Dictionary) -> void:
+	reset()
+	_calf.scale.x = 1.0 if state.turned else -1.0
+	_set_plumes_on(state.crowned)
+	for key in state.told:
+		_told[key] = true
+	done = state.turned and state.crowned
+
+
 ## The whole bull scene on the strip (from, to), with equal margins.
 func view() -> Vector2:
 	return _view

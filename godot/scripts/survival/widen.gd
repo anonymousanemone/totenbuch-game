@@ -5,6 +5,9 @@
 ## papyrus in between, the rule under the captions carried across. The top rules and the text
 ## below the ground stay where they are, and the neighbours still show beyond the pushed lines.
 ## (The camera holds still in a minigame, so what is pushed is a picture of the view as it was.)
+## The picture below the rule under the captions is framed closer as it opens (ScrollCamera.OPEN_ZOOM, the ground
+## lower), the caption band at its walking size: a picture of the band, taken before the view moves in, is held over
+## it (band_cover.gd) with its two sides drawn where the picture's lines now are, fresh papyrus and the rule between.
 ## The columns of vertical text beside a vignette (WALLS) slide down first, each whole with the rules
 ## that stand beside it: the part above the ground and the text below it together, until its top
 ## rests under the ground rule, which runs on across where it stood. Then the lines spread. The left
@@ -47,7 +50,11 @@ const GROUND_RULE := 6.0             ## the ground rule's height
 const OVERHANG := 1.0                ## strip px the papyrus under a slid column (and the ground rule over it) reaches past its right edge, so no hairline of its line shows
 const SEAM := 2.0                    ## strip px a gap's papyrus reaches into the vignette, so no sliver of the original double line shows at its seam
 
+const BAND_COVER := preload("res://scripts/band_cover.gd")
+
 var game
+var band                             ## the caption band at walking size over the closer view (band_cover.gd)
+var _walk := {}                      ## the view the band was taken in: x, y, zoom
 var layer: Node2D                    ## above the scroll's foreground columns
 var cell := Vector2.ZERO
 var amount := 0.0                    ## 0 as drawn, 1 opened out
@@ -121,6 +128,7 @@ func setup() -> void:
 		layer.add_child(text)
 		_text.append(text)
 	layer.visible = false
+	band = BAND_COVER.new(game, game.get_node("Papyrus").material)
 
 
 ## The vignette of spell `sp` opens out, once the held view has been drawn.
@@ -191,6 +199,9 @@ func _take_sides() -> void:
 	var img: Image = null
 	if DisplayServer.get_name() != "headless":
 		img = game.get_viewport().get_texture().get_image()
+	var cam: Camera2D = game.camera
+	_walk = {"x": cam.position.x, "y": cam.position.y, "z": cam.zoom.x}
+	band.hold(img, game.hud.top_height(), (RULE.y - cam.position.y) * cam.zoom.x + vp_size.y / 2.0)
 	var spans := [Vector2(view.position.x, cell.x + DOUBLE), Vector2(cell.y - DOUBLE, view.end.x)]
 	for i in 2:
 		var s := sides[i]
@@ -229,8 +240,10 @@ func _animate_walls(to: float, seconds: float) -> void:
 
 func _set_amount(k: float) -> void:
 	amount = k
+	game.set_view_open(k)
 	_place_walls()
 	if k <= 0.0:
+		band.release()
 		for s in sides:
 			s.visible = false
 		for c in _gaps:
@@ -253,6 +266,38 @@ func _set_amount(k: float) -> void:
 		_gaps[2 * i + 1].size = Vector2(d + SEAM, GROUND - RULE.y) if d > 0.0 else Vector2.ZERO
 		_rules[i].position = Vector2(x, RULE.x)
 		_rules[i].region_rect = Rect2(cell.x + DOUBLE + 4.0, RULE.x, d, RULE.y - RULE.x)
+
+
+## Each frame, once the camera has moved: the caption band as it was, its two sides moved to where the picture's double
+## lines now stand (the picture is framed closer and pushed out), the band's own part between them centred, and the
+## gaps filled with fresh papyrus, the rule under the captions carried across.
+func place_band() -> void:
+	if not band.held:
+		return
+	band.follow()
+	var cam: Camera2D = game.camera
+	var vp: Vector2 = game.get_viewport_rect().size
+	var z := cam.zoom.x
+	var walking: float = _walk.z
+	var spread := _spread()
+	var line_l: float = (cell.x + DOUBLE - spread[0] - cam.position.x) * z + vp.x / 2.0     # the inner edges of the picture's lines
+	var line_r: float = (cell.y - DOUBLE + spread[1] - cam.position.x) * z + vp.x / 2.0
+	var was_l: float = (cell.x + DOUBLE - _walk.x) * walking + vp.x / 2.0                  # and as the band was drawn
+	var was_r: float = (cell.y - DOUBLE - _walk.x) * walking + vp.x / 2.0
+	var y50: float = maxf((TOP - _walk.y) * walking + vp.y / 2.0, band.top)
+	var y180: float = (RULE.x - _walk.y) * walking + vp.y / 2.0
+	var width: float = was_r - was_l
+	var from: float = (line_l + line_r) / 2.0 - width / 2.0
+	band.begin()
+	band.cut(Rect2(0.0, y50, was_l, band.bottom - y50), Vector2(line_l - was_l, y50))
+	band.cut(Rect2(was_r, y50, vp.x - was_r, band.bottom - y50), Vector2(line_r, y50))
+	band.cut(Rect2(was_l, y50, width, band.bottom - y50), Vector2(from, y50))
+	for gap in [Vector2(line_l, from), Vector2(from + width, line_r)]:
+		var w: float = gap.y - gap.x
+		band.fill(Rect2(gap.x - 1.0, y50, w + 2.0, y180 - y50))
+		band.cut(Rect2(was_l + 4.0 * walking, y180, minf(w, width - 8.0 * walking), band.bottom - y180),
+			Vector2(gap.x, y180), 2)
+	band.end()
 
 
 ## The columns slide down with their rules: at k 1 each one's top rests under the ground rule, which

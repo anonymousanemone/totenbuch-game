@@ -76,8 +76,9 @@ func take(key: String) -> void:
 
 ## A sail for him to carry (a found one, or later a minigame's reward), drawn as `texture`. With `from`
 ## (a world position) it flies from there to his hands first; without, it is in his hands at once.
-func give_sail(texture: Texture2D, from := Vector2.INF) -> void:
-	game.hud.say("Scribe", game._hints.text("survival.sails", "feedback", "found"))
+func give_sail(texture: Texture2D, from := Vector2.INF, quiet := false) -> void:
+	if not quiet:
+		game.hud.say("Scribe", game._hints.text("survival.sails", "feedback", "found"))
 	var s := Sprite2D.new()
 	s.texture = texture
 	s.centered = false

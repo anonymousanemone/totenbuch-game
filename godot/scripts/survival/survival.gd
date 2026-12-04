@@ -225,6 +225,7 @@ func _ready() -> void:
 		avatar.position.x = $Figures/Spell44/DoorDark.get_global_rect().get_center().x
 		_was_x = avatar.position.x
 		_enter_gate()
+	Scroll.resume(self)
 
 
 func _setup_rites() -> void:
@@ -308,6 +309,87 @@ func _setup_rites() -> void:
 	move_child(arena.node, $Figures.get_index())
 	ending.setup()
 	blocks.setup()
+
+
+# ---------------------------------------------------------------- saving (the menu button)
+
+## What the menu button keeps: the sceptres he carries and whether the gate and the dwelling are behind him, the games won,
+## the sails (found, in his hands, on the pylon, in the raised hands), the Journal and where he stands. A game under way is
+## not kept: he stands at its place, as when it is left (the mummy game is left at the door, with the sceptre it took). Empty
+## when nothing is won, found or read.
+func save_state() -> Dictionary:
+	if Scroll.viewing or not _ready_done:
+		return {}
+	var x := avatar.position.x
+	var gate := gate_used
+	var sceptres := _carried.size()
+	match mode:
+		Mode.MUMMY:
+			gate = false
+			sceptres += 1 if _spent45 != null else 0
+			x = $Figures/Spell44/DoorDark.get_global_rect().get_center().x
+		Mode.WATER57:
+			x = stand_marker(57).global_position.x
+		Mode.BLOCKS50:
+			x = stand_marker(50).global_position.x
+		_:
+			if not tables.g.is_empty():
+				x = stand_marker(tables.g.sp).global_position.x
+	if _solved.is_empty() and breaths.taken.is_empty() and journal.is_empty() and sceptres == 0:
+		return {}
+	return {"x": x, "gate": gate, "sceptres": sceptres, "claimed": claimed, "claim_count": claim_count, "upside": upside,
+		"solved": _solved.keys(), "taken": breaths.taken.keys(), "filled": breaths.filled.keys(),
+		"carried": breaths.carried.size() + breaths.flying.size(), "on_pylon": breaths.on_pylon.size(),
+		"journal": journal, "hud_journal": hud.journal_snapshot()}
+
+
+## Puts a saved run back on a freshly reset level: no animation, message or sound.
+func load_state(state: Dictionary) -> void:
+	gate_used = state.gate
+	claimed = state.claimed
+	claim_count = int(state.claim_count)
+	upside = state.upside
+	for i in int(state.sceptres):
+		_sceptres[i].wear(avatar, Transform2D(SCEPTRE_TILT, SCEPTRE_POSES[i]))
+		_carried.append(_sceptres[i])
+	_mend_carried()
+	if claimed:
+		for obj in _sceptres:
+			obj.sprite.visible = false
+		pieces.spell47_ba.visible = true
+		_set_imprints()
+	for n in state.solved:
+		_solved[int(n)] = true
+	for sp in [52, 53]:      # a won table game leaves his seated man drawn
+		if _solved.has(sp):
+			tables.rigs[sp].body.visible = true
+			tables.rigs[sp].hips.visible = true
+	if _solved.has(57):       # the water is caught, the man stays
+		pieces.spell57_man.visible = true
+		STREAM.set_share(pieces.spell57_stream, 0.0)
+	if _solved.has(59):       # the water flows, the seated man stays
+		pieces.spell59_seated_man.visible = true
+		STREAM.set_share(pieces.spell59_stream, 1.0)
+	for key in state.taken:
+		breaths.taken[key] = true
+	for key in state.filled:
+		breaths.filled[key] = true
+		pieces[key].visible = true
+		pieces[key].modulate.a = 1.0
+	for i in int(state.on_pylon):      # dead with the dwelling claimed: the sails lie on the pylon (to_pylon takes all he carries)
+		breaths.give_sail(pieces.breath_loc1.texture, Vector2.INF, true)
+	if int(state.on_pylon) > 0:
+		breaths.to_pylon()
+	for i in int(state.carried):
+		breaths.give_sail(pieces.breath_loc1.texture, Vector2.INF, true)
+	journal.assign(state.journal)
+	hud.journal_restore(state.hud_journal)
+	avatar.min_x = min_x() if gate_used else _gate_barrier()
+	avatar.max_x = LINE_45_46 - HALF if gate_used else max_x()
+	avatar.position.x = clampf(state.x, avatar.min_x, avatar.max_x)
+	_was_x = avatar.position.x
+	_set_look(_walking_look())
+	_update_camera(1.0)
 
 
 # ---------------------------------------------------------------- restart and death
@@ -609,6 +691,8 @@ func _lift_feet() -> void:
 var _camera_lock := {}           ## in a minigame (57, 52, 53, 50): the view, held still
 var _man57: Tween                ## 57: the avatar and the bending man cross-fading
 var _view_tween: Tween           ## the held view sliding to centre on a vignette (hold_view_at)
+var _view_open := 0.0            ## how far the held view is framed closer (set_view_open)
+const OPEN_ROW := 186.0          ## the strip row under the rule under the captions: the picture's top, kept in place by the closer view
 
 
 ## In a minigame the view stays where it was when it began (minigame view, AGENTS.md): it no
@@ -622,8 +706,14 @@ func _update_camera(delta: float) -> void:
 		return
 	if _camera_lock.is_empty():
 		_camera_lock = {"zoom": camera.zoom, "y": camera.position.y, "x": camera.position.x}
-	camera.zoom = _camera_lock.zoom
-	camera.position = Vector2(_camera_lock.x, _camera_lock.y)
+	# an opened-out vignette is framed closer (ScrollCamera.OPEN_ZOOM) with the row under the caption rule kept where it
+	# was, so the ground sits lower; the caption band is drawn as it was (band_cover.gd)
+	var walking: float = _camera_lock.zoom.x
+	var z := walking * lerpf(1.0, SCROLL_CAMERA.OPEN_ZOOM, _view_open)
+	var half := get_viewport_rect().size.y / 2.0
+	var rule_y: float = (OPEN_ROW - _camera_lock.y) * walking + half
+	camera.zoom = Vector2(z, z)
+	camera.position = Vector2(_camera_lock.x, SCROLL_CAMERA.y_keeping(OPEN_ROW, rule_y, half * 2.0, z))
 
 
 ## The held view slides sideways to centre on strip x `x` (once, before the minigame's room opens).
@@ -637,8 +727,13 @@ func hold_view_at(x: float, seconds: float) -> void:
 		float(_camera_lock.x), x, seconds).set_trans(Tween.TRANS_SINE)
 
 
+## 0 the view as walking, 1 framed closer (a vignette opening out sets it; it closes with it, and the view is held till then).
+func set_view_open(k: float) -> void:
+	_view_open = k
+
+
 func _in_minigame_view() -> bool:
-	return not tables.g.is_empty() or not arena_state.is_empty() \
+	return not tables.g.is_empty() or not arena_state.is_empty() or _view_open > 0.0 \
 		or mode in [Mode.WATER57, Mode.MUMMY, Mode.BLOCKS50]
 
 
@@ -651,7 +746,7 @@ func _in_minigame_view() -> bool:
 ## outer edges of its double lines (strip x); `keep`: the Figures nodes that stay (the game's own); `signs`: the
 ## caption's sprites (unscaled, uncentred), carried with it.
 func open_arena(outer: Vector2, keep: Array, signs: Array, view_x := INF) -> void:
-	var st := {"open": 0.0, "signs": signs, "homes": signs.map(func(n): return n.position), "hidden": [],
+	var st := {"open": 0.0, "signs": signs, "homes": signs.map(func(n): return n.position), "scales": signs.map(func(n): return n.scale), "hidden": [],
 		"cam": Vector2(camera.position.x, view_x if is_finite(view_x) else (outer.x + outer.y) / 2.0)}
 	_camera_lock = {"zoom": camera.zoom, "x": camera.position.x, "y": camera.position.y}
 	arena_state = st
@@ -707,8 +802,10 @@ func _arena_done() -> void:
 		n.modulate.a = 1.0
 	for i in arena_state.signs.size():
 		arena_state.signs[i].position = arena_state.homes[i]
+		arena_state.signs[i].scale = arena_state.scales[i]
 	arena.hide()
 	arena_state = {}
+	set_view_open(0.0)
 
 
 func _arena_animate(to: float, then: Callable) -> void:
@@ -724,6 +821,7 @@ func _arena_open(k: float) -> void:
 	if arena_state.is_empty():
 		return
 	arena_state.open = k
+	set_view_open(smoothstep(0.0, 1.0, k))
 
 
 ## Each frame, once the camera has moved: the frame where it is now, the caption's sprites with it.
@@ -734,6 +832,7 @@ func _place_arena() -> void:
 	var cell: Rect2 = arena_state.cell
 	for i in arena_state.signs.size():
 		arena_state.signs[i].position = p.at + (arena_state.homes[i] - cell.position) * p.k
+		arena_state.signs[i].scale = arena_state.scales[i] * p.k     # (the view is framed closer: the caption keeps its walking size)
 
 
 ## The hint button says nothing while the ending plays, or in a minigame (the explore line is about walking).
@@ -773,6 +872,7 @@ func _process(delta: float) -> void:
 	ending.process(delta)
 	blocks.process(delta)
 	_place_arena()
+	widen.place_band()
 	# 47: the seat sign pulses red until the dwelling is claimed
 	var pulse := 0.0 if claimed or not gate_used else 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 5.0)
 	pieces.spell47_seat.modulate = Color.WHITE.lerp(UI.inked(UI.RED), pulse)

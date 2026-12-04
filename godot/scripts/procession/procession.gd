@@ -297,6 +297,7 @@ func _ready() -> void:
 	hud.hint_pressed.connect(hint)
 	hud.restart_pressed.connect(reset)
 	reset()
+	Scroll.resume(self)
 	_maybe_run_cli()
 
 
@@ -366,6 +367,79 @@ func reset() -> void:
 		_restore_all()
 	_render()
 	_update_camera(1.0)
+
+
+## What the menu button keeps: the rites done and each puzzle as far as it has come (the standard on every bearer, the
+## table's placed pieces and the goose-bearer's hands, the calf and the plumes, the mouth's stage, the stand's pieces), what is on
+## you (the adze, the pieces of the stand), the Journal as it stands, and where he stands. A game under way is left as Esc
+## leaves it: what is being dragged in a view goes back, the words in hand go back above the mummy. Empty when nothing is
+## done or read.
+func save_state() -> Dictionary:
+	if finished:
+		return {}
+	_stop_play()
+	var state := {
+		"solved": solved.keys().filter(func(rite): return solved[rite]),
+		"x": avatar.position.x,
+		"journal": journal,
+		"hud_journal": hud.journal_snapshot(),
+		"slot": slot.duplicate(),
+		"lector_heard": _lector_heard,
+		"bearers_seen": _bearers_seen,
+		"table": offerings.save_state(),
+		"bulls": bulls.save_state(),
+		"mouth": mouth.save_state(),
+		"ending": ending.save_state(),
+	}
+	if state.solved.is_empty() and journal.is_empty() and slot == START and state.table.is_empty() and state.bulls.is_empty() \
+			and state.mouth == "" and state.ending.is_empty():
+		return {}
+	return state
+
+
+## Puts a saved run back on a freshly reset level: each puzzle as it was left (a finished one as drawn when it is done,
+## as in viewing), with no message or flash.
+func load_state(state: Dictionary) -> void:
+	var done: Array = state.solved
+	if "t1" in done:
+		haul.restore()
+	slot.assign(state.slot)
+	if "t5" in done:
+		water.restore()
+	if not state.table.is_empty():
+		offerings.load_state(state.table)
+	if not state.bulls.is_empty():
+		bulls.load_state(state.bulls)
+	mouth.load_state(state.mouth)
+	if not state.ending.is_empty():
+		ending.load_state(state.ending)
+	for rite in done:
+		solved[rite] = true
+	_lector_heard = state.lector_heard
+	_bearers_seen = state.bearers_seen
+	if rites_done() and not solved.t7:
+		ending.show_imprint()
+	journal.assign(state.journal)
+	hud.journal_restore(state.hud_journal)
+	avatar.position.x = state.x
+	_roam_x = avatar.position.x
+	_render()
+	_update_camera(1.0)
+
+
+## What leaving stops, as Esc does: a game in a view ends, what is being dragged there goes back, and the words in hand go
+## back above the mummy. What is on you (the adze, the pieces of the stand) stays on you.
+func _stop_play() -> void:
+	mouth.leave()
+	if in_standards:
+		leave_standards()
+	haul.quit()
+	leave_water()
+	leave_bulls()
+	leave_table()
+	ending.unhold()
+	if mouth.phase == OpeningMouth.Phase.WORDS:
+		mouth.put_back()
 
 
 ## Viewing: every rite done, so the scroll is as Lepsius drew it and nothing is left to play.

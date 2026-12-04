@@ -1,5 +1,6 @@
 ## The prologue (Guarding the Body): saved scene, the column's pans down, the row's walk, framing and the ending.
 extends SceneTree
+const SCROLL_CAMERA := preload("res://scripts/scroll_camera.gd")
 var failures: Array[String] = []
 func _initialize() -> void:
 	_run.call_deferred()
@@ -438,7 +439,7 @@ func lessons(tag: String) -> void:
 	expect(scene._minigame and scene._balance_phase == "enter" and not scene.avatar.keys and not scene.balance_done and scene._push_goal == scene.PUSH,
 		tag + "clicking the right mummiform starts the balance: the line goes out and he goes behind the left one")
 	expect(scene.min_x() == min_before - scene.PUSH, tag + "and he may walk as far left as the line has gone")
-	await create_timer(scene.PUSH_TIME + 0.4).timeout
+	await create_timer(scene.REFOCUS + scene.PUSH_TIME + 0.4).timeout
 	expect(is_equal_approx(scene._push_amount, scene.PUSH) and scene._push_line.visible, tag + "the slat has slid out")
 	await walk_round(scene)
 	var left_edge: float = scene._pivot.global_position.x - scene.figures[scene.LEANING].texture.get_width() / 2.0
@@ -1349,6 +1350,8 @@ func balance_sweep(tag: String) -> void:
 	scene.place("151de")
 	await frames(3)
 	scene.record(scene.LEANING)
+	var walking_zoom: float = scene.camera.zoom.x
+	var rule_y: float = (scene._pin_row() - scene.camera.position.y) * walking_zoom + scene.get_viewport_rect().size.y / 2.0
 	var staying := {}      # what must not move: the captions, the strips (rules, bottom text)
 	for node in [scene.get_node("Strip/Strip152"), scene.get_node("Strip/Strip154"), scene.get_node("Strip/Strip151de"),
 			scene.get_node("Figures/Spell152/spell152_caption_title"), scene.get_node("Figures/Spell154/spell154_caption_title"),
@@ -1364,7 +1367,12 @@ func balance_sweep(tag: String) -> void:
 	var held: Vector2 = scene.camera.position
 	while scene._push_amount < scene.PUSH and scene._minigame:
 		await process_frame
-	expect(scene.camera.position == held, tag + "the camera does not move while the slat slides out")
+	expect(scene.camera.position.x == held.x, tag + "the camera does not move sideways while the slat slides out")
+	await process_frame
+	expect(is_equal_approx(scene.camera.zoom.x, walking_zoom * SCROLL_CAMERA.OPEN_ZOOM),
+		tag + "the picture is framed closer as it slides out (ScrollCamera.OPEN_ZOOM)")
+	expect(is_equal_approx((scene._pin_row() - scene.camera.position.y) * scene.camera.zoom.x + scene.get_viewport_rect().size.y / 2.0, rule_y),
+		tag + "its top row stays under the caption rule, so the ground sits lower")
 	var line = scene._push_line
 	expect(sliding.keys().all(func(n): return is_equal_approx(n.position.x, sliding[n].x - scene.PUSH) and n.position.y == sliding[n].y),
 		tag + "the moveable lines and the figures of 152 and 154 have slid left by the sweep, level")

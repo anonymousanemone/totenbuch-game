@@ -136,6 +136,50 @@ func restore() -> void:
 	_words.modulate.a = 1.0
 
 
+## The adze in hand, as if just taken (a saved run put back; no word said).
+func restore_carrying() -> void:
+	reset()
+	phase = Phase.ADZE
+	adze_object.wear(_avatar, _adze_carry_pose)
+
+
+## The face inked and the words above the mummy, waiting to be taken: the game as `_speak` leaves it.
+func restore_spoken() -> void:
+	reset()
+	for i in _curves.size():
+		_progress[i] = _curves[i].get_baked_length()
+	_refresh_face()
+	phase = Phase.SPOKEN
+	_imprint.visible = true
+	_words.visible = true
+	_words.position = _spoken
+	_words.scale = Vector2.ONE
+	_words.modulate.a = 1.0
+
+
+## What the menu button keeps: how far the game has come, as "adze" (in hand), "spoken" (the words above the mummy)
+## or "done". The words in hand are not kept: they go back above the mummy. "" when nothing has been done.
+func save_state() -> String:
+	match phase:
+		Phase.ADZE:
+			return "adze"
+		Phase.SPOKEN, Phase.WORDS:
+			return "spoken"
+		Phase.DONE:
+			return "done"
+	return ""
+
+
+func load_state(stage: String) -> void:
+	match stage:
+		"adze":
+			restore_carrying()
+		"spoken":
+			restore_spoken()
+		"done":
+			restore()
+
+
 func done() -> bool:
 	return phase == Phase.DONE
 

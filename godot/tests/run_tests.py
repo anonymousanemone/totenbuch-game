@@ -62,6 +62,7 @@ def main():
     suites.append(("audio", ["--script", "res://tests/audio_regressions.gd"], "AUDIO REGRESSIONS OK"))
     suites.append(("levels", ["--script", "res://tests/levels_regressions.gd"], "LEVELS REGRESSIONS OK"))
     suites.append(("session", ["--script", "res://tests/session_regressions.gd"], "SESSION REGRESSIONS OK"))
+    suites.append(("saving", ["--script", "res://tests/saving_regressions.gd"], "SAVING REGRESSIONS OK"))
     # These also occur in the committed baseline. The sampler diagnostic is specific
     # to compiling the existing glow shader with Godot's headless dummy renderer.
     baseline_diagnostics = (
@@ -76,7 +77,7 @@ def main():
                        "--log-file", str(Path(logs) / f"{name}.log"), *arguments]
             try:
                 env = None
-                if name in ("survival_dodge_gaps", "playtest_trace", "levels", "session"):
+                if name in ("survival_dodge_gaps", "playtest_trace", "levels", "session", "saving"):
                     home = str(Path(logs) / f"{name}-home")
                     env = {**os.environ, "HOME": home, "XDG_DATA_HOME": home}
                 result = subprocess.run(command, capture_output=True, text=True, timeout=SUITE_SECONDS, env=env, start_new_session=True)

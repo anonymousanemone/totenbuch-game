@@ -100,6 +100,8 @@ func _card_input(event: InputEvent, which: Control, key: String) -> void:
 		TRACE.click(key, "map")
 		choose(key)
 		which.accept_event()
+		if not chosen_go.disabled:     # Enter is the Play / Continue / Play again button
+			chosen_go.pressed.emit()
 
 
 ## The wheel moves along the scroll: down (or right) goes on, to the left; up goes back.
@@ -138,6 +140,14 @@ func refresh() -> void:
 	_show_card.call_deferred(chosen)
 
 
+## The one button's word: Continue for a level left partway (even one finished before), else Play again for a finished
+## one, else Play.
+func play_text(key: String) -> String:
+	if Scroll.has_partial(key):
+		return "Continue"
+	return "Play again" if key in Scroll.restored else "Play"
+
+
 func choose(key: String) -> void:
 	if card(key) == null:
 		return
@@ -157,7 +167,7 @@ func choose(key: String) -> void:
 	if not Scroll.is_viewable(key):
 		chosen_go.text = "Not yet made"
 	elif Scroll.is_open(key):
-		chosen_go.text = "Play again" if key in Scroll.restored else "Play"
+		chosen_go.text = play_text(key)
 	elif not Scroll.is_built(key):
 		chosen_go.text = "View only"
 	else:

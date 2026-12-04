@@ -126,6 +126,7 @@ var _focus_fade: Tween
 var _focus_figure: Sprite2D    ## the sprite whose outline is lit; followed every frame, so a fading outline does not stay behind
 var _hint_flash: Tween
 var _journal_flash: Tween
+var _journal_quiet := false       ## entries are being put back from a saved run: no sound, no flash
 
 
 ## cfg keys: title, journal_hint, intro_title, intro_body, outro_title, and `journal` (true: the strip has the Journal button).
@@ -560,6 +561,57 @@ func add_journal_entry(label: String, note: String, tex: Texture2D, id := "", sp
 	_show_journal_entry()
 
 
+## The Journal as a saved run keeps it: every entry in the order it was first written, with its picture packed
+## (a file of the game, a crop of one, or the pixels). Read back by `journal_restore`.
+func journal_snapshot() -> Array:
+	var entries: Array = _journal_entries.keys().map(func(id): return {"id": id, "seq": _journal_entries[id].seq})
+	entries.sort_custom(func(a, b): return a.seq < b.seq)
+	return entries.map(func(e):
+		var entry: Dictionary = _journal_entries[e.id]
+		return {"id": e.id, "name": entry.name, "text": entry.text, "speaker": entry.speaker,
+			"x": null if is_nan(entry.x) else entry.x, "picture": _pack_texture(entry.picture.texture),
+			"selected": e.id == _journal_sel})
+
+
+## Puts a saved Journal back, after `reset_view` has emptied it: quietly, and showing the entry that was open.
+func journal_restore(entries: Array) -> void:
+	_journal_quiet = true
+	var selected := ""
+	for e in entries:
+		add_journal_entry(e.name, e.text, _unpack_texture(e.picture), e.id, e.speaker, NAN if e.x == null else float(e.x))
+		if e.get("selected", false):
+			selected = e.id
+	_journal_quiet = false
+	if selected != "":
+		select_journal(selected)
+
+
+static func _pack_texture(tex: Texture2D) -> Dictionary:
+	if tex == null:
+		return {}
+	if tex is AtlasTexture:
+		var r: Rect2 = tex.region
+		return {"atlas": _pack_texture(tex.atlas), "region": [r.position.x, r.position.y, r.size.x, r.size.y]}
+	if tex.resource_path != "" and not tex.resource_path.contains("::"):
+		return {"path": tex.resource_path}
+	return {"png": Marshalls.raw_to_base64(tex.get_image().save_png_to_buffer())}
+
+
+static func _unpack_texture(d: Dictionary) -> Texture2D:
+	if d.is_empty():
+		return null
+	if d.has("atlas"):
+		var at := AtlasTexture.new()
+		at.atlas = _unpack_texture(d.atlas)
+		at.region = Rect2(d.region[0], d.region[1], d.region[2], d.region[3])
+		return at
+	if d.has("path"):
+		return load(d.path)
+	var image := Image.new()
+	image.load_png_from_buffer(Marshalls.base64_to_raw(d.png))
+	return ImageTexture.create_from_image(image)
+
+
 ## Whether two journal pictures show the same thing: the same texture, the same crop of one, or the same pixels.
 static func _same_picture(a: Texture2D, b: Texture2D) -> bool:
 	if a == b:
@@ -573,6 +625,8 @@ static func _same_picture(a: Texture2D, b: Texture2D) -> bool:
 
 ## Something was written into the Journal: the writing sound, and the button flashes green.
 func _journal_recorded() -> void:
+	if _journal_quiet:
+		return
 	Sound.play("journal.entry")
 	flash_journal()
 
@@ -756,6 +810,7 @@ func _trace_open_visit() -> void:
 func _restart() -> void:
 	TRACE.click("restart", "hud")
 	TRACE.close_visit("restart")
+	Scroll.clear_partial(_level_key())
 	restart_pressed.emit()
 	_trace_open_visit()
 
@@ -763,7 +818,13 @@ func _restart() -> void:
 func _menu() -> void:
 	TRACE.click("menu", "hud")
 	TRACE.close_visit("menu")
+	if not Scroll.viewing and _level.has_method("save_state"):
+		Scroll.save_partial(_level_key(), _level.save_state())
 	menu_pressed.emit()
+
+
+func _level_key() -> String:
+	return _level.scene_file_path.get_file().get_basename()
 
 
 ## The pause box: the menu icon opens it, and so does [esc] when nothing in the level used the key (Scroll passes it on).

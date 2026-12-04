@@ -6,6 +6,18 @@ extends RefCounted
 const VIEW_TOP := 36.0
 
 
+## How much closer than its walking zoom a minigame's opened-out vignette is framed (Survival's games and
+## the Prologue's balance; the Dangers fights fit their own rows). The picture below the rule under the
+## captions grows by this and its ground sits lower on the screen; the caption band stays at walking size
+## (band_cover.gd). This is the one number that tunes how close those games are.
+const OPEN_ZOOM := 1.2
+
+
+## The camera y that keeps world row `row` at screen y `at` under `zoom`.
+static func y_keeping(row: float, at: float, viewport_height: float, zoom: float) -> float:
+	return row - (at - viewport_height / 2.0) / zoom
+
+
 ## The rows the camera fits between the bars: the strip and the visible text beneath it.
 static func view_height(level: Dictionary) -> float:
 	return level.get("view_height", level.height)

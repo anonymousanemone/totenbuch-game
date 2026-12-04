@@ -194,6 +194,7 @@ func _ready() -> void:
 	hud.restart_pressed.connect(reset)
 	hud.menu_pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/menu.tscn"))
 	reset()
+	Scroll.resume(self)
 	_maybe_run_cli()
 
 
@@ -273,6 +274,47 @@ func reset() -> void:
 			solved[e.id] = true
 	_refresh()
 	_update_camera(1.0)
+
+
+# ---------------------------------------------------------------- saving (the menu button)
+
+## What the menu button keeps: the dangers overcome, the sign in hand, the Journal and where he stands (a fight under way is
+## not kept: he stands at its spear, as when Esc leaves it). Empty when nothing is overcome or read.
+func save_state() -> Dictionary:
+	if finished or (solved.is_empty() and journal.is_empty()):
+		return {}
+	_flush_journal()
+	var x := avatar.position.x
+	if not fight.is_empty():
+		x = rects[fight.e.spear].get_center().x
+	return {"solved": solved.keys(), "items": items, "x": x, "heka_known": heka_known, "journal": journal,
+		"hud_journal": hud.journal_snapshot(), "stats": _stats, "life_scores": _life_scores, "life_times": _life_times,
+		"life_total": _life_total}
+
+
+## Puts a saved run back on a freshly reset level, with no fight, message or sound.
+func load_state(state: Dictionary) -> void:
+	for id in state.solved:
+		solved[id] = true
+		for e in ENCOUNTERS:
+			if e.id == id and e.kind in FIGHTS:
+				_picture(actors[e.spear + "_pole"]).visible = false      # as when its fight is won: the bearer stays
+				actors[e.spear].visible = true
+	for item in state.items:
+		items.append(item)
+		objects[item].wear(avatar, _item_poses[item].transform)
+	_follow_items()
+	heka_known = state.heka_known
+	_stats = state.stats
+	for id in _stats:
+		_stats[id].attempts = int(_stats[id].attempts)
+	_life_scores = state.life_scores
+	_life_times = state.life_times
+	_life_total = state.life_total
+	journal.assign(state.journal)
+	hud.journal_restore(state.hud_journal)
+	_refresh()
+	avatar.position.x = clampf(state.x, avatar.min_x, avatar.max_x)
 
 
 # ---------------------------------------------------------------- walking and gates

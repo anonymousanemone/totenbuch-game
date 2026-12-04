@@ -1,6 +1,7 @@
 ## Survival's rites (survival.gd): sceptres, splicing, the gate and the mummy, the dwelling,
 ## upside down, the offering tables of 52 and 53, and the water of 57 and 59.
 extends SceneTree
+const SCROLL_CAMERA := preload("res://scripts/scroll_camera.gd")
 var failures: Array[String] = []
 func _initialize() -> void:
 	_run.call_deferred()
@@ -94,6 +95,7 @@ func _run() -> void:
 	await until_mode(scene, scene.Mode.MUMMY)
 	expect(scene.mode == scene.Mode.MUMMY and scene._swing > 0.0 and scene._mummy_waiting, "45: he is the mummy, and it waits for [enter]")
 	var cam_at: Vector2 = scene.camera.position
+	var walking_zoom: float = scene.camera.zoom.x
 	var held_swing: float = scene._swing
 	var widest := 0.0
 	for tick in 90:
@@ -108,7 +110,14 @@ func _run() -> void:
 	expect(not scene._mummy_waiting, "45: [enter] begins the swaying")
 	await seconds(scene.widen.OPEN + 0.3)
 	expect(scene._swing > scene.MUMMY_START and absf(scene.get_node("Figures/Spell45/Mummy").rotation) > 0.0, "45: left alone, it rocks wider")
-	expect(scene.camera.position == cam_at, "45: the camera holds still (minigame view)")
+	expect(scene.camera.position.x == cam_at.x and is_equal_approx(scene.camera.zoom.x, walking_zoom * SCROLL_CAMERA.OPEN_ZOOM),
+		"45: the picture is framed closer (ScrollCamera.OPEN_ZOOM), and the view does not follow him")
+	var open_view: Vector2 = scene.camera.position
+	scene.avatar.position.x += 200.0
+	await process_frame
+	await process_frame
+	expect(scene.camera.position == open_view, "45: the camera holds still (minigame view)")
+	scene.avatar.position.x -= 200.0
 	var gauge: Control = scene._gauge
 	var gauge_at: Rect2 = gauge.get_global_rect()
 	var to_screen: Transform2D = scene.get_canvas_transform()

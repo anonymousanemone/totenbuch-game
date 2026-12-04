@@ -21,7 +21,8 @@
 ##           is clicked
 ##   spotted a sign other than the crown is clicked first in 151c (no crown step then): it is lit for SPOTTED_LIT s with the
 ##           Scribe's line
-##   sprint  on the row (151de, 152, 154) the avatar and the line are lit until he sprints; then the jar lesson's tutorial begins
+##   sprint  on the row (151de, 152, 154) the avatar and the line are lit until he sprints; no figure can be clicked meanwhile (from the
+##           moment he comes into the row); then the jar lesson's tutorial begins
 ## `Scroll.tutorial` turns it all off (debug builds toggle it from the T menu). Its lines are in puzzles.json.
 extends Node
 
@@ -156,6 +157,12 @@ func spot() -> void:
 	stop()
 	_crown_done = true
 	_begin("spotted")
+
+
+## The row's sprint step is due or on: no figure can be clicked until he has sprinted. It holds from the moment he comes
+## into the row, not from when the dark comes, so a click in the brief time between cannot start another lesson under it.
+func sprint_due() -> bool:
+	return Scroll.tutorial and not Scroll.viewing and not _sprint_done and _level.in_row()
 
 
 func finish_sprint() -> void:

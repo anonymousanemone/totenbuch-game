@@ -8,7 +8,7 @@ var _level: String
 var _outlines := {}          ## texture -> its drawing's filled outlines (polygons, in texture px)
 var _boxes := {}             ## registry ID -> Area2D: the few targets hit by their box, not their drawing
 const JOURNAL_LEVELS := ["prologue", "procession", "dangers", "survival"]   ## the levels with a Journal button (the rest have none)
-var cards := {}              ## the level's journals.json: card id -> {members, and optionally title, text, picture, crop, reflash, ...}; empty where the level has none
+var cards := {}              ## the level's journals.json: card id -> {members, and optionally title, text, picture (an image file), reflash, ...}; empty where the level has none
 var _card_of := {}           ## registry id -> the card it records into
 static var _ink_bounds := {}
 
@@ -50,18 +50,13 @@ func card_of(id: String) -> String:
 	return id if entries[id].get("journal", true) else ""
 
 
-## The picture of the card that `id` records into: the drawing of the card's `picture` figure (cropped to its `crop`
-## rectangle, in that drawing's px), else `id`'s own drawing. `figures` maps registry id -> Sprite2D.
+## The picture of the card that `id` records into: the image file the card's `picture` names (a path from the level's
+## folder, `journal/<name>-journal.png`), else `id`'s own drawing. `figures` maps registry id -> Sprite2D.
 func journal_picture(id: String, figures: Dictionary) -> Texture2D:
 	var meta: Dictionary = cards.get(card_of(id), {})
-	var source: Sprite2D = figures[meta.get("picture", id)]
-	if not meta.has("crop"):
-		return source.texture
-	var crop: Array = meta.crop
-	var atlas := AtlasTexture.new()
-	atlas.atlas = source.texture
-	atlas.region = Rect2(crop[0], crop[1], crop[2], crop[3])
-	return atlas
+	if meta.has("picture"):
+		return load("res://assets/%s/%s" % [_level, meta.picture])
+	return figures[id].texture
 
 
 func text(id: String, variant := "default") -> String:

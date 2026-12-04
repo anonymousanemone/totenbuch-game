@@ -92,18 +92,18 @@
       "feedback": {
         "pick_first": "You pick up the thin protrusion from the lion's head. Upon closer examination, it's a false beard. Who could it belong to?",
         "pick_second": "You pick up another false beard.",
-        "placed": "The beard is fastened on.",
+        "placed": "You fasten the beard back onto him.",
         "wrong_drop": "The beard does not belong there."
       },
       "hints": {
         "find": {
-          "default": "Look at your journal for what these mummiforms should look like."
+          "default": "Think back to the two mummiform figures you saw above. What did they look like?"
         },
         "phases": {
           "beards": [
             {
               "level": "notice",
-              "text": "Think back to the two wrapped figures beside the first jackal. What did they wear?"
+              "text": "Look at your journal for what these mummiforms should look like."
             },
             {
               "level": "interpret",
@@ -111,7 +111,7 @@
             },
             {
               "level": "act",
-              "text": "The beards lie on the lion bier to the left. Click one to pick it up, then drag it onto a head. You can carry both."
+              "text": "The beards lie on the lion bier to the left. Click one to pick it up, then drag it onto a mummiform's chin."
             }
           ]
         }

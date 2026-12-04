@@ -384,6 +384,16 @@ func lessons(tag: String) -> void:
 		tag + "a beard dropped on its mummy's head is put on, where it is drawn, and sways with it")
 	expect(scene._pick(beard.global_position) == "spell151de_mummy_left" and beard in scene.drawings("spell151de_mummy_left"),
 		tag + "a beard put on is picked and glows as its mummy")
+	var sky_sun: Array = scene.drawings("spell154_sky_sun")
+	expect(sky_sun.size() == 2 and not scene.figures.has("spell154_sky") and not scene.figures.has("spell154_sun_disc")
+		and scene._descriptions.entries.has("spell154_sky_sun") and not scene._descriptions.entries.has("spell154_sky") and not scene._descriptions.entries.has("spell154_sun_disc"),
+		tag + "the sky and the sun disc are one registry entry, drawn as two")
+	expect(sky_sun.all(func(sprite): return scene._pick(sprite.global_position) == "spell154_sky_sun" or sprite == scene.figures["spell154_sky_sun"]),
+		tag + "the sky is picked as the sky and sun disc")
+	scene._set_hover("spell154_sky_sun")
+	expect(scene._glows.size() == 1 and sky_sun.all(func(sprite): return scene.bounds("spell154_sky_sun").encloses(sprite.global_transform * sprite.get_rect())),
+		tag + "hovering either lights them together: one glow holding both")
+	scene._set_hover("")
 	scene._set_hover("spell151de_mummy_left")
 	expect(scene._glows.size() == 1 and scene._glows[0].get_parent() == scene.figures["spell151de_mummy_left"]
 		and (scene._glows[0].material as ShaderMaterial).get_shader_parameter("extra_size").x > 0.0,
@@ -1167,17 +1177,31 @@ func tutorial(tag: String) -> void:
 	await frames(3)
 	expect(tutorial.step != "sprint" and not (hud.is_focused() and hud._focus_world.material.get_shader_parameter("masked") == true and tutorial.step == "sprint"),
 		tag + "the sprint spotlight waits while he is still coming in behind the foreground")
+	var press_mummiform := func() -> void:
+		var lean := InputEventMouseButton.new()
+		lean.button_index = MOUSE_BUTTON_LEFT
+		lean.pressed = true
+		lean.position = scene.get_canvas_transform() * scene.bounds(scene.LEANING).get_center()
+		scene.get_viewport().push_input(lean)
+	press_mummiform.call()
+	await frames(2)
+	expect(not scene._minigame and not scene.avatar.is_walking() and tutorial.sprint_due(),
+		tag + "a mummiform pressed while he is still coming into the row, before the sprint's dark has come, starts no balance")
 	scene._changing = false
 	await frames(3)
 	expect(tutorial.step == "sprint" and hud._text == scene.PUZZLES.message("prologue.tutorial.sprint") and not hud._forced,
 		tag + "on the row the tutorial offers the sprint, unforced")
+	press_mummiform.call()
+	await frames(2)
+	expect(not scene._minigame and not scene.avatar.is_walking() and tutorial.step == "sprint",
+		tag + "and no figure can be pressed until he has sprinted")
 	tutorial._process(60.0)
 	expect(tutorial.step == "sprint" and hud.is_focused() and hud._text == scene.PUZZLES.message("prologue.tutorial.sprint"),
 		tag + "the sprint line and its spotlight stay until he sprints, however long he takes")
 	expect(hud._focus_world.material.get_shader_parameter("masked") == true, tag + "and he is lit, as at the beginning")
 	scene.avatar.sprinted = true
 	await frames(2)
-	expect(tutorial.step == "" and not hud.is_focused() and scene._jar_help == "wait", tag + "he has sprinted: the jar tutorial is about to begin")
+	expect(tutorial.step == "" and not hud.is_focused() and scene._jar_help == "wait" and not tutorial.sprint_due(), tag + "he has sprinted: the jar tutorial is about to begin")
 	scene._update_jar_tutorial(scene.JAR_NOTICE_DELAY + 0.1)
 	await frames(2)
 	expect(scene._jar_help == "pick" and hud.is_focused() and not scene.avatar.keys and hud._text == scene.PUZZLES.message("prologue.tutorial.jar"),
@@ -1332,7 +1356,7 @@ func balance_sweep(tag: String) -> void:
 		staying[node] = node.position
 	var sliding := {}      # what slides: the slat and the figures of 152 and 154
 	for node in [scene.get_node("Strip/MoveableVert"), scene.figures["spell152_kneeling_woman"], scene.figures["spell152_seated_man"],
-			scene.figures["spell154_bier"], scene.figures["spell154_sun_disc"]]:
+			scene.figures["spell154_bier"], scene.figures["spell154_sky_sun"]]:
 		sliding[node] = node.position
 	expect(scene._minigame and scene._push_goal == scene.PUSH and scene._push_amount == 0.0, tag + "the sweep waits for the camera, then starts")
 	while scene._push_amount <= 0.0 and scene._minigame:

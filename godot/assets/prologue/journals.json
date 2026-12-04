@@ -13,19 +13,14 @@
    ],
    "title": "Mummiform with fake beard",
    "text": "A mummiform with a fake beard and a wrapped body. Oddly, it faces the other way.",
-   "picture": "spell151ab_mummy_left",
-   "crop": [
-    0,
-    0,
-    72,
-    72
-   ]
+   "picture": "journal/mummiform-journal.png"
   },
   "spell151ab_anubis": {
    "members": [
     "spell151ab_anubis"
    ],
-   "title": "Anubis on his shrine"
+   "title": "Anubis on his shrine",
+   "picture": "journal/anubis_shrine-journal.png"
   },
   "mummy_bier": {
    "members": [
@@ -39,7 +34,7 @@
    ],
    "title": "The mummy on its bier",
    "text": "The wrapped body lies on its back on a bier shaped like a lion, its head lined up with the lion's head.",
-   "picture": "spell151c_mummy"
+   "picture": "journal/mummy_bier-journal.png"
   },
   "spell151c_isis": {
    "members": [

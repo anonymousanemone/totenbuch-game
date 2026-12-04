@@ -39,11 +39,10 @@ func _catalogs() -> void:
 				sound = sound and catalog.entries.has(member) and not claimed.has(member) and catalog.card_of(member) == card_id
 				claimed[member] = card_id
 			if card.has("picture"):
-				sound = sound and catalog.entries.has(card.picture)
-			if card.has("crop"):
-				sound = sound and card.crop is Array and card.crop.size() == 4
+				sound = sound and str(card.picture).ends_with("-journal.png") and load("res://assets/%s/%s" % [key, card.picture]) is Texture2D
+			sound = sound and not card.has("crop")
 			sound = sound and (not card.has("title") or not str(card.title).is_empty())
-		expect(sound, "%s: every card's members and picture are registry ids, each id in one card at most, crops have four numbers" % key)
+		expect(sound, "%s: every card's members are registry ids, each id in one card at most, and its picture (if any) is a loaded *-journal.png file" % key)
 		var hooks := false
 		for entry in catalog.entries.values():
 			hooks = hooks or entry.has("journal") or entry.has("journal_card")
@@ -118,7 +117,8 @@ func _prologue() -> void:
 	var entry: Dictionary = hud._journal_entries["prologue/mummiform"]
 	expect(entry.name == meta.title and entry.text == meta.text, "its title and text are the card's own, not the figure's")
 	var picture: Texture2D = entry.picture.texture
-	expect(picture is AtlasTexture and picture.region.size == Vector2(meta.crop[2], meta.crop[3]), "its picture is the drawing cut to the card's crop")
+	expect(picture == load("res://assets/prologue/" + meta.picture) and picture.get_size() == scene.figures["spell151ab_mummy_left"].texture.get_size(),
+		"its picture is the card's image file, and shows the whole mummiform, not a cut of its head")
 	expect(hud._journal_flash != null, "the new card flashes the button")
 	hud._stop_journal_flash()
 	scene.record("spell151ab_mummy_right")
@@ -126,6 +126,9 @@ func _prologue() -> void:
 	scene.record("spell151ab_anubis")
 	expect(scene.journal == ["mummiform", "spell151ab_anubis"] and hud._journal_entries["prologue/spell151ab_anubis"].name == scene._descriptions.cards.spell151ab_anubis.title,
 		"Anubis is a card of his own, with his own title")
+	var shown: Texture2D = hud._journal_entries["prologue/spell151ab_anubis"].picture.texture
+	expect(shown.get_size() == scene.bounds("spell151ab_anubis").size.ceil() and shown.get_size().y > scene.figures["spell151ab_anubis"].texture.get_size().y,
+		"his picture is Anubis with his shrine: as big as the two drawings together, not Anubis alone")
 	expect(hud._journal_title.text == "JOURNAL", "the page shows no count")
 	hud.toggle_journal(true)
 	var close_click := InputEventMouseButton.new()
@@ -144,6 +147,9 @@ func _prologue() -> void:
 	expect(scene.journal.count("mummiform") == 1 and hud._journal_flash != null, "151de's mummiform is the same card, and the button flashes for it")
 	scene.record("spell151c_mummy")
 	expect(scene.journal.count("mummy_bier") == 1, "the 151c mummy and bier are recorded as one card")
+	var together: Texture2D = hud._journal_entries["prologue/mummy_bier"].picture.texture
+	expect(together.get_size() == scene.bounds("spell151c_mummy").size.ceil() and together.get_size().y > scene.figures["spell151c_mummy"].texture.get_size().y,
+		"its picture is the mummy on its bier: as big as the two drawings together, not the mummy alone")
 	hud._stop_journal_flash()
 	scene.turn_done = true
 	scene.record("spell154_mummy")

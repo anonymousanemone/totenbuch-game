@@ -67,7 +67,7 @@ const OFFERING_HOLD := 1.5
 const JAR_NOTICE_DELAY := 2.0
 const BUMPS_BEFORE_NOTE := 3     ## pushes against 151ab's closed left wall before the line says why
 const STREAM_ID := "spell152_stream"
-const SUN := "spell154_sun_disc"
+const SUN := "spell154_sky_sun"      ## the sky and the sun disc are one thing; its first drawing, `figures[SUN]`, is the disc
 const RAY := "spell154_sun_ray"
 const BIER := "spell154_bier"
 const PUT_BACK := 40.0       ## px round the jar's drawn place in the woman's hands where a put-back is accepted
@@ -363,6 +363,13 @@ func _input(event: InputEvent) -> void:
 		if event is InputEventMouseButton or event is InputEventMouseMotion:
 			get_viewport().set_input_as_handled()
 		return
+	if _tutorial.sprint_due() and (event is InputEventMouseButton or event is InputEventMouseMotion) and _in_scroll_area(event.position) \
+			and _pick(get_canvas_transform().affine_inverse() * event.position) != "":
+		# the sprint comes first: a figure under the pointer neither lights nor answers; the ground still walks
+		if event is InputEventMouseMotion:
+			_set_hover("")
+		get_viewport().set_input_as_handled()
+		return
 	if _tutorial.step not in ["walk", "read", "crown"]:
 		return
 	if event is InputEventMouseMotion:
@@ -384,6 +391,11 @@ func _input(event: InputEvent) -> void:
 			_click(id)      # he walks to it first, as for any figure, and reads it on arrival
 	elif event is InputEventKey and event.keycode not in [KEY_LEFT, KEY_RIGHT]:
 		get_viewport().set_input_as_handled()
+
+
+## Whether a screen point is over the scroll, not the bars above and below it.
+func _in_scroll_area(screen: Vector2) -> bool:
+	return screen.y >= hud.top_height() and screen.y < get_viewport_rect().size.y - hud.bottom_height()
 
 
 func _jar_tutorial_input(event: InputEvent) -> void:
@@ -909,6 +921,8 @@ func _join_part_glows() -> void:
 		var whole_id := ""
 		if part_id == SHRINE:
 			whole_id = ANUBIS
+		if part_id == SUN and part != figures[SUN]:      # the sky, with the sun disc
+			whole_id = SUN
 		if part == _chair and figures[SEATED_MAN].visible:
 			whole_id = SEATED_MAN
 		if PART_OF.has(part_id) and _pieces[part_id].locked_in_place:

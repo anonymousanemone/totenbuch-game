@@ -141,8 +141,13 @@ func _finish_flow(scroll) -> void:
 	scroll.finish("dangers")
 	await scene_changed
 	await frames()
-	expect(scroll.restored == ["procession", "dangers"] and not scroll.show_finish and current_scene._finish.visible,
-		"finishing the last listed level in the review build restores it and opens the finish page")
+	expect(scroll.restored == ["procession", "dangers"] and not scroll.show_finish and not scroll.viewing
+		and current_scene.scene_file_path == "res://scenes/survival.tscn", "finishing Dangers opens playable Survival")
+	scroll.finish("survival")
+	await scene_changed
+	await frames()
+	expect(scroll.restored == ["procession", "dangers", "survival"] and not scroll.show_finish and current_scene._finish.visible,
+		"finishing Survival restores it and opens the review finish page")
 	current_scene.free()
 	scroll.load_levels(scroll.LEVELS)
 	scroll.restored.assign([])

@@ -51,7 +51,7 @@
 
 ## Release decisions, Dec 2
 
-- Production focuses on Prologue, Procession, Survival and Dangers. The itch and test releases hide Act III onward and keep the existing Acts I–II walk-only levels. Survival is playable on itch and walk-only in the review export.
+- Production focuses on Prologue, Procession, Dangers and Survival. All four are playable in the itch and review exports. Both exports hide Act III onward and keep the existing Acts I–II walk-only levels.
 - Survival's Spell 63 fire-dodge is replaced in the release scope by the water ending, which starts after the player wins the last minigame.
 - **G4 accepted defect (minor).** The author decided to leave the Procession Offerings placement marks and four round breads as they are. Players figure out the placements and can finish the puzzle. This does not block release. [Notion task](https://app.notion.com/p/42867ab14ecf812a9c48ce36b18b49d5)
 

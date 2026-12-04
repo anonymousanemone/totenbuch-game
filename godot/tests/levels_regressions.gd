@@ -60,8 +60,8 @@ func _files(scroll) -> Array:
 	expect(normal.all(func(k): return k in keys), "every key on the normal list is a scene of the scroll")
 	expect(normal == ["prologue", "procession", "dangers", "survival"], "the normal game plays the prologue, Procession, Dangers and Survival")
 	scroll.load_levels(scroll.LEVELS_REVIEW)
-	expect(scroll.playable == ["prologue", "procession", "dangers"] and scroll.finish_screen and scroll.record,
-		"the review list plays Prologue, Procession, and Dangers, and asks for a finish screen and recording")
+	expect(scroll.playable == ["prologue", "procession", "dangers", "survival"] and scroll.finish_screen and scroll.record,
+		"the review list plays all four levels and asks for a finish screen and recording")
 	scroll.load_levels("res://assets/no_such_list.json")
 	expect(not scroll.has_list and scroll.playable.is_empty() and not scroll.finish_screen, "a missing file means no list")
 	scroll.apply_levels({"finish_screen": true})
@@ -183,6 +183,9 @@ func _map(scroll, normal: Array) -> void:
 		"review: Prologue, Procession, and Dangers are inked from the start, and the view-only levels are grayed")
 	menu._choose("dangers")
 	expect(not menu._chosen_go.disabled and menu._chosen_go.text == "Play", "review: Dangers is playable before Procession is restored")
+	menu._choose("survival")
+	expect(not menu._chosen_go.disabled and menu._chosen_go.text == "Play" and not menu._map.chosen_view.visible,
+		"review: Survival is playable from a fresh map")
 	scroll.restored.assign(["procession"])
 	menu._refresh_map()
 	menu._choose("dangers")
@@ -217,7 +220,7 @@ func _release_map(scroll) -> void:
 			expect(map.chosen_view.visible and map.chosen_go.disabled and scroll.opens_view(key, false), key + " keeps walk-only access")
 		menu._choose("gates")
 		expect(map.chosen == "mouth" and not scroll.can_view("gates") and not scroll.is_open("gates"), "release cannot select, view or play a later scene even with an old save")
-		expect(scroll.can_view("survival") == (list == scroll.LEVELS_REVIEW), "Survival keeps its existing access for each release")
+		expect(scroll.is_built("survival") and not scroll.opens_view("survival", false), "Survival opens in play mode in both releases")
 		menu.free()
 	scroll.viewing = false
 	scroll.open("gates", true)

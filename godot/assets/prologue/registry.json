@@ -132,19 +132,12 @@
    },
    "reference": "as drawn"
   },
-  "spell154_sun_disc": {
-   "name": "Sun disc",
-   "descriptions": {
-    "default": "The sun disc hangs above the body on a short stem."
-   },
-   "reference": "as drawn"
-  },
-  "spell154_sky": {
+  "spell154_sky_sun": {
    "name": "Sky",
    "descriptions": {
-    "default": "The sign of the sky stretches over the bier."
+    "default": "The sign of the sky stretches over the mummy, and the sun disk below is eager to cast its rays."
    },
-   "reference": "as drawn"
+   "reference": ""
   },
   "spell154_mummy": {
    "name": "Mummy",

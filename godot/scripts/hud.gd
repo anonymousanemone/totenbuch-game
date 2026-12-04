@@ -34,7 +34,7 @@ const INTRO_BUTTON_GAP := 4   ## added to the 16 px the text label keeps below i
 ## tags ("[s]" would otherwise start a strikethrough).
 const FOCUS_FADE := 0.8       ## s a tutorial highlight takes to fade away once its step is done
 const HINT_FLASH := 1.25      ## s of one red pulse of the Hint button (Dangers' signs pulse at 5 rad/s)
-const JOURNAL_FLASH := 0.35   ## s of one green pulse of the Journal button
+const JOURNAL_FLASH := 1.0   ## s of one green pulse of the Journal button
 const JOURNAL_FLASHES := 2    ## pulses when the button flashes
 const FOCUS_SHADER := """shader_type canvas_item;
 uniform vec2 size_px;

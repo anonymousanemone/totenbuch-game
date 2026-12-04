@@ -1,4 +1,5 @@
-## The opened-out vignette of a fight or a minigame (the Dangers fights, Survival 50 and 63): the frame
+## The opened-out vignette of a fight or a minigame (the Dangers fights, Survival 50 and 63): modes 2 and 3 of the three
+## ways a screen widens, listed at the top of survival/widen.gd: the frame
 ## round the picture (the double lines at its sides, the caption band's lines and the double line at its
 ## foot) moves out to the edges of the screen, every line keeping the thickness it has while walking, and
 ## papyrus covers what lay beyond it; the caption moves to the middle of the band. The frame is worked

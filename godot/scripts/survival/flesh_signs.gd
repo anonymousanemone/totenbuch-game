@@ -1,6 +1,6 @@
 ## The flesh signs over a minigame's figure, drawn as the Dangers close fights draw his health (dangers.gd
 ## `_draw_flesh_health`, laid out by its `flesh_rects`): the sign itself (`FLESH_PATH`, solid ink), in red, one for
-## each life left, at the close fights' size (the camera keeps its walking zoom here too). A lost one is gone and the
+## each life left, at the close fights' size in the world (the view is framed a little closer here, ScrollCamera.OPEN_ZOOM). A lost one is gone and the
 ## rest close up.
 extends RefCounted
 

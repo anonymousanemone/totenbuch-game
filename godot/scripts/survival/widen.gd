@@ -1,3 +1,16 @@
+## THE THREE WAYS A MINIGAME'S SCREEN WIDENS (the Procession's games use none of them; the camera only holds):
+##  1. Zoom, keep the text: the picture is framed ScrollCamera.OPEN_ZOOM (1.2) closer, with the ground lowered; the caption
+##     band and the text below the ground stay (the band at walking size: band_cover.gd); the vignette's vertical double
+##     lines are pushed outward, with what lies beyond them, and fresh papyrus fills the gap. This file (Survival 45, 52, 53
+##     and 57) and the Prologue's balance (push_line.gd slides its left side out).
+##  2. Open screen: the same closer framing (OPEN_ZOOM), centred on the vignette, but the frame (vignette_frame.gd) moves
+##     out to the edges of the screen, the text below drops away and everything else on the scroll is hidden. Survival 50
+##     (survival.gd `open_arena`) and the Dangers close fights (lunge, twin, Apep, donkey, sheaf), which fit their own rows
+##     to about the same zoom.
+##  3. Full arena: the same frame across the whole screen with all the text hidden, and the whole height of the scroll
+##     zoomed out to fit, so the figures shrink. Only four Dangers fights: the two crocodile games (e31, e32), the snakes that
+##     creep (e35) and the beetles (e36).
+##
 ## Survival's minigames open their vignette out a little: halfway between the Procession (which
 ## doesn't) and Dangers (whose vignette fills the screen). Everything in view beyond the
 ## vignette's two double lines, from under the top rules down to the ground rule, is pushed

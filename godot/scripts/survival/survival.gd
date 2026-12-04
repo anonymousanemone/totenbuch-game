@@ -339,8 +339,14 @@ func save_state() -> Dictionary:
 		return {}
 	return {"x": x, "gate": gate, "sceptres": sceptres, "claimed": claimed, "claim_count": claim_count, "upside": upside,
 		"solved": _solved.keys(), "taken": breaths.taken.keys(), "filled": breaths.filled.keys(),
-		"carried": breaths.carried.size() + breaths.flying.size(), "on_pylon": breaths.on_pylon.size(),
+		"carried": _sail_keys(breaths.carried + breaths.flying), "on_pylon": _sail_keys(breaths.on_pylon),
 		"journal": journal, "hud_journal": hud.journal_snapshot()}
+
+
+## Where each sail was found, in the order he holds them: the sign (breath_loc1-4) whose drawing it carries. The rewards
+## of the games are drawn as breath_loc1.
+func _sail_keys(sails: Array) -> Array:
+	return sails.map(func(obj: MoveableObject) -> String: return BREATHS.LOCS.filter(func(k): return pieces[k].texture == obj.sprite.texture)[0])
 
 
 ## Puts a saved run back on a freshly reset level: no animation, message or sound.
@@ -376,12 +382,12 @@ func load_state(state: Dictionary) -> void:
 		breaths.filled[key] = true
 		pieces[key].visible = true
 		pieces[key].modulate.a = 1.0
-	for i in int(state.on_pylon):      # dead with the dwelling claimed: the sails lie on the pylon (to_pylon takes all he carries)
-		breaths.give_sail(pieces.breath_loc1.texture, Vector2.INF, true)
-	if int(state.on_pylon) > 0:
+	for key in state.on_pylon:      # dead with the dwelling claimed: the sails lie on the pylon (to_pylon takes all he carries)
+		breaths.give_sail(pieces[key].texture, Vector2.INF, true)
+	if not state.on_pylon.is_empty():
 		breaths.to_pylon()
-	for i in int(state.carried):
-		breaths.give_sail(pieces.breath_loc1.texture, Vector2.INF, true)
+	for key in state.carried:
+		breaths.give_sail(pieces[key].texture, Vector2.INF, true)
 	journal.assign(state.journal)
 	hud.journal_restore(state.hud_journal)
 	avatar.min_x = min_x() if gate_used else _gate_barrier()
@@ -741,8 +747,9 @@ func _in_minigame_view() -> bool:
 
 ## A minigame's vignette opens out across the screen as the Dangers fights' do (vignette_frame.gd): the view moves
 ## once to centre the vignette, then its frame moves out to the edges of the screen, its foot down to the bottom of the
-## screen (the floor drops away), and the caption to the middle of the band, at the walking zoom, so every drawing keeps
-## its size. What lay beyond its sides is pushed out with the lines, as a picture, and the rest is gone at once. `outer`: the
+## screen (the floor drops away), and the caption to the middle of the band, at its walking size. The picture below the rule
+## under the captions is framed closer (ScrollCamera.OPEN_ZOOM, with that rule's row kept in place, so the ground sits lower)
+## as it opens (set_view_open). What lay beyond its sides is pushed out with the lines, as a picture, and the rest is gone at once. `outer`: the
 ## outer edges of its double lines (strip x); `keep`: the Figures nodes that stay (the game's own); `signs`: the
 ## caption's sprites (unscaled, uncentred), carried with it.
 func open_arena(outer: Vector2, keep: Array, signs: Array, view_x := INF) -> void:

@@ -1,5 +1,5 @@
 ## Spell 50's execution blocks. The vignette opens out across the screen as the Dangers fights' do (survival.gd
-## `open_arena`), at the walking zoom, and the drawn block stands five times in a row, at its drawn size and height;
+## `open_arena`), framed closer (ScrollCamera.OPEN_ZOOM) with the ground lower, and the drawn block stands five times in a row, at its drawn size and height;
 ## he stands before the middle one. The block is the mound as drawn without its knife; the knife is its own piece
 ## (`spell50_knife`), which rests on the mound while walking and is put away with it in the game. Each wave, a
 ## light red shadow gathers at the base of every block but one, and `SHADOW` s later the knives drop on the doomed

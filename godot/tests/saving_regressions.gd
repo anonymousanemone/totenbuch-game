@@ -375,6 +375,8 @@ func _survival() -> void:
 	await seconds(6.0)
 	played.breaths.take("breath_loc1")
 	await seconds(2.0)
+	played.breaths.take("breath_loc3")
+	await seconds(2.0)
 	expect(played._solved.has(50), "survival: the execution blocks won")
 	expect(played.mode == played.Mode.WALK and played._solved.has(52) and played._solved.has(53) and played._solved.has(57) and played._solved.has(59),
 		"survival: four games won, walking again")
@@ -383,6 +385,9 @@ func _survival() -> void:
 	var solved: Array = played._solved.keys()
 	var x: float = played.avatar.position.x
 	var carried: int = played.breaths.carried.size()
+	var sails: Array = played.breaths.carried.map(func(o): return o.sprite.texture)
+	var taken: Array = played.breaths.taken.keys()
+	var filled: Array = played.breaths.filled.keys()
 	var sceptres: int = played._carried.size()
 	_leave(played)
 	expect(scroll.has_partial("survival"), "survival: leaving by the menu button keeps the run")
@@ -390,7 +395,8 @@ func _survival() -> void:
 	await seconds(3.0)
 	expect(resumed._solved.keys() == solved, "survival: Continue puts back the games won")
 	expect(resumed.gate_used and resumed.claimed and resumed._carried.size() == sceptres, "survival: and the gate passed, the dwelling claimed and the sceptres he carries")
-	expect(resumed.breaths.carried.size() == carried and resumed.breaths.taken.size() == played.breaths.taken.size() if false else resumed.breaths.carried.size() == carried, "survival: and the sails in his hands")
+	expect(resumed.breaths.carried.size() == carried and resumed.breaths.carried.map(func(o): return o.sprite.texture) == sails, "survival: and the sails in his hands, each as drawn at the sign it came from")
+	expect(resumed.breaths.taken.keys() == taken and resumed.breaths.filled.keys() == filled, "survival: and the signs already clicked and the hands already filled")
 	expect(_journal_ids(resumed) == ids, "survival: and the Journal")
 	expect(absf(resumed.avatar.position.x - x) < 1.0 and not resumed.hud._intro.visible, "survival: and where he stands, with no intro")
 	var changes := _differences(before, _snapshot(resumed), ["Sail", "Spotlight", "spell50_sign", "spell47_seat", "spell43_sceptre"])

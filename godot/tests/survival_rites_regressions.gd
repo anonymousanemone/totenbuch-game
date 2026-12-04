@@ -264,6 +264,7 @@ func _run() -> void:
 		if not scene._descriptions.hit(scene.figures.spell57_tree, p) and scene._pick(p) == "#water57":
 			stream_only = false
 	expect(stream_only, "57: the stream is not a target of its own")
+	var walking_zoom57: float = scene.camera.zoom.x
 	expect(scene._click_rite(stream), "the tree's ink can be clicked")
 	arrive(scene)
 	expect(scene.avatar.position.x == 3195.0 and scene.avatar.facing == -1, "the avatar stands at his place inside the vignette")
@@ -287,6 +288,7 @@ func _run() -> void:
 	var best: float = scene._tray_best
 	scene._unhandled_input(key_press(KEY_LEFT))
 	await seconds(0.8)
+	expect(scene._view_open == 0.0 and is_equal_approx(scene.camera.zoom.x, walking_zoom57), "57: the view is back at the walking zoom once the game is left")
 	expect(scene.mode == scene.Mode.WALK and scene.avatar.visible and not scene.pieces.spell57_man.visible and scene._tray_best == best, "leaving 57: the man fades away, he stands there again, and the best progress is kept")
 	stream = target_ink(scene, scene.figures.spell57_tree, "#water57")
 	if stream.is_finite():
@@ -297,6 +299,7 @@ func _run() -> void:
 	expect(scene.mode == scene.Mode.WATER57 and scene.pieces.spell57_man.visible and not scene.avatar.visible, "he is the 57 man again")
 	await seconds(scene.widen.CAMERA_SLIDE + scene.widen.DROP + scene.widen.OPEN + 0.3)
 	expect(scene.widen.amount == 1.0 and scene.widen.cell == scene.widen.CELLS[57], "57: the vignette opens out")
+	expect(is_equal_approx(scene.camera.zoom.x, walking_zoom57 * SCROLL_CAMERA.OPEN_ZOOM), "57: and the picture is framed closer (ScrollCamera.OPEN_ZOOM)")
 	expect(scene.widen.walls == scene.widen.WALLS[57] and scene.widen.lowered == 1.0 and scene.widen._ink[0].position.y == scene.widen.GROUND + scene.widen.GROUND_RULE, "57: its column of text has slid down whole, its top under the ground rule")
 	expect(not scene.widen.sides[0].visible and scene.widen.sides[1].visible, "57: the left line stays where it is and only the right one pushes out")
 	expect(scene._bend_waiting and not scene.pieces.spell57_stream.visible, "57: there is no water and no stream until [enter]")

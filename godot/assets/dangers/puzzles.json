@@ -9,6 +9,7 @@
 	"dangers.start": "",
 	"dangers.blocked": "The man in front refuses you entry until you have vanquished all the dangers behind you.",
 	"dangers.clue_signs": "Two snakes up here, two snakes down there. Hmm… worth keeping an eye on in the fight.",
+	"dangers.gate_open": "To the left, the man grants you entry.",
 	"dangers.finished": "The road is clear. You carry the breath of life.",
 	"dangers.fought": "Fought %d times, for %s total.",
 	"dangers.fought_once": "Fought 1 time, for %s total.",

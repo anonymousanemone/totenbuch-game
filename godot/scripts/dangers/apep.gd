@@ -208,12 +208,13 @@ func _apep_place() -> void:
 	a.position = a.get_meta("home") + Vector2((game.fight.adv - game.fight.shift) * k, 0.0)
 	game.fight.pos = game.fight.stand + Vector2(game.fight.adv - game.fight.shift + game.fight.hop, 0.0)
 	var arr := PackedVector4Array()
-	var lashing := {}
+	var lashing := {}      # the sizes with a wave still on him: its sign stays red until the wave has ended
+	var shown: Array = game.fight.waves + game.fight.get("idle_waves", [])
 	for i in APEP_WAVES:
-		if i < game.fight.waves.size():
-			var w: Dictionary = game.fight.waves[i]
+		if i < shown.size():
+			var w: Dictionary = shown[i]
 			arr.append(Vector4(w.x, w.h * w.amp, w.half, 0.0))
-			if w.s == "lash":
+			if i < game.fight.waves.size():
 				lashing[w.kind] = true
 		else:
 			arr.append(Vector4.ZERO)
@@ -331,6 +332,26 @@ func _apep(dt: float) -> void:
 	game._place_bearer()
 
 
+## Before [enter]: faint waves run along him, none of them to answer.
+func _apep_idle(dt: float) -> void:
+	var e: Dictionary = game.fight.e
+	game.fight.clock += dt
+	var waves: Array = game.fight.get("idle_waves", [])
+	for w in waves.duplicate():
+		w.x += w.v * dt
+		w.amp = clampf(minf(w.x / 40.0, (float(e.fold) - w.x) / 80.0), 0.0, 1.0)
+		if w.x >= float(e.fold):
+			waves.erase(w)
+	if waves.is_empty() or (waves.size() < 2 and waves[-1].x > 160.0):
+		waves.append({"x": 0.0, "v": 90.0, "amp": 0.0, "h": float(e.height) * game.unit * 0.25, "half": float(e.width) * game.unit})
+	game.fight.idle_waves = waves
+	_apep_place()
+
+
+func _apep_idle_end() -> void:
+	game.fight.idle_waves = []
+
+
 ## He is at the fold (not hopped back, nor on his way).
 func _apep_at_fold() -> bool:
 	return game.fight.stance == "strike" and game.fight.hop == 0.0
@@ -423,6 +444,13 @@ func _apep_pressed(w: Dictionary) -> void:
 ## neck (or a small wave).
 func _apep_jab() -> void:
 	var px: float = game.fight.point_x
+	if game.hard():      # a thrust at a small wave (about to reach the point, or at it) is stabbing a feint: it bites
+		for w in game.fight.waves:
+			if w.kind == "small" and w.s == "run" and absf(px - w.x) <= w.v * APEP_EARLY + _apep_reach():
+				w.s = "past"
+				if game.fight.head.phase not in ["rear", "turn"]:
+					_apep_slip(w)
+				return
 	var coming: bool = game.fight.waves.any(func(w): return w.kind == "medium" and w.s in ["lash", "run"] and px - w.x < w.v * APEP_EARLY)
 	if coming:
 		game._feedback_once("Too early", game._feedback_text("too_early"))
@@ -727,14 +755,21 @@ func autotest(e: Dictionary, expect: Callable) -> void:
 			e.id + " only the %s wave's sign flashes during its lash" % kind)
 		_apep_waves(wave.lash)
 		_apep_place()
-		expect.call(game.actors[wave_signs[kind]].self_modulate.a == 0.0, e.id + " the %s sign returns to drawn ink after the lash" % kind)
+		expect.call(game.actors[wave_signs[kind]].self_modulate == game._sign_flash(), e.id + " the %s sign stays red while its wave runs on him" % kind)
+		game.fight.waves.clear()
+		_apep_place()
+		expect.call(game.actors[wave_signs[kind]].self_modulate.a == 0.0, e.id + " the %s sign returns to drawn ink once its wave has ended" % kind)
 	game.fight.waves.clear()
-	_apep_launch("medium", slow)
+	var medium_wave := _apep_launch("medium", slow)
 	_apep_launch("large", slow)
 	_apep_waves(md.lash)
 	_apep_place()
+	expect.call(game.actors[wave_signs.medium].self_modulate == game._sign_flash() and game.actors[wave_signs.large].self_modulate == game._sign_flash(),
+		e.id + " both signs stay red while both waves run")
+	game.fight.waves.erase(medium_wave)
+	_apep_place()
 	expect.call(game.actors[wave_signs.medium].self_modulate.a == 0.0 and game.actors[wave_signs.large].self_modulate == game._sign_flash(),
-		e.id + " the large sign keeps flashing after the overlapping medium lash ends")
+		e.id + " each sign returns to ink only when its own wave has ended")
 	# a small wave is a feint to the end: it runs under the point, no bite; a thrust on it loosens the barb
 	b0 = game.bites
 	_apep_try(INF, slow, 1.0 / 240.0, "small")
@@ -799,6 +834,11 @@ func autotest(e: Dictionary, expect: Callable) -> void:
 	step.call(0.8)
 	expect.call(game.bites == b0 + 1 and game.fight.health == game.CROC_HEALTH - 1,
 		e.id + " in hard mode stabbing a feint at the spear point costs one bite")
+	game.fight.health = game.CROC_HEALTH
+	b0 = game.bites
+	_apep_try(-0.3, slow, 1.0 / 240.0, "small")
+	step.call(0.8)
+	expect.call(game.bites == b0 + 1, e.id + " in hard mode a thrust just before a feint reaches the point is stabbing at it: one bite")
 	game.fight.health = game.CROC_HEALTH
 	# no further back than where he started
 	for i in 3:

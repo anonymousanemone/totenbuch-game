@@ -590,7 +590,7 @@ func _set_caption_hover(e: Dictionary) -> void:
 			var t := create_tween()
 			UI.glow_step(t, g, 1.0, 0.0, UI.HOVER_FADE)
 			t.tween_callback(g.queue_free)
-		for n in _caption_signs(_caption):
+		for n in _caption_glow_signs(_caption):
 			_glow(n, false)
 	_caption = e
 	_caption_glow = null
@@ -599,8 +599,15 @@ func _set_caption_hover(e: Dictionary) -> void:
 		if ink.size != Vector2.ZERO:      # a caption with no ink (spell 38's empty cell) has nothing to glow
 			_caption_glow = UI.part_glow($Strip, ink, GLOW)
 			UI.glow_step(create_tween(), _caption_glow, 0.0, 1.0, UI.HOVER_FADE)
-		for n in _caption_signs(e):
+		for n in _caption_glow_signs(e):
 			_glow(n, true)
+
+
+## The caption's signs that glow on their own. Apep's wave signs are overlays on ink the strip already shows
+## (the glow of the strip covers them): a second glow would stack and burn brighter.
+func _caption_glow_signs(e: Dictionary) -> Array:
+	var overlays: Array = e.get("wave_signs", {}).values()
+	return _caption_signs(e).filter(func(n): return n not in overlays)
 
 
 ## The strip's ink inside a caption's cell, in strip px: what its hover glow covers (empty when it has no ink).
@@ -707,11 +714,16 @@ func _process(delta: float) -> void:
 		for id in _heka_by_spell():
 			for nm in _heka_by_spell()[id]:
 				actors[nm].modulate = Color(Color.WHITE.lerp(RED_CROC, 0.0 if solved.has(id) else pulse), actors[nm].modulate.a)
-		# and spell 38's breath sign, until one of the signs he holds out is taken
-		actors.glyph38_breath.modulate = Color.WHITE.lerp(RED_CROC, 0.0 if solved.has("e38") else pulse)
+		# and spell 38's breath sign, all the while: taking a sign does not stop it
+		actors.glyph38_breath.modulate = Color.WHITE.lerp(RED_CROC, pulse)
 		# and spell 37's snake signs, until its snakes are struck; clicking one hints they matter
 		for e in ENCOUNTERS:
 			for nm in e.get("signs", []):
+				actors[nm].modulate = Color.WHITE.lerp(RED_CROC, 0.0 if solved.has(e.id) else pulse)
+		# and Apep's wave signs (his body cut in three), all at once, until he is overcome
+		for e in ENCOUNTERS:
+			for nm in e.get("wave_signs", {}).values():
+				actors[nm].self_modulate = Color(1, 1, 1, 0.0 if solved.has(e.id) else 1.0)
 				actors[nm].modulate = Color.WHITE.lerp(RED_CROC, 0.0 if solved.has(e.id) else pulse)
 	elif fight.kind == "crocs":
 		if not fight.lost:
@@ -755,19 +767,25 @@ func _follow_items() -> void:
 
 ## `item`: what was taken (its picture goes in the Journal, and `won` may say per item).
 func _solve(e: Dictionary, item := "") -> void:
+	var was_gated := not gate.is_empty()
 	solved[e.id] = true
-	if item != "":
+	if item != "":      # taking a sign is not a success: no green flash, no bell
 		var item_name: String = {"ankh38": "the ankh", "sail38": "the breath sign"}[item]
 		say("Scribe", _hints.message("interaction.pick_up") % item_name)
 	else:
 		say("Scribe", _hints.text("dangers." + e.id, "success"))
-	hud.flash_success()
+		hud.flash_success()
 	if _stats.has(e.id):
 		_journal_fight(e.id)
 	else:
 		var pic: String = e.foes[0] if e.kind == "crocs" else e.get("foe", item)
 		_descriptions.remember(e.id, hud, journal, load(ASSET % pic), "settled")
 	_refresh()
+	if was_gated and gate.is_empty() and item == "":      # the dangers that blocked the way are overcome: the man lets him through
+		var opened: int = _session
+		get_tree().create_timer(GATE_OPEN_DELAY, false).timeout.connect(func():
+			if opened == _session and fight.is_empty() and not finished:
+				say("Scribe", _hints.message("dangers.gate_open")))
 	if current.is_empty() and not finished:   # the last danger overcome: the level ends where you are
 		var revision: int = _session
 		get_tree().create_timer(END_DELAY, false).timeout.connect(func():
@@ -787,6 +805,7 @@ func finish() -> void:
 			_breath_wipe())
 
 
+const GATE_OPEN_DELAY := 2.0    ## after the dangers before spell 38 are overcome, before the man says he grants entry
 const END_DELAY := 1.8          ## after the last danger, before the ending (with finish's 1.2 s, about 3 s to the wipe)
 const WIPE_SAILS := 7           ## breath signs in the column that sweeps the level away
 const WIPE_GROW := 0.7          ## the first one grows to the middle of the screen (s)
@@ -977,6 +996,12 @@ func begin_fight() -> void:
 	if not fight.get("waiting", false) or fight.open < 1.0:
 		return
 	fight.waiting = false
+	fight.clock = 0.0
+	match fight.kind:
+		"apep":
+			apep._apep_idle_end()
+		"donkey":
+			donkey._donkey_idle_end()
 
 
 func fight_instructions(text: String) -> void:
@@ -1138,7 +1163,16 @@ func _feedback_once(key: String, text: String, instructions := false) -> void:
 
 
 func _update_fight(dt: float) -> void:
-	if fight.get("waiting", false):    # the view is open, the fight holds still until [enter]
+	if fight.get("waiting", false):    # the view is open, the fight holds still until [enter] (the creatures idle)
+		match fight.kind:
+			"lunge":
+				lunging_snake._lunge_idle(dt)
+			"apep":
+				apep._apep_idle(dt)
+			"donkey":
+				donkey._donkey_idle(dt)
+			"sheaf":
+				sheaf._sheaf_idle(dt)
 		return
 	if _fight_active():
 		TRACE.attempt_live(fight.e.id)
@@ -1962,6 +1996,18 @@ func _maybe_run_cli() -> void:
 			get_tree().quit()
 
 
+## Where the ankh stands (the top middle of what it stands over): above the bearer's head, but against the
+## Eater of the Ass above the donkey, and against the sheaf's snake above the sheaf.
+func _ankh_anchor(bearer_head: Vector2) -> Vector2:
+	if fight.kind == "donkey":
+		return _donkey_head_world()
+	if fight.kind == "sheaf":
+		var sheaf_top := actor_rect(sheaf.SHEAF_STALKS)
+		var snake_top := actor_rect(fight.e.foe)
+		return Vector2(sheaf_top.get_center().x, minf(sheaf_top.position.y, snake_top.position.y))
+	return Vector2(bearer_head.x + FLESH_SHIFT * fight.facing, bearer_head.y)
+
+
 func _draw_flesh_health() -> void:
 	# just above his head: the ankh (the player's) or his health, one flesh sign each, in red; against
 	# the Eater of the Ass the donkey's, above its head. A lost one is gone and the rest close up.
@@ -1969,7 +2015,8 @@ func _draw_flesh_health() -> void:
 	if endless():
 		var image: Texture2D = _picture(actors.ankh38).texture
 		var size := image.get_size()
-		var at := Vector2(head.x + FLESH_SHIFT * fight.facing - size.x / 2.0, head.y - FLESH_LIFT - size.y)
+		head = _ankh_anchor(head)
+		var at := Vector2(head.x - size.x / 2.0, head.y - FLESH_LIFT - size.y)
 		var flash := float(fight.get("ankh_flash", 0.0))
 		var tint := Color.WHITE.lerp(RED_CROC, flash / LIFE_FLASH)
 		overlay.draw_texture_rect(image, Rect2(at, size), false, Color(tint, fight.open))
@@ -2112,10 +2159,12 @@ func _autotest() -> void:
 		"the sail and the ankh can each be taken, before the way on opens")
 	_time = PI / 10.0
 	_process(0.0)
-	expect.call(actors.glyph38_breath.modulate.r > 1.5, "spell 38's breath sign flashes red until a sign is taken")
+	expect.call(actors.glyph38_breath.modulate.r > 1.5, "spell 38's breath sign flashes red")
+	expect.call(["glyph39_small", "glyph39_medium", "glyph39_large"].all(func(n): return actors[n].self_modulate.a == 1.0 and actors[n].modulate.r > 1.5),
+		"Apep's three wave signs flash red together on the scroll")
 	take(e38, "ankh38")
 	_process(0.0)
-	expect.call(actors.glyph38_breath.modulate == Color.WHITE, "... and stops once one is taken")
+	expect.call(actors.glyph38_breath.modulate.r > 1.5, "... and it keeps flashing after the ankh is taken")
 	expect.call(solved.has("e38") and items == ["ankh38"] and actors.sail38.visible and _item_at(actor_rect("sail38").get_center()) == "sail38",
 		"only one sign is carried: the other stays available in the giver's hand")
 	reset()
@@ -2127,8 +2176,11 @@ func _autotest() -> void:
 	var struck_sound := {"crocs": "dangers.struck.croc", "roach": "dangers.struck.beetle", "apep": "dangers.struck.apep"}
 	for e in ENCOUNTERS:
 		if e.kind == "take":
+			say("Scribe", "")      # the line before it stops the green flash
+			heard.clear()
 			take(e)
 			expect.call(solved.has(e.id), e.id + " item taken")
+			expect.call(not hud._flash.is_running() and not "success" in heard, e.id + " taking a sign is no success: no green flash, no bell")
 			expect.call(avatar.min_x < span(e).x, e.id + ": the way on opens once it and the dangers before it are done")
 			continue
 		if not e.kind in FIGHTS:
@@ -2189,5 +2241,53 @@ func _autotest() -> void:
 			_process(0.0)
 			plain.append(actors[_heka_by_spell()[id][0]].modulate)
 		expect.call(solved.has(id) and plain[0].is_equal_approx(plain[1]) and plain[0].r < 1.1, id + " heka signs stop flashing once overcome")
+	# the man at spell 38 grants entry two seconds after the dangers before him are overcome
+	reset()
+	var gate_e: Dictionary = ENCOUNTERS.filter(func(x): return x.get("gate", false))[0]
+	var before: Array = ENCOUNTERS.filter(func(x): return x.kind in FIGHTS and ENCOUNTERS.find(x) < ENCOUNTERS.find(gate_e))
+	for x in before.slice(0, before.size() - 1):
+		solved[x.id] = true
+	_refresh()
+	expect.call(not gate.is_empty(), "the man blocks the way while a danger before him is not overcome")
+	_solve(before[-1])
+	expect.call(gate.is_empty() and hud._text != _hints.message("dangers.gate_open"), "the way opens, and he says nothing yet")
+	await get_tree().create_timer(GATE_OPEN_DELAY + 0.4, false).timeout
+	expect.call(hud._text == _hints.message("dangers.gate_open"), "two seconds later the man grants entry")
+	# before [enter] the creatures idle: nothing attacks, but the snakes squash, Apep makes faint waves, the donkey sways
+	# and whips its tail, and the sheaf stirs
+	reset()
+	for id in ["e33", "e39", "e40", "e41"]:
+		var ie: Dictionary = ENCOUNTERS.filter(func(x): return x.id == id)[0]
+		avatar.position.x = span(ie).y - 100.0 * unit
+		_check_position()
+		start_fight(ie, true)
+		fight.open = 1.0
+		var seen := {}
+		for i in 8:
+			_update_fight(0.37)
+			match id:
+				"e39": seen[str(fight.get("idle_waves", []).map(func(w): return snappedf(w.x, 0.1)))] = true
+				"e40": seen[str([actors[ie.donkey].rotation, donkey._donkey_tail_angle()])] = true
+				_: seen[str(actors[ie.foe].scale)] = true
+		expect.call(seen.size() > 1, id + " idles before [enter]")
+		expect.call(fight.t == 0.0 and fight.hits == 0 and fight.thrust < 0.0 and fight.waiting, id + " ...and nothing attacks or counts yet")
+		begin_fight()
+		expect.call(not fight.waiting and fight.get("idle_waves", []).is_empty() and actors[ie.get("donkey", ie.foe)].rotation == 0.0, id + " [enter] ends the idling")
+		leave_fight()
+	# the ankh stands over the donkey and the sheaf, not over the bearer
+	reset()
+	take(ENCOUNTERS.filter(func(x): return x.id == "e38")[0], "ankh38")
+	for id in ["e39", "e40", "e41"]:
+		var ae: Dictionary = ENCOUNTERS.filter(func(x): return x.id == id)[0]
+		avatar.position.x = span(ae).y - 100.0 * unit
+		_check_position()
+		start_fight(ae, true)
+		fight.open = 1.0
+		var anchor := _ankh_anchor(Vector2(7.0, 11.0))
+		match id:
+			"e40": expect.call(anchor.is_equal_approx(_donkey_head_world()), id + " the ankh stands above the donkey")
+			"e41": expect.call(is_equal_approx(anchor.x, actor_rect(sheaf.SHEAF_STALKS).get_center().x) and anchor.y <= actor_rect(sheaf.SHEAF_STALKS).position.y, id + " the ankh stands above the sheaf")
+			_: expect.call(anchor.y == 11.0, id + " the ankh stands above the bearer's head")
+		leave_fight()
 	print("AUTOTEST ", "OK" if fails.is_empty() else "FAILED")
 	get_tree().quit(0 if fails.is_empty() else 1)

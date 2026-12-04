@@ -231,6 +231,18 @@ func _lunge_place() -> void:
 		mat.set_shader_parameter("phase", game.fight.clock * TAU * float(game.fight.e.wave_hz))
 
 
+## Before [enter]: it breathes, squashing a little, and does nothing else (no tail wave to warn of an attack).
+func _lunge_idle(dt: float) -> void:
+	game.fight.clock += dt
+	var sn: Dictionary = game.fight.snake
+	var breathe = 1.0 + 0.018 * sin(game.fight.clock * TAU / 1.6)
+	sn.off = sn.rest
+	sn.sx = 2.0 - breathe
+	sn.sy = breathe
+	sn.amp = 0.0
+	_lunge_place()
+
+
 func _lunge(dt: float) -> void:
 	var e: Dictionary = game.fight.e
 	if game.fight.open < 1.0 or game.fight.get("closing", false) or game.fight.lost:

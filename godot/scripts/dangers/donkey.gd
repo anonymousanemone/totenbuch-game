@@ -349,6 +349,28 @@ func _donkey_eaten() -> void:
 			game._arena_lost(e))
 
 
+## Before [enter]: the donkey sways a little and whips its tail now and then; the snake squashes and
+## stretches idly (no crawling, no lifting).
+func _donkey_idle(dt: float) -> void:
+	var e: Dictionary = game.fight.e
+	game.fight.clock += dt
+	if game.fight.flick >= 0.0:
+		game.fight.flick += dt
+		if game.fight.flick >= 2.0 * (DONKEY_FLICK[0] + DONKEY_FLICK[1]):
+			game.fight.flick = -1.0
+	elif fmod(game.fight.clock, 2.8) < dt:
+		game.fight.flick = 0.0
+	_donkey_place()
+	var wiggle: float = sin(game.fight.clock * TAU / 1.3)
+	game.actors[e.foe].scale = Vector2(1.0 + 0.025 * wiggle, 1.0 - 0.025 * wiggle)
+	game.actors[e.donkey].rotation = 0.01 * sin(game.fight.clock * TAU / 2.1) * game.fight.open
+
+
+func _donkey_idle_end() -> void:
+	game.actors[game.fight.e.donkey].rotation = 0.0
+	game.fight.flick = -1.0
+
+
 func _donkey_place() -> void:
 	var e: Dictionary = game.fight.e
 	var k: float = game.fight.open

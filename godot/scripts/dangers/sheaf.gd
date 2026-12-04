@@ -116,6 +116,19 @@ func _sheaf_gap() -> float:
 	return game.rng.randf_range(float(g[0]), float(g[1]))
 
 
+## Before [enter]: the stalks stir faintly and the snake on top breathes, squashing a little; nothing
+## else happens.
+func _sheaf_idle(dt: float) -> void:
+	game.fight.clock += dt
+	_sheaf_place()
+	var k: float = game.fight.open
+	var mat = game._picture(game.actors[SHEAF_STALKS]).material as ShaderMaterial
+	if mat:
+		mat.set_shader_parameter("at", 0.0)
+		mat.set_shader_parameter("amp", 0.5 * SHEAF_STIR * k)
+	game.actors[game.fight.e.foe].scale = Vector2(1.0, 1.0 + 0.02 * sin(game.fight.clock * TAU / 1.2))
+
+
 func _sheaf(dt: float) -> void:
 	if game.fight.open < 1.0 or game.fight.get("closing", false) or game.fight.lost:
 		return

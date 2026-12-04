@@ -54,13 +54,26 @@ const HURT_IN := 0.05            ## s he takes to turn red when a knife touches 
 const STEP_TIME := 0.15           ## s he takes to step one block
 const ROLL := 36.0                ## px the cut head rolls along the ground
 const CUT_TIME := 2.3             ## s from the cut to the game's end (or its start again)
-const SHADE := Color(0.71, 0.36, 0.24, 0.7)    ## the shadow at full: UI red, light (this opaque at its middle)
-const SHADE_SIZE := Vector2(0.9, 16.0)   ## the shadow's ellipse: a share of the block's width, and px high (resting on the ground)
+const SHADE_BASE := 14.0         ## px of a doomed block's foot (its plinth) that turns red ink as the warning begins
+const SHADE_RISE := 0.45         ## the share of the block's height its red gradient has climbed to when the knives fall
+const SHADE_ALPHA := 0.7         ## how opaque the gradient is at its foot when the knives fall
+const SHADE_BASE_IN := 0.15      ## the share of the warning the plinth takes to turn red
+## The warning on a doomed block: its foot is red ink, and above it a red gradient that grows more opaque and climbs higher
+## over the warning time, held to the block's own outline (the drawing's inside, found at setup, is the mask).
 const SHADOW_SHADER := """shader_type canvas_item;
 uniform vec4 tint : source_color;
+uniform float progress = 0.0;      // 0 not yet, 1 the knives fall
+uniform float base = 14.0;         // px of the foot that is solid
+uniform float rise = 0.45;         // share of the height the gradient climbs to at 1
+uniform float strength = 0.7;      // its opacity at its foot at 1
+uniform float base_in = 0.15;      // share of the warning the foot takes to appear
 void fragment() {
-	float d = length(UV * 2.0 - 1.0);
-	COLOR = vec4(tint.rgb, tint.a * COLOR.a * (1.0 - smoothstep(0.45, 1.0, d)));
+	float height = 1.0 / TEXTURE_PIXEL_SIZE.y;
+	float up = (1.0 - UV.y) * height;                       // px above the foot
+	float foot = smoothstep(0.0, base_in, progress) * step(up, base);
+	float climb = max(rise * height * progress, 0.001);
+	float grad = strength * progress * (1.0 - smoothstep(0.0, climb, up - base)) * step(base, up);
+	COLOR = vec4(tint.rgb, COLOR.a * max(foot, grad));
 }
 """
 
@@ -79,7 +92,7 @@ var _crouch_frame := 0
 var _body_half := 0.0             ## half the width his ink spans, from the middle of his picture (px)
 var _token := 0                  ## bumped when a game ends: a timer of an older game does nothing
 var _blocks: Array[Sprite2D] = []
-var _shadows: Array[ColorRect] = []   ## a narrow ellipse at the base of each block, behind it (alpha: how far it has gathered)
+var _shadows: Array[Sprite2D] = []   ## the warning on each block, behind it: its inside filled in with the red (shader `progress`: how far it has gathered)
 var _knives: Array[Sprite2D] = []
 var _flesh: Array[Sprite2D] = []
 var _cut_parts: Array[Sprite2D] = []  ## the knife and his cut head and body, while the cut plays
@@ -100,20 +113,24 @@ func _init(level) -> void:
 func setup() -> void:
 	var mound: Sprite2D = game.figures[FIGURE]
 	var size := mound.texture.get_size()
-	var foot: float = game.level.figures[FIGURE].y + game.level.figures[FIGURE].h   # the block's base (strip y)
-	var shade := ShaderMaterial.new()
-	shade.shader = Shader.new()
-	shade.shader.code = SHADOW_SHADER
-	shade.set_shader_parameter("tint", SHADE)
+	var inside := _inside_of(mound.texture)
+	var shader := Shader.new()
+	shader.code = SHADOW_SHADER
 	_pitch = size.x + BLOCK_GAP
 	_mound_x = mound.position.x + size.x / 2.0
 	for i in BLOCKS:
-		var shadow := ColorRect.new()         # under the block's drawing
-		shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var shadow := Sprite2D.new()          # under the block's drawing
+		shadow.texture = inside
+		shadow.centered = false
+		var shade := ShaderMaterial.new()
+		shade.shader = shader
+		shade.set_shader_parameter("tint", UI.RED)      # drawn as it is, not tinting ink
+		shade.set_shader_parameter("base", SHADE_BASE)
+		shade.set_shader_parameter("rise", SHADE_RISE)
+		shade.set_shader_parameter("strength", SHADE_ALPHA)
+		shade.set_shader_parameter("base_in", SHADE_BASE_IN)
 		shadow.material = shade
-		shadow.size = Vector2(size.x * SHADE_SIZE.x, SHADE_SIZE.y)
-		shadow.position = Vector2(centre(i) - shadow.size.x / 2.0, foot - SHADE_SIZE.y)
-		shadow.modulate.a = 0.0
+		shadow.position = Vector2(centre(i) - size.x / 2.0, mound.position.y)
 		shadow.visible = false
 		mound.get_parent().add_child(shadow)
 		_shadows.append(shadow)
@@ -366,7 +383,7 @@ func _show_blocks() -> void:
 	_blocks_fade = game.create_tween().set_parallel(true)
 	for i in BLOCKS:
 		if i != MOUND_BLOCK:
-			_blocks_fade.tween_property(_blocks[i], "modulate:a", 1.0, BLOCKS_FADE).set_delay(game.DANGERS.CROC_OPEN)
+			_blocks_fade.tween_property(_blocks[i], "modulate:a", 1.0, BLOCKS_FADE).set_delay(game.ARENA_PAN + game.DANGERS.CROC_OPEN)
 
 
 ## [enter]: the first round begins.
@@ -393,7 +410,7 @@ func _new_round() -> void:
 	_shade = game.create_tween().set_parallel(true)
 	for i in BLOCKS:
 		if i != g.safe:
-			_shade.tween_property(_shadows[i], "modulate:a", 1.0, warning)
+			_shade.tween_method(_set_shade.bind(i), 0.0, 1.0, warning)
 
 
 ## The knives drop on the doomed blocks; the round is decided as they pass his feet.
@@ -764,9 +781,41 @@ func _fall_until(y: float) -> float:
 
 
 ## No shadow on any block (each round begins so, and the knives take them away).
+func _set_shade(k: float, i: int) -> void:
+	(_shadows[i].material as ShaderMaterial).set_shader_parameter("progress", k)
+
+
+## The block's drawing with its inside filled: what the outline encloses, the outside found from the edges.
+static func _inside_of(texture: Texture2D) -> ImageTexture:
+	var image := texture.get_image()
+	var w := image.get_width()
+	var h := image.get_height()
+	var outside := PackedByteArray()
+	outside.resize(w * h)
+	var todo: Array[Vector2i] = []
+	for x in w:
+		todo.append(Vector2i(x, 0))
+		todo.append(Vector2i(x, h - 1))
+	for y in h:
+		todo.append(Vector2i(0, y))
+		todo.append(Vector2i(w - 1, y))
+	while not todo.is_empty():
+		var p: Vector2i = todo.pop_back()
+		if p.x < 0 or p.y < 0 or p.x >= w or p.y >= h or outside[p.y * w + p.x] == 1 or image.get_pixelv(p).a > 0.3:
+			continue
+		outside[p.y * w + p.x] = 1
+		todo.append_array([p + Vector2i.RIGHT, p + Vector2i.LEFT, p + Vector2i.DOWN, p + Vector2i.UP])
+	var mask := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for y in h:
+		for x in w:
+			if outside[y * w + x] == 0:
+				mask.set_pixel(x, y, Color.WHITE)
+	return ImageTexture.create_from_image(mask)
+
+
 func _unshade() -> void:
 	for i in _shadows.size():
-		_shadows[i].modulate.a = 0.0
+		_set_shade(0.0, i)
 		_shadows[i].visible = not g.is_empty() and _blocks[i].visible
 
 

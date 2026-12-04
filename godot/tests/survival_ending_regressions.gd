@@ -105,17 +105,19 @@ func _check(dimensions: Vector2i) -> void:
 
 	# --- the picture before the ending: read, never entered
 	expect(not figure.visible and scene.pieces.spell63_flame.visible and scene.pieces.spell63_fire.visible and scene.pieces.spell63_caption.visible
-		and ending.pieces().size() == 5 and ending.pieces().all(func(p): return p.visible and p.get_parent() == figure.get_parent()),
-		tag + "63: the picture shows heading, flame, fire pot and pots, without the man")
+		and ending.pieces().size() == 5 and ending.pieces().all(func(p): return p.get_parent() == figure.get_parent())
+		and ending.POTS.all(func(key): return not scene.pieces[key].visible),
+		tag + "63: the picture shows heading, flame and fire pot, without the man and without the pots")
 	expect(ending.STREAMS.all(func(key): return not scene.pieces[key].visible), tag + "63: the streams are not drawn until the pour")
 	var pot_ok := func(key: String) -> bool:
 		var cut: Dictionary = scene.level.pieces[key]
 		return scene.pieces[key].position + scene.pieces[key].offset == Vector2(cut.x, cut.y) and scene.pieces[key].rotation == 0.0
 	expect(ending.POTS.all(pot_ok), tag + "63: the pots turn about their middles but are drawn where they were cut")
 	scene.gate_used = true
-	expect(ending.pieces().all(func(p): return pick_point(scene, p, "spell63_water") != Vector2.INF),
-		tag + "63: every piece of the picture reads as the picture, even past the gate: there is nothing to enter")
-	expect(scene._parts("spell63_water") == ending.pieces(), tag + "63: its pieces glow and read with the picture")
+	var shown_pieces: Array = ending.pieces().filter(func(p): return p.visible)
+	expect(shown_pieces.size() == 3 and shown_pieces.all(func(p): return pick_point(scene, p, "spell63_water") != Vector2.INF),
+		tag + "63: every drawing of the picture that shows reads as the picture, even past the gate: there is nothing to enter")
+	expect(scene._parts("spell63_water") == shown_pieces, tag + "63: its shown pieces glow and read with the picture; the pots, away, do not")
 
 	# --- the trigger
 	scene.reset()
@@ -154,7 +156,6 @@ func _check(dimensions: Vector2i) -> void:
 		tag + "walk: the camera follows him as in any walk, at the walking zoom, no vignette")
 	# input during the ending does nothing
 	var shown: String = scene.hud._text
-	var pot_at := pick_point(scene, scene.pieces.spell63_pot1, "spell63_water")
 	scene._unhandled_input(key_press(KEY_ESCAPE))
 	scene._unhandled_input(key_press(KEY_ENTER))
 	scene._unhandled_input(key_press(KEY_LEFT))
@@ -162,10 +163,12 @@ func _check(dimensions: Vector2i) -> void:
 	scene.hint()
 	expect(scene.mode == scene.Mode.ENDING63 and ending.active and scene.hud._text == shown and not scene.avatar.keys,
 		tag + "input: no key skips it, a click does nothing, the hint button says nothing")
-	expect(pot_at == Vector2.INF or scene._hover == "", tag + "input: nothing glows under the pointer")
+	expect(scene._hover == "", tag + "input: nothing glows under the pointer")
 	expect(await until(func(): return ending.stage == "become"), tag + "become: he reaches the libation man's place")
 	expect(scene.avatar.position.x == 468.0 and scene.avatar.facing == -1, tag + "become: he uses the authored pose for the ending")
+	expect(ending.POTS.all(func(key): return not scene.pieces[key].visible), tag + "become: the pots are not on the scroll while he walks and raises his hands")
 	expect(await until(func(): return ending.stage == "pour"), tag + "pour: the man is there and the water begins")
+	expect(ending.POTS.all(func(key): return scene.pieces[key].visible and scene.pieces[key].modulate.a == 1.0), tag + "pour: the pots have appeared in his hands, whole, before the water pours")
 	expect(figure.visible and figure.modulate.a == 1.0 and not scene.avatar.visible, tag + "pour: he has become the libation man")
 	expect(heard.count("survival.ending_pour") >= 1 and not heard.has("survival.ending_wave"), tag + "pour: the pouring sound starts with the pour, the wave's not yet")
 
@@ -227,9 +230,9 @@ func _check(dimensions: Vector2i) -> void:
 	expect(not (scene.hud._hint_box.get_child(0) as TextureButton).disabled, tag + "hint: after a restart the Hint button works again")
 	expect(not ending.active and not ending.done and scene.mode == scene.Mode.WALK and scene.avatar.visible and scene.avatar.keys and scene.arena_state.is_empty(),
 		tag + "restart: in the middle of the pour the level starts over, he walks")
-	expect(not figure.visible and ending.pieces().all(func(p): return p.visible) and ending.POTS.all(func(key): return scene.pieces[key].rotation == 0.0)
+	expect(not figure.visible and ending.pieces().all(func(p): return p.visible != (p in ending.POTS.map(func(key): return scene.pieces[key]))) and ending.POTS.all(func(key): return scene.pieces[key].rotation == 0.0 and scene.pieces[key].modulate.a == 1.0)
 		and ending.STREAMS.all(func(key): return not scene.pieces[key].visible) and ending._wave == null and scene._dark.modulate.a == 0.0,
-		tag + "restart: the picture is as before (no man, no streams, the pots level, no wave, no dark)")
+		tag + "restart: the picture is as before (no man, no pots, no streams, no wave, no dark)")
 	expect(not ending.ready_to_start(), tag + "restart: with nothing won the ending is not due")
 
 	# --- the debug action

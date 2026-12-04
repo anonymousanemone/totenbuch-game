@@ -1,8 +1,8 @@
 ## Spell 63 is the end of Survival, and it is no longer a minigame. Once every Survival game that has a win (50, 52, 53,
 ## 57, 59) is won and all seven raised hands hold their sails, the ending plays by itself and takes no input (as Dangers' ending takes none). Nothing opens out or
 ## goes dark: the scroll stays as it is, and he walks over to the libation man's place (the camera follows him as it does
-## in any walk) and becomes him (the drawn figure, which is away until now; his two nw-pots hang in the air where he
-## holds them). The water pours from both pots, the fire sign flickers on its stand, and a wave of the Field's water
+## in any walk) and becomes him (the drawn figure, which is away until now, his hands raised); then his two nw-pots
+## appear in the air where he holds them (they are not on the scroll until then). The water pours from both pots, the fire sign flickers on its stand, and a wave of the Field's water
 ## rises from the bottom of the screen (ending_wave.gd) until it fills it. Then Survival is finished (`Scroll.finish`).
 ## Drafted in mockups/survival-ending-water.html, version C; the rise time (4 s) is the author's, the rest are the draft's
 ## defaults. Every number is a constant below.
@@ -18,9 +18,11 @@ const CAPTION := "spell63_caption"
 const FLAME := "spell63_flame"
 const POTS := ["spell63_pot1", "spell63_pot2"]
 const STREAMS := ["spell63_stream1", "spell63_stream2"]
-const PIECES := ["spell63_caption", "spell63_fire", "spell63_flame", "spell63_pot1", "spell63_pot2"]   ## the picture's drawings that are there all along; the streams only run in the ending
+const PIECES := ["spell63_caption", "spell63_fire", "spell63_flame", "spell63_pot1", "spell63_pot2"]   ## the picture's drawings; the streams only run in the ending, and the pots (POTS) appear in it
 
 const BECOME := 0.4               ## s he and the libation man cross-fade
+const POTS_AFTER := 0.4           ## s he stands with his hands raised before the pots appear in them
+const POTS_IN := 0.4              ## s the pots take to appear in his raised hands, before the water pours
 const LINE_AT := 0.0              ## s after the pour begins that the Scribe's line shows
 const TILT := 12.0                ## degrees the pots tip towards their streams
 const TILT_AT := 0.15             ## s after the pour begins that they begin to tip ...
@@ -72,7 +74,7 @@ func setup() -> void:
 	_dress_picture()
 
 
-## The picture's drawings, which glow and read with the figure (the streams and the figure itself are away until the ending).
+## The picture's drawings, which glow and read with the figure while they show (the streams and the figure itself are away until the ending, the pots until he has raised his hands).
 func pieces() -> Array:
 	return PIECES.map(func(key): return game.pieces[key])
 
@@ -120,6 +122,17 @@ func _become() -> void:
 	_fade = t
 	t.tween_property(game.avatar, "modulate:a", 0.0, BECOME)
 	t.parallel().tween_property(man, "modulate:a", 1.0, BECOME)
+	t.tween_interval(POTS_AFTER)
+	t.tween_callback(func():      # he stands with his hands raised, and the pots appear in them
+		if token != _token:
+			return
+		for key in POTS:
+			game.pieces[key].modulate.a = 0.0
+			game.pieces[key].visible = true)
+	for i in POTS.size():
+		if i > 0:
+			t.parallel()
+		t.tween_property(game.pieces[POTS[i]], "modulate:a", 1.0, POTS_IN)
 	t.tween_callback(func():
 		if token == _token:
 			_pour())
@@ -199,9 +212,10 @@ func _dress_picture() -> void:
 	for key in STREAMS:
 		game.pieces[key].visible = false
 	for key in PIECES:
-		game.pieces[key].visible = true
+		game.pieces[key].visible = not key in POTS      # the pots are not on the scroll until he raises his hands
 	for key in POTS:
 		game.pieces[key].rotation = 0.0
+		game.pieces[key].modulate.a = 1.0
 
 
 func _tip_pots() -> void:

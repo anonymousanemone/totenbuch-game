@@ -36,6 +36,9 @@ const PLAYED := ["spell44_staff_bearer", "spell46_staff_bearer",
 	"spell48_walking_man", "spell49_staff_bearer", "spell50_walking_man", "spell51_walking_man"]
 const PLAYED_PIECES := ["spell43_head", "spell44_head", "spell48_head", "spell50_head", "spell51_head"]
 ## Figures with drawings cut out of them (_parts): hit, glowed and read as one.
+## The breath bearers (their figures) and the raised hand each holds its sail up with.
+const BREATH_HANDS := {"spell54_breath": "spell54_sail", "spell55_breath": "spell55_sail", "spell56_ankh": "spell56_sail",
+	"spell58_drinking": "spell58_sail", "spell60_breath": "spell60_sail", "spell61_breath": "spell61_sail", "spell62_breath": "spell62_sail"}
 const PARTED := ["spell45_mummy", "spell50_mound", "spell52_seated_man", "spell53_seated_man", "spell63_water",
 	"spell47_caption_1038", "spell48_caption_1041", "spell45_caption_1033", "spell50_caption_1046"]
 const DISSOLVE := preload("res://scripts/dangers/dissolve.gdshader")
@@ -134,8 +137,9 @@ const DROP_FALL := 900.0         ## px/s² they fall at
 # 59: the water lines
 const LINE_ORDER := ["spell59_mw2", "spell59_mw5", "spell59_mw6", "spell59_mw1", "spell59_mw3", "spell59_mw4"]  ## the order they flash and must be clicked: fixed, not a regular zigzag down the two columns
 const GLOW_WAIT := 1.2           ## s a minigame's success glow shows before he comes back (the glow takes UI.SUCCESS_IN to come up)
-const FLASH := 0.45
-const FLASH_GAP := 0.15
+const ARENA_PAN := 0.4    ## s the view takes to centre on a minigame's vignette before it opens out (50)
+const FLASH := 0.9        ## s each water line of 59 stays red as the sequence shows it
+const FLASH_GAP := 0.3    ## s between one line and the next
 
 enum Mode { WALK, SCENE, FLIP, WATER57, TABLE, MUMMY, ENDING63, BLOCKS50 }
 
@@ -196,6 +200,7 @@ var blocks = BLOCKS50.new(self)  ## 50: the execution blocks (blocks50.gd)
 var arena                        ## 50: the vignette opened out across the screen, as in Dangers (vignette_frame.gd)
 var arena_state := {}            ## its state while it is open (empty when not)
 var _arena_tween: Tween
+var _arena_token := 0            ## bumped on each opening and each end: a stale opening does nothing
 var _press_at := Vector2.INF     ## where a drag of a carried sail began (a click reads it)
 
 
@@ -638,29 +643,43 @@ func _in_minigame_view() -> bool:
 
 # ---------------------------------------------------------------- 50: the vignette opened out
 
-## A minigame's vignette opens out across the screen as the Dangers fights' do (vignette_frame.gd): its frame
-## moves out to the edges of the screen, its foot down to the bottom of the screen (the floor drops away), and the
-## caption to the middle of the band, at the walking zoom, so every
-## drawing keeps its size; everything else fades, and the view moves once to centre the vignette. `outer`: the
+## A minigame's vignette opens out across the screen as the Dangers fights' do (vignette_frame.gd): the view moves
+## once to centre the vignette, then its frame moves out to the edges of the screen, its foot down to the bottom of the
+## screen (the floor drops away), and the caption to the middle of the band, at the walking zoom, so every drawing keeps
+## its size. What lay beyond its sides is pushed out with the lines, as a picture, and the rest is gone at once. `outer`: the
 ## outer edges of its double lines (strip x); `keep`: the Figures nodes that stay (the game's own); `signs`: the
 ## caption's sprites (unscaled, uncentred), carried with it.
 func open_arena(outer: Vector2, keep: Array, signs: Array, view_x := INF) -> void:
+	var st := {"open": 0.0, "signs": signs, "homes": signs.map(func(n): return n.position), "hidden": [],
+		"cam": Vector2(camera.position.x, view_x if is_finite(view_x) else (outer.x + outer.y) / 2.0)}
+	_camera_lock = {"zoom": camera.zoom, "x": camera.position.x, "y": camera.position.y}
+	arena_state = st
+	_arena_token += 1
+	var token := _arena_token
+	if not is_equal_approx(st.cam.x, st.cam.y):
+		hold_view_at(st.cam.y, ARENA_PAN)
+		await get_tree().create_timer(ARENA_PAN).timeout
+	if DisplayServer.get_name() == "headless":
+		await get_tree().process_frame
+	else:
+		await RenderingServer.frame_post_draw
+	if token != _arena_token:
+		return
 	var lw: float = RULES[0][1] - RULES[0][0]
 	var inner: float = 2.0 * lw + VIGNETTE_FRAME.FRAME_GAP + 2.0     # (not the edge of the lines beside it)
 	var cell := Rect2(outer.x + inner, CAPTION[0], outer.y - outer.x - 2.0 * inner, CAPTION[1] - CAPTION[0])
-	var st := {"open": 0.0, "signs": signs, "homes": signs.map(func(n): return n.position), "hidden": [],
-		"cam": Vector2(camera.position.x, view_x if is_finite(view_x) else (outer.x + outer.y) / 2.0)}
 	arena.as_drawn(st, outer, CAPTION, RULES, cell)
 	var ink: Vector2 = arena.caption_ink(cell, signs.map(func(n): return Rect2(n.position + n.get_rect().position, n.get_rect().size)))
 	# the floor drops away as in Dangers: the foot double line moves down to just clear of the speaker's tag
 	var bot: float = get_viewport_rect().size.y - hud.bottom_height() - hud.tag_reach() - 4.0
 	arena.opened(st, st.frame0.rule, bot, camera.zoom.x, ink)
-	_camera_lock = {"zoom": camera.zoom, "x": camera.position.x, "y": camera.position.y}
+	arena.take_sides(st, hud.top_height(), get_viewport_rect().size.y - hud.bottom_height())
 	for n in $Figures.get_children() + [$Foreground, $SpliceLines]:
 		if not n in keep and n.visible:
 			st.hidden.append(n)
-	arena_state = st
+			n.modulate.a = 0.0
 	arena.show(st)
+	st.shown = true
 	_arena_animate(1.0, Callable())
 
 
@@ -678,6 +697,7 @@ func close_arena(then := Callable()) -> void:
 
 ## At once as drawn (starting over).
 func _arena_done() -> void:
+	_arena_token += 1
 	if _arena_tween:
 		_arena_tween.kill()
 	if arena_state.is_empty():
@@ -703,14 +723,11 @@ func _arena_open(k: float) -> void:
 	if arena_state.is_empty():
 		return
 	arena_state.open = k
-	_camera_lock.x = lerpf(arena_state.cam.x, arena_state.cam.y, smoothstep(0.0, 1.0, k))
-	for n in arena_state.hidden:
-		n.modulate.a = 1.0 - k
 
 
 ## Each frame, once the camera has moved: the frame where it is now, the caption's sprites with it.
 func _place_arena() -> void:
-	if arena_state.is_empty():
+	if arena_state.is_empty() or not arena_state.has("shown"):
 		return
 	var p: Dictionary = arena.place()
 	var cell: Rect2 = arena_state.cell
@@ -805,6 +822,8 @@ func _pick(point: Vector2) -> String:
 		for obj in _sceptres:
 			if obj.sprite.visible and obj.contains_point(point):
 				return "#sceptres"
+		if breaths.carried_at(point):
+			return "#sail"
 		if not gate_used and $Figures/Spell44/DoorDark.visible and $Figures/Spell44/DoorDark.modulate.a >= DOOR_CLICKABLE:
 			var door: Rect2 = $Figures/Spell44/DoorDark.get_global_rect()
 			if door.has_point(point):
@@ -910,6 +929,9 @@ func _special_sprites(id: String) -> Array:
 			return _sceptres.filter(func(o): return o.sprite.visible).map(func(o): return o.sprite)
 		"#door":
 			return [pieces.spell44_door]
+		"#sail":     # the carried sail under the pointer
+			var sail: MoveableObject = breaths.carried_at(get_global_mouse_position())
+			return [sail.sprite] if sail else []
 		"#water57":     # the tree, and the goddess in it, begin the game
 			return [figures.spell57_tree]
 		"#seat52":     # the chair and the man on it are one figure
@@ -1004,7 +1026,7 @@ func _click_rite(point: Vector2) -> bool:
 	var id := _pick(point)
 	if not id.begins_with("#"):
 		return false
-	var reading := id in ["#pylon_sceptres"] or (id == "#sceptres" and not _carried.is_empty())
+	var reading := id in ["#pylon_sceptres", "#sail"] or (id == "#sceptres" and not _carried.is_empty())
 	var target_class := "figure" if reading else "puzzle_affordance"
 	TRACE.click(id.trim_prefix("#"), target_class, not reading)
 	_use(id, point)
@@ -1018,6 +1040,8 @@ func _use(id: String, point: Vector2) -> void:
 				walk_then(pieces.spell43_sceptre3.global_position.x + 80.0, _take_sceptres)
 			else:
 				_descriptions.show("spell43_sceptres", hud)
+		"#sail":
+			_descriptions.show("breath_sign", hud)
 		"#door":
 			var door: Rect2 = $Figures/Spell44/DoorDark.get_global_rect()
 			walk_then(door.get_center().x, _enter_gate)
@@ -1052,12 +1076,12 @@ func _use(id: String, point: Vector2) -> void:
 
 
 func record(id: String) -> void:
-	super.record(id)
+	_inspect(id, "filled" if breaths.filled.has(BREATH_HANDS.get(id, "")) else "default")      # a bearer awaits his sail until it is in his hand
 	if Scroll.viewing:
 		return
 	var message := ""
 	if id == "spell47_bird_shrine" and not claimed:
-		message = _hints.message("survival.dwelling")
+		message = _hints.text("survival.47", "feedback", "dwelling")
 	if message != "":
 		var description: Dictionary = _descriptions.line(id)
 		hud.say(description.speaker, description.text + " " + message)
@@ -1078,7 +1102,7 @@ func _claim() -> void:
 	ba.modulate.a = 0.0
 	create_tween().tween_property(ba, "modulate:a", 1.0, 0.6)
 	_set_imprints()
-	hud.say("Scribe", _hints.message("survival.claimed"))
+	hud.say("Scribe", _hints.text("survival.47", "success"))
 
 
 ## Each spent sceptre leaves a faint imprint on the pylon.
@@ -1128,7 +1152,7 @@ func _respawn47() -> void:
 	breaths.to_pylon()
 	_set_look(_walking_look())
 	_update_avatar_look()
-	hud.say("Scribe", _hints.message("survival.respawn47"))
+	hud.say("Scribe", _hints.text("survival.47", "feedback", "respawn"))
 
 
 ## He stands under the sign: its sail comes to him (once), and is described.
@@ -1136,7 +1160,6 @@ func _take_sail(key: String) -> void:
 	if breaths.taken.has(key):
 		return
 	breaths.take(key)
-	_descriptions.show("breath_sign", hud)
 
 
 # ---------------------------------------------------------------- 43: the sceptres
@@ -1886,7 +1909,6 @@ func _stand59() -> void:
 	_stand_at(59)
 	var man: Sprite2D = pieces.spell59_seated_man
 	breaths.give_sail(pieces.breath_loc1.texture, man.global_position + man.texture.get_size() / 2.0)   # 59's caption has no breath sign: the water gives one
-	_descriptions.show("breath_sign", hud)
 
 
 # ---------------------------------------------------------------- debug playtest (the debug menu, T)

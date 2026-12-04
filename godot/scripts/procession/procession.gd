@@ -99,8 +99,6 @@ const CAPTIONS := [
 const SHEETS := {"haul_driver": "haul_driver_sheet", "water_priest": "water_sheet"}
 ## Journal figures that are sprites of the hauling now: they glow as those drawings.
 const HAUL_GLOW := {"hauler": ["haul_hauler", "haul_rope"], "ox_driver": ["haul_driver", "haul_driver_arm"]}
-## Journal figures that are pieces (sprites, not in the strip): they glow as those drawings.
-const PIECE_GLOW := {"ox": "ox"}
 ## The figures of the three bulls (see bulls.gd); clicking one steps up to them until they are set right.
 const BULL_FIGURES := ["calf", "plumed_ox", "sacrifice"]
 ## Figures drawn inside the sledge sprite (with its rope and the censer priest): each glows as its
@@ -574,7 +572,8 @@ func _click_world(p: Vector2) -> void:
 	elif h.type == "mouth":
 		if mouth.phase == OpeningMouth.Phase.ADZE and h.id == "back":
 			TRACE.click("offering_stand", "figure")
-			_descriptions.show("offering_stand", hud)
+			TRACE.description("offering_stand")
+			say_game(_descriptions.line("offering_stand").speaker, _stand_text())
 		else:
 			var reading: bool = h.id == "mummy" and mouth.carrying() != "adze"
 			TRACE.click("anubis_and_the_mummy" if reading else "mouth_" + h.id,
@@ -766,8 +765,6 @@ func _glow_targets(h: Dictionary) -> Array:
 					out.append(_pieces[slot[id]])
 			return out
 		"hot":
-			if PIECE_GLOW.has(h.spot.id):
-				return [_pieces[PIECE_GLOW[h.spot.id]]]
 			match h.spot.id:   # the bulls: sprites now (the sacrifice, in the strip, with the plumes while they sit on it)
 				"calf":
 					return [bulls.calf_sprite()]
@@ -776,7 +773,7 @@ func _glow_targets(h: Dictionary) -> Array:
 				"sacrifice":
 					return [_inspection_sprites[h.spot.id]] + ([] if bulls.crowned() else [bulls.plumes_sprite()])
 			if HAUL_GLOW.has(h.spot.id):
-				return HAUL_GLOW[h.spot.id].map(func(nm): return haul.sprite_of(nm)).filter(func(sp): return sp != null and sp.is_visible_in_tree())
+				return _haul_sprites(h.spot.id).filter(func(sp): return sp.is_visible_in_tree())
 			if h.spot == _table and solved.t3:   # rebuilt: the whole table glows, its offerings with it
 				return [_inspection_sprites[h.spot.id]] + offerings.placed_sprites()
 			if h.spot.id == "anubis_and_the_mummy":   # a sprite over the strip: glow it, adze in hand or not
@@ -824,13 +821,20 @@ func _success(targets: Array) -> void:
 ## _ready sets up the games) its sprites in the scene.
 func _hot_sprites(id: String) -> Array:
 	if HAUL_GLOW.has(id) and haul:
-		return HAUL_GLOW[id].map(func(nm): return haul.sprite_of(nm)).filter(func(sp): return sp != null)
+		return _haul_sprites(id)
 	match id:
-		"ox": return [_pieces.get("ox", _figure_sprites.ox[0])]
 		"calf" when bulls: return [bulls.calf_sprite()]
 		"plumed_ox" when bulls: return [bulls.ox_sprite()]
 		"priest_with_jar" when water: return [water.priest_sprite(), water.arm_sprite(), water.other_arm_sprite()]
 	return _figure_sprites.get(id, [])
+
+
+## The drawings of a figure of the hauling. The ox-driver and his ox are one entry: they glow, and take the rope, together.
+func _haul_sprites(id: String) -> Array:
+	var sprites: Array = HAUL_GLOW[id].map(func(nm): return haul.sprite_of(nm))
+	if id == "ox_driver":
+		sprites.append(_pieces.ox)
+	return sprites.filter(func(sp): return sp != null)
 
 
 ## Is `p` on figure `id`: inside its drawings' filled outlines (descriptions.gd `hit`), or in its
@@ -1144,9 +1148,12 @@ func _drop_offering(p: Vector2) -> void:
 			_tell_once("support", PUZZLES.text("procession.offerings", "feedback", "missing_support"))
 
 
+## His arms full of the goose (the puzzle done, and as drawn in View mode) he is read from the registry; otherwise puzzles.json.
 func _describe_bearer() -> void:
-	var key := "success_carrying" if offerings.bearer == "goose" else ("holding_loaf" if offerings.bearer != "" else "instructions_empty")
-	say_game("Goose-bearer", PUZZLES.text("procession.goose", "feedback", key))
+	if offerings.bearer == "goose":
+		_descriptions.show("goose_bearer", hud)
+		return
+	say_game("Goose-bearer", PUZZLES.text("procession.goose", "feedback", "holding_loaf" if offerings.bearer != "" else "instructions_empty"))
 
 
 func _act_bearer() -> void:
@@ -1167,7 +1174,7 @@ func _act_bearer() -> void:
 		"empty":
 			say_game("Scribe", PUZZLES.text("procession.goose", "feedback", "instructions_empty"))
 		"has_goose":
-			say_game("Goose-bearer", PUZZLES.text("procession.goose", "feedback", "success_carrying"))
+			_descriptions.show("goose_bearer", hud)
 
 
 func _on_offerings_changed() -> void:
@@ -1565,7 +1572,23 @@ func record(h: Dictionary) -> void:
 		say_game("Lector priest", PUZZLES.text("procession.offerings", "feedback", "speaking"))
 		offerings.speak()
 		return
+	if h.id == "offering_stand" and _stand_unused():   # asks the question while the adze has not yet carved the mouth
+		_add_journal(h)
+		TRACE.description(h.id)
+		say_game(_descriptions.line(h.id).speaker, _stand_text())
+		return
 	_descriptions.inspect(h.id, hud, journal, _inspection_picture(h), _description_variant(h.id), false, _hot_x(h.id))
+
+
+## The stand of instruments has not been used yet: the mummy's mouth is not carved.
+func _stand_unused() -> bool:
+	return mouth.phase in [OpeningMouth.Phase.START, OpeningMouth.Phase.ADZE]
+
+
+## The stand's description, with the question after it while it is unused.
+func _stand_text() -> String:
+	var text := _descriptions.text("offering_stand")
+	return text + " " + PUZZLES.message("procession.stand_useful") if _stand_unused() else text
 
 
 func _description_variant(id: String) -> String:
@@ -2191,11 +2214,24 @@ func _autotest() -> void:
 	var stand: Dictionary = hotspots.filter(func(h): return h.id == "offering_stand")[0]
 	_set_hover(_pick(stand.rect.get_center()))
 	expect.call(_glows.size() == 4 and _glows[0].get_parent() == _inspection_sprites[stand.id], "the adze's stand glows whole, with the rods, the foreleg and the adze")
+	record(stand)
+	expect.call(hud._text == _descriptions.text("offering_stand") + " " + PUZZLES.message("procession.stand_useful"), "the stand of instruments asks if any are useful, until the mouth is carved")
+	mouth.phase = OpeningMouth.Phase.SPOKEN
+	record(stand)
+	expect.call(hud._text == _descriptions.text("offering_stand"), "once the mouth is carved the stand is only described")
+	mouth.phase = OpeningMouth.Phase.START
 	_set_hover(_pick(mouth.glow_target("adze").position + Vector2(10, 10)))
 	expect.call(_glows.size() == 1 and _glows[0].get_parent() == mouth.glow_target("adze"), "the adze alone glows alone")
-	for figure in PIECE_GLOW:   # pieces, not in the strip: their own drawings glow
-		_set_hover(_pick(hotspots.filter(func(h): return h.id == figure)[0].rect.get_center()))
-		expect.call(_glows.size() == 1 and _glows[0].get_parent() == _pieces[PIECE_GLOW[figure]], "the %s glows as its own drawing" % figure.to_lower())
+	var ox_box: Rect2 = _descriptions.sprite_bounds(_pieces.ox)   # the ox and his driver are one figure: either one glows both
+	_set_hover(_pick(ox_box.get_center()))
+	expect.call(_glows.size() == _haul_sprites("ox_driver").size() and _glows.any(func(g): return g.get_parent() == _pieces.ox), "the ox glows with his driver")
+	_set_hover(_pick(_descriptions.sprite_bounds(haul.sprite_of("haul_driver")).get_center()))
+	expect.call(_glows.size() == _haul_sprites("ox_driver").size() and _glows.any(func(g): return g.get_parent() == _pieces.ox), "the driver glows with his ox")
+	var carriers: Array = _figure_sprites.carriers   # the yoke-bearer and the canopy-bearer are one entry: they glow together
+	_set_hover(_pick(_descriptions.sprite_bounds(carriers[0]).get_center()))
+	expect.call(_glows.size() == carriers.size() and carriers.all(func(sp): return _glows.any(func(g): return g.get_parent() == sp)), "the two carriers glow together")
+	_set_hover(_pick(ox_box.get_center()))
+	expect.call(_pick(ox_box.get_center()).get("spot", {}).get("id", "") == "ox_driver", "a click on the ox is a click on the ox-driver")
 	_set_hover({})
 	_autotest_haul(expect)
 	for p in POLES:  # take the right standard from wherever it is and set it here: the two swap

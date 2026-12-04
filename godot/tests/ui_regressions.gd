@@ -174,7 +174,7 @@ func _run() -> void:
 			if dimensions.x == 1280 and name == "dangers":
 				level.start_fight(level.ENCOUNTERS.filter(func(entry): return entry.id == "e37")[0])
 				level.hint()
-				expect(hud._text == level._hints.data.puzzles["dangers." + level.fight.e.id].hints.phases.fight[0].text, "hint describes the chosen fight rather than the first unsolved one")
+				expect(hud._text == level._hints.data.puzzles["dangers." + level.fight.e.id].hints.phases.fight[0].text + level._hints.MORE_HINTS, "hint describes the chosen fight rather than the first unsolved one")
 				var before_time: float = level.fight.t
 				hud.toggle_journal(true)
 				await frames()

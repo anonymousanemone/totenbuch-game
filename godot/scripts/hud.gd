@@ -130,9 +130,11 @@ func setup(level: Node, cfg: Dictionary) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_level = level
 	_trace_open_visit()
+	cfg = cfg.duplicate()
 	if Scroll.viewing:
-		cfg = cfg.duplicate()
 		cfg.intro_body = PUZZLES.message("view.intro")
+	else:     # every level's intro ends with the same sentence on how to walk, read and ask for Hint
+		cfg.intro_body = (cfg.intro_body + "\n\n" if cfg.intro_body != "" else "") + PUZZLES.message("intro.navigation")
 	_cfg = cfg
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)

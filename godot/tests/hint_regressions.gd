@@ -15,9 +15,12 @@ func _run() -> void:
 	var text_valid := true
 	for id in reader.data.puzzles:
 		var entry: Dictionary = reader.data.puzzles[id]
-		text_valid = text_valid and entry.keys() == ["instructions", "success", "feedback", "hints"]
+		# the fields in the requested order; a puzzle with no game of its own (a click, a collection) has no instructions,
+		# and one whose success text is not written yet has none, but every entry keeps its feedback and hints
+		var order := ["instructions", "success", "feedback", "hints"].filter(func(f): return entry.has(f))
+		text_valid = text_valid and entry.keys() == order and entry.has("feedback") and entry.has("hints")
 		for field in ["instructions", "success"]:
-			text_valid = text_valid and entry[field] is String and not entry[field].is_empty()
+			text_valid = text_valid and (not entry.has(field) or (entry[field] is String and not entry[field].is_empty()))
 		for value in entry.feedback.values():
 			text_valid = text_valid and value is String and not value.is_empty()
 		valid = valid and (not entry.hints.has("find") or not entry.hints.find.default.is_empty())

@@ -81,6 +81,12 @@ PIECES = {
     1120: ('spell54_sail', 'spell54_breath'),
     1121: ('spell58_sail', 'spell58_drinking'),
     1155: ('spell58_nw', 'spell58_drinking'),
+    # the columns of vertical text under the bottom-text rules, cut as their own layers ("NN-vert"): the minigames that
+    # open out slide them down whole (widen.gd's WALLS), so the frame and the strip no longer carry them
+    1183: ('spell52_vert', None),
+    1184: ('spell54_vert', None),
+    1185: ('spell57_vert', None),
+    1186: ('spell58_vert', None),
     1168: ('spell63_caption', 'spell63_water'),
     1169: ('spell63_fire', 'spell63_water'),
     1175: ('spell63_flame', 'spell63_water'),

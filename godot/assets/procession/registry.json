@@ -58,7 +58,7 @@
   "ox_driver": {
    "name": "Ox-driver",
    "descriptions": {
-    "default": "A man with a stick drives an ox that metaphorically pulls the boat shrine."
+    "default": "The man with a stick drives an ox that metaphorically pulls the boat shrine."
    },
    "reference": "Tawfik 2022"
   },
@@ -104,9 +104,7 @@
   "goose_bearer": {
    "name": "The offering-bearer",
    "descriptions": {
-    "default": "Odd that he's holding bread.",
-    "empty": "He stares forlornly at his empty hands.",
-    "restored": "He carries his goose with great joy and purpose."
+    "default": "He carries his goose with great joy and purpose."
    },
    "reference": "Tawfik 2022"
   },

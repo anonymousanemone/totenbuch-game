@@ -21,10 +21,6 @@ Audio="*res://scripts/audio.gd"
 Scroll="*res://scripts/scroll.gd"
 PlaytestTrace="*res://scripts/playtest_trace.gd"
 
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/palette_preview/plugin.cfg")
-
 [display]
 
 window/size/viewport_width=1280
@@ -34,6 +30,10 @@ window/size/window_height_override=1125
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/stretch/aspect.review="keep"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/palette_preview/plugin.cfg")
 
 [rendering]
 

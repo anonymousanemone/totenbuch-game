@@ -42,7 +42,7 @@ func _run() -> void:
 	scene.avatar.set_process(false)
 
 	# the drawing is whole: every piece is in place, except where a rite starts wrong
-	expect(scene.pieces.size() == scene.level.pieces.size(), "every cut piece has a saved sprite")
+	expect(scene.pieces.size() + scene.widen._text_home.size() == scene.level.pieces.size(), "every cut piece has a saved sprite (the columns of text slid by the widened vignettes have theirs in widen.gd)")
 	for key in ["spell43_sceptre1", "spell44_door", "spell45_mummy_body", "spell59_mw1"]:
 		expect(scene.pieces[key].visible, key + " is drawn in place")
 	expect(not scene.pieces.spell47_ba.visible, "the ba is missing until the dwelling is claimed")
@@ -178,7 +178,7 @@ func _run() -> void:
 	walk(scene, scene.figures.spell47_bird_shrine.global_position.x)
 	expect(scene.hud._text == prior, "walking to the dwelling keeps the line")
 	scene.record("spell47_bird_shrine")
-	expect(scene.hud._text.contains(scene._hints.message("survival.dwelling")), "the dwelling figure asks him to claim his seat")
+	expect(scene.hud._text.contains(scene._hints.text("survival.47", "feedback", "dwelling")), "the dwelling figure asks him to claim his seat")
 
 	# He walks past the blocks in his usual shape and turns at 50|51.
 	walk(scene, scene.blocks.centre(scene.blocks.START))
@@ -559,7 +559,7 @@ func _run() -> void:
 	expect(scene._pick(ink) == "#claim", "47: the seat sign can be clicked")
 	scene._use("#claim", ink)
 	await seconds(0.3)
-	expect(scene.hud._text == scene._hints.message("survival.claimed") and scene._descriptions.text("spell47_bird_shrine") != scene._hints.message("survival.claimed"),
+	expect(scene.hud._text == scene._hints.text("survival.47", "success") and scene._descriptions.text("spell47_bird_shrine") != scene._hints.text("survival.47", "success"),
 		"47: clicking the home sign says the claim line; the pylon's own description is another line")
 	expect(scene.claimed and scene.pieces.spell47_ba.visible and scene.claim_count == 2, "47: claiming the dwelling brings the ba")
 	expect(scene._imprints.filter(func(s): return s.visible and s.modulate == Color.WHITE).size() == 2
@@ -596,7 +596,7 @@ func _run() -> void:
 	arrive(scene)
 	scene._was_x = scene.avatar.position.x   # (a walk of the test, no crossing of the lines on the way)
 	expect(is_equal_approx(scene.avatar.position.x, centre_of.call(scene.pieces.breath_loc1)), "arrived under the sign")
-	expect(scene.hud._text == scene._descriptions.text("breath_sign"), "the sail is described on arrival")
+	expect(scene.hud._text == scene._hints.text("survival.sails", "feedback", "found"), "a sail taken from its sign says so on arrival")
 	var flier: MoveableObject = b.flying[0] if b.flying.size() == 1 else null
 	expect(flier != null and b.carried.is_empty() and flier.sprite.global_position.is_equal_approx(scene.pieces.breath_loc1.global_position)
 		and flier.sprite.texture == scene.pieces.breath_loc1.texture and scene.pieces.breath_loc1.visible, "his sail first appears at the sign, which stays drawn")
@@ -632,6 +632,23 @@ func _run() -> void:
 			if not sail_hit.is_finite() and sail_image.get_pixel(x, y).a < 0.1 and not front.contains_point(p) and scene._descriptions.hit(front.sprite, p):
 				sail_hit = p
 	expect(sail_hit.is_finite() and b.carried_at(sail_hit) == front, "a carried sail is picked by its filled drawing and a little air, not by thin ink alone")
+	# facing right, the sail he carries is turned with him: taking hold of it leaves it exactly where it was under the pointer, still turned
+	scene.avatar.facing = 1
+	scene.avatar.sprite.flip_h = scene.avatar.facing != scene.avatar.drawn_facing
+	front.follow()
+	var mirrored := front.sprite.global_transform.determinant() < 0.0
+	var seen_at: Vector2 = front.sprite.to_global(front.sprite.get_rect().get_center())
+	var before := front.sprite.global_transform
+	b.start_drag(front, seen_at)
+	expect(front.contains_point(seen_at) and (front.sprite.global_transform.determinant() < 0.0) == mirrored and front.sprite.global_transform.origin.is_equal_approx(before.origin),
+		"facing %s, taking hold of a carried sail keeps it where it was under the pointer, turned as it was" % ["right" if scene.avatar.sprite.flip_h else "left"])
+	b.drag(seen_at + Vector2(30.0, 10.0))
+	expect(front.contains_point(seen_at + Vector2(30.0, 10.0)), "dragged, the sail stays under the pointer")
+	b.drop(seen_at)
+	await frames()
+	scene.avatar.facing = -1
+	scene.avatar.sprite.flip_h = scene.avatar.facing != scene.avatar.drawn_facing
+	front.follow()
 	var grab: Vector2 = front.sprite.global_position + front.sprite.texture.get_size() / 2.0
 	b.start_drag(front, grab)
 	b.drag(Vector2(9999.0, 0.0))
@@ -644,7 +661,7 @@ func _run() -> void:
 	b.drop()
 	await seconds(0.5)
 	expect(b.filled.has("spell55_sail") and hand.visible and b.carried.size() == 1, "dropped onto an empty raised hand, the sail fills it as drawn")
-	expect(scene.hud._text.contains(scene._hints.message("survival.sail_returned")), "a sail returned to a hand says so")
+	expect(scene.hud._text.contains(scene._hints.text("survival.sails", "feedback", "filled")), "a sail returned to a hand says so")
 	scene.reset()
 	await frames()
 	expect(b.carried.is_empty() and b.taken.is_empty() and not hand.visible, "starting over, the sails are hidden again")
@@ -1022,6 +1039,35 @@ func _run() -> void:
 			lv._was_x = at.x
 		viewport.push_input(motion(lv.get_canvas_transform() * (at + Vector2(0.0, -400.0))))
 		expect(lv._hover == "" and lv._special_glows.is_empty() and lv._glows.is_empty(), "%s: moving off the figure puts every glow out" % [id])
+	# a carried sail is a thing in his hands: it glows under the pointer and reads as the breath of life
+	lv.breaths.give_sail(lv.pieces.breath_loc1.texture)
+	await seconds(lv.breaths.FLIGHT * 2.0)
+	var sail: MoveableObject = lv.breaths.carried[0] if lv.breaths.carried.size() == 1 else null
+	expect(sail != null, "a sail taken from its sign is carried")
+	if sail != null:
+		lv.avatar.stop()
+		lv._update_camera(1.0)
+		await frames(2)
+		var sail_at: Vector2 = lv.get_canvas_transform() * ink_point(sail.sprite)
+		viewport.push_input(motion(sail_at))
+		expect(lv._hover == "#sail" and lv._special_glows.any(func(g): return g.get_parent() == sail.sprite), "a carried sail glows under the pointer")
+		viewport.push_input(click(sail_at))
+		expect(lv.hud._text == lv._descriptions.text("breath_sign"), "clicking a carried sail describes it")
+		var sail_up := click(sail_at)
+		sail_up.pressed = false
+		viewport.push_input(sail_up)
+		viewport.push_input(motion(Vector2(40.0, 400.0)))
+		expect(lv._hover != "#sail" and lv._special_glows.is_empty(), "moving off a carried sail puts its glow out (hover now: %s)" % lv._hover)
+	# a bearer awaits his sail until it is in his hand, and raises it once it is
+	lv.breaths.filled.clear()
+	for id in lv.BREATH_HANDS:
+		var awaiting: String = lv._descriptions.text(id, "default")
+		var raising: String = lv._descriptions.text(id, "filled")
+		lv.record(id)
+		expect(awaiting != raising and lv.hud._text == awaiting, "%s: without his sail he awaits it" % id)
+		lv.breaths.filled[lv.BREATH_HANDS[id]] = true
+		lv.record(id)
+		expect(lv.hud._text == raising, "%s: with his sail in his hand he holds it up" % id)
 	viewport.queue_free()
 	await frames()
 

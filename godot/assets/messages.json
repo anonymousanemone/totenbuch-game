@@ -3,6 +3,7 @@
   "interaction.already_carrying": "You are already carrying %s.",
   "interaction.put_back": "You put %s back.",
   "interaction.hands_full": "You carry %s. Put it back where you took it to free your hands.",
+  "intro.navigation": "Walk with [b][←] [→][/b], and [b]click[/b] figures to read about them. Press [b]hint[/b] if you are stuck.",
   "view.intro": "The scroll lies restored, as Lepsius drew it.\n\nWalk [b]right to left[/b] with [←] [→] or click the papyrus. Click a figure or caption to walk up to it and read its description. Open the Journal with [j].",
   "walk.start": "Walk left along the scroll. Click anything drawn to read about it, or open the Journal to see what you have read.",
   "walk.explore": "Walk with [←] [→] or click the papyrus. Figures glow under the pointer; click one to read about it. The whole scroll is open to explore.",

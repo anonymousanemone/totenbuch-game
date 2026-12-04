@@ -101,7 +101,7 @@ func _locked_belong_to_whole() -> void:
 	level.hud.say("Scribe", "Nothing yet.")
 	level._click_world(goose_point)
 	arrive(level)
-	expect(level.hud._text == level.PUZZLES.text("procession.goose", "feedback", "success_carrying"), "clicking the locked goose reads as the goose-man")
+	expect(level.hud._text == level._descriptions.text("goose_bearer"), "clicking the locked goose reads as the goose-man")
 	level.free()
 
 ## The grouped haulers are Node2D groups in Figures: their drawings draw in the level's order (above
@@ -367,7 +367,7 @@ func _run() -> void:
 	if goose_point != Vector2.INF:
 		level._click_world(goose_point)
 		arrive(level)
-		expect(level.hud._text == level.PUZZLES.text("procession.goose", "feedback", "success_carrying")
+		expect(level.hud._text == level._descriptions.text("goose_bearer")
 			and offerings.placed.has(loaf) and loaf_drawing.is_visible_in_tree(),
 			"inspecting the returned goose (as the goose-man) leaves the bread visible on the table")
 	level.in_standards = true
@@ -410,9 +410,9 @@ func _run() -> void:
 	level.bulls.enter()
 	var hints_before: Dictionary = level._hints._steps.duplicate()
 	var expected := {
-		"sacrifice": "The Apis bull should never be slaughtered. (Not even Cambyses did it, despite what Herodotus claimed.)",
-		"calf": "The young calf shakes at the sight of the sacrifice.",
-		"plumed_ox": "A bull walking towards the sacrifice."
+		"sacrifice": level._descriptions.text("sacrifice", "unresolved"),
+		"calf": level._descriptions.text("calf", "unsettled"),
+		"plumed_ox": level._descriptions.text("plumed_ox", "unresolved")
 	}
 	for animal_id in expected:
 		var box: Rect2 = level._hot_rect(animal_id)

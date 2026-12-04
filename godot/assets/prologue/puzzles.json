@@ -1,12 +1,11 @@
 {
   "messages": {
-    "prologue.intro": "The body is laid out in its burial chamber. Anubis tends the mummy on its bier, and the spells that guard the body have gone wrong. Set them right.\n\nWalk [b]right to left[/b] with [←] [→] or click the papyrus.",
+    "prologue.intro": "The body is laid out in its burial chamber. Anubis tends the mummy on its bier, and the spells that guard the body have gone wrong. Set them right.",
     "prologue.tutorial.walk": "Walk left: [←] [→], or click the papyrus.",
     "prologue.tutorial.read": "Figures that glow under the pointer can be read. Click one to read about it.",
     "prologue.tutorial.journal": "Your journal records important discoveries. Click on it to see the record.",
     "prologue.tutorial.hint": "If you are stuck, press hint. Each press tells you a little more. Try it now.",
     "prologue.tutorial.combine": "Visual and textual clues will tell you both the problems and the solutions. Pay attention to wording and movement.",
-    "prologue.tutorial.goal": "Your goal is to move through the underworld after death, and help fix what is wrong in every level. ",
     "prologue.tutorial.sprint": "The way on is long. Double-tap [←] or [→] and hold the second tap to sprint.",
     "prologue.tutorial.jar": "You can also pick things up. Try clicking on this object.",
     "prologue.bowl_wrong_drop": "The bowl does not sit there.",

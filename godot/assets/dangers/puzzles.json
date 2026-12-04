@@ -1,6 +1,6 @@
 {
   "messages": {
-	"dangers.intro": "In the netherworld, crocodiles, snakes and insects threaten the deceased's body. Fight them off.\n\nWalk [b]right to left[/b] with [←] [→] or click the papyrus.",
+	"dangers.intro": "In the netherworld, crocodiles, snakes and insects threaten the deceased's body. Fight them off.",
 	"dangers.defeated": "One bite too many: the spear-bearer crumbles to dust.",
 	"dangers.left_fight": "You back out of the fight. %s awaits your next visit.",
 	"dangers.left_fight_plural": "You back out of the fight. %s await your next visit.",

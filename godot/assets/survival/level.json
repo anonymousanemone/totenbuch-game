@@ -1,6 +1,6 @@
 {
  "source": "art/survival43-63.mdp",
- "sha256": "4f584e459c01fe1a63dfbe86ba7efb19443dd5750928ae80d356c2a05e4c81ab",
+ "sha256": "69d58146a6cb5c38ca4acce8055d74f8cf5ce1a93a8798f48fd6e327c31b1ecf",
  "width": 9094,
  "height": 1500,
  "ground": 534,
@@ -994,6 +994,38 @@
    "h": 35,
    "figure": "spell48_walking_man",
    "source_layer": 1182
+  },
+  "spell52_vert": {
+   "x": 4817,
+   "y": 195,
+   "w": 239,
+   "h": 1305,
+   "figure": null,
+   "source_layer": 1183
+  },
+  "spell54_vert": {
+   "x": 3877,
+   "y": 180,
+   "w": 119,
+   "h": 1320,
+   "figure": null,
+   "source_layer": 1184
+  },
+  "spell57_vert": {
+   "x": 2509,
+   "y": 196,
+   "w": 236,
+   "h": 1304,
+   "figure": null,
+   "source_layer": 1185
+  },
+  "spell58_vert": {
+   "x": 1878,
+   "y": 213,
+   "w": 221,
+   "h": 1287,
+   "figure": null,
+   "source_layer": 1186
   }
  },
  "avatars": {

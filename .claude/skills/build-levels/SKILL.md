@@ -99,6 +99,17 @@ the button flashes (`hud.gd`: `JOURNAL_RISE`, `JOURNAL_FLY`, `JOURNAL_FLASH`); p
 Gates, Hall, Mounds, Mouth, Doors, Creatures) records each registry entry as its own card unless it says
 `"journal": false`. `godot/tests/journal_regressions.gd` checks every catalog.
 
+**Puzzles and messages.** Every puzzle in a minigame gets its own entry in `godot/assets/<level>/puzzles.json`
+(`<level>.<spell or name>`), holding that puzzle's `instructions`, `success`, named `feedback` and `hints`
+(`write-hints-instructions`). `messages` holds only what is level-wide: the intro, the explore line, the start
+and finish lines, a death line. Never put a puzzle's instructions, success line or response text in `messages`,
+however small or short the puzzle is. What counts as a puzzle is anything with a goal the player can reach or
+fail, or that shows lines of its own: each game in Survival (45, 47, 50, 51, 52, 53, 57, 59) and the sails the
+player carries have one; see how Procession, Dangers and Survival split their entries. A puzzle with nothing to
+say yet still gets its entry (`feedback` and `hints` at least), and `instructions` and `success` may be left out
+only where the player is told nothing at that point (`hint_regressions.gd` allows it). When it is unclear
+whether something is a puzzle, compare it with the earlier levels and ask the author before deciding.
+
 Other shared code to reuse, never re-derive:
 
 - **Camera:** `scroll_camera.gd`. The explore levels' whole camera is `ScrollCamera.follow`; the zoom,
@@ -111,7 +122,10 @@ Other shared code to reuse, never re-derive:
   Survival's `widen.gd`), any vertical wall of text standing between those double lines slides down
   as one whole column, together with the text below the ground in the same column, until its top
   rests under the ground rule; the ground rule runs across where it stood. It slides back up as
-  drawn when the screen closes.
+  drawn when the screen closes. A column the author has cut as its own layer in the `bottom text` folder of the
+  MDP (`NN-vert`) is exported as a piece (`extract_survival_pieces.py`, `PIECES`) and slid as that column's
+  text; never cut it out of the strip afterwards. The pieces beyond the frame slide out with its lines as a
+  picture (`vignette_frame.take_sides`), never by fading.
 
 The Game-wide Documentation pages in Notion describe them: *Explore levels: shared base classes*,
 *Shared camera*, *Avatar movement*, *Glow helpers* and *Figure masks*.

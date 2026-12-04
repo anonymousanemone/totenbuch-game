@@ -1,15 +1,11 @@
 {
  "messages": {
-  "survival.intro": "To live properly in the netherworld, the deceased needs his head on his body, a world the right way up, and air and water to live on. Help him survive.\n\nWalk [b]right to left[/b] with [←] [→] or click the papyrus.",
+  "survival.intro": "To live properly in the netherworld, the deceased needs his head on his body, a world the right way up, and air and water to live on. Help him survive.",
   "survival.explore": "Walk with [←] [→] or click the papyrus. Click a glowing figure to look.",
   "survival.start": "Walk left through the scroll of food, water and breath. Click a figure to look, or open the Journal to read what you have seen.",
   "survival.finished": "The water meets the fire and you are not dried up. It rises over everything, and you go on to the watery rivers.",
-  "survival.dwelling": "Please claim your rightful seat so you may return to your dwelling.",
-  "survival.claimed": "The dwelling of Tmu, Lord of Heliopolis, is my dwelling. You have claimed your place; should you die, you return here.",
-  "survival.respawn47": "He returns to his dwelling. His was-sceptres stand once more on the pylon.",
   "survival.died": "His head has fallen. He begins again.",
-  "survival.gate_died": "Without adequate protection, you die again.",
-  "survival.sail_returned": "You give air to this man."
+  "survival.gate_died": "Without adequate protection, you die again."
  },
  "puzzles": {
   "survival.45": {
@@ -18,6 +14,16 @@
    "feedback": {
     "fell": "The mummy falls and its head comes off. He is back before the gate; going in again costs a sceptre.",
     "left": "He steps back to the gate and takes back his was-sceptre."
+   },
+   "hints": {
+    "phases": {}
+   }
+  },
+  "survival.47": {
+   "success": "The dwelling of Tmu, Lord of Heliopolis, is my dwelling. You have claimed your place; should you die, you return here.",
+   "feedback": {
+    "dwelling": "Please claim your rightful seat so you may return to your dwelling.",
+    "respawn": "He returns to his dwelling. His was-sceptres stand once more on the pylon."
    },
    "hints": {
     "phases": {}
@@ -67,6 +73,21 @@
    "instructions": "Hold [space] to keep him up with his hands in the water. Press [esc] to exit and [enter] to begin.",
    "success": "His hands are full of water. He does not go thirsty.",
    "feedback": {},
+   "hints": {
+    "phases": {}
+   }
+  },
+  "survival.59": {
+   "feedback": {},
+   "hints": {
+    "phases": {}
+   }
+  },
+  "survival.sails": {
+   "feedback": {
+    "found": "You acquire a sail of breath.",
+    "filled": "You give air to this man."
+   },
    "hints": {
     "phases": {}
    }

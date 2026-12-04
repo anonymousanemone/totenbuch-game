@@ -38,6 +38,10 @@ const WALLS := {
 }
 const LEFT_STAYS := [52, 57]         ## these vignettes' left double line does not move out
 const RIGHT_EXTRA := {52: 20.0}      ## strip px the right double line of these moves out beyond WIDEN (the author's)
+## The column of vertical text each WALLS entry slides down, cut as its own layer (strip x of the wall's left edge -> the piece), drawn
+## in the foreground over the strip where it stands. 58's column is only drawn: no game opens beside it.
+const WALL_TEXT := {2509.0: "spell57_vert", 3867.0: "spell54_vert", 4813.0: "spell52_vert"}
+const STILL_TEXT := ["spell58_vert"]
 const CENTRED := [52, 53, 57]        ## the view slides to centre on these once opened
 const GROUND_RULE := 6.0             ## the ground rule's height
 const SEAM := 2.0                    ## strip px a gap's papyrus reaches into the vignette, so no sliver of the original double line shows at its seam
@@ -58,6 +62,8 @@ var _paper: Array[ColorRect] = []    ## papyrus over each column as drawn
 var _ink: Array[Sprite2D] = []       ## each whole column from the strip, sliding down
 var _lines: Array[Sprite2D] = []     ## and the rules standing beside it (the strip's moveable verticals), sliding with it
 var _ground: Array[Sprite2D] = []    ## the ground rule carried across where each stood (under the column)
+var _text: Array[Sprite2D] = []      ## each sliding column's own text, over its papyrus
+var _text_home := {}                 ## piece key -> the column of text where it stands (the foreground, drawn as the strip had it)
 var _tween: Tween
 var _drop_tween: Tween
 var _token := 0                      ## bumped on each open and close: a stale open does nothing
@@ -91,6 +97,18 @@ func setup() -> void:
 		r.texture = game.get_node("Strip").texture
 		layer.add_child(r)
 		_rules.append(r)
+	var still := Node2D.new()      # the columns of text where they stand: in the foreground, over the avatar as the columns are
+	still.name = "WallText"
+	still.z_index = 6
+	game.add_child(still)
+	for key in WALL_TEXT.values() + STILL_TEXT:
+		var item: Dictionary = game.level.pieces[key]
+		var art := Sprite2D.new()
+		art.texture = load("res://assets/survival/figures/%s.png" % key)
+		art.centered = false
+		art.position = Vector2(item.x, item.y)
+		still.add_child(art)
+		_text_home[key] = art
 	for i in 2:      # a pair of columns at the most
 		var paper := ColorRect.new()
 		paper.material = game.get_node("Papyrus").material
@@ -105,6 +123,12 @@ func setup() -> void:
 			w.texture = game.get_node("Strip/MoveableVert").texture if kind == 2 else game.get_node("Strip").texture
 			layer.add_child(w)
 			[_ground, _ink, _lines][kind].append(w)
+		var text := Sprite2D.new()      # over its papyrus and its rules
+		text.centered = false
+		text.region_enabled = true
+		text.region_filter_clip_enabled = true
+		layer.add_child(text)
+		_text.append(text)
 	layer.visible = false
 
 
@@ -258,8 +282,10 @@ func _place_walls() -> void:
 	var foot: float = game.get_node("Strip").texture.get_height()
 	var drop := (GROUND + GROUND_RULE - RULE.y) * k
 	var verticals: Sprite2D = game.get_node("Strip/MoveableVert")
+	var sliding := []
 	for i in 2:
 		var has := i < walls.size() and k > 0.0 and not (amount > 0.0 and _beyond(walls[i]))
+		_text[i].visible = has
 		_paper[i].visible = has
 		_ground[i].visible = has
 		_ink[i].visible = has
@@ -268,6 +294,12 @@ func _place_walls() -> void:
 			continue
 		var wall: Vector2 = walls[i]
 		var w := wall.y - wall.x
+		var key: String = WALL_TEXT[wall.x]
+		sliding.append(key)
+		var item: Dictionary = game.level.pieces[key]
+		_text[i].texture = _text_home[key].texture
+		_text[i].position = Vector2(item.x, item.y + drop)
+		_text[i].region_rect = Rect2(0.0, 0.0, item.w, maxf(foot - item.y - drop, 0.0))      # the strip's foot cuts it off below
 		_paper[i].position = Vector2(wall.x, RULE.y)
 		_paper[i].size = Vector2(w, foot - RULE.y)
 		_ink[i].position = Vector2(wall.x, RULE.y + drop)
@@ -278,3 +310,5 @@ func _place_walls() -> void:
 		_ground[i].position = Vector2(wall.x, GROUND)
 		_ground[i].region_rect = Rect2(wall.y + 4.0, GROUND, w, GROUND_RULE)
 		_ground[i].modulate.a = k
+	for key in _text_home:
+		_text_home[key].visible = not key in sliding

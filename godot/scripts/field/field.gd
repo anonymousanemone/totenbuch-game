@@ -51,7 +51,7 @@ func _ready() -> void:
 		"title": "The Field of Offerings",
 		"journal_hint": "Click figures and captions in the scroll to record them here.",
 		"intro_title": "Spell 110: The Field of Offerings",
-		"intro_body": "Explore the field as it is drawn: three registers framed by water.\n\nWalk [b]right to left[/b] with [←] [→] or click the papyrus. Press [↑] [↓], or click the water above or below, to cross to the next register. Click a figure or caption to read about it. Open the Journal with [j].",
+		"intro_body": "Explore the field as it is drawn: three registers framed by water.\n\nPress [↑] [↓], or click the water above or below, to cross to the next register.",
 		"outro_title": "The Field of Offerings",
 	})
 	hud.menu_pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/menu.tscn"))

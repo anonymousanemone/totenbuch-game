@@ -17,6 +17,7 @@ var _band: ColorRect            ## papyrus over the caption band
 var _lines: Node2D
 var _state := {}
 var _strip_img: Image           ## the strip, read once to find where a caption's ink lies
+var _sides: Array[Sprite2D] = []   ## what the view showed beyond each side of the frame, as a picture pushed out with it
 
 
 func _init(level: Node2D, strip: Texture2D, papyrus: Material) -> void:
@@ -31,6 +32,12 @@ func _init(level: Node2D, strip: Texture2D, papyrus: Material) -> void:
 	caption.texture = AtlasTexture.new()
 	(caption.texture as AtlasTexture).atlas = strip
 	node.add_child(caption)
+	for i in 2:
+		var side := Sprite2D.new()
+		side.centered = false
+		side.visible = false
+		node.add_child(side)
+		_sides.append(side)
 	_lines = Node2D.new()
 	node.add_child(_lines)
 	_lines.draw.connect(_draw_lines)
@@ -86,6 +93,31 @@ func show(state: Dictionary) -> void:
 func hide() -> void:
 	_state = {}
 	node.visible = false
+	for side in _sides:
+		side.visible = false
+		side.texture = null
+
+
+## Before the frame opens, with the view drawn and `frame0` worked out: the picture of what lies beyond the
+## frame's two sides (the rows from `top` to `bottom` on the screen). `place` pushes each outward with its side,
+## so the neighbours slide out with the lines instead of fading. Nothing is drawn in a headless run (the tests).
+func take_sides(state: Dictionary, top: float, bottom: float) -> void:
+	state.sides = true
+	if DisplayServer.get_name() == "headless":
+		return
+	var img: Image = host.get_viewport().get_texture().get_image()
+	var vp := host.get_viewport_rect().size
+	var px := float(img.get_width()) / vp.x
+	var rows := Vector2i(int(floorf(top * px)), int(ceilf(bottom * px)))
+	var f0: Dictionary = state.frame0
+	var cols := [Vector2i(0, int(ceilf(f0.l * px)) + 1), Vector2i(int(floorf(f0.r * px)) - 1, img.get_width())]
+	for i in 2:
+		var c: Vector2i = cols[i]
+		if c.y <= c.x or rows.y <= rows.x:
+			continue
+		_sides[i].texture = ImageTexture.create_from_image(img.get_region(Rect2i(c.x, rows.x, c.y - c.x, rows.y - rows.x)))
+		# the screen's top-left of the picture
+		_sides[i].set_meta("screen", Vector2(float(c.x) / px, float(rows.x) / px))
 
 
 ## The frame on the screen now: from as drawn (open 0) to the edges of the screen (open 1), easing
@@ -127,8 +159,32 @@ func place() -> Dictionary:
 	var k: float = f.s / (host.camera as Camera2D).zoom.x
 	caption.position = at
 	caption.scale = Vector2(k, k)
+	_place_sides(f)
 	_lines.queue_redraw()
 	return {"at": at, "k": k}
+
+
+## Each side's picture, against the frame's outer edge, where the edge is now.
+func _place_sides(f: Dictionary) -> void:
+	if not _state.has("sides"):
+		return
+	var cam: Camera2D = host.camera
+	for i in 2:
+		var side := _sides[i]
+		side.visible = side.texture != null
+		if not side.visible:
+			continue
+		var home: Vector2 = side.get_meta("screen")
+		var shift: float = (f.l - _state.frame0.l) if i == 0 else (f.r - _state.frame0.r)
+		var at := to_world(Rect2(home + Vector2(shift, 0.0), Vector2.ZERO)).position
+		side.position = at
+		var k := 1.0 / cam.zoom.x / _pixels()
+		side.scale = Vector2(k, k)
+
+
+## Screen pixels to a picture pixel of the window (a high-density window draws more of them).
+func _pixels() -> float:
+	return float(host.get_viewport().get_texture().get_width()) / host.get_viewport_rect().size.x
 
 
 func _draw_lines() -> void:

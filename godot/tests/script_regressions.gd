@@ -173,7 +173,7 @@ func _test_procession_hitboxes() -> void:
 		_expect(not shape.disabled and actual.size.x > 0.0 and actual.size.y > 0.0
 			and actual.position.is_finite() and actual.size.is_finite(),
 			"manually authored figure box is enabled and has valid bounds: " + id)
-	_expect(count == 38, "all 29 describable figures (the two haulers share their canopy's and chest's box), eight bearers and the goose-bearer keep their saved boxes, under Hitboxes")
+	_expect(count == 36, "all 27 describable figures (the two haulers share their canopy's and chest's box), eight bearers and the goose-bearer keep their saved boxes, under Hitboxes")
 	scene.free()
 	var image := Image.create(20, 15, false, Image.FORMAT_RGBA8)
 	image.fill(Color.TRANSPARENT)

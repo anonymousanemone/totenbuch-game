@@ -7,7 +7,7 @@
   "spell47_bird_shrine": {
    "name": "Pylon and birds",
    "descriptions": {
-    "default": "A pylon stands between the benu heron and the ba. \"The dwelling of Tmu, Lord of Heliopolis, is my dwelling.\""
+    "default": "A pylon stands between the benu heron and the ba."
    },
    "reference": "Davis 1894"
   },
@@ -231,7 +231,8 @@
   "spell62_breath": {
    "name": "Breath bearer",
    "descriptions": {
-    "default": "The deceased carries the sail of breath. He asks for the water as he crosses heaven to the Aarru field."
+    "default": "The deceased awaits the sail of breath. He asks for the water as he crosses heaven to the Aarru field.",
+    "filled": "The deceased carries the sail of breath. He asks for the water as he crosses heaven to the Aarru field."
    },
    "reference": "Davis 1894"
   },
@@ -245,7 +246,8 @@
   "spell61_breath": {
    "name": "Breath bearer",
    "descriptions": {
-    "default": "The deceased holds up the sail of breath. He comes out of the water and has power over it like the Nile god."
+    "default": "The deceased awaits the sail of breath. He comes out of the water and has power over it like the Nile god.",
+    "filled": "The deceased holds up the sail of breath. He comes out of the water and has power over it like the Nile god."
    },
    "reference": "Davis 1894"
   },
@@ -259,7 +261,8 @@
   "spell60_breath": {
    "name": "Breath bearer",
    "descriptions": {
-    "default": "The deceased raises the sail of breath. He opens the gates of heaven and asks to have the water in his power."
+    "default": "The deceased awaits the sail of breath. He opens the gates of heaven and asks to have the water in his power.",
+    "filled": "The deceased raises the sail of breath. He opens the gates of heaven and asks to have the water in his power."
    },
    "reference": "Davis 1894"
   },
@@ -273,7 +276,8 @@
   "spell56_ankh": {
    "name": "Breath and life",
    "descriptions": {
-    "default": "The deceased raises the sail of breath and carries an ankh, the sign of life, in his lowered hand. Again he asks Tmu for the breath of his nostrils."
+    "default": "The deceased awaits the sail of breath and carries an ankh, the sign of life, in his lowered hand. Again he asks Tmu for the breath of his nostrils.",
+    "filled": "The deceased raises the sail of breath and carries an ankh, the sign of life, in his lowered hand. Again he asks Tmu for the breath of his nostrils."
    },
    "reference": "Davis 1894"
   },
@@ -287,7 +291,8 @@
   "spell55_breath": {
    "name": "Breath bearer",
    "descriptions": {
-    "default": "The deceased holds up the sail of breath. Speaking as Shu, god of the air, he draws breezes from the borders of heaven to the borders of earth."
+    "default": "The deceased awaits the sail of breath. Speaking as Shu, god of the air, he draws breezes from the borders of heaven to the borders of earth.",
+    "filled": "The deceased holds up the sail of breath. Speaking as Shu, god of the air, he draws breezes from the borders of heaven to the borders of earth."
    },
    "reference": "Davis 1894"
   },
@@ -301,14 +306,16 @@
   "spell54_breath": {
    "name": "Breath bearer",
    "descriptions": {
-    "default": "The deceased raises the sail, the hieroglyph for breath. He asks Tmu for the sweet breath of his nostrils."
+    "default": "The deceased awaits the sail, the hieroglyph for breath. He asks Tmu for the sweet breath of his nostrils.",
+    "filled": "The deceased raises the sail, the hieroglyph for breath. He asks Tmu for the sweet breath of his nostrils."
    },
    "reference": "Davis 1894; Mosher 2022 (the air sign)"
   },
   "spell58_drinking": {
    "name": "Breath and vase",
    "descriptions": {
-    "default": "The deceased holds the sail of breath and a vase. He asks for a door to open, names the parts of his boat, and asks for vases of milk and wine, cakes and meat."
+    "default": "The deceased awaits the sail of breath and holds a vase. He asks for a door to open, names the parts of his boat, and asks for vases of milk and wine, cakes and meat.",
+    "filled": "The deceased holds the sail of breath and a vase. He asks for a door to open, names the parts of his boat, and asks for vases of milk and wine, cakes and meat."
    },
    "reference": "Davis 1894"
   },
@@ -329,7 +336,7 @@
   "breath_sign": {
    "name": "Breath sign",
    "descriptions": {
-    "default": "Return these sails to their rightful owners."
+    "default": "A sail representing the breath of life."
    },
    "reference": "Drawn on the scroll (spells 54–62)"
   }

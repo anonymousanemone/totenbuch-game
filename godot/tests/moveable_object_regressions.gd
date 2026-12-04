@@ -139,7 +139,7 @@ func _run() -> void:
 	if scene.avatar._target != null:
 		scene.avatar.position.x = scene.avatar._target
 		scene.avatar._process(0.0)
-	expect(scene.hud._text == PUZZLES.text("procession.goose", "feedback", "success_carrying"), "clicking the accepted goose reads as the goose-man carrying it")
+	expect(scene.hud._text == scene._descriptions.text("goose_bearer"), "clicking the accepted goose reads as the goose-man carrying it")
 	expect(table.bearer_act() == "has_goose" and table.holding() == "", "accepted goose cannot be taken back")
 	var body := table.sprite_of(loaf).get_parent() as RigidBody2D
 	expect(body.position.x >= table.floor_x.x and body.position.x <= table.floor_x.y, "displaced loaf spawns within expanded floor bounds")

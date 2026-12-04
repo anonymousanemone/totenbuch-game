@@ -139,7 +139,7 @@ func _check(dimensions: Vector2i) -> void:
 		tag + "50: each block is the mound and each knife the knife cut from it, at their drawn size")
 	expect(not scene.pieces.spell50_knife.visible and blocks._knives.all(func(k): return not k.visible), tag + "50: no knife rests on the blocks")
 	expect(is_equal_approx(scene.arena_state.cam.y, blocks.centre(blocks.START)) and scene.avatar.position.x == 5856.0, tag + "50: the view centres on the middle block, where he stands")
-	await seconds(1.0)
+	await seconds(1.6)      # the view moves first, then the room opens
 	check_arena(scene, tag + "50", cell, walking_zoom50, blocks.centre(blocks.START))
 	var vp: Vector2 = scene.get_viewport_rect().size
 	var seen := Rect2(scene.camera.position - vp / 2.0 / scene.camera.zoom, vp / scene.camera.zoom)
@@ -201,11 +201,11 @@ func _check(dimensions: Vector2i) -> void:
 			await seconds(0.3)
 			var shaded := true
 			for i in blocks.BLOCKS:
-				shaded = shaded and blocks._shadows[i].visible and ((blocks._shadows[i].modulate.a > 0.0) != (i == safe))
+				var progress: float = (blocks._shadows[i].material as ShaderMaterial).get_shader_parameter("progress")
+				shaded = shaded and blocks._shadows[i].visible and ((progress > 0.0) != (i == safe))
 				shaded = shaded and blocks._shadows[i].get_index() < blocks._blocks[i].get_index() \
-					and is_equal_approx(blocks._shadows[i].get_rect().get_center().x, blocks.centre(i)) \
-					and blocks._shadows[i].get_rect().get_center().y > blocks._blocks[i].position.y + blocks._blocks[i].texture.get_height() - 10.0
-			expect(shaded, tag + "50: a shadow gathers at the base of each doomed block, behind it, and none at the safe one")
+					and blocks._shadows[i].position == blocks._blocks[i].position
+			expect(shaded, tag + "50: the warning gathers on each doomed block, behind it, over the block as drawn, and none on the safe one")
 
 		while blocks.g.get("index", -9) != blocks.g.get("safe", -9):
 			blocks.step(1 if blocks.g.get("safe", -9) > blocks.g.get("index", -9) else -1)

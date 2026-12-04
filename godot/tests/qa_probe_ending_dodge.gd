@@ -3,7 +3,6 @@
 extends SceneTree
 
 var failures: Array[String] = []
-var heard: Array[String] = []
 
 
 func _initialize() -> void:
@@ -49,7 +48,6 @@ func _fresh():
 
 func _run() -> void:
 	Engine.time_scale = 4.0
-	root.get_node("Audio").played.connect(func(id): heard.append(id))
 	root.size = Vector2i(1280, 720)
 	await _become_restart()
 	await _cut_restart()
@@ -69,6 +67,7 @@ func _become_restart() -> void:
 	scene.avatar.min_x = scene.min_x()
 	for n in ending.GAMES:
 		scene._solved[n] = true
+	scene.breaths.fill_all()
 	scene._process(0.016)
 	expect(ending.active, "A: ending begins")
 	expect(await until(func(): return ending.stage == "become"), "A: he reaches the libation man's place")
@@ -110,7 +109,7 @@ func _hint_in_game() -> void:
 	await frames(2)
 
 
-## D: the Hint button during the ending: the button's own sound plays (the level says nothing).
+## D: the Hint button is disabled during the ending.
 func _hint_in_ending() -> void:
 	var scene = await _fresh()
 	var ending = scene.ending
@@ -118,12 +117,11 @@ func _hint_in_ending() -> void:
 	scene.avatar.min_x = scene.min_x()
 	for n in ending.GAMES:
 		scene._solved[n] = true
+	scene.breaths.fill_all()
 	scene._process(0.016)
-	var before: String = scene.hud._text
-	heard.clear()
-	scene.hud._hint()
-	print("D: Hint button during the ending plays sounds %s; text unchanged: %s" % [str(heard), scene.hud._text == before])
-	expect(scene.hud._text == before and ending.active, "D: Hint during the ending says nothing new")
+	await frames()
+	var button := scene.hud._hint_box.get_child(0) as TextureButton
+	expect(ending.active and button.disabled, "D: Hint is disabled during the ending")
 	scene.free()
 	await frames(2)
 
@@ -144,7 +142,8 @@ func _esc_mid_side() -> void:
 	expect(scene.mode == scene.Mode.WALK and blocks.g.is_empty(), "E: Esc leaves the game mid-knife")
 	expect(not blocks._side.visible and blocks._crouch_frame == 0 and scene._look == scene._walking_look(),
 		"E: the knife is gone, he stands, and he is the walker again after Esc")
-	expect(scene.avatar.keys and scene.pieces.spell50_sign.modulate == Color.WHITE, "E: he can walk again and the sign is plain")
+	expect(scene.avatar.keys, "E: he can walk again")
+	expect(not scene._solved.has(50) and scene._knife_pulsing, "E: the unsolved knife sign resumes pulsing")
 	scene.free()
 	await frames(2)
 

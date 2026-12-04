@@ -191,16 +191,18 @@ func _check(dimensions: Vector2i) -> void:
 	if dimensions.x == 1280:
 		var id := "qa_dodge_%d" % Time.get_ticks_usec()
 		var path := "user://playtrace/%s.jsonl" % id
-		TRACE.start(path, id)
-		TRACE.open_visit("fixture", false)
-		await knife_run.call(0.2)
-		await knife_run.call(-1.0)
-		var controls: Array = []
-		for row in rows(path, "puzzle_action"):
-			if row.control in ["crouch", "side_knife_from_left", "side_knife_dodged", "knife_hit"]:
-				controls.append(row.control)
-		expect(controls == ["side_knife_from_left", "crouch", "side_knife_dodged", "side_knife_from_left", "knife_hit"],
-			tag + "50 dodge gaps: the trace records the crouch, the knife's flight, the dodge and the cut in order (got %s)" % str(controls))
+		var started := TRACE.start(path, id)
+		expect(started, tag + "50 dodge gaps: trace recording starts")
+		if started:
+			TRACE.open_visit("fixture", false)
+			await knife_run.call(0.2)
+			await knife_run.call(-1.0)
+			var controls: Array = []
+			for row in rows(path, "puzzle_action"):
+				if row.control in ["crouch", "side_knife_from_left", "side_knife_dodged", "knife_hit"]:
+					controls.append(row.control)
+			expect(controls == ["side_knife_from_left", "crouch", "side_knife_dodged", "side_knife_from_left", "knife_hit"],
+				tag + "50 dodge gaps: the trace records the crouch, the knife's flight, the dodge and the cut in order (got %s)" % str(controls))
 
 	scene.reset()
 	await frames()

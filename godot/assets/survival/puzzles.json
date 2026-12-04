@@ -54,7 +54,7 @@
    "instructions": "Excrement falls. Keep it off the loaves: [←] [→] move his hand over the altar. Press [esc] to exit and [enter] to begin.",
    "success": "The loaves stay clean. He eats no excrement.",
    "feedback": {
-    "table_lost": "The offerings are fouled. A was-sceptre is lost, and the meal begins again."
+    "table_lost": "The offerings are fouled. You lose a was-sceptre."
    },
    "hints": {
     "phases": {}
@@ -64,7 +64,7 @@
    "instructions": "Bread and filth fall. Catch the loaves in the cup, never the filth: [←] [→] move his hand. Press [esc] to exit and [enter] to begin.",
    "success": "The altar is heaped with bread. He drinks nothing fetid.",
    "feedback": {
-    "table_lost": "The offerings are fouled. A was-sceptre is lost, and the meal begins again."
+    "table_lost": "The offerings are fouled. You lose a was-sceptre."
    },
    "hints": {
     "phases": {}

@@ -48,6 +48,7 @@ def main():
     suites.append(("survival", ["--script", "res://tests/survival_regressions.gd"], "SURVIVAL REGRESSIONS OK"))
     suites.append(("survival_rites", ["--script", "res://tests/survival_rites_regressions.gd"], "SURVIVAL RITES REGRESSIONS OK"))
     suites.append(("survival_minigames", ["--script", "res://tests/survival_minigames_regressions.gd"], "SURVIVAL MINIGAMES REGRESSIONS OK"))
+    suites.append(("survival_dodge_gaps", ["--script", "res://tests/survival_dodge_gaps_regressions.gd"], "SURVIVAL DODGE GAPS REGRESSIONS OK"))
     suites.append(("survival_fixes", ["--script", "res://tests/survival_fixes_regressions.gd"], "SURVIVAL FIXES REGRESSIONS OK"))
     suites.append(("survival_ending", ["--script", "res://tests/survival_ending_regressions.gd"], "SURVIVAL ENDING REGRESSIONS OK"))
     suites.append(("mouth", ["--script", "res://tests/opening_mouth_regressions.gd"], "MOUTH REGRESSIONS OK"))
@@ -74,7 +75,10 @@ def main():
             command = [godot, "--headless", "--path", str(project),
                        "--log-file", str(Path(logs) / f"{name}.log"), *arguments]
             try:
-                env = {**os.environ, "HOME": str(Path(logs) / "trace-home")} if name in ("playtest_trace", "levels", "session") else None
+                env = None
+                if name in ("survival_dodge_gaps", "playtest_trace", "levels", "session"):
+                    home = str(Path(logs) / f"{name}-home")
+                    env = {**os.environ, "HOME": home, "XDG_DATA_HOME": home}
                 result = subprocess.run(command, capture_output=True, text=True, timeout=SUITE_SECONDS, env=env, start_new_session=True)
             except subprocess.TimeoutExpired:
                 print(f"FAIL {name}: exceeded {SUITE_SECONDS} seconds")

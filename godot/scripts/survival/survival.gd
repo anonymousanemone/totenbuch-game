@@ -738,6 +738,11 @@ func set_view_open(k: float) -> void:
 	_view_open = k
 
 
+## Survival's columns of text, each with its papyrus and ink, are the spells' groups under WallText.
+func _text_columns() -> Array:
+	return $WallText.get_children()
+
+
 func _in_minigame_view() -> bool:
 	return not tables.g.is_empty() or not arena_state.is_empty() or _view_open > 0.0 \
 		or mode in [Mode.WATER57, Mode.MUMMY, Mode.BLOCKS50]
@@ -777,7 +782,7 @@ func open_arena(outer: Vector2, keep: Array, signs: Array, view_x := INF) -> voi
 	var bot: float = get_viewport_rect().size.y - hud.bottom_height() - hud.tag_reach() - 4.0
 	arena.opened(st, st.frame0.rule, bot, camera.zoom.x, ink)
 	arena.take_sides(st, hud.top_height(), get_viewport_rect().size.y - hud.bottom_height())
-	for n in $Figures.get_children() + [$Foreground, $SpliceLines]:
+	for n in $Figures.get_children() + [$WallText, $SpliceLines]:
 		if not n in keep and n.visible:
 			st.hidden.append(n)
 			n.modulate.a = 0.0

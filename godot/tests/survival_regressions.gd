@@ -67,7 +67,7 @@ func _run() -> void:
 		view = scene.SCROLL_CAMERA.visible_rect(scene.camera, Vector2(dimensions))
 		expect(is_equal_approx(scene.avatar.position.x, scene.max_x()) and view.end.x <= scene.level.width + 0.1, tag + "rightward travel and camera stay inside the scroll")
 		expect(scene.get_node("Figures").get_children().filter(func(n): return not n is Sprite2D).size() == 21, tag + "spell groups cover 43 through 63")
-		for column in scene.get_node("Foreground").get_children():
+		for column in scene.get_node("WallText").get_children():
 			var paper: ColorRect = column.get_node("Papyrus")
 			var center: Vector2 = paper.global_position + paper.size / 2.0
 			expect(column.get_parent().z_index > scene.avatar.z_index and paper.material != null,

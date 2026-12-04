@@ -119,7 +119,7 @@ func setup() -> void:
 		layer.add_child(r)
 		_rules.append(r)
 	for key in WALL_TEXT.values() + STILL_TEXT:      # the columns of text where they stand (WallText in the scene): in the foreground, over the avatar as the columns are
-		_text_home[key] = game.get_node("WallText/" + key)
+		_text_home[key] = game.get_node("WallText/Spell%s/%s" % [key.substr(5, 2), key])
 	for i in 2:      # a pair of columns at the most
 		var paper := ColorRect.new()
 		paper.material = game.get_node("Papyrus").material
@@ -370,13 +370,13 @@ func _place_walls() -> void:
 		_ground[i].modulate.a = k
 	for key in _text_home:
 		_text_home[key].visible = not key in sliding
-	for column in game.get_node("Foreground").get_children():
+	for column in game.get_node("WallText").get_children():
 		column.visible = not column in covered
 
 
 ## The foreground column (the papyrus and ink that hide the avatar behind a column of text) that stands over strip x `x`.
 func _column_at(x: float) -> Node:
-	for column in game.get_node("Foreground").get_children():
+	for column in game.get_node("WallText").get_children():
 		if column.position.x <= x and x < column.position.x + column.get_node("Papyrus").offset_right:
 			return column
 	return null

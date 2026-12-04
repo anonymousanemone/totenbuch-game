@@ -138,10 +138,15 @@ func walk_then(x: float, then := Callable()) -> void:
 	avatar.walk_to(clampf(x, min_x(), max_x()), then)
 
 
+## The nodes (each with a `Papyrus` rect) that hide the avatar behind a column of text and block picking there.
+func _text_columns() -> Array:
+	return $Foreground.get_children()
+
+
 ## Check the visible ink with a small tolerance, including overlaps and transparent cutouts.
 func _pick(point: Vector2) -> String:
 	if foreground_blocks:
-		for column in $Foreground.get_children():
+		for column in _text_columns():
 			var paper: ColorRect = column.get_node("Papyrus")
 			if (paper.get_global_transform() * paper.get_rect()).has_point(point):
 				return ""

@@ -67,9 +67,9 @@ func _run() -> void:
 	w._set_amount(0.0)
 
 	# a column that has slid away leaves its foreground column nothing to hide: its papyrus no longer covers the rules beside it
-	var fg: Node = scene.get_node("Foreground")
-	var col4: Node = scene.get_node("Foreground/Column4")
-	var col5: Node = scene.get_node("Foreground/Column5")
+	var fg: Node = scene.get_node("WallText")
+	var col4: Node = scene.get_node("WallText/Spell54")
+	var col5: Node = scene.get_node("WallText/Spell52")
 	for sp in [52, 53]:
 		w.cell = w.CELLS[sp]
 		w.walls = w.WALLS[sp]
@@ -85,7 +85,7 @@ func _run() -> void:
 	w.lowered = 0.0
 	w.amount = 0.0
 	w._place_walls()
-	expect(fg.get_children().all(func(c): return c.visible), "back as drawn, every foreground column shows again")
+	expect(fg.get_children().all(func(c): return c.visible), "back as drawn, every column of text shows again")
 	w._set_amount(0.0)
 
 	# the frame's double lines that can move away are a sprite of their own over the strip, which holds none of their ink

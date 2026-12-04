@@ -1170,94 +1170,91 @@ position = Vector2(-22, 2)
 texture = ExtResource("spell43_worshipper")
 offset = Vector2(0, -125.5)
 
-[node name="Foreground" type="Node2D" parent="." unique_id=286390441]
+[node name="WallText" type="Node2D" parent="." unique_id=710200500]
 z_index = 6
 
-[node name="Column1" type="Node2D" parent="Foreground" unique_id=367084254]
+[node name="Spell43" type="Node2D" parent="WallText" unique_id=710200643]
 position = Vector2(30, 180)
 
-[node name="Papyrus" type="ColorRect" parent="Foreground/Column1" unique_id=339600101]
+[node name="Papyrus" type="ColorRect" parent="WallText/Spell43" unique_id=339600101]
 material = SubResource("paper")
 offset_right = 147.0
 offset_bottom = 357.0
 mouse_filter = 2
 
-[node name="Ink" type="Sprite2D" parent="Foreground/Column1" unique_id=1829216215]
+[node name="Ink" type="Sprite2D" parent="WallText/Spell43" unique_id=1829216215]
 texture = ExtResource("column_0")
 centered = false
 
-[node name="Column2" type="Node2D" parent="Foreground" unique_id=1666687684]
+[node name="Spell58" type="Node2D" parent="WallText" unique_id=710200658]
 position = Vector2(1849, 180)
 
-[node name="Papyrus" type="ColorRect" parent="Foreground/Column2" unique_id=1500044224]
+[node name="Papyrus" type="ColorRect" parent="WallText/Spell58" unique_id=1500044224]
 material = SubResource("paper")
 offset_right = 265.0
 offset_bottom = 357.0
 mouse_filter = 2
 
-[node name="Ink" type="Sprite2D" parent="Foreground/Column2" unique_id=1978685874]
+[node name="Ink" type="Sprite2D" parent="WallText/Spell58" unique_id=1978685874]
 texture = ExtResource("column_1")
 centered = false
 
-[node name="Column3" type="Node2D" parent="Foreground" unique_id=354525803]
+[node name="spell58_vert" type="Sprite2D" parent="WallText/Spell58" unique_id=710200581]
+position = Vector2(29, 33)
+texture = ExtResource("spell58_vert")
+centered = false
+
+[node name="Spell57" type="Node2D" parent="WallText" unique_id=710200657]
 position = Vector2(2489, 180)
 
-[node name="Papyrus" type="ColorRect" parent="Foreground/Column3" unique_id=487217975]
+[node name="Papyrus" type="ColorRect" parent="WallText/Spell57" unique_id=487217975]
 material = SubResource("paper")
 offset_right = 272.0
 offset_bottom = 357.0
 mouse_filter = 2
 
-[node name="Ink" type="Sprite2D" parent="Foreground/Column3" unique_id=5639008]
+[node name="Ink" type="Sprite2D" parent="WallText/Spell57" unique_id=5639008]
 texture = ExtResource("column_2")
 centered = false
 
-[node name="Column4" type="Node2D" parent="Foreground" unique_id=1962226400]
+[node name="spell57_vert" type="Sprite2D" parent="WallText/Spell57" unique_id=710200571]
+position = Vector2(20, 16)
+texture = ExtResource("spell57_vert")
+centered = false
+
+[node name="Spell54" type="Node2D" parent="WallText" unique_id=710200654]
 position = Vector2(3847, 180)
 
-[node name="Papyrus" type="ColorRect" parent="Foreground/Column4" unique_id=398838077]
+[node name="Papyrus" type="ColorRect" parent="WallText/Spell54" unique_id=398838077]
 material = SubResource("paper")
 offset_right = 156.0
 offset_bottom = 357.0
 mouse_filter = 2
 
-[node name="Ink" type="Sprite2D" parent="Foreground/Column4" unique_id=687032616]
+[node name="Ink" type="Sprite2D" parent="WallText/Spell54" unique_id=687032616]
 texture = ExtResource("column_3")
 centered = false
 
-[node name="Column5" type="Node2D" parent="Foreground" unique_id=291144070]
+[node name="spell54_vert" type="Sprite2D" parent="WallText/Spell54" unique_id=710200541]
+position = Vector2(30, 0)
+texture = ExtResource("spell54_vert")
+centered = false
+
+[node name="Spell52" type="Node2D" parent="WallText" unique_id=710200652]
 position = Vector2(4793, 180)
 
-[node name="Papyrus" type="ColorRect" parent="Foreground/Column5" unique_id=2042064893]
+[node name="Papyrus" type="ColorRect" parent="WallText/Spell52" unique_id=2042064893]
 material = SubResource("paper")
 offset_right = 274.0
 offset_bottom = 357.0
 mouse_filter = 2
 
-[node name="Ink" type="Sprite2D" parent="Foreground/Column5" unique_id=1720073595]
+[node name="Ink" type="Sprite2D" parent="WallText/Spell52" unique_id=1720073595]
 texture = ExtResource("column_4")
 centered = false
 
-[node name="WallText" type="Node2D" parent="." unique_id=710200500]
-z_index = 6
-
-[node name="spell58_vert" type="Sprite2D" parent="WallText" unique_id=710200581]
-position = Vector2(1878, 213)
-texture = ExtResource("spell58_vert")
-centered = false
-
-[node name="spell57_vert" type="Sprite2D" parent="WallText" unique_id=710200571]
-position = Vector2(2509, 196)
-texture = ExtResource("spell57_vert")
-centered = false
-
-[node name="spell54_vert" type="Sprite2D" parent="WallText" unique_id=710200541]
-position = Vector2(3877, 180)
-texture = ExtResource("spell54_vert")
-centered = false
-
-[node name="spell52_vert" type="Sprite2D" parent="WallText" unique_id=710200521]
-position = Vector2(4817, 195)
+[node name="spell52_vert" type="Sprite2D" parent="WallText/Spell52" unique_id=710200521]
+position = Vector2(24, 15)
 texture = ExtResource("spell52_vert")
 centered = false
 

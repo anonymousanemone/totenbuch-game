@@ -44,12 +44,13 @@ func _run() -> void:
 
 	# the drawing is whole: every piece is in place, except where a rite starts wrong
 	var wall_text: Node = scene.get_node_or_null("WallText")
-	expect(wall_text != null and wall_text.z_index == scene.get_node("Foreground").z_index and wall_text.get_child_count() == 4, "the columns of vertical text are nodes of the scene (WallText), drawn with the foreground")
+	expect(wall_text != null and wall_text.z_index > scene.avatar.z_index and wall_text.get_child_count() == 5 and scene.get_node_or_null("Foreground") == null,
+		"the columns of text, with their papyrus and ink, are one node of the scene (WallText), a group for each spell, drawn over the avatar")
 	var text_ok: bool = wall_text != null
 	for key in ["spell52_vert", "spell54_vert", "spell57_vert", "spell58_vert"]:
-		var column: Sprite2D = wall_text.get_node_or_null(key) if wall_text != null else null
+		var column: Sprite2D = wall_text.get_node_or_null("Spell%s/%s" % [key.substr(5, 2), key]) if wall_text != null else null
 		var item: Dictionary = scene.level.pieces[key]
-		text_ok = text_ok and column != null and not column.centered and column.position == Vector2(item.x, item.y) \
+		text_ok = text_ok and column != null and not column.centered and column.global_position == Vector2(item.x, item.y) \
 			and column.texture.resource_path.ends_with("/%s.png" % key) and column.visible
 	expect(text_ok, "each column of text stands where it was cut, with its own picture")
 	expect(scene.pieces.size() + scene.widen._text_home.size() == scene.level.pieces.size(), "every cut piece has a saved sprite (the columns of text slid by the widened vignettes have theirs in widen.gd)")

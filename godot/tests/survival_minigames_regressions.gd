@@ -37,6 +37,15 @@ func check_arena(scene, tag: String, outer: Vector2, walking_zoom: Vector2, view
 	expect(st.hidden.size() > 0 and hidden_faded, tag + ": everything else on the scroll fades out")
 
 
+## He walks again (the win's glow and the rest played out) within a few seconds.
+func walks_again(scene) -> bool:
+	for i in 100:
+		if scene.mode == scene.Mode.WALK and scene.avatar.visible and scene.avatar.keys:
+			return true
+		await seconds(0.1)
+	return false
+
+
 func frames(count := 4) -> void:
 	for i in count:
 		await process_frame
@@ -278,7 +287,7 @@ func _check(dimensions: Vector2i) -> void:
 
 	# debug playtest: a setup starts each game and a complete wins it, once
 	var actions: Array = scene.playtest_actions()
-	expect(actions.size() == 8 and _all_callable(actions), tag + "debug: the ending, the sails, a setup for each table and tree game, and a setup and a complete for the blocks")
+	expect(actions.size() == 8 and _all_callable(actions), tag + "debug: the ending, the sails, a complete for each table and tree game, and a setup and a complete for the blocks")
 	scene.reset()
 	await frames()
 	scene._carried.clear()
@@ -290,16 +299,20 @@ func _check(dimensions: Vector2i) -> void:
 	await frames()
 	for pair in [[2, 52], [3, 53]]:
 		actions[pair[0]][1].call()
-		expect(scene.mode == scene.Mode.TABLE and scene.tables.g.get("sp", 0) == pair[1], tag + "debug: the setup begins the offering table game %d" % pair[1])
+		await seconds(1.5)
+		expect(scene._solved.has(pair[1]) and scene.tables.g.is_empty(), tag + "debug: the complete for table game %d seats him and wins it" % pair[1])
+		expect(await walks_again(scene), tag + "debug: he stands up again after table game %d" % pair[1])
 		scene.reset()
 		await frames()
 	actions[4][1].call()
-	expect(scene.mode == scene.Mode.WATER57, tag + "debug: the setup begins the first tree game (57)")
+	await seconds(1.0)
+	expect(scene._solved.has(57), tag + "debug: the complete for the first tree game (57) begins and wins it")
+	expect(await walks_again(scene), tag + "debug: he stands beside the 57 man afterwards")
 	scene.reset()
 	await frames()
 	actions[5][1].call()
-	await frames(3)
-	expect(scene._in_59 and scene._sequence_busy and not scene._solved.has(59), tag + "debug: the setup begins the second tree game's water signs (59)")
+	expect(scene._solved.has(59), tag + "debug: the complete for the second tree game's water (59) wins it at once")
+	expect(await walks_again(scene), tag + "debug: he stands by the chair afterwards")
 	scene.reset()
 	await frames()
 	actions[6][1].call()

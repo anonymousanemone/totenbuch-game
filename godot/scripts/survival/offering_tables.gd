@@ -521,6 +521,15 @@ func _win() -> void:
 					game.breaths.give_sail_from_above(game.pieces.breath_loc1.texture)))
 
 
+## Debug playtest: the game of spell `sp` is won at once, once he is seated and the game is waiting or running.
+func debug_complete(sp: int) -> void:
+	if g.is_empty() or g.sp != sp:
+		return
+	begin_play()
+	if g.get("playing", false):
+		_win()
+
+
 ## [esc]: he gets up; the game is not kept.
 func leave() -> void:
 	if g.is_empty():

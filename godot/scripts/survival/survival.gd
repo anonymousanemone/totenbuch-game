@@ -1916,10 +1916,10 @@ func playtest_actions() -> Array:
 	return [
 		["Complete Survival: play the ending (63)", debug_ending63],
 		["Setup: all seven sails of breath in his hands", debug_give_sails],
-		["Setup: offering table, first game (52)", debug_setup_table.bind(52)],
-		["Setup: offering table, second game (53)", debug_setup_table.bind(53)],
-		["Setup: sycamore goddess, first tree game (57)", debug_setup57],
-		["Setup: sycamore goddess, second tree game (59)", debug_setup59],
+		["Complete offering table, first game (52)", debug_complete_table.bind(52)],
+		["Complete offering table, second game (53)", debug_complete_table.bind(53)],
+		["Complete sycamore goddess, first tree game (57)", debug_complete57],
+		["Complete sycamore goddess, second tree game (59)", debug_complete59],
 		["Setup: execution blocks (50)", debug_setup50],
 		["Complete execution blocks (50)", blocks.debug_complete],
 	]
@@ -1940,22 +1940,38 @@ func debug_give_sails() -> void:
 		breaths.give_all()
 
 
-## Setup: he takes his seat at the offering table of spell `sp` (52 or 53) and the game begins.
-func debug_setup_table(sp: int) -> void:
-	if _debug_walking() and not _solved.has(sp):
+## Complete: the offering table game of spell `sp` (52 or 53) is won at once: he takes his seat first if he is not in it.
+func debug_complete_table(sp: int) -> void:
+	if tables.g.is_empty():
+		if _solved.has(sp) or not _debug_walking():
+			return
 		tables.start(sp)
+		await get_tree().create_timer(0.6).timeout      # (the seat transition)
+	tables.debug_complete(sp)
 
 
-## Setup: he stands at the sycamore (57) and the game begins.
-func debug_setup57() -> void:
-	if _debug_walking():
+## Complete: the sycamore game (57) is won at once: he begins it first if he is not in it.
+func debug_complete57() -> void:
+	if mode == Mode.WALK:
+		if _solved.has(57) or not _debug_walking():
+			return
 		_start57()
+		await get_tree().create_timer(0.6).timeout
+	if mode != Mode.WATER57:
+		return
+	if _bend_waiting:
+		_begin57()
+	_solve57()
 
 
-## Setup: he stands at the seat of 59 and the water signs flash, as when he walks in.
-func debug_setup59() -> void:
-	if _debug_walking() and not _solved.has(59):
-		_place_at_stand(59)
+## Complete: the water signs (59) are won at once, as if the lines had been touched in their order.
+func debug_complete59() -> void:
+	if _solved.has(59) or not _debug_walking():
+		return
+	_place_at_stand(59)
+	TRACE.attempt_open("survival.59")
+	_sequence_busy = false
+	_solve59()
 
 
 ## Complete: every game that has a win is marked won (their pictures are left as they are) and the ending begins.

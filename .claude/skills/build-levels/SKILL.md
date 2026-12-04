@@ -54,7 +54,7 @@ Every level scene uses the same skeleton, in draw order (a scene has the ones it
 - `Strip` is the plate artwork, a `Sprite2D`. A level of several panels makes it a `Node2D` holding
   one `Sprite2D` per panel, named by the spells it covers (Gates: `Strip146_147`, `Strip144_145`).
 - `Figures` is the artwork that stays put; `Pieces` is what scripts move or animate (actors,
-  puzzle pieces, pivots). Text that covers the avatar is `Foreground/<Name>/{Papyrus, Ink}`.
+  puzzle pieces, pivots). Text that covers the avatar is `Foreground/<Name>/{Papyrus, Ink}`. Survival's scene is regrouped by hand instead: one `WallText` node, a group per spell (`WallText/Spell57/{Papyrus, Ink, spell57_vert}`); `build_scene.py` still writes `Foreground`, so do not rerun it on `survival.tscn` without redoing that.
 - Structural nodes are `PascalCase`, with no spaces or underscores: groups (`Spell146`, `Plate65`,
   `Panel1`, `AdorationScene`), parts (`Sprite`, `Shape`) and markers (`CarryAdze`, `FrondPlace`).
   Numbers are Arabic (`Plate41`, never `PlateXLI`). The picture of a pivot is always `Sprite`.

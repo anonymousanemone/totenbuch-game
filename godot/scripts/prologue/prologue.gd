@@ -89,6 +89,7 @@ const SIGN_SLACK := 12.0     ## px round a sign's imprint where a drop is accept
 const LEANING := "spell151de_mummy_left"   ## the left of the two mummiforms the balance is about
 const RIGHT_MUMMY := "spell151de_mummy_right"   ## and the right one: both rock, each about its feet
 const PUSH := 255.0           ## px 151de's left double line is pushed out for the balance (the seated man's width, as drawn)
+const GROUND_RULE := 6.0      ## the ground rule's height (strip px)
 const PUSH_TIME := 0.6        ## s it takes to go out, and to come back
 const FIGURE_GAP := 8.0        ## px between his body and a figure he has walked to
 const MUMMY_151C := "spell151c_mummy"
@@ -99,6 +100,7 @@ const BALANCE := preload("res://scripts/prologue/balance.gd")
 const REFLEX_BAR := preload("res://scripts/prologue/reflex_bar.gd")
 const PUSH_LINE := preload("res://scripts/prologue/push_line.gd")
 const BAND_COVER := preload("res://scripts/band_cover.gd")
+const FRAME_SHOT := preload("res://scripts/frame_shot.gd")
 const MINIGAME_VIEW := preload("res://scripts/minigame_view.gd")
 const STREAM := preload("res://scripts/water_stream.gd")
 const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
@@ -160,6 +162,9 @@ var _push_goal := 0.0         ## how far out the left double line is meant to be
 var _push_amount := 0.0       ## how far out it is now
 var _push_tween: Tween
 var _band                     ## the caption band at walking size over the closer view (band_cover.gd)
+var _frame                    ## the frame under it (lines, ground rule, text) at walking size, under the figures (band_cover.gd)
+var _frame_parts := []        ## the captions: in the frame's picture, hidden live while it is drawn
+var _frame_hidden := []       ## those of them that were showing
 var _view_open := 0.0         ## how far the balance's view is framed closer (0 as walking, 1 ScrollCamera.OPEN_ZOOM)
 var _view_tween: Tween
 var _view_walk := {}          ## the walking view the closer one grew from: its zoom, and the screen y of the picture's top row
@@ -220,6 +225,8 @@ func _ready() -> void:
 	_push_line = PUSH_LINE.new($Strip/MoveableVert)
 	add_child(_push_line)
 	_band = BAND_COVER.new(self)
+	_frame = BAND_COVER.new(self, $Papyrus.material, 0)
+	move_child(_frame.node, $Figures.get_index())      # drawn over the strip, under every figure
 	_bar = REFLEX_BAR.new()
 	_bar.balance = _balance
 	_bar.visible = false
@@ -1579,12 +1586,19 @@ func _push_out(amount: float) -> void:
 
 func _set_push(amount: float) -> void:
 	_push_amount = amount
-	_push_line.set_push(amount)
+	_push_line.set_push(amount, _closer())
+	_place_frame()
+
+
+## How much of the closer view's scaling the figures that slide must give back, so each stands as far from the line as it did.
+func _closer() -> float:
+	return 1.0 - 1.0 / lerpf(1.0, SCROLL_CAMERA.OPEN_ZOOM, _view_open)
 
 
 ## The picture below the rule under the captions is framed closer (ScrollCamera.OPEN_ZOOM) as the screen sweeps out, with
-## its top row kept where it is, so the ground sits lower; the caption band above it stays at walking size. This takes the
-## band, from the screen as drawn, before the view moves in.
+## its top row kept where it is, so the ground sits lower. Only the figures are brought closer: the caption band above and
+## the frame below it (the lines, the ground rule, the text) stay at walking size, from pictures taken before the view moves
+## in: the band from the screen as drawn, the frame from the world without the figures (frame_shot.gd).
 func _hold_band() -> void:
 	if not _view_walk.is_empty():
 		return
@@ -1595,6 +1609,40 @@ func _hold_band() -> void:
 	_view_walk = {"zoom": camera.zoom.x, "pin_y": pin_y}
 	if DisplayServer.get_name() != "headless":
 		_band.hold(get_viewport().get_texture().get_image(), hud.top_height(), pin_y)
+	_frame_parts = $Figures.find_children("*caption*", "Sprite2D", true, false)
+	var hidden: Array = [avatar]
+	for id in _carried:
+		hidden.append(_pieces[id])
+	for item: CanvasItem in $Figures.find_children("*", "CanvasItem", true, false):
+		if not item in _frame_parts and not _frame_parts.any(func(p): return item.is_ancestor_of(p)):
+			hidden.append(item)
+	var free: Image = await FRAME_SHOT.take(self, hidden)
+	_frame.hold(free, pin_y, vp.y)
+	if _frame.held:      # the strip and the captions are drawn in the picture now
+		$Strip.visible = false
+		_frame_hidden = _frame_parts.filter(func(p): return p.visible)
+		for part in _frame_hidden:
+			part.visible = false
+
+
+## The frame under the rule at walking size, its left line pushed out with what slides and the ground lowered
+## (band_cover.gd `lay_frame`), where the closer view puts them.
+func _place_frame() -> void:
+	if not _frame.held or _view_walk.is_empty():
+		return
+	_frame.follow()
+	var vp := get_viewport_rect().size
+	var walking: float = _view_walk.zoom
+	var z := camera.zoom.x
+	var x := camera.position.x
+	var at := origin("151de")
+	var left: float = at.x + stage("151de").wall_left          # the inner edges of the row's two double lines
+	var right: float = at.x + stage("151de").wall_right
+	var ground: float = at.y + stage("151de").ground
+	var depth := ground - _pin_row()
+	_frame.lay_frame((left - x) * walking + vp.x / 2.0, (right - x) * walking + vp.x / 2.0,
+		(left - _push_amount - x) * z + vp.x / 2.0, (right - x) * z + vp.x / 2.0,
+		_frame.top + depth * walking, (z - walking) * depth, GROUND_RULE * walking + 2.0)
 
 
 ## The strip row under the rule under the captions: the top of the slat that slides, the top of the picture.
@@ -1619,11 +1667,18 @@ func _set_view_open(o: float) -> void:
 	var z: float = _view_walk.zoom * lerpf(1.0, SCROLL_CAMERA.OPEN_ZOOM, o)
 	camera.zoom = Vector2(z, z)
 	camera.position.y = SCROLL_CAMERA.y_keeping(_pin_row(), _view_walk.pin_y, get_viewport_rect().size.y, z)
+	_push_line.set_push(_push_amount, _closer())
 	if o <= 0.0:       # back as walking: the camera follows again
 		_view_walk = {}
 		_band.release()
+		_frame.release()
+		$Strip.visible = true
+		for part in _frame_hidden:
+			part.visible = true
+		_frame_hidden.clear()
 	else:
 		_band.follow()
+		_place_frame()
 
 
 ## The camera moves once to centre the opened-out picture, and is there when this returns.

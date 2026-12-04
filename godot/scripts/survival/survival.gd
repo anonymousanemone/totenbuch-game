@@ -698,6 +698,7 @@ var _camera_lock := {}           ## in a minigame (57, 52, 53, 50): the view, he
 var _man57: Tween                ## 57: the avatar and the bending man cross-fading
 var _view_tween: Tween           ## the held view sliding to centre on a vignette (hold_view_at)
 var _view_open := 0.0            ## how far the held view is framed closer (set_view_open)
+var open_anchor_x := INF         ## the strip x the closer view keeps where it stood on the screen (widen.gd: the middle of the opened vignette)
 const OPEN_ROW := 186.0          ## the strip row under the rule under the captions: the picture's top, kept in place by the closer view
 
 
@@ -719,7 +720,10 @@ func _update_camera(delta: float) -> void:
 	var half := get_viewport_rect().size.y / 2.0
 	var rule_y: float = (OPEN_ROW - _camera_lock.y) * walking + half
 	camera.zoom = Vector2(z, z)
-	camera.position = Vector2(_camera_lock.x, SCROLL_CAMERA.y_keeping(OPEN_ROW, rule_y, half * 2.0, z))
+	var x: float = _camera_lock.x
+	if is_finite(open_anchor_x):
+		x = open_anchor_x - (open_anchor_x - x) * walking / z
+	camera.position = Vector2(x, SCROLL_CAMERA.y_keeping(OPEN_ROW, rule_y, half * 2.0, z))
 
 
 ## The held view slides sideways to centre on strip x `x` (once, before the minigame's room opens).

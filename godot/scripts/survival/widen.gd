@@ -61,20 +61,21 @@ const STILL_TEXT := ["spell58_vert"]
 const CENTRED := [52, 53, 57]        ## the view slides to centre on these once opened
 const GROUND_RULE := 6.0             ## the ground rule's height
 const OVERHANG := 1.0                ## strip px the papyrus under a slid column (and the ground rule over it) reaches past its right edge, so no hairline of its line shows
-const SEAM := 2.0                    ## strip px a gap's papyrus reaches into the vignette, so no sliver of the original double line shows at its seam
-
+const SCROLL_CAMERA := preload("res://scripts/scroll_camera.gd")
 const BAND_COVER := preload("res://scripts/band_cover.gd")
+const FRAME_SHOT := preload("res://scripts/frame_shot.gd")
 
 var game
 var band                             ## the caption band at walking size over the closer view (band_cover.gd)
-var _walk := {}                      ## the view the band was taken in: x, y, zoom
+var frame                            ## the frame under the caption band (lines, ground rule, text) at walking size, under the figures
+var _walk := {}                      ## the view the pictures were taken in: x, y, zoom
+var _parts := []                     ## the frame's own sprites under the figures (captions, joins): in the picture, not live
+var _hidden_parts := []              ## those of them that were showing, put back when the room closes
+var _signs: Array[Sprite2D] = []     ## the signs of text on the sliding columns, left out while the frame is drawn from its picture
+var _neigh := []                     ## the figures beyond the double lines: node, home x, side (-1 left, 1 right), x distance from the line
 var layer: Node2D                    ## above the scroll's foreground columns
 var cell := Vector2.ZERO
 var amount := 0.0                    ## 0 as drawn, 1 opened out
-var sides: Array[Sprite2D] = []      ## left, right: the view beyond each double line, line included
-var _home: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
-var _gaps: Array[ColorRect] = []     ## left band, left picture, right band, right picture
-var _rules: Array[Sprite2D] = []     ## the rule under the captions, across each gap
 var walls: Array = []                ## this vignette's columns (WALLS)
 var left_stays := false              ## its left double line stays (LEFT_STAYS)
 var right_extra := 0.0               ## how much further its right double line moves out (RIGHT_EXTRA)
@@ -99,25 +100,6 @@ func setup() -> void:
 	layer.name = "Widen"
 	layer.z_index = 7
 	game.add_child(layer)
-	for i in 2:
-		var s := Sprite2D.new()
-		s.centered = false
-		layer.add_child(s)
-		sides.append(s)
-	for i in 4:
-		var c := ColorRect.new()
-		c.material = game.get_node("Papyrus").material
-		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		layer.add_child(c)
-		_gaps.append(c)
-	for i in 2:
-		var r := Sprite2D.new()
-		r.centered = false
-		r.region_enabled = true
-		r.region_filter_clip_enabled = true
-		r.texture = game.get_node("Strip").texture
-		layer.add_child(r)
-		_rules.append(r)
 	for key in WALL_TEXT.values() + STILL_TEXT:      # the columns of text where they stand (WallText in the scene): in the foreground, over the avatar as the columns are
 		_text_home[key] = game.get_node("WallText/Spell%s/%s" % [key.substr(5, 2), key])
 	for i in 2:      # a pair of columns at the most
@@ -142,6 +124,8 @@ func setup() -> void:
 		_text.append(text)
 	layer.visible = false
 	band = BAND_COVER.new(game, game.get_node("Papyrus").material)
+	frame = BAND_COVER.new(game, game.get_node("Papyrus").material, 0)
+	game.move_child(frame.node, game.get_node("Figures").get_index())      # drawn over the strip, under every figure
 
 
 ## The vignette of spell `sp` opens out, once the held view has been drawn.
@@ -152,8 +136,6 @@ func open(sp: int) -> void:
 	walls = WALLS.get(sp, [])
 	left_stays = sp in LEFT_STAYS
 	right_extra = RIGHT_EXTRA.get(sp, 0.0)
-	for s in sides:
-		s.visible = false
 	await _drawn()
 	if token != _token:
 		return
@@ -171,7 +153,11 @@ func open(sp: int) -> void:
 		await _drawn()
 		if token != _token:
 			return
-	_take_sides()
+	await _take_pictures()
+	if token != _token:
+		band.release()
+		frame.release()
+		return
 	_animate(1.0)
 
 
@@ -203,38 +189,101 @@ func close(instant := false) -> void:
 			_animate_walls(0.0, DROP)
 
 
-## What the view shows beyond each double line (between TOP and GROUND), as a picture in place.
-func _take_sides() -> void:
+## The view as it is, at walking size: the caption band with its captions as drawn (a picture of the screen), and the frame
+## under it (the strip, lines, ground rule and text, the sliding columns included) from a picture without the figures.
+## The figures themselves stay live, and the camera brings them closer (survival.gd `_update_camera`). The figures beyond
+## the double lines are gathered to be pushed out with them.
+func _take_pictures() -> void:
 	var vp_size: Vector2 = game.get_viewport_rect().size
-	var to_screen: Transform2D = game.get_canvas_transform()
-	var to_world := to_screen.affine_inverse()
-	var view := Rect2(to_world * Vector2.ZERO, to_world.basis_xform(vp_size))
 	var img: Image = null
 	if DisplayServer.get_name() != "headless":
 		img = game.get_viewport().get_texture().get_image()
 	var cam: Camera2D = game.camera
 	_walk = {"x": cam.position.x, "y": cam.position.y, "z": cam.zoom.x}
-	band.hold(img, game.hud.top_height(), (RULE.y - cam.position.y) * cam.zoom.x + vp_size.y / 2.0)
-	var spans := [Vector2(view.position.x, cell.x + DOUBLE), Vector2(cell.y - DOUBLE, view.end.x)]
-	for i in 2:
-		var s := sides[i]
-		if i == 0 and left_stays:
-			s.texture = null
+	var rule_y: float = (RULE.y - cam.position.y) * cam.zoom.x + vp_size.y / 2.0
+	band.hold(img, game.hud.top_height(), rule_y)
+	_gather_neighbours()
+	_parts = _frame_parts()
+	var hidden: Array = [game.get_node("Avatar")]      # everything but the frame's own parts is left out of its picture
+	for item: CanvasItem in game.get_node("Figures").find_children("*", "CanvasItem", true, false):
+		if not item in _parts and not _parts.any(func(p): return item.is_ancestor_of(p)):
+			hidden.append(item)
+	var free: Image = await FRAME_SHOT.take(game, hidden)
+	frame.hold(free, rule_y, vp_size.y)
+	if frame.held:      # the live strip, columns, captions and joins are drawn in the picture now
+		_hide_live(true)
+		_hide_signs()
+	game.open_anchor_x = (cell.x - (0.0 if left_stays else WIDEN) + cell.y + WIDEN + right_extra) / 2.0
+
+
+## The parts of the figures' nodes that are the frame's: the captions' text and the joins' lines. They are drawn in
+## the frame's picture, at walking size, and not live.
+func _frame_parts() -> Array:
+	var parts := []
+	for item: CanvasItem in game.get_node("Figures").find_children("*", "Sprite2D", true, false):
+		if item.name.contains("caption") or item.name.begins_with("Line"):
+			parts.append(item)
+	return parts
+
+
+## The scroll's own frame, hidden while the picture of it is drawn.
+func _hide_live(hidden: bool) -> void:
+	for name in ["Strip", "WallText", "SpliceLines"]:
+		game.get_node(name).visible = not hidden
+	if hidden:
+		_hidden_parts = _parts.filter(func(p): return p.visible)
+	for part: CanvasItem in _hidden_parts:
+		part.visible = not hidden
+	if not hidden:
+		_hidden_parts.clear()
+
+
+## The signs of the text that stand on the columns slid down (breath_loc, drawn in the column): the picture has them with
+## the column, so the live ones, left standing where the column was, are left out.
+func _hide_signs() -> void:
+	_signs.clear()
+	for key in ["breath_loc1", "breath_loc2", "breath_loc3", "breath_loc4"]:
+		var sprite: Sprite2D = game.pieces.get(key)
+		if sprite == null or not sprite.visible:
 			continue
-		var world := Rect2(spans[i].x, TOP, spans[i].y - spans[i].x, GROUND - TOP)
-		_home[i] = world.position
-		s.texture = null
-		if img == null or img.is_empty() or world.size.x <= 0.0:
+		var at: Vector2 = (sprite.get_global_transform() * sprite.get_rect()).get_center()
+		for wall: Vector2 in walls:
+			if at.x >= wall.x and at.x <= wall.y and at.y > RULE.y:
+				sprite.visible = false
+				_signs.append(sprite)
+
+
+## The figures of the spells beyond the double lines (their middle outside the vignette), each with its distance from the
+## line nearest it: they are pushed out with the lines, and drawn as close to them as at walking size.
+func _gather_neighbours() -> void:
+	_neigh.clear()
+	for node: Node2D in game.get_node("Figures").get_children():
+		var spans := []
+		for sprite: Node in [node] + node.find_children("*", "Sprite2D", true, false):
+			var s := sprite as Sprite2D
+			if s != null and s.texture != null and not s.name.contains("caption"):
+				spans.append(s.get_global_transform() * s.get_rect())
+		if spans.is_empty():
 			continue
-		var px := float(img.get_width()) / vp_size.x
-		var first := Vector2i((to_screen * world.position * px).floor())
-		var last := Vector2i((to_screen * world.end * px).ceil())
-		var r := Rect2i(first, last - first).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
-		if r.size.x <= 0 or r.size.y <= 0:
+		var all: Rect2 = spans[0]
+		for r: Rect2 in spans:
+			all = all.merge(r)
+		var middle := all.get_center().x
+		if middle >= cell.x and middle <= cell.y:
 			continue
-		s.texture = ImageTexture.create_from_image(img.get_region(r))
-		s.scale = to_world.basis_xform(Vector2.ONE) / px
-		_home[i] = to_world * (Vector2(r.position) / px)
+		var left := middle < cell.x
+		_neigh.append({"node": node, "home": node.position.x, "side": -1.0 if left else 1.0,
+			"gap": middle - (cell.x + DOUBLE if left else cell.y - DOUBLE)})
+
+
+## Each figure beyond the lines is pushed out with them, and not carried further by the closer view: the view keeps
+## its distance from the line, scaled up by it, so it is brought back by what the scaling added.
+func _place_neighbours(k: float) -> void:
+	var spread := _spread()
+	var closer := 1.0 - 1.0 / lerpf(1.0, SCROLL_CAMERA.OPEN_ZOOM, k)
+	for n in _neigh:
+		if is_instance_valid(n.node):
+			n.node.position.x = n.home + n.side * spread[0 if n.side < 0.0 else 1] - n.gap * closer
 
 
 func _animate(to: float) -> void:
@@ -254,31 +303,20 @@ func _animate_walls(to: float, seconds: float) -> void:
 func _set_amount(k: float) -> void:
 	amount = k
 	game.set_view_open(k)
+	_place_neighbours(k)
 	_place_walls()
 	if k <= 0.0:
 		band.release()
-		for s in sides:
-			s.visible = false
-		for c in _gaps:
-			c.size = Vector2.ZERO
-		return
-	var spread := _spread()
-	sides[0].visible = not left_stays
-	sides[1].visible = true
-	sides[0].position = _home[0] - Vector2(spread[0], 0.0)
-	sides[1].position = _home[1] + Vector2(spread[1], 0.0)
-	# the gap each side opens: fresh papyrus, with the rule under the captions running across it
-	var gaps := [cell.x + DOUBLE - spread[0], cell.y - DOUBLE]
-	for i in 2:
-		var d: float = spread[i]
-		var x: float = gaps[i]
-		var seam_x := x - (SEAM if i == 1 else 0.0)
-		_gaps[2 * i].position = Vector2(seam_x, TOP)
-		_gaps[2 * i].size = Vector2(d + SEAM, RULE.x - TOP) if d > 0.0 else Vector2.ZERO
-		_gaps[2 * i + 1].position = Vector2(seam_x, RULE.y)
-		_gaps[2 * i + 1].size = Vector2(d + SEAM, GROUND - RULE.y) if d > 0.0 else Vector2.ZERO
-		_rules[i].position = Vector2(x, RULE.x)
-		_rules[i].region_rect = Rect2(cell.x + DOUBLE + 4.0, RULE.x, d, RULE.y - RULE.x)
+		frame.release()
+		game.open_anchor_x = INF
+		_hide_live(false)
+		for sign in _signs:
+			sign.visible = true
+		_signs.clear()
+		for n in _neigh:
+			if is_instance_valid(n.node):
+				n.node.position.x = n.home
+		_neigh.clear()
 
 
 ## Each frame, once the camera has moved: the caption band as it was, its two sides moved to where the picture's double
@@ -311,6 +349,17 @@ func place_band() -> void:
 		band.cut(Rect2(was_l + 4.0 * walking, y180, minf(w, width - 8.0 * walking), band.bottom - y180),
 			Vector2(gap.x, y180), 2)
 	band.end()
+	_place_frame(line_l, line_r, was_l, was_r)
+
+
+## The frame under the caption rule at walking size, the lines moved out and the ground lowered (band_cover.gd `lay_frame`).
+func _place_frame(line_l: float, line_r: float, was_l: float, was_r: float) -> void:
+	if not frame.held:
+		return
+	frame.follow()
+	var walking: float = _walk.z
+	var ground: float = frame.top + (GROUND - RULE.y) * walking       # the ground rule's screen row as it was
+	frame.lay_frame(was_l, was_r, line_l, line_r, ground, (game.camera.zoom.x - walking) * (GROUND - RULE.y))
 
 
 ## The columns slide down with their rules: at k 1 each one's top rests under the ground rule, which
@@ -320,11 +369,6 @@ func _set_walls(k: float) -> void:
 	_place_walls()
 
 
-## A column beyond the lines is part of the picture pushed outward while the room is open (above the ground).
-func _beyond(wall: Vector2) -> bool:
-	return wall.y <= cell.x or wall.x >= cell.y
-
-
 ## How far each side (left, right) has been pushed out.
 func _spread() -> Array:
 	return [0.0 if left_stays else WIDEN * amount, (WIDEN + right_extra) * amount]
@@ -332,7 +376,7 @@ func _spread() -> Array:
 
 func _place_walls() -> void:
 	var k := lowered
-	layer.visible = k > 0.0 or amount > 0.0
+	layer.visible = k > 0.0 and not frame.held      # (the picture of the frame holds them while the room is open)
 	var foot: float = game.get_node("Strip").texture.get_height()
 	var drop := (GROUND + GROUND_RULE - RULE.y) * k
 	var verticals: Sprite2D = game.get_node("Strip/MoveableVert")
@@ -349,8 +393,7 @@ func _place_walls() -> void:
 			continue
 		var wall: Vector2 = walls[i]
 		var w := wall.y - wall.x
-		# a column beyond the lines is in the picture pushed outward above the ground; below it, with the ground rule, it stays
-		var top := GROUND if amount > 0.0 and _beyond(wall) else RULE.y
+		var top := RULE.y
 		var key: String = WALL_TEXT[wall.x]
 		sliding.append(key)
 		covered.append(_column_at(wall.x))

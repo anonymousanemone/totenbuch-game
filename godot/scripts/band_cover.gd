@@ -6,6 +6,7 @@
 ## Nothing is held in a headless run (no picture is drawn).
 extends RefCounted
 
+const EXTRA_FROM := 8.0             ## screen px above the ground rule where the stretch of lines that is repeated ends
 const Z := 40                       ## over every figure and layer of the world (the HUD is a canvas layer of its own)
 
 var node: Node2D
@@ -22,12 +23,14 @@ var _used := 0                      ## the sprites and rects taken since `begin`
 var _used_rects := 0
 
 
-func _init(level: Node2D, papyrus: Material = null) -> void:
+## `z`: the node's z_index. The frame under the figures (frame_shot.gd's picture) is a cover of its own at z 0, moved
+## in the level's children to stand just before the figures.
+func _init(level: Node2D, papyrus: Material = null, z := Z) -> void:
 	_host = level
 	_papyrus = papyrus
 	node = Node2D.new()
 	node.name = "BandCover"
-	node.z_index = Z
+	node.z_index = z
 	node.visible = false
 	level.add_child(node)
 
@@ -124,6 +127,33 @@ func fill(r: Rect2) -> void:
 	rect.position = r.position
 	rect.size = r.size
 	rect.visible = true
+
+
+## The frame under the caption rule (the picture held from the rule's row `top` down, as it was drawn at walking size)
+## with its vignette's two vertical double lines moved out and its ground lowered by `extra`: the part left of the left
+## line's inner edge (`was_l`, screen x as drawn) is set with that edge at `line_l`, the part right of the right line's
+## inner edge (`was_r`) with its edge at `line_r`, papyrus between them, and the lines run on down to the lowered ground by a
+## stretch of them, repeated. The ground rule (`ground`, its screen y as drawn) and everything below it, the text, is set
+## `extra` lower, as it was (`rule`, the ground rule's height as drawn, if the row's text ends at the right line: the rule
+## runs on to the line moved out). Every piece lies in the frame's layer (0) so the figures stand over it.
+func lay_frame(was_l: float, was_r: float, line_l: float, line_r: float, ground: float, extra: float, rule := 0.0) -> void:
+	if not held:
+		return
+	var vp := _host.get_viewport_rect().size
+	var body := ground - top
+	begin()
+	fill(Rect2(line_l - 1.0, top, line_r - line_l + 2.0, body + extra))
+	cut(Rect2(0.0, top, was_l, body), Vector2(line_l - was_l, top), 0)
+	cut(Rect2(was_r, top, vp.x - was_r, body), Vector2(line_r, top), 0)
+	if extra > 0.0:      # the lines run on: a stretch of them above the ground, repeated
+		var from := ground - extra - EXTRA_FROM
+		cut(Rect2(0.0, from, was_l, extra), Vector2(line_l - was_l, ground), 0)
+		cut(Rect2(was_r, from, vp.x - was_r, extra), Vector2(line_r, ground), 0)
+	cut(Rect2(0.0, ground, vp.x, bottom - ground), Vector2(0.0, ground + extra), 0)
+	if rule > 0.0 and line_r > was_r:      # where the text row ends at the line, the ground rule runs on to the line pushed out
+		var run := line_r - was_r + 16.0
+		cut(Rect2(was_r - run - 8.0, ground, run, rule), Vector2(was_r, ground + extra), 0)
+	end()
 
 
 ## Done building: the pieces not taken this time are put away.

@@ -111,8 +111,10 @@ func _run() -> void:
 	expect(not scene._mummy_waiting, "45: [enter] begins the swaying")
 	await seconds(scene.widen.OPEN + 0.3)
 	expect(scene._swing > scene.MUMMY_START and absf(scene.get_node("Figures/Spell45/Mummy").rotation) > 0.0, "45: left alone, it rocks wider")
-	expect(scene.camera.position.x == cam_at.x and is_equal_approx(scene.camera.zoom.x, walking_zoom * SCROLL_CAMERA.OPEN_ZOOM),
-		"45: the picture is framed closer (ScrollCamera.OPEN_ZOOM), and the view does not follow him")
+	var middle: float = scene.open_anchor_x
+	expect(is_equal_approx(scene.camera.zoom.x, walking_zoom * SCROLL_CAMERA.OPEN_ZOOM) \
+		and is_equal_approx((middle - scene.camera.position.x) * scene.camera.zoom.x, (middle - cam_at.x) * walking_zoom),
+		"45: the picture is framed closer (ScrollCamera.OPEN_ZOOM) about the vignette's middle, and the view does not follow him")
 	var open_view: Vector2 = scene.camera.position
 	scene.avatar.position.x += 200.0
 	await process_frame
@@ -162,8 +164,8 @@ func _run() -> void:
 	expect(scene._gauge_share() < before_click and scene._gauge_fill() > 1.0 - before_click, "45: a tap of [space] fills the bar a little more")
 	scene._swing = swing_now
 	var w = scene.widen
-	expect(is_equal_approx(w.amount, 1.0) and is_equal_approx(w.sides[0].position.x, w._home[0].x - w.WIDEN) and is_equal_approx(w.sides[1].position.x, w._home[1].x + w.WIDEN), "45: what lies beyond the vignette's double lines is pushed out WIDEN px each side")
-	expect(w._gaps.all(func(c): return c.position.y >= w.TOP and c.position.y + c.size.y <= w.GROUND and is_equal_approx(c.size.x, w.WIDEN + w.SEAM)), "45: the gaps are WIDEN wide (and the seam beyond) and stop at the ground rule; the text below stays")
+	expect(is_equal_approx(w.amount, 1.0) and is_equal_approx(scene.open_anchor_x, (w.cell.x + w.cell.y) / 2.0), "45: the vignette is open, and the closer view keeps its middle where it stood")
+	expect(neighbours_keep_distance(w, scene.camera.zoom.x, scene.camera.zoom.x / SCROLL_CAMERA.OPEN_ZOOM), "45: the figures beyond the double lines are pushed out WIDEN px each side with the lines, as far from them as at walking size")
 	var tm: Sprite2D = scene.pieces.spell45_tm
 	var tm_before: Color = tm.modulate
 	var swing_before: float = scene._swing
@@ -302,7 +304,7 @@ func _run() -> void:
 	expect(scene.widen.amount == 1.0 and scene.widen.cell == scene.widen.CELLS[57], "57: the vignette opens out")
 	expect(is_equal_approx(scene.camera.zoom.x, walking_zoom57 * SCROLL_CAMERA.OPEN_ZOOM), "57: and the picture is framed closer (ScrollCamera.OPEN_ZOOM)")
 	expect(scene.widen.walls == scene.widen.WALLS[57] and scene.widen.lowered == 1.0 and scene.widen._ink[0].position.y == scene.widen.GROUND + scene.widen.GROUND_RULE, "57: its column of text has slid down whole, its top under the ground rule")
-	expect(not scene.widen.sides[0].visible and scene.widen.sides[1].visible, "57: the left line stays where it is and only the right one pushes out")
+	expect(neighbours_keep_distance(scene.widen, scene.camera.zoom.x, walking_zoom57) and scene.widen._neigh.any(func(n): return n.side > 0.0 and n.node.position.x > n.home - n.gap), "57: the figures beyond the right line are pushed out with it (the left line stays where it is)")
 	expect(scene._bend_waiting and not scene.pieces.spell57_stream.visible, "57: there is no water and no stream until [enter]")
 	scene._unhandled_input(key_press(KEY_ENTER))
 	scene._water57(scene.STREAM57_RUN / 2.0)
@@ -424,8 +426,8 @@ func _run() -> void:
 	await seconds(scene.widen.CAMERA_SLIDE + scene.widen.DROP + scene.widen.OPEN + 0.3)
 	expect(scene.widen.amount == 1.0 and scene.widen.cell == scene.widen.CELLS[52], "52: the vignette opens out")
 	expect(scene.widen.walls == scene.widen.WALLS[52] and scene.widen.lowered == 1.0 and scene.widen._ink[0].position.y == scene.widen.GROUND + scene.widen.GROUND_RULE, "52: its column of text has slid down whole, its top under the ground rule")
-	expect(not scene.widen.sides[0].visible and scene.widen.sides[1].visible, "52: the left line stays where it is and only the right one pushes out")
-	expect(is_equal_approx(scene.widen.sides[1].position.x, scene.widen._home[1].x + scene.widen.WIDEN + scene.widen.RIGHT_EXTRA[52]), "52: the right line pushes out RIGHT_EXTRA beyond the others")
+	expect(scene.widen._spread()[0] == 0.0 and is_equal_approx(scene.widen._spread()[1], scene.widen.WIDEN + scene.widen.RIGHT_EXTRA[52]), "52: the left line stays where it is and the right one pushes out RIGHT_EXTRA beyond the others")
+	expect(neighbours_keep_distance(scene.widen, scene.camera.zoom.x, scene.camera.zoom.x / SCROLL_CAMERA.OPEN_ZOOM), "52: the figures beyond the lines keep their walking-size distance from them")
 	var hand_to := Vector2.ZERO
 	var wrist := Vector2(-t.HAND_LEN, 0.0)
 	var tip_x: float = -t.TIP_TRIM                      # where the keep-off area's thick end is
@@ -1216,3 +1218,17 @@ func motion(at: Vector2) -> InputEventMouseMotion:
 
 func click(at: Vector2) -> InputEventMouseButton:
 	return _click(at)
+
+
+## Each figure beyond the double lines stands as far from the line nearest it, on the screen, as it did at walking size: the
+## closer view brings it nearer by `zoom` and the push moves it out with the line.
+func neighbours_keep_distance(w, zoom: float, walking: float) -> bool:
+	if w._neigh.is_empty():
+		return false
+	var spread: Array = w._spread()
+	for n in w._neigh:
+		var moved: float = n.node.position.x - n.home
+		var line_out: float = n.side * spread[0 if n.side < 0.0 else 1]
+		if not is_equal_approx((n.gap + moved - line_out) * zoom, n.gap * walking):
+			return false
+	return true

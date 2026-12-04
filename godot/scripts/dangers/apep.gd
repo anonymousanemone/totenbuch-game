@@ -408,6 +408,7 @@ func _apep_pressed(w: Dictionary) -> void:
 	game.fight.hits += 1
 	game._life_hit()
 	game.fight.pinned = true
+	game._creature_struck()
 	game.fight.hold = APEP_HOLD
 	if game.hard():            # he is pushed back half a step
 		game.fight.adv_to = maxf(0.0, game.fight.adv_to - float(e.advance) * game.unit / 2.0)

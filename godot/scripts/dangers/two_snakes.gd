@@ -199,6 +199,7 @@ func _twin_caught(s: Dictionary) -> void:
 	s.hits += 1
 	game.fight.hits += 1
 	game.fight.pinned = true
+	game._creature_struck()
 	game._hurt(s.node)
 	_twin_phase(s, "pinned")
 	game._dev_shot("SHOT_ON_CATCH")

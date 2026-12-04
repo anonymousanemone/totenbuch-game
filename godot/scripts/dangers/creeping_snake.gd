@@ -354,6 +354,7 @@ func _speared(c: Dictionary) -> void:
 	var e: Dictionary = game.fight.e
 	game.fight.pin = {"c": c, "t": 0.0, "attacking": c.s in ["shake", "dart"]}
 	c.s = "pinned"
+	game._creature_struck()
 	game.fight.hits += 1
 	game.fight.thrust = -1.0
 	var a: Node2D = c.node
@@ -415,6 +416,7 @@ func _creep_bites(c: Dictionary) -> void:
 	game.fight.health -= 1
 	if game.fight.health <= 0:
 		game.bites += 1
+		Sound.play("dangers.bitten")
 		_creep_dies()
 		return
 	game._bite("bitten")

@@ -79,6 +79,7 @@ var journal: Array[String] = []
 var _life_scores := {}
 var _life_times := {}
 var _life_total := 0.0
+var _journal_due := {}    ## creatures whose journal entry waits for the fight to be left (nothing is written during one)
 var _stats := {}         ## each creature fought: {attempts, time (s of active fighting)}, from the first fight on
 var _focused := true     ## the game window has the focus (time away from it is not fighting time)
 var _life_clue_given := false
@@ -248,6 +249,7 @@ func reset() -> void:
 	_breath_total = 0.0
 	_breath_clue_given = false
 	_stats.clear()
+	_journal_due.clear()
 	_life_clue_given = false
 	_life_clue_hold = 0.0
 	bites = 0
@@ -692,6 +694,8 @@ func _process(delta: float) -> void:
 		_check_position()
 	if not fight.is_empty():
 		_update_fight(delta)
+	else:
+		_flush_journal()
 	_follow_items()
 	column.visible = fight.is_empty()
 	_update_camera(delta)
@@ -1024,7 +1028,9 @@ func leave_fight() -> void:
 			_crocs_cleanup()
 		for n in _box_actors(e):
 			_restore(n)
+		_unarm(e)
 		fight = {}
+		_flush_journal()
 		avatar.position.x = rects[e.spear].get_center().x
 		avatar.visible = true
 		avatar.set_process(true)
@@ -1102,6 +1108,13 @@ func _restore(n: String) -> void:
 	_picture(a).flip_h = false
 	if sheet.bearers.has(n.trim_suffix("_pole")):
 		_bearer_pose(n.trim_suffix("_pole"), 0.0)
+
+
+## Out of a fight, not won: the bearer is not drawn (only a won fight leaves him standing), and the
+## spear lies as it is drawn on the plate again.
+func _unarm(e: Dictionary) -> void:
+	actors[e.spear].visible = false
+	_picture(actors[e.spear + "_pole"]).visible = true
 
 
 ## Out of a fight, not won: the creature still awaits you.
@@ -1443,9 +1456,19 @@ func _life_hit() -> void:
 	_journal_fight(id)
 
 
+## Out of the fight: the entries that changed during it are written now, once each.
+func _flush_journal() -> void:
+	for id in _journal_due.keys():
+		_journal_fight(id)
+
+
 ## The journal entry of creature `id` once it has been fought: its description, how often and how long
 ## it has been fought, and (the ankh) its score. Each change writes into the Journal like a new entry.
 func _journal_fight(id: String) -> void:
+	if not fight.is_empty():      # not while a fight is on: it records when the player has left it
+		_journal_due[id] = true
+		return
+	_journal_due.erase(id)
 	var card := _descriptions.card_of(id)
 	if card == "":
 		return
@@ -1591,7 +1614,9 @@ func _arena_lost(e: Dictionary) -> void:
 		_crocs_cleanup()
 		for n in _box_actors(e):
 			_restore(n)
+		_unarm(e)
 		fight = {}
+		_flush_journal()
 		avatar.position.x = rects[e.spear].get_center().x
 		avatar.visible = true
 		avatar.set_process(true)
@@ -1784,9 +1809,22 @@ func actor_rect(n: String) -> Rect2:
 	return Rect2(a.position.x - size.x / 2.0, a.position.y - size.y, size.x, size.y)
 
 
+## The spear lands on a creature: its own noise (snakes squeal, beetles crunch, crocodiles bark, Apep roars).
+## The bearer's bite is `_damage_shake` (a digital blip).
+func _creature_struck() -> void:
+	match fight.get("kind", ""):
+		"crocs":
+			Sound.play("dangers.struck.croc")
+		"roach":
+			Sound.play("dangers.struck.beetle")
+		"apep":
+			Sound.play("dangers.struck.apep")
+		"twin", "lunge", "creep", "donkey", "sheaf":
+			Sound.play("dangers.struck.snake")
+
+
 ## Struck: it flushes red and fades back, as the bearer does when bitten.
 func _hurt(n: CanvasItem) -> void:
-	Sound.play("dangers.hit")
 	var previous: Tween = n.get_meta("hurt_tween") if n.has_meta("hurt_tween") else null
 	if previous and previous.is_valid():
 		previous.kill()
@@ -2082,6 +2120,11 @@ func _autotest() -> void:
 		"only one sign is carried: the other stays available in the giver's hand")
 	reset()
 
+	var heard: Array = []
+	var audio := get_node_or_null("/root/Audio")
+	if audio:
+		audio.connect("played", func(id): heard.append(id))
+	var struck_sound := {"crocs": "dangers.struck.croc", "roach": "dangers.struck.beetle", "apep": "dangers.struck.apep"}
 	for e in ENCOUNTERS:
 		if e.kind == "take":
 			take(e)
@@ -2096,9 +2139,18 @@ func _autotest() -> void:
 		expect.call(fight.get("e", {}).get("id", "") == e.id, e.id + " fight starts on clicking the creature")
 		leave_fight()
 		expect.call(fight.is_empty() and not solved.has(e.id) and avatar.visible, e.id + " Esc steps out of the fight, not won")
+		expect.call(not actors[e.spear].visible and _picture(actors[e.spear + "_pole"]).visible,
+			e.id + " Esc: the bearer is not drawn (only a won fight leaves him standing), the spear lies on the plate")
+		var card_key: String = _descriptions.key(_descriptions.card_of(e.id))
+		expect.call(hud._journal_entries.has(card_key), e.id + " leaving a fight records it in the journal")
+		var recorded: String = hud._journal_entries[card_key].text
 		start_fight(e)
 		_update_fight(0.1)
 		expect.call(fight.t > 0.0, e.id + " the fight runs from the click, no Space needed to begin")
+		expect.call(hud._journal_entries[card_key].text == recorded and _journal_due.has(e.id),
+			e.id + " the journal does not change while the fight is on (starting it is another attempt)")
+		heard.clear()
+		var bites_before := bites
 		match e.kind:
 			"crocs": crocodiles.autotest(e, expect)
 			"twin": two_snakes.autotest(e, expect)
@@ -2108,8 +2160,12 @@ func _autotest() -> void:
 			"apep": apep.autotest(e, expect)
 			"donkey": donkey.autotest(e, expect)
 			"sheaf": sheaf.autotest(e, expect)
+		expect.call(audio == null or struck_sound.get(e.kind, "dangers.struck.snake") in heard, e.id + " a creature struck makes its own noise")
+		expect.call(audio == null or bites == bites_before or "dangers.bitten" in heard, e.id + " the bearer bitten makes his own noise")
 		end_fight()  # the real game waits half a second first
 		expect.call(solved.has(e.id), e.id + " overcome")
+		expect.call(actors[e.spear].visible and _journal_due.is_empty() and hud._journal_entries[card_key].text != recorded,
+			e.id + " the bearer stands once it is won, and the journal records the win")
 		var glows := func(n): return _picture(actors[n]).get_children().any(func(c): return c is CanvasItem and c.material is ShaderMaterial and (c.material as ShaderMaterial).get_shader_parameter("level") == UI.Glow.SUCCESS)
 		var glowers := _success_glowers(e)
 		expect.call(glowers.all(glows), e.id + " won: its creatures and bearer flash pale green")

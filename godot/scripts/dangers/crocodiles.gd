@@ -280,6 +280,7 @@ func _croc_strike() -> void:
 	if heka and not best.red:
 		_croc_steals(best)
 		return
+	game._creature_struck()
 	best.s = "gone"
 	game.fight.killed += 1
 	game.fight.wave_killed += 1
@@ -438,6 +439,7 @@ func _croc_bites(c: Dictionary) -> void:
 		game.fight.health -= 1
 		if game.fight.health <= 0:
 			game.bites += 1
+			Sound.play("dangers.bitten")
 			_croc_dies(c)
 			return
 	if c.red and not game.heka_known and not game.fight.nudged:
@@ -446,6 +448,7 @@ func _croc_bites(c: Dictionary) -> void:
 		c.s = "back"
 		_croc_send_back(c)
 		game.bites += 1
+		Sound.play("dangers.bitten")
 		return
 	game._bite("tutorial_bite" if game.fight.tut == "first" else "bitten")
 	c.s = "back"

@@ -327,6 +327,7 @@ func _lunge_caught() -> void:
 	var e: Dictionary = game.fight.e
 	game.fight.hits += 1
 	game.fight.pinned = true
+	game._creature_struck()
 	game._hurt(game.fight.snake.node)
 	if game.fight.hits < int(e.need):
 		_lunge_mark()                 # a smaller mark for the next strike

@@ -288,6 +288,7 @@ func _donkey_struck() -> void:
 	game.fight.hits += 1
 	game._life_hit()
 	game.fight.pinned = true
+	game._creature_struck()
 	game._hurt(game.actors[e.foe])
 	_donkey_phase("pinned")
 	game._dev_shot("SHOT_ON_CATCH")

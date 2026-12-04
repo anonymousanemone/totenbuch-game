@@ -243,6 +243,7 @@ func _sheaf_hit() -> void:
 	var at: int = game.fight.sn.at
 	game.fight.hits += 1
 	game._life_hit()
+	game._creature_struck()
 	if game.fight.hits >= int(e.need):
 		game.fight.pinned = true
 		game._hurt(game.actors[e.foe])

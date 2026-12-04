@@ -189,6 +189,7 @@ func _roach_strike() -> void:
 	if hit == null:
 		return
 	game.fight.hits += 1
+	game._creature_struck()
 	if game.fight.get("bot", false):
 		print("ROACH caught at ", snappedf(game.fight.clock, 0.01), " s")
 		if OS.has_environment("SHOT_ON_CATCH"):      # dev: a picture of the catch

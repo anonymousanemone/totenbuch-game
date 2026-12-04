@@ -323,14 +323,14 @@ func lessons(tag: String) -> void:
 		tag + "dropped on the other, the mummies swap into their places")
 	expect(scene._pieces["spell151ab_mummy_left"].locked_in_place and scene._pieces["spell151ab_mummy_right"].locked_in_place,
 		tag + "the right places lock")
-	expect("prologue.swap" in scene.journal, tag + "the swap enters the journal")
+	expect("prologue.swap" not in scene.journal, tag + "the swap adds no journal entry of its own: only a click on a figure records")
 	scene.record("spell151ab_mummy_left")
 	expect(scene.hud._text == scene._descriptions.text("spell151ab_mummy_left"), tag + "once swapped, a mummy reads as drawn")
 	act(scene, "Complete swap")
-	expect(scene.journal.count("prologue.swap") == 1, tag + "Complete swap after the swap is repeat-safe")
+	expect("prologue.swap" not in scene.journal and scene.journal.count("mummiform") == 1, tag + "Complete swap after the swap is repeat-safe, and the mummiform pair is one entry")
 	# the 151c mummy's click records the mummy and the bier
 	scene.record("spell151c_mummy")
-	expect(scene.mummy_done and scene.journal.count("prologue.mummy") == 1 and "spell151c_bier" not in scene.journal,
+	expect(scene.mummy_done and scene.journal.count("mummy_bier") == 1 and "spell151c_bier" not in scene.journal,
 		tag + "the 151c mummy's click adds one journal card")
 	expect(scene.hud._text == scene._descriptions.text("spell151c_mummy"), tag + "and its first click says only its description")
 	# beards: one at a time in hand; a drop away sends it back; on its own mummy's head it is put on
@@ -775,7 +775,7 @@ func signs(tag: String) -> void:
 	expect(hud._text == scene.PUZZLES.text("prologue.mummy", "feedback", "blocked") and not scene._changing,
 		tag + "(signs) leaving before the mummy is read says he has not looked at everything yet")
 	scene.record(mummy_id)
-	expect(scene.mummy_done and scene.journal.count("prologue.mummy") == 1, tag + "(signs) the mummy and bier read: one journal entry")
+	expect(scene.mummy_done and scene.journal.count("mummy_bier") == 1, tag + "(signs) the mummy and bier read: one journal entry")
 	await frames(3)
 	scene._on_left_wall()
 	expect(hud._text == scene.PUZZLES.text("prologue.signs", "feedback", "blocked") and not scene._changing,
@@ -952,7 +952,9 @@ func tutorial_drag_release(tag: String) -> void:
 		waited += 0.1
 	tutorial._process(0.01)
 	tutorial._process(tutorial.READ_PAUSE + 0.1)
-	expect(tutorial.step == "goal", tag + "(drag release) the goal line comes after the first figure is read")
+	expect(tutorial.step == "journal", tag + "(drag release) the journal line comes after the first figure is read")
+	tutorial._process(tutorial.JOURNAL_LIT + 0.1)
+	expect(tutorial.step == "goal", tag + "(drag release) and the goal line after it")
 	scene.queue_free()
 	root.get_node("Scroll").tutorial = false
 	await frames(2)
@@ -1051,8 +1053,14 @@ func tutorial(tag: String) -> void:
 	expect(tutorial.step == "pause" and tutorial.scene_locked, tag + "the goal line waits %s s, the scene locked" % tutorial.READ_PAUSE)
 	tutorial._process(0.2)
 	await frames(2)
+	expect(tutorial.step == "journal" and hud._text == scene.PUZZLES.message("prologue.tutorial.journal") and hud.is_focused() and not hud._forced and tutorial.scene_locked and not scene.journal.is_empty(),
+		tag + "then the dark comes back whole with the journal line, the scene locked, the first entry already saved")
+	tutorial._process(tutorial.JOURNAL_LIT - 0.1)
+	expect(tutorial.step == "journal" and hud.is_focused() and tutorial.scene_locked, tag + "the journal line stays %s s" % tutorial.JOURNAL_LIT)
+	tutorial._process(0.2)
+	await frames(2)
 	expect(tutorial.step == "goal" and hud._text == scene.PUZZLES.message("prologue.tutorial.goal") and hud.is_focused() and not hud._forced and tutorial.scene_locked,
-		tag + "then the dark comes back whole with the goal line, the scene locked")
+		tag + "then the dark stays, whole, with the goal line, the scene locked")
 	expect(hud._focus_world.material.get_shader_parameter("masked") == false and hud._focus_world.material.get_shader_parameter("holes")[0] == Vector4.ZERO,
 		tag + "with nothing lit but the strip")
 	var click := InputEventMouseButton.new()

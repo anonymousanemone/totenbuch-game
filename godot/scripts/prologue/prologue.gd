@@ -82,6 +82,7 @@ const SHRINE := "spell151de_shrine"   ## drawn in two layers, the shrine and its
 const SIGNS := {"spell151c_nephthys_head": "spell151c_nephthys", "spell151c_nephthys_ball": "spell151c_nephthys",
 	"spell151c_isis_head": "spell151c_isis", "spell151c_isis_ball": "spell151c_isis"}
 const CROWN := "spell151c_nephthys_head"   ## the sign the tutorial points at: it is hidden among the captions
+const GODDESSES := ["spell151c_nephthys", "spell151c_isis"]   ## each is put into the Journal once her two signs are back
 const SIGNS_ENTRY := "prologue.signs"
 const SIGN_SLACK := 12.0     ## px round a sign's imprint where a drop is accepted (the pointer holds the sign somewhere on it)
 const LEANING := "spell151de_mummy_left"   ## the left of the two mummiforms the balance is about
@@ -859,16 +860,6 @@ func _open(puzzle: String) -> void:
 	TRACE.attempt_live(puzzle)
 
 
-## The journal entry a lesson adds.
-func _journal_puzzle(puzzle: String, picture: String) -> void:
-	if puzzle in journal:
-		return
-	journal.append(puzzle)
-	Sound.play("journal.entry")
-	hud.add_journal_entry(PUZZLES.text(puzzle, "feedback", "journal_title"), PUZZLES.text(puzzle, "feedback", "journal_note"),
-		figures[picture].texture, journal.size(), figures.size(), puzzle)
-
-
 ## A locked part is picked as the whole it belongs to.
 func _pick(point: Vector2) -> String:
 	var id := super._pick(point)
@@ -1060,6 +1051,8 @@ func record(id: String) -> void:
 			_tutorial.spot()      # found without being told: it is lit, and the Scribe says so
 		else:
 			_say("Scribe", _pick_up_line(id))     # a loose sign says it is picked up; it is dragged, not carried
+	elif id in GODDESSES and not _goddess_whole(id):
+		_descriptions.show(id, hud)     # read, not recorded: she is put into the Journal once her signs are back
 	elif id == TURNED and not turn_done:
 		_read(id, "wrong_way")
 	elif id == WOMAN:
@@ -1081,7 +1074,7 @@ func record(id: String) -> void:
 
 ## A figure's description in one of its registry states.
 func _read(id: String, variant: String) -> void:
-	_descriptions.inspect(id, hud, journal, figures[id].texture, figures.size(), variant, false, _scroll_x(id))
+	_inspect(id, variant)
 
 
 func _beard_on(mummy: String) -> bool:
@@ -1128,7 +1121,6 @@ func _solve_swap() -> void:
 		_place_at_solved(id)
 	swap_done = true
 	TRACE.attempt_end("win", {}, SWAP_ENTRY)
-	_journal_puzzle(SWAP_ENTRY, "spell151ab_anubis")
 	for id in SWAP + ["spell151ab_anubis"]:
 		_flash_whole(id)
 	_say("Scribe", PUZZLES.text("prologue.swap", "success"))
@@ -1256,7 +1248,6 @@ func _mummy_entry() -> void:
 	if mummy_done:
 		return
 	_open("prologue.mummy")
-	_journal_puzzle("prologue.mummy", MUMMY_151C)
 	mummy_done = true
 	TRACE.attempt_end("win", {}, "prologue.mummy")
 
@@ -1311,6 +1302,8 @@ func _drop_sign(p: Vector2, d: Dictionary) -> void:
 		_place_at_solved(id)
 		_set_imprints()
 		TRACE.drag_finish(id, p, SIGNS[id], "placed")
+		if _goddess_whole(SIGNS[id]):
+			_journal_goddess(SIGNS[id])
 		if SIGNS.keys().all(func(sign_id: String) -> bool: return _pieces[sign_id].locked_in_place):
 			_solve_signs()
 	else:
@@ -1327,9 +1320,38 @@ func _solve_signs() -> void:
 	signs_done = true
 	_set_imprints()
 	TRACE.attempt_end("win", {}, SIGNS_ENTRY)
-	for goddess in ["spell151c_nephthys", "spell151c_isis"]:
+	for goddess in GODDESSES:
+		_journal_goddess(goddess)
 		_flash_whole(goddess)
 	_say("Scribe", PUZZLES.text(SIGNS_ENTRY, "success"))
+
+
+## Whether both of a goddess's signs are back on her.
+func _goddess_whole(goddess: String) -> bool:
+	return SIGNS.keys().filter(func(sign_id: String) -> bool: return SIGNS[sign_id] == goddess) \
+		.all(func(sign_id: String) -> bool: return _pieces[sign_id].locked_in_place)
+
+
+## The finished goddess becomes her Journal entry: a copy of her, signs on, flies into the button. Once only.
+func _journal_goddess(goddess: String) -> void:
+	if goddess in journal:
+		return
+	var parts: Array = drawings(goddess)
+	var rect := Rect2()
+	for part: Sprite2D in parts:
+		var r: Rect2 = part.global_transform * part.get_rect()
+		rect = r if rect.size == Vector2.ZERO else rect.merge(r)
+	var image := Image.create(int(ceil(rect.size.x)), int(ceil(rect.size.y)), false, Image.FORMAT_RGBA8)
+	for part: Sprite2D in parts:
+		var source := part.texture.get_image()
+		source.convert(Image.FORMAT_RGBA8)
+		if part.flip_h:
+			source.flip_x()
+		var r: Rect2 = part.global_transform * part.get_rect()
+		image.blend_rect(source, Rect2i(Vector2i.ZERO, source.get_size()), Vector2i((r.position - rect.position).round()))
+	var meta: Dictionary = _descriptions.cards[goddess]
+	_descriptions.add_card(goddess, hud, journal, ImageTexture.create_from_image(image), _descriptions.journal_total(),
+		meta.title, meta.text, meta.title, _scroll_x(goddess), rect)
 
 
 func _complete_signs() -> void:

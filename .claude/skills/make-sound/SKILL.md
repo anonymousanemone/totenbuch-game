@@ -60,6 +60,7 @@ A sound that was downloaded rather than made here is renamed for what it is (`wa
 - BGM: follows the open scene; plays through a pause (`Audio` runs always). Settings has a BGM row (0 to 10, its own bus volume, saved in `scroll.cfg`) under Sound; the haul ducks it.
 - Shared: `level.enter` and `level.complete` (`hud.gd`), `journal.open`, `journal.close`, `hint`, `journal.entry` (a new figure in the journal), `object.pickup` and `object.drop` (`moveable_object.gd`), `fail`.
 - Procession: `procession.offering.snap` and `.topple`, `procession.mouth.chip` and `.open`, `procession.water`, `procession.calf.turn`, `procession.kneel`; standards put on the wrong pole play `fail`.
+- Dangers animals, one noise each: snakes `dangers.hiss` (shared by the lunging, creeping and twin snakes), beetles `dangers.scuttle`, Apep `dangers.rumble` (all three at the fight's start), crocodiles `dangers.croc` (a growl when one bites or takes the word of heka), the donkey `dangers.donkey` (a bray when it is bitten or speared). `growl.wav` and `bray.wav` are synthesised, so placeholders.
 - Dangers, Survival, Field, Doors, Prologue: `dangers.*`, `survival.*`, `field.splash`, `doors.creak` and `doors.shimmer`, `prologue.descend`. Wired, not yet checked in play (Notion backlog).
 - Nothing starts when the engine is headless (the tests): open playbacks are reported as leaks. The `played` signal still fires, which is what the tests listen to.
 

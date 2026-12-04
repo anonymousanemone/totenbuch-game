@@ -13,7 +13,8 @@ All shown text lives in JSON. Scripts only decide when a line appears (GDD §13)
 | --- | --- |
 | Shared messages (picking up, walking, View mode) | `godot/assets/messages.json` |
 | A level's messages, and each puzzle's `instructions`, `success`, named `feedback` and `hints` | `godot/assets/<level>/puzzles.json` |
-| Names, `descriptions` (`default` plus named states), speech and journal settings for figures, objects and captions | `godot/assets/<level>/registry.json` |
+| Names, `descriptions` (`default` plus named states) and speech for figures, objects and captions | `godot/assets/<level>/registry.json` |
+| A level's Journal cards: the title and text a card shows in place of its figure's own, a card's states, notes | `godot/assets/<level>/journals.json` |
 
 Never put game text in a script or a scene. Tests compare shown text only against the JSON (AGENTS.md).
 

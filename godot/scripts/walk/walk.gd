@@ -178,8 +178,18 @@ func _set_hover(id: String) -> void:
 
 
 func record(id: String) -> void:
-	var total: int = _descriptions.journal_total() if only_present_entries else figures.size()
-	_descriptions.inspect(id, hud, journal, figures[id].texture, total, "default", false, _scroll_x(id))
+	_inspect(id, "default")
+
+
+## Reads figure `id` in `variant` and records it: the card's picture flies from the figure into the Journal button.
+func _inspect(id: String, variant: String) -> void:
+	_descriptions.inspect(id, hud, journal, _descriptions.journal_picture(id, figures), _journal_total(), variant, false,
+		_scroll_x(id), _descriptions.sprite_bounds(figures[id]))
+
+
+## How many entries the Journal can hold.
+func _journal_total() -> int:
+	return _descriptions.journal_total() if only_present_entries or not _descriptions.cards.is_empty() else figures.size()
 
 
 ## A figure's place on the scroll (the middle of its drawing), which orders the Journal's icons.

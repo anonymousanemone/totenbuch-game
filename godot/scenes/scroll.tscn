@@ -37,7 +37,7 @@ border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-metadata/palette = { "bg_color": "BUTTON_HOVER", "border_color": "INK" }
+metadata/palette = { "bg_color": { "hover": "PAPYRUS" }, "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_iuf6s"]
 content_margin_left = 16.0
@@ -523,7 +523,7 @@ border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
+metadata/palette = { "bg_color": { "hover": "DARK_PAPYRUS" }, "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ejt37"]
 content_margin_left = 16.0
@@ -534,7 +534,7 @@ border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-metadata/palette = { "bg_color": "PAPYRUS", "border_color": "INK" }
+metadata/palette = { "bg_color": { "hover": "DARK_PAPYRUS" }, "border_color": "INK" }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_drs81"]
 content_margin_left = 16.0

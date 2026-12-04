@@ -11,7 +11,6 @@
    "descriptions": {
 	"default": "Spell for repelling the crocodiles which come to seize the magic of a person in the Netherworld."
    },
-   "journal": false,
    "reference": ""
   },
   "e31": {
@@ -22,7 +21,6 @@
 	"default": "The crocodiles menacingly side-eye you.",
 	"settled": "The crocodiles menacingly side-eye you, but you've rendered them impotent to do much else."
    },
-   "journal": true,
    "reference": ""
   },
   "caption_e32": {
@@ -30,7 +28,6 @@
    "descriptions": {
 	"default": "Spell for repelling the crocodiles which come to seize the magic of the glorious spirit in the Netherworld."
    },
-   "journal": false,
    "reference": "This referes to the 'akh' spirit, translated as glorious mostly for simplicity."
   },
   "e32": {
@@ -41,15 +38,13 @@
 	"default": "The crocodiles eye you covetously, eager for a meal.",
 	"settled": "The crocodiles stare into the spear, adequately cowed."
    },
-   "journal": true,
    "reference": ""
   },
   "caption_e33": {
    "name": "Spell 33",
    "descriptions": {
 	"default": "Spell for repelling all snakes."
-   },
-   "journal": false
+   }
   },
   "e33": {
    "name": "The lunging snake",
@@ -58,7 +53,6 @@
 	"default": "A large snake makes its presence known.",
 	"settled": "The snake accepts the imposing presence of the spear."
    },
-   "journal": true,
    "reference": ""
   },
   "caption_e35": {
@@ -66,7 +60,6 @@
    "descriptions": {
 	"default": "Spell for not being eaten by any snake in the Netherworld."
    },
-   "journal": false,
    "reference": ""
   },
   "e35": {
@@ -77,7 +70,6 @@
 	"default": "A snake lies on the ground.",
 	"settled": "The snakes have been turned away."
    },
-   "journal": true,
    "reference": ""
   },
   "caption_e36": {
@@ -85,7 +77,6 @@
    "descriptions": {
 	"default": "Spell for repelling the flesh eating insects."
    },
-   "journal": false,
    "reference": "'apshait' is a somewhat uncertain insect. The TLA only describes it as an insect, possible a roach, a beetle (Faulkner 1990), a cockroach (because of numerous illustrations of it). It is most likely some flesh eating insect (necrophagous beetle belonging in the dermestidae family), explaining why one might need to protect against it in death (Meeks 2010, 290)."
   },
   "e36": {
@@ -96,7 +87,6 @@
 	"default": "The flesh eating insects scurry around your feet.",
 	"settled": "Begone from me, crooked lips! They lie dead at your feet."
    },
-   "journal": true,
    "reference": ""
   },
   "caption_e37": {
@@ -104,7 +94,6 @@
    "descriptions": {
 	"default": "Spell for repelling the two Merety snakes."
    },
-   "journal": false,
    "reference": "Faulkner 1990 calls it songstress snakes; Weber 2022, 347, calles them the the 'two goddesses, the Merety,' often shown as snakes. The FCD (Faulkner's Concise Dictionary) cites 'Mrt' as 'musician-goddess'"
   },
   "e37": {
@@ -115,7 +104,6 @@
 	"default": "One Meret snake looks away from you deceitfully. That seems like one snake less than there should be...",
 	"settled": "The duplicated Merety snakes show as one again, thoroughly beat."
    },
-   "journal": true,
    "reference": "Davis 1894; Weber 2022 (the Merety, two goddesses often shown as snakes); the rest is game text"
   },
   "caption_e38": {
@@ -123,7 +111,6 @@
    "descriptions": {
 	"default": "Spell for living by air in the Netherworld which is said to repel snakes."
    },
-   "journal": false,
    "reference": "A modification was made as the text actually says 'to repel the two Merety snakes' but was modified for the sake of gameplay to be more general"
   },
   "e38": {
@@ -131,7 +118,6 @@
    "descriptions": {
 	"default": "The signs of life and breath are offered to you. Only one can be taken."
    },
-   "journal": true,
    "reference": ""
   },
   "caption_e39": {
@@ -139,7 +125,6 @@
    "descriptions": {
 	"default": "Spell for repelling the serpent Apep in the Netherworld."
    },
-   "journal": false,
    "reference": "Faulkner 1990, 60, says 'a rerek-snake', but the text is 'rfrf' (??), other references also calls it Rerek; text was changed to say 'Apep' for game play, as the spell addresses Apep, and Rerek is known to be another name or a sort of replacement snake for Apep (Apophis). In Lucarelli 2022, 430, but I feel like also somewhere else."
   },
   "e39": {
@@ -149,7 +134,6 @@
 	"default": "Apep saunters leglessly across the road.",
 	"settled": "Apep sulks with greatly diminished amplitude."
    },
-   "journal": true,
    "reference": "Davis 1894; Lucarelli 2022 (Apophis, with Rerek as an earlier form); the rest is game text"
   },
   "caption_e40": {
@@ -157,7 +141,6 @@
    "descriptions": {
 	"default": "Spell for repelling the Eater of the Ass."
    },
-   "journal": false,
    "reference": "Faulkner 1990, 61, kind of, but keepiong Davis 1894's phrasing, 'Eater of the Ass' is a banger name, better than 'him who swallowed an ass'"
   },
   "e40": {
@@ -167,7 +150,6 @@
 	"default": "A snake slides along the donkey's back, thinking of lunch. The Eater of the Ass.",
 	"settled": "The Eater did not live up to its name, and ate no ass."
    },
-   "journal": true,
    "reference": ""
   },
   "caption_e41": {
@@ -175,7 +157,6 @@
    "descriptions": {
 	"default": "Spell for preventing the slaughtering of a man in the Netherworld."
    },
-   "journal": false,
    "reference": "This is a vertebrae! See Gardiner F41, 'from an old sign depicting stalks of flax tied together and the bolls cut off.'"
   },
   "e41": {
@@ -185,7 +166,6 @@
 	"default": "Something stirs inside the sheaf.",
 	"settled": "The snake is pinned on top of the sheaf, exactly where it hoped not to be."
    },
-   "journal": true,
    "reference": ""
   }
  }

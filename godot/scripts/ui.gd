@@ -19,7 +19,6 @@ const TAG := Color("963e28")         ## speakers' tags, headings, the main butto
 const TAG_MINIGAME := Color("456137") ## minigame instructions, clues and feedback
 const TAG_HINT := Color("d2ad46")     ## Hint-button messages
 const LIGHTTEXT := Color("f1e7cd")
-const BUTTON_HOVER := Color("efe0bb") ## a button under the cursor: a lighter papyrus
 const FIBRE := Color("785929")       ## the fibres and blotches in the scroll paper (the paper itself is PAPYRUS)
 const LIGHT := Color("fff2c7")       ## the warm light of the finale (Procession) and of the slit in the doors
 const LIGHT_CORE := Color("fffae6")  ## the heart of that light
@@ -30,6 +29,7 @@ const DARK_RED := Color("751c18")    ## the selected spear band (Dangers 41)
 const ICON_HOVER := Color(OCHRE.r / INK.r, OCHRE.g / INK.g, OCHRE.b / INK.b)   ## an icon button's ink turns OCHRE while the pointer or focus is on it (the modulate that does it, as `inked` makes one)
 ## Faint ink: dark red-brown at 25% opacity. It marks where a piece is to be dragged.
 const FAINT_INK := Color("571d0a", 0.25)
+const HOVER_SHADE := 0.25     ## how far a button's fill moves toward LIGHTTEXT (lightens) while the pointer is on it
 const GLOW := Color(1.0, 0.76, 0.28, 0.6)   ## the hover glow, gold (#ffc247), opacity in the colour: every level
 const GLOW_REACH := 9.0       ## texture px the hover glow reaches out, everywhere
 ## Matches the level selector in glow.gdshader.
@@ -48,10 +48,15 @@ const IMAGES := "res://assets/ui/%s.png"
 ## The palette by name: what a scene's `palette` metadata names (see `paint`).
 const NAMES := {
 	"INK": INK, "PAPYRUS": PAPYRUS, "DARK_PAPYRUS": DARK_PAPYRUS, "RULE": RULE, "OCHRE": OCHRE, "TAG": TAG,
-	"LIGHTTEXT": LIGHTTEXT, "RED": RED, "BUTTON_HOVER": BUTTON_HOVER, "FIBRE": FIBRE,
+	"LIGHTTEXT": LIGHTTEXT, "RED": RED, "FIBRE": FIBRE,
 }
 const PAPER_SHADER := "res://scripts/papyrus.gdshader"
 const FIGURE_SHADER_PATH := "res://scripts/figure.gdshader"
+
+
+## A button's fill under the pointer: its own fill, lightened toward LIGHTTEXT by `HOVER_SHADE`. Every button shares this one rule.
+static func hover_shade(fill: Color) -> Color:
+	return fill.lerp(LIGHTTEXT, HOVER_SHADE)
 
 
 ## The modulate that turns a drawing in ink into `color` exactly (its alpha is kept). Palette
@@ -60,8 +65,11 @@ static func inked(color: Color) -> Color:
 	return Color(color.r / INK.r, color.g / INK.g, color.b / INK.b, color.a)
 
 
-## A palette colour by name: "INK", or ["DARK_PAPYRUS", 0.5] for that colour at that opacity.
+## A palette colour by name: "INK", ["DARK_PAPYRUS", 0.5] for that colour at that opacity, or {"hover": "TAG"} for
+## that colour lightened for a button under the pointer.
 static func named(spec) -> Color:
+	if spec is Dictionary:   # {"hover": "TAG"}: that fill, lightened for a button under the pointer
+		return hover_shade(NAMES[spec.hover])
 	if spec is Array:
 		return Color(NAMES[spec[0]], spec[1])
 	return NAMES[spec]
@@ -211,16 +219,16 @@ static func heading(title: String) -> VBoxContainer:
 	return v
 
 
-## A boxed button as the title page's: dark papyrus in a 4 px ink border, papyrus under the pointer, red
-## when it has the keyboard's focus. `main` is the red one (the title page's Play): ink under the pointer.
+## A boxed button as the title page's: dark papyrus in a 4 px ink border, lightened under the pointer (`hover_shade`),
+## red when it has the keyboard's focus. `main` is the red one (the title page's Play), lightened the same way.
 static func boxed_button(text: String, main := false) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.add_theme_font_size_override("font_size", BIG)
 	b.set_meta("font_size", BIG)
 	b.add_theme_stylebox_override("normal", box(TAG if main else DARK_PAPYRUS, INK, 4, 16, 8))
-	b.add_theme_stylebox_override("hover", box(INK if main else PAPYRUS, INK, 4, 16, 8))
-	b.add_theme_stylebox_override("pressed", box(INK if main else PAPYRUS, INK, 4, 16, 8))
+	b.add_theme_stylebox_override("hover", box(hover_shade(TAG if main else DARK_PAPYRUS), INK, 4, 16, 8))
+	b.add_theme_stylebox_override("pressed", box(hover_shade(TAG if main else DARK_PAPYRUS), INK, 4, 16, 8))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new() if main else box(TAG, INK, 4, 16, 8))
 	b.add_theme_color_override("font_color", LIGHTTEXT if main else INK)
 	b.add_theme_color_override("font_hover_color", LIGHTTEXT if main else TAG)
@@ -244,7 +252,7 @@ static func theme() -> Theme:
 	th.set_color("font_pressed_color", "Button", INK)
 	th.set_color("font_focus_color", "Button", INK)
 	th.set_stylebox("normal", "Button", box(PAPYRUS, INK, 4, 16, 8))
-	th.set_stylebox("hover", "Button", box(BUTTON_HOVER, INK, 4, 16, 8))
+	th.set_stylebox("hover", "Button", box(hover_shade(PAPYRUS), INK, 4, 16, 8))
 	th.set_stylebox("pressed", "Button", box(DARK_PAPYRUS, INK, 4, 16, 8))
 	th.set_stylebox("focus", "Button", StyleBoxEmpty.new())   # menu buttons turn red instead (menu.gd)
 	th.set_stylebox("panel", "TooltipPanel", box(PAPYRUS, INK, 2, 8, 4))

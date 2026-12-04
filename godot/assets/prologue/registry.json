@@ -9,7 +9,6 @@
     "default": "A figure wrapped like a mummy stands upright beside the shrine, its face showing.",
     "wrong_sides": "A mummiform figure with a fake beard and wrapped body stands stiffly. Oddly, it faces away from Anubis."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell151ab_mummy_right": {
@@ -18,22 +17,12 @@
     "default": "A figure wrapped like a mummy stands upright beside the shrine, its face showing.",
     "wrong_sides": "Another mummiform figure with a fake beard and wrapped body stands stiffly. Oddly, it faces away from Anubis."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell151ab_anubis": {
    "name": "Anubis",
    "descriptions": {
     "default": "Anubis, as a jackal, lies on top of a shrine with his tail hanging down."
-   },
-   "journal": true,
-   "journal_card": {
-    "title": "Anubis at the shrine",
-    "related_figures": [
-     "spell151ab_mummy_left",
-     "spell151ab_mummy_right"
-    ],
-    "note": "Anubis lies as a jackal on the shrine, with a wrapped figure on either side."
    },
    "reference": "as drawn"
   },
@@ -42,7 +31,6 @@
    "descriptions": {
     "default": "Nephthys kneels at the head of the bier. She stamps a seal on the ground, the emblem of reproduction, regeneration, and resurrection."
    },
-   "journal": false,
    "reference": "Davis 1894; the head of the bier is as drawn"
   },
   "spell151c_nephthys_head": {
@@ -50,7 +38,6 @@
    "descriptions": {
     "default": "The sign of her name, worn on the head of Nephthys."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell151c_nephthys_ball": {
@@ -58,22 +45,12 @@
    "descriptions": {
     "default": "The round seal Nephthys stamps on the ground."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell151c_isis": {
    "name": "Isis",
    "descriptions": {
     "default": "Isis kneels at the foot of the bier. She stamps a seal on the ground, the emblem of reproduction, regeneration, and resurrection."
-   },
-   "journal": true,
-   "journal_card": {
-    "title": "Isis and Nephthys at the bier",
-    "related_figures": [
-     "spell151c_nephthys",
-     "spell151c_mummy"
-    ],
-    "note": "Isis and Nephthys kneel facing the mummy, one at its head and one at its feet."
    },
    "reference": "Davis 1894; the foot of the bier is as drawn"
   },
@@ -82,7 +59,6 @@
    "descriptions": {
     "default": "The sign of her name, worn on the head of Isis."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell151c_isis_ball": {
@@ -90,7 +66,6 @@
    "descriptions": {
     "default": "The round seal Isis stamps on the ground."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell151c_mummy": {
@@ -98,7 +73,6 @@
    "descriptions": {
     "default": "The mummy of the deceased lies on a bier, with his head lined up with the head of the bier."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell151de_mummy_left": {
@@ -107,7 +81,6 @@
     "default": "A figure wrapped like a mummy stands upright at the left of the shrine, its face showing.",
     "no_beard": "Something looks off…"
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell151de_mummy_right": {
@@ -116,7 +89,6 @@
     "default": "A figure wrapped like a mummy stands upright at the right of the shrine, its face showing.",
     "no_beard": "Something looks off…"
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell151de_anubis": {
@@ -124,7 +96,6 @@
    "descriptions": {
     "default": "Anubis, as a jackal, lies on top of a shrine with his tail hanging down."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell151de_shrine": {
@@ -132,7 +103,6 @@
    "descriptions": {
     "default": "A low shrine with a panelled front stands on four legs."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell152_bowl": {
@@ -140,7 +110,6 @@
    "descriptions": {
     "default": "A plate of offerings."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell152_kneeling_woman": {
@@ -152,15 +121,6 @@
     "bowl": "The woman kneels before the empty chair, holding up food offerings. One of her hands is still empty.",
     "full": "The woman kneels holding up water and food offerings."
    },
-   "journal": true,
-   "journal_card": {
-    "title": "The woman with the water jar",
-    "related_figures": [
-     "spell152_bowl",
-     "spell152_seated_man"
-    ],
-    "note": "A kneeling woman holds up a water jar, and water pours to the seated man's hand."
-   },
    "reference": "as drawn"
   },
   "spell152_seated_man": {
@@ -170,7 +130,6 @@
     "default": "A man sits on a low seat, facing the kneeling woman.",
     "empty": "An empty chair, awaiting offerings."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell154_sun_disc": {
@@ -178,7 +137,6 @@
    "descriptions": {
     "default": "The sun disc hangs above the body on a short stem."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell154_sky": {
@@ -186,7 +144,6 @@
    "descriptions": {
     "default": "The sign of the sky stretches over the bier."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell154_mummy": {
@@ -194,15 +151,6 @@
    "descriptions": {
     "default": "The wrapped body lies on its back on the bier.",
     "wrong_way": "A mummy lies on a bier with its head oriented to the tail. Is that quite right?"
-   },
-   "journal": true,
-   "journal_card": {
-    "title": "The mummy beneath the sun",
-    "related_figures": [
-     "spell154_bier",
-     "spell154_sun_disc"
-    ],
-    "note": "The mummy lies on a lion-shaped bier beneath the sun disc."
    },
    "reference": "as drawn"
   },
@@ -212,7 +160,6 @@
     "default": "A bier shaped like a lion, its head at one end and its tail curled up at the other.",
     "beards": "You've seen a bier before. This one looks a little odd somehow."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell151de_mummy_left_beard": {
@@ -220,7 +167,6 @@
    "descriptions": {
     "default": "A narrow false beard that curves to a hooked tip."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell151de_mummy_right_beard": {
@@ -228,7 +174,6 @@
    "descriptions": {
     "default": "A narrow false beard that curves to a hooked tip."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell154_sun_ray": {
@@ -236,7 +181,6 @@
    "descriptions": {
     "default": "Three lines of light, the rays of the sun."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell152_stream": {
@@ -244,7 +188,6 @@
    "descriptions": {
     "default": "A stream of water arcs from the jar to the seated man's hand."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell152_water_jar": {
@@ -252,7 +195,6 @@
    "descriptions": {
     "default": "A small water jar on a narrow foot."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "spell151ab_caption": {
@@ -260,7 +202,6 @@
    "descriptions": {
     "default": "Words of the chief of his mountain: the dead man's fatal hour is turned back, and he is protected."
    },
-   "journal": false,
    "reference": "Davis 1894; placement is my reading"
   },
   "spell151c_caption": {
@@ -268,7 +209,6 @@
    "descriptions": {
     "default": "Speech of Anubis who resides in the sacred place: I set my hands upon thee, Osiris N, for thy welfare, to make thee live."
    },
-   "journal": false,
    "reference": "Davis 1894; placement is my reading"
   },
   "spell151c_caption_nephthys": {
@@ -276,7 +216,6 @@
    "descriptions": {
     "default": "Speech of Nephthys: I watch over thee, Osiris N."
    },
-   "journal": false,
    "reference": "Davis 1894; placement is my reading"
   },
   "spell151c_caption_isis": {
@@ -284,7 +223,6 @@
    "descriptions": {
     "default": "Speech of Isis: I come with the winds, I come to be thy protectress. I give the breaths to thy nostril, the North-wind sprung from Tmu."
    },
-   "journal": false,
    "reference": "Davis 1894; placement is my reading"
   },
   "spell151de_caption": {
@@ -292,7 +230,6 @@
    "descriptions": {
     "default": "Words of the one who drives out the sands: he goes ahead on his way to protect the dead man."
    },
-   "journal": false,
    "reference": "Davis 1894; placement is my reading"
   },
   "spell152_caption_title": {
@@ -300,7 +237,6 @@
    "descriptions": {
     "default": "A chapter about building a dwelling on earth."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell154_caption_title": {
@@ -308,7 +244,6 @@
    "descriptions": {
     "default": "A chapter about not letting the body decay."
    },
-   "journal": false,
    "reference": "Davis 1894"
   }
  }

@@ -995,9 +995,9 @@ func _run() -> void:
 			lv.avatar.stop()
 			viewport.push_input(click(screen))
 			arrive(lv)
-			var has_card: bool = lv._descriptions.entries[id].get("journal", true)    # the registry says whether the figure gets a card
-			expect(lv.journal.has(id) == has_card and lv.hud._text == lv._descriptions.text(id), "%s: clicking %s reads the figure and records it if it has a card" % [id, piece.name])
-			lv.journal.erase(id)
+			var has_card: bool = lv._descriptions.card_of(id) != ""    # journals.json says whether the figure gets a card
+			expect(lv.journal.has(lv._descriptions.card_of(id)) == has_card and lv.hud._text == lv._descriptions.text(id), "%s: clicking %s reads the figure and records it if it has a card" % [id, piece.name])
+			lv.journal.erase(lv._descriptions.card_of(id))
 			lv.hud.say("Scribe", "(blank)")
 			lv.avatar.position.x = at.x
 			lv._was_x = at.x

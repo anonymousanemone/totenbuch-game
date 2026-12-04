@@ -85,14 +85,14 @@ func _run() -> void:
 					expect(misplaced.is_empty(), tag + "each column's papyrus backing covers exactly its recorded rectangle: %s" % [misplaced])
 				else:
 					expect(columns.is_empty(), tag + "no foreground node only when level.json has no columns")
-			var id: String = scene.figures.keys().filter(func(i): return scene._descriptions.entries[i].get("journal", true))[0]
+			var id: String = scene.figures.keys().filter(func(i): return scene._descriptions.card_of(i) != "")[0]
 			scene.walk_then(scene.min_x(), func(): scene.record(id))
 			scene.avatar._process(100.0)
 			scene.avatar._process(0.1)
-			expect(scene.journal.has(id) and scene.hud._text == scene._descriptions.text(id), tag + "walking arrival displays and journals the figure description")
+			expect(scene.journal.has(scene._descriptions.card_of(id)) and scene.hud._text == scene._descriptions.text(id), tag + "walking arrival displays and journals the figure description")
 			scene.record(id)
 			expect(scene.journal.size() == 1, tag + "repeat looks do not duplicate journal entries")
-			var unjournaled: Array = scene.figures.keys().filter(func(i): return not scene._descriptions.entries[i].get("journal", true))
+			var unjournaled: Array = scene.figures.keys().filter(func(i): return scene._descriptions.card_of(i) == "")
 			if not unjournaled.is_empty():
 				scene.record(unjournaled[0])
 				expect(scene.journal.size() == 1 and scene.hud._text == scene._descriptions.text(unjournaled[0]), tag + "captions and legends are read but not journaled")

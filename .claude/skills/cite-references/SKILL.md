@@ -47,7 +47,7 @@ At the top of the file, before `entries`, put a `references` dictionary that map
 ```
 
 - List only the sources that this file's entries cite. Remove a source when no entry cites it any more. The full list of everything read belongs in the artifact.
-- Give every entry a `reference` string. The game never reads this field: `scripts/descriptions.gd` reads only `entries[id].name`, `descriptions`, `speech`, `speaker` and `journal`.
+- Give every entry a `reference` string. The game never reads this field: `scripts/descriptions.gd` reads only `entries[id].name`, `descriptions`, `speech` and `speaker`, and `journal` only in a level with no `journals.json` (there `"journal": false` keeps a caption or legend out of the Journal; Prologue, Procession, Dangers and Survival hold no journal key at all, their cards live in `journals.json`).
 
 ```json
 "caption_mid_hapi": {

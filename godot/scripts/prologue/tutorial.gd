@@ -29,6 +29,7 @@ const MOVED := 8.0            ## px he moves before he counts as walking
 const WALK_LIT := 0.5         ## s after he starts walking that the avatar stays lit
 const SETTLE := 2.0           ## s after he starts walking before the read step starts
 const READ_PAUSE := 4.0       ## s after the first figure is read before the goal line, the scene locked
+const JOURNAL_LIT := 3.5      ## s the journal line is alone lit, the whole screen dark and the scene cannot be clicked
 const GOAL_LIT := 4.0         ## s the goal line is alone lit, the whole screen dark and the scene cannot be clicked
 const CLUES_DELAY := 1.5      ## s after the second figure is read before the clues line
 const COMBINE_LIT := 3.5      ## s the clues line is alone lit, the whole screen dark and the scene cannot be clicked
@@ -36,7 +37,7 @@ const HINT_AFTER_READ := 7.0  ## s after the third of the three figures is read 
 const HINT_HOLD := 2.0        ## s the dark stays after Hint is pressed
 const CROWN_DELAY := 1.0      ## s after he is free in 151c before the crown step
 const SPOTTED_LIT := 2.5      ## s the sign the player found first is lit
-const LIT_STEPS := ["walk", "read", "hint", "goal", "combine", "crown", "spotted", "sprint"]   ## the steps that darken the screen
+const LIT_STEPS := ["walk", "read", "hint", "journal", "goal", "combine", "crown", "spotted", "sprint"]   ## the steps that darken the screen
 const WHO := "Scribe"
 
 var step := ""                ## "walk", "settle", "read", "pause", "combine", "goal", "hint", "hold", "crown", "sprint", or "" between steps and when done
@@ -48,6 +49,7 @@ var _moving := false
 var hint_seen := false
 var _sprint_done := false
 var _goal_done := false
+var _journal_done := false   ## the journal line has come: it comes once, after the first entry is saved
 var _combine_wait := 0.0      ## s since the second figure was read
 var _crown_done := false
 var _crown_wait := 0.0        ## s he has been free in 151c with the crown still hidden
@@ -111,7 +113,9 @@ func _begin(next: String) -> void:
 		_goal_done = true
 	if next == "combine":
 		_clues_started = true
-	if next in ["goal", "combine"]:
+	if next == "journal":
+		_journal_done = true
+	if next in ["journal", "goal", "combine"]:
 		scene_locked = true      # the whole screen is dark, and nothing can be clicked, while the line is read
 	# The walk line stays on the strip through the settle, the goal line until the second figure is read, the clues line
 	# until the Hint step.
@@ -221,6 +225,10 @@ func _process(delta: float) -> void:
 			scene_locked = true
 			_waited += delta
 			if _waited >= READ_PAUSE and _level.tutorial_can_force():
+				_begin("journal" if not _journal_done and not _level.journal.is_empty() else "goal")
+		"journal":
+			_waited += delta
+			if _waited >= JOURNAL_LIT:
 				_begin("goal")
 		"goal":
 			_waited += delta

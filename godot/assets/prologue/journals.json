@@ -1,0 +1,70 @@
+{
+ "cards": {
+  "mummiform": {
+   "members": [
+    "spell151ab_mummy_left",
+    "spell151ab_mummy_right",
+    "spell151de_mummy_left",
+    "spell151de_mummy_right"
+   ],
+   "reflash": [
+    "spell151de_mummy_left",
+    "spell151de_mummy_right"
+   ],
+   "title": "Mummiform with fake beard",
+   "text": "A mummiform with a fake beard and a wrapped body. Oddly, it faces the other way.",
+   "picture": "spell151ab_mummy_left",
+   "crop": [
+    0,
+    0,
+    72,
+    72
+   ]
+  },
+  "spell151ab_anubis": {
+   "members": [
+    "spell151ab_anubis"
+   ],
+   "title": "Anubis on his shrine"
+  },
+  "mummy_bier": {
+   "members": [
+    "spell151c_mummy",
+    "spell154_mummy",
+    "spell154_bier"
+   ],
+   "reflash": [
+    "spell154_mummy",
+    "spell154_bier"
+   ],
+   "title": "The mummy on its bier",
+   "text": "The wrapped body lies on its back on a bier shaped like a lion, its head lined up with the lion's head.",
+   "picture": "spell151c_mummy"
+  },
+  "spell151c_isis": {
+   "members": [
+    "spell151c_isis"
+   ],
+   "title": "Isis",
+   "text": "Isis kneels at the foot of the bier. A narrow upright sign sits on her head, and she stamps a round seal on the ground."
+  },
+  "spell151c_nephthys": {
+   "members": [
+    "spell151c_nephthys"
+   ],
+   "title": "Nephthys",
+   "text": "Nephthys kneels at the head of the bier. A wide sign that flares at the top sits on her head, and she stamps a round seal on the ground."
+  },
+  "spell152_kneeling_woman": {
+   "members": [
+    "spell152_kneeling_woman"
+   ],
+   "title": "The woman with the water jar",
+   "note": "A kneeling woman holds up a water jar, and water pours to the seated man's hand.",
+   "related_figures": [
+    "spell152_bowl",
+    "spell152_seated_man"
+   ]
+  }
+ }
+}

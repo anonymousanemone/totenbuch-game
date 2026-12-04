@@ -526,7 +526,7 @@ def main(argv):
     (out / 'level.json').write_text(json.dumps(level, indent=1, ensure_ascii=False) + '\n')
     registry = out / 'registry.json'
     if not registry.exists() or not json.loads(registry.read_text()).get('entries'):
-        entries = {fid: dict(name=f['name'], descriptions=dict(default=f['description']), journal=True,
+        entries = {fid: dict(name=f['name'], descriptions=dict(default=f['description']),
                              reference='as drawn') for fid, f in figures.items()}
         old = json.loads(registry.read_text()) if registry.exists() else {}
         registry.write_text(json.dumps(dict(references=old.get('references', {}), entries=entries),

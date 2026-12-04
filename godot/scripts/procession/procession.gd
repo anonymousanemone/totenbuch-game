@@ -45,6 +45,8 @@ const SLOTS := {
 	"pole8": {"kind": "std",   "home": "emb_e8",  "label": "the eighth standard-bearer"},
 }
 
+const STANDARDS_GAP := 8     ## px between the standards in the Journal's picture of them
+
 ## The disorder the player finds: the mummy's sledge stalled (see haul.gd), standards deranged,
 ## the offering table collapsed, with the goose-bearer holding a loaf (see offering_table.gd), the
 ## priest's jar upright with no water running from it (see pour_water.gd), the mummy's mouth
@@ -131,6 +133,8 @@ var _hover := {}
 var _seats := {}             ## standard -> where it sits on its pole (sprite px): see _seat()
 var _glows: Array = []       ## the glows behind what is under the pointer
 var in_standards := false
+var _bearers_seen := false   ## a standard-bearer has been clicked (the Journal's standards card)
+var _lector_heard := false   ## the plumed lector has been clicked: he has named the standards in order
 var _standards_view := Vector2.ZERO
 var _hauling := false        ## you hold the rope in the hauler's place
 var in_table := false        ## at the offering table: the camera holds on it, you work with the pieces
@@ -322,6 +326,8 @@ func reset() -> void:
 	solved = {"t1": false, "t2": false, "t3": false, "t4": false, "t5": false, "t6": false, "t7": false, "t8": false}
 	finished = false
 	journal.clear()
+	_bearers_seen = false
+	_lector_heard = false
 	_clear_recital()
 	offerings.reset()
 	haul.reset()
@@ -570,6 +576,7 @@ func _click_world(p: Vector2) -> void:
 		_descriptions.show(h.id, hud)
 	elif h.type == "slot":
 		TRACE.click(h.id, "figure" if solved.t2 else "puzzle_affordance", not solved.t2)
+		_journal_bearers(h.id)
 		if solved.t2:
 			_describe_standard(h.id)
 		else:
@@ -610,6 +617,7 @@ func _view_click(h: Dictionary, p: Vector2) -> void:
 			bulls.plumes_object.request_description()
 		"slot":
 			TRACE.click(h.id, "figure")
+			_journal_bearers(h.id)
 			_describe_standard(h.id)
 		"water":
 			TRACE.click("priest_with_jar", "figure")
@@ -628,6 +636,8 @@ func _trace_hot_click(spot: Dictionary, puzzle_action := false) -> void:
 
 ## Clicking a figure in view: only its description (nothing reads out, recites or starts).
 func _view_record(h: Dictionary) -> void:
+	if h == _lector:
+		_hear_lector()
 	_descriptions.inspect(h.id, hud, journal, _inspection_picture(h), hotspots.size(), _description_variant(h.id), false, _hot_x(h.id))
 
 
@@ -1559,7 +1569,53 @@ func _description_variant(id: String) -> String:
 
 
 func _add_journal(h: Dictionary) -> void:
+	if h == _lector:
+		_hear_lector()
 	_descriptions.remember(h.id, hud, journal, _inspection_picture(h), hotspots.size(), _description_variant(h.id), false, _hot_x(h.id))
+
+
+## The standard-bearers' Journal card, saved the first time any of them is clicked.
+func _journal_bearers(pole: String) -> void:
+	_bearers_seen = true
+	_journal_standards(_slot_hit_rect(pole))
+
+
+## The plumed lector has read out the standards: the card (made now if it was not yet) shows them in his order.
+func _hear_lector() -> void:
+	_lector_heard = true
+	_journal_standards(_lector.rect)
+
+
+## The card follows what the player knows: the bearers' wrong order (with the standards as they stand now) until the lector
+## has been heard, then the right order; if the lector came first, only what he told.
+func _journal_standards(from: Rect2) -> void:
+	var state := "mixed"
+	if _lector_heard:
+		state = "ordered" if _bearers_seen else "told"
+	var meta: Dictionary = _descriptions.cards.standards
+	var order: Array = POLES.map(func(pole: String) -> String: return slot[pole] if state == "mixed" else SLOTS[pole].home)
+	_descriptions.add_card("standards", hud, journal, _standards_picture(order), _descriptions.journal_total(), meta.title,
+		meta.states[state], meta.title, NAN, from)
+
+
+## The standards drawn side by side in `order` ("" = a bare pole, left out), standing on one groundline.
+func _standards_picture(order: Array) -> Texture2D:
+	var sprites: Array = order.filter(func(piece: String) -> bool: return piece != "").map(func(piece: String) -> Sprite2D: return _pieces[piece])
+	var width := 0
+	var height := 0
+	var images: Array[Image] = []
+	for sprite: Sprite2D in sprites:
+		var image := sprite.texture.get_image()
+		image.convert(Image.FORMAT_RGBA8)
+		images.append(image)
+		width += image.get_width() + STANDARDS_GAP
+		height = maxi(height, image.get_height())
+	var canvas := Image.create(maxi(width - STANDARDS_GAP, 1), maxi(height, 1), false, Image.FORMAT_RGBA8)
+	var x := 0
+	for image in images:
+		canvas.blend_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), Vector2i(x, height - image.get_height()))
+		x += image.get_width() + STANDARDS_GAP
+	return ImageTexture.create_from_image(canvas)
 
 
 func _inspection_picture(h: Dictionary) -> Texture2D:

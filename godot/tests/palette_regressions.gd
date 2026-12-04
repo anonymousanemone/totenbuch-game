@@ -56,6 +56,27 @@ func _run() -> void:
 	expect(theme.get_color("font_color", "Button") == UI.LIGHTTEXT, "a theme's named colour is applied")
 	holder.free()
 
+	# every button's hover fill is its own fill, lightened the one way
+	var hover_style := StyleBoxFlat.new()
+	hover_style.set_meta("palette", {"bg_color": {"hover": "TAG"}})
+	var hover_holder := Node.new()
+	var hover_panel := PanelContainer.new()
+	hover_panel.add_theme_stylebox_override("panel", hover_style)
+	hover_holder.add_child(hover_panel)
+	UI.paint(hover_holder)
+	expect(hover_style.bg_color == UI.hover_shade(UI.TAG) and UI.hover_shade(UI.TAG) != UI.TAG, "a named hover fill is that fill, lightened")
+	hover_holder.free()
+	expect(UI.hover_shade(UI.DARK_PAPYRUS) == UI.DARK_PAPYRUS.lerp(UI.LIGHTTEXT, UI.HOVER_SHADE), "the hover shade lightens a fill toward the light text colour")
+	for main in [false, true]:
+		var button := UI.boxed_button("x", main)
+		var base: Color = (button.get_theme_stylebox("normal") as StyleBoxFlat).bg_color
+		expect((button.get_theme_stylebox("hover") as StyleBoxFlat).bg_color == UI.hover_shade(base)
+				and (button.get_theme_stylebox("pressed") as StyleBoxFlat).bg_color == UI.hover_shade(base),
+				"a %s boxed button lightens its own fill under the pointer" % ("main" if main else "plain"))
+		button.free()
+	var themed_button := UI.theme()
+	expect((themed_button.get_stylebox("hover", "Button") as StyleBoxFlat).bg_color == UI.hover_shade(UI.PAPYRUS), "the theme's button lightens papyrus under the pointer")
+
 	# the shared shaders get their colours from the UI helpers
 	var paper := ShaderMaterial.new()
 	paper.shader = load("res://scripts/figure.gdshader")

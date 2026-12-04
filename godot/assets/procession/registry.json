@@ -11,7 +11,6 @@
    "descriptions": {
     "default": "Two mourners with arms raised: the lament at the head of the procession."
    },
-   "journal": false,
    "reference": "Tawfik 2022"
   },
   "women_mourners": {
@@ -19,7 +18,6 @@
    "descriptions": {
     "default": "Six women walk with their hands to their chests."
    },
-   "journal": false,
    "reference": "Tawfik 2022"
   },
   "canopy_frame": {
@@ -27,7 +25,6 @@
    "descriptions": {
     "default": "An empty canopy frame carried in the procession."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "anubis_on_a_chest": {
@@ -35,19 +32,12 @@
    "descriptions": {
     "default": "Anubis as a jackal on a chest, dragged on a sledge. You will meet him again at the judgment."
    },
-   "journal": false,
    "reference": "Tawfik 2022 (the chest of the canopic jars)"
   },
   "funerary_bier": {
    "name": "The funerary bier",
    "descriptions": {
     "default": "A processional boat with the funerary bier."
-   },
-   "journal": true,
-   "journal_card": {
-    "title": "Hauling the bier",
-    "related_figures": ["hauler", "ox_driver", "ox"],
-    "note": "The bier rides on a sledge drawn by a hauler and an ox."
    },
    "reference": "Tawfik 2022"
   },
@@ -56,7 +46,6 @@
    "descriptions": {
     "default": "A priest walks before the bier with a censer, offering incense."
    },
-   "journal": false,
    "reference": "Tawfik 2022 (the Sem-priest)"
   },
   "hauler": {
@@ -64,7 +53,6 @@
    "descriptions": {
     "default": "A man hauls the sledge rope."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "ox_driver": {
@@ -72,7 +60,6 @@
    "descriptions": {
     "default": "A man with a stick drives the ox that pulls the sledge."
    },
-   "journal": false,
    "reference": "Tawfik 2022"
   },
   "ox": {
@@ -80,7 +67,6 @@
    "descriptions": {
     "default": "The ox pulls the sledge with the mummy's bier."
    },
-   "journal": false,
    "reference": "Tawfik 2022"
   },
   "plumed_ox": {
@@ -88,11 +74,6 @@
    "descriptions": {
     "default": "The sacred apis bull, crowned with plumes, walking along the procession.",
     "unresolved": "A bull walking towards the sacrifice."
-   },
-   "journal": true,
-   "journal_card": {
-    "title": "The Apis bull and calf",
-    "related_figures": ["calf", "sacrifice"]
    },
    "reference": ""
   },
@@ -102,7 +83,6 @@
     "default": "A young calf leaps toward the plumed ox.",
     "unsettled": "The young calf shakes at the sight of the sacrifice."
    },
-   "journal": false,
    "reference": "Tawfik 2022 (the cow and calf scene)"
   },
   "canopy_bearer": {
@@ -110,7 +90,6 @@
    "descriptions": {
     "default": "A man walks under a portable canopy."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "yoke_bearer": {
@@ -118,7 +97,6 @@
    "descriptions": {
     "default": "A man carries two vessels on a shoulder yoke."
    },
-   "journal": false,
    "reference": "Tawfik 2022"
   },
   "two_women": {
@@ -126,7 +104,6 @@
    "descriptions": {
     "default": "Two women walk in the procession."
    },
-   "journal": false,
    "reference": "Tawfik 2022"
   },
   "sacrifice": {
@@ -135,7 +112,6 @@
     "default": "A bull is thrown down and butchered.",
     "unresolved": "The Apis bull should never be slaughtered. (Not even Cambyses did it, despite what Herodotus claimed.)"
    },
-   "journal": false,
    "reference": "Tawfik 2022; Godley 1921 (Herodotus 3.27–29)"
   },
   "goose_bearer": {
@@ -145,11 +121,6 @@
     "empty": "His arms are empty. The goose lies among the fallen offerings.",
     "restored": "He carries the goose in his arms again."
    },
-   "journal": true,
-   "journal_card": {
-    "title": "The goose-bearer",
-    "related_figures": ["goose"]
-   },
    "reference": "as drawn (restored pose)"
   },
   "lector_priest": {
@@ -157,7 +128,6 @@
    "descriptions": {
     "default": "The lector priest reads from a scroll."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "second_offering_table": {
@@ -165,7 +135,6 @@
    "descriptions": {
     "default": "Another large pile of offerings, with more architectural integrity."
    },
-   "journal": false,
    "reference": "Tawfik 2022"
   },
   "offering_table": {
@@ -174,10 +143,6 @@
     "default": "A great heaped table of bread, meat, fowl and fruit, between palm leaves.",
     "collapsed": "The offering table has collapsed. Only a few loaves, a small head and a pomegranate still stand; everything else lies on the floor between the bouquets. Speak with the lector priest beside it."
    },
-   "journal": true,
-   "journal_card": {
-    "title": "The offering table"
-   },
    "reference": "Tawfik 2022"
   },
   "man_with_a_water_jar": {
@@ -185,7 +150,6 @@
    "descriptions": {
     "default": "A man holds a water jar over the offering table for purification."
    },
-   "journal": false,
    "reference": "Tawfik 2022"
   },
   "two_obelisks": {
@@ -193,7 +157,6 @@
    "descriptions": {
     "default": "Two obelisks stand on their bases."
    },
-   "journal": false,
    "reference": "Tawfik 2022"
   },
   "offering_stand": {
@@ -201,7 +164,6 @@
    "descriptions": {
     "default": "A small stand with two rods, a hooked adze, and a foreleg laid on it."
    },
-   "journal": false,
    "reference": "Tawfik 2022 (the instruments for the Opening of the Mouth)"
   },
   "priest_with_arm_censer": {
@@ -209,19 +171,12 @@
    "descriptions": {
     "default": "He holds incense over the small stand, purifying the sacred implements for the Opening of the Mouth ritual."
    },
-   "journal": false,
    "reference": "Tawfik 2022; Tawfik reads the object as the wer-hekaw (a ram-headed tool for the Opening of the Mouth), not a censer"
   },
   "lector_with_plumes": {
    "name": "Lector with plumes",
    "descriptions": {
     "default": "A lector priest in a two-feather headdress reads something from a sheet."
-   },
-   "journal": true,
-   "journal_card": {
-    "title": "The standards",
-    "related_figures": ["emb_e1", "emb_e2", "emb_e3", "emb_e4", "emb_e5", "emb_e6", "emb_e7", "emb_e8"],
-    "note": "The lector reads out the eight emblems in order."
    },
    "reference": "Tawfik 2022"
   },
@@ -230,7 +185,6 @@
    "descriptions": {
     "default": "A standard carried on a pole, topped with a jackal."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "emb_e2": {
@@ -238,7 +192,6 @@
    "descriptions": {
     "default": "A standard carried on a pole, topped with an ibis."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "emb_e3": {
@@ -246,7 +199,6 @@
    "descriptions": {
     "default": "A standard carried on a pole, topped with a falcon."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "emb_e4": {
@@ -254,7 +206,6 @@
    "descriptions": {
     "default": "A standard carried on a pole, topped with a bull."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "emb_e5": {
@@ -262,7 +213,6 @@
    "descriptions": {
     "default": "A standard carried on a pole, topped with a vulture."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "emb_e6": {
@@ -270,7 +220,6 @@
    "descriptions": {
     "default": "A standard carried on a pole, topped with the placenta emblem."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "emb_e7": {
@@ -278,7 +227,6 @@
    "descriptions": {
     "default": "A standard carried on a pole, topped with two plumes."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "emb_e8": {
@@ -286,19 +234,12 @@
    "descriptions": {
     "default": "A standard carried on a pole, topped with a falcon, like the third."
    },
-   "journal": false,
    "reference": "as drawn"
   },
   "priest_with_jar": {
    "name": "Priest with jar",
    "descriptions": {
     "default": "A priest raises a round jar and pours purifying water. The wavy line is the stream: it arches over Anubis and the mummy."
-   },
-   "journal": true,
-   "journal_card": {
-    "title": "The priest pouring water",
-    "related_figures": ["water_stream", "kneeling_woman"],
-    "note": "The priest tips his jar, sending a stream down towards the kneeling woman."
    },
    "reference": "Tawfik 2022"
   },
@@ -307,7 +248,6 @@
    "descriptions": {
     "default": "A woman kneels with her hands raised, under the stream of water."
    },
-   "journal": false,
    "reference": "Tawfik 2022 (the widow)"
   },
   "anubis_and_the_mummy": {
@@ -315,10 +255,6 @@
    "descriptions": {
     "default": "Anubis holds the mummy upright on a low base before the tomb.",
     "unopened": "Anubis holds the mummy upright on a low base before the tomb. The mummy's mouth is not opened yet, and needs the right tool."
-   },
-   "journal": true,
-   "journal_card": {
-    "title": "Opening the Mouth"
    },
    "reference": "Tawfik 2022 (a priest in a jackal mask, as Anubis)"
   },
@@ -328,11 +264,6 @@
     "default": "A round-topped stela under the winged sun. Faint on its face: a stand, the sun disc on it, a lotus bending over it.",
     "blank": "A round-topped stela under the winged sun. Its face is blank."
    },
-   "journal": true,
-   "journal_card": {
-    "title": "The offering stand before Ra",
-    "related_figures": ["ra_enthroned", "stand", "sun", "lotus"]
-   },
    "reference": "Tawfik 2022"
   },
   "tomb_chapel": {
@@ -340,7 +271,6 @@
    "descriptions": {
     "default": "The tomb: a chapel with a cornice, crowned by a small pyramid."
    },
-   "journal": false,
    "reference": "Tawfik 2022"
   },
   "ra_enthroned": {
@@ -348,7 +278,6 @@
    "descriptions": {
     "default": "Ra sits on his throne with the sun disc on his head and a staff in his hand."
    },
-   "journal": false,
    "reference": "Tawfik 2022 (Re-Horakhty, the last scene of spell 1)"
   },
   "caption_1": {
@@ -356,7 +285,6 @@
    "descriptions": {
     "default": "Beginning of the chapters about the going forth by day and the carrying of the shades into the Netherworld."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "caption_2": {
@@ -364,7 +292,6 @@
    "descriptions": {
     "default": "To be said on the day of burial in order to go in after coming forth."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "caption_3": {
@@ -372,7 +299,6 @@
    "descriptions": {
     "default": "Adoration to Ra when he rises above the eastern horizon in Heaven."
    },
-   "journal": false,
    "reference": "Davis 1894; Tawfik 2022 (the Ra scene ends spell 1; Davis and Mosher 2022 put it with spell 15)"
   },
   "caption_4": {
@@ -380,7 +306,6 @@
    "descriptions": {
     "default": "Adoration to the sun when it sets in the Land of Life."
    },
-   "journal": false,
    "reference": "Davis 1894; Tawfik 2022 (the Ra scene ends spell 1; Davis and Mosher 2022 put it with spell 15)"
   },
   "mouth_words": {
@@ -388,7 +313,6 @@
    "descriptions": {
     "default": "Adoration to Tmu setting down in the Land of Life."
    },
-   "journal": false,
    "reference": "Davis 1894 (the third title of spell 15); Tawfik 2022 (the Ra scene ends spell 1)"
   }
  }

@@ -133,18 +133,16 @@ def survival():
             if lid in SURVIVAL_FIGURES:
                 spell, key, name, description = SURVIVAL_FIGURES[lid]
                 key = f'spell{spell}_{key}'
-                journal = True
             else:
                 spell = SURVIVAL_CAPTIONS[lid]
                 key, name = f'spell{spell}_caption_{lid}', f'Spell {spell} caption'
                 description = f'The hieroglyphic heading above the picture of spell {spell}, preserved as drawn.'
-                journal = False
             box = Image.fromarray(canvas).getbbox()
             assert box, layer['name']
             x, y, right, bottom = box
             save_ink(canvas[y:bottom, x:right], out, key)
             figures[key] = dict(x=x, y=y, w=right-x, h=bottom-y, spell=spell, source_layer=lid)
-            entries[key] = dict(name=name, descriptions={'default': description}, journal=journal)
+            entries[key] = dict(name=name, descriptions={'default': description})
         elif lid not in PIECES:
             strip = np.maximum(strip, canvas)
     # A column repeats everything drawn within it, rules and frame lines too, so its papyrus

@@ -244,6 +244,44 @@ def creak():
     return fade_edges(normalise(mix(out, [v * 0.35 for v in grit]), 0.5), 0.05)
 
 
+def growl():
+    """A crocodile: a low rasping grunt (a deep buzz with a fast flutter), falling in pitch."""
+    n = int(RATE * 0.8)
+    out = []
+    phase = 0.0
+    for i in range(n):
+        t = i / RATE
+        phase += 2 * math.pi * (95 - 30 * t) / RATE
+        flutter = 0.55 + 0.45 * math.sin(2 * math.pi * 28 * t)
+        body = math.sin(phase) + 0.6 * math.sin(2 * phase) + 0.4 * math.sin(3 * phase)
+        out.append(body * flutter)
+    rasp = band(noise(0.8, 101), 120, 700)
+    return fade_edges(normalise(swell(mix(out, [v * 0.5 for v in rasp]), 0.25, 0.8), 0.5), 0.03)
+
+
+def bray():
+    """A donkey: the in-breath squeal rising, the out-breath groan falling, twice (hee-haw)."""
+    def voice(f0, f1, seconds, shake):
+        out = []
+        phase = 0.0
+        n = int(RATE * seconds)
+        for i in range(n):
+            t = i / RATE
+            k = i / n
+            f = (f0 + (f1 - f0) * k) * (1 + shake * math.sin(2 * math.pi * 9 * t))
+            phase += 2 * math.pi * f / RATE
+            saw = sum(math.sin(h * phase) / h for h in range(1, 7))
+            out.append(saw * math.sin(math.pi * k) ** 0.6)
+        return out
+    parts = []
+    at = 0.0
+    for squeal, groan in ((620, 900), (560, 800)):
+        parts.append(delayed(voice(squeal, groan, 0.32, 0.015), at))
+        parts.append(delayed(voice(430, 200, 0.4, 0.04), at + 0.32))
+        at += 0.75
+    return fade_edges(normalise(lowpass(mix(*parts), 3500), 0.5), 0.02)
+
+
 def scuttle():
     rng = random.Random(31)
     out = [0.0] * int(RATE * 0.6)
@@ -339,6 +377,8 @@ NEW_SOUNDS = {
     "fill.wav": lambda: fade_edges(normalise(mix(shaped(band(noise(0.25, 91), 600, 3500), 0.0, 22), [v * 0.4 for v in tone(260, 0.25, 18, 0.3)]), 0.5), 0.005),
     "splash.wav": lambda: fade_edges(normalise(mix(swell(band(noise(0.9, 97), 600, 5500), 0.2, 1.2), wet(0.9, 98, 900, 3000, 10)), 0.45), 0.04),
     "creak.wav": creak,
+    "growl.wav": growl,
+    "bray.wav": bray,
     "shimmer.wav": shimmer,
 }
 SOUNDS.update(NEW_SOUNDS)

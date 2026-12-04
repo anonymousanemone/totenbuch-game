@@ -170,6 +170,22 @@
       ],
       "volume_db": -12.0
     },
+    "dangers.croc": {
+      "files": [
+        "sfx/growl.wav"
+      ],
+      "volume_db": -9.0,
+      "pitch_jitter": 0.08,
+      "cooldown": 0.3
+    },
+    "dangers.donkey": {
+      "files": [
+        "sfx/bray.wav"
+      ],
+      "volume_db": -10.0,
+      "pitch_jitter": 0.04,
+      "cooldown": 0.5
+    },
     "dangers.rumble": {
       "files": [
         "sfx/rumble.wav"

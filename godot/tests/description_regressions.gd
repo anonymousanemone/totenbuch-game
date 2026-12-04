@@ -38,6 +38,8 @@ func _run() -> void:
 	var before_caption: int = p.journal.size()
 	p._descriptions.inspect("caption_1", p.hud, p.journal, p.get_node("Strip").texture, p.hotspots.size())
 	expect(p.journal.size() == before_caption and p.hud._tag_label.text == "Spell 1", "background captions use registry text without adding unwanted journal cards")
+	_link(p._descriptions, "stela")     # Procession ships one card only (the standards): link the stela and the calf as fixtures, to test the shared path
+	_link(p._descriptions, "calf")
 	var stela: Dictionary = p.hotspots.filter(func(h): return h.id == "stela")[0]
 	p.record(stela)
 	var observed: Dictionary = p.hud._journal_entries["procession/stela"]
@@ -58,9 +60,8 @@ func _run() -> void:
 	expect(p.hud._text == p._descriptions.text("calf", "unsettled"), "unsettled calf uses its authored clue")
 	p.bulls.calf_sprite().scale.x = 1.0
 	p.record(calf)
-	var calf_journaled: bool = p._descriptions.entries["calf"].get("journal", true)    # the registry says whether the calf gets a card
-	expect(p.hud._text == p._descriptions.text("calf", "settled") and p.journal.count("calf") == (1 if calf_journaled else 0),
-		"settled calf updates its journal entry if the registry gives it one, and the same one")
+	expect(p.hud._text == p._descriptions.text("calf", "settled") and p.journal.count("calf") == 1,
+		"settled calf updates its journal entry, and the same one")
 	expect(p._descriptions.text("calf", "unknown") == p._descriptions.text("calf"), "unknown states fall back to the default description")
 	var art: Sprite2D = p._inspection_sprites.stela
 	art.position.x += 60.0
@@ -69,8 +70,10 @@ func _run() -> void:
 	expect(picked.get("type") == "hot" and picked.spot.id == "stela", "the stela is still picked where its drawing is moved to in the scene")
 	p.record(stela)
 	expect(p.hud._journal_entries["procession/stela"].picture.texture == art.texture, "sprite journal pictures use the actual saved sprite texture")
-	p._descriptions.entries["npc_a"] = {"name": "Priest", "descriptions": {"default": "An observed figure."}, "speech": "A spoken clue.", "speaker": "The priest", "journal": true}
-	p._descriptions.entries["npc_b"] = {"name": "Priest", "descriptions": {"default": "A different observed figure."}, "journal": true}
+	p._descriptions.entries["npc_a"] = {"name": "Priest", "descriptions": {"default": "An observed figure."}, "speech": "A spoken clue.", "speaker": "The priest"}
+	p._descriptions.entries["npc_b"] = {"name": "Priest", "descriptions": {"default": "A different observed figure."}}
+	_link(p._descriptions, "npc_a")
+	_link(p._descriptions, "npc_b")
 	p._descriptions.inspect("npc_a", p.hud, p.journal, art.texture, 32, "default", true)
 	expect(p.hud._text == "A spoken clue." and p.hud._tag_label.text == "The priest", "NPC speech uses the authored speaker and spoken clue")
 	p._descriptions.inspect("npc_b", p.hud, p.journal, art.texture, 32)
@@ -181,3 +184,9 @@ func _run() -> void:
 	c.free()
 	print("DESCRIPTION REGRESSIONS ", "OK" if failures.is_empty() else "FAILED")
 	quit(0 if failures.is_empty() else 1)
+
+
+## Makes registry entry `id` record into a journal card of its own (a fixture: the shipped catalog decides in play).
+func _link(descriptions, id: String) -> void:
+	descriptions.cards[id] = {"members": [id]}
+	descriptions._card_of[id] = id

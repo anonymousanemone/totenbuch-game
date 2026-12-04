@@ -308,6 +308,7 @@ func _donkey_bitten() -> void:
 ## The donkey hurt (by the snake or the spear): a flesh sign lost, unless life holds (the ankh);
 ## the third and it is eaten. `say`: what the scribe says (once a fight).
 func _donkey_wounded(say: String) -> void:
+	Sound.play("dangers.donkey")
 	var e: Dictionary = game.fight.e
 	if not game._life_mistake():
 		game.fight.donkey_health -= 1

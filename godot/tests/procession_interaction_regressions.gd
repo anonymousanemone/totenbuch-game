@@ -252,7 +252,7 @@ func _run() -> void:
 	expect(level._recital.get_children().all(func(glyph): return Color(glyph.modulate, 1.0).is_equal_approx(UI.inked(UI.RED))), "plumed lector's spoken signs use heka red")
 	expect(level._recital.get_children().all(func(glyph): return is_equal_approx(glyph.position.y + glyph.texture.get_size().y * glyph.scale.y, level.level.recital.bottom - level.RECITE_RAISE)),
 		"plumed lector's signs hang RECITE_RAISE higher than the recital's bottom row")
-	expect(level.journal.has("lector_with_plumes"), "plumed lector click records his default description")
+	expect(not level.journal.has("lector_with_plumes") and level._descriptions.card_of("lector_with_plumes") == "", "plumed lector click records no card of his own (Procession's Journal holds the standard bearers only)")
 	expect(level._hints._steps == hints_before_recital, "plumed lector clue does not advance Hint-button hints")
 	level.enter_table(true)
 	arrive(level)
@@ -420,7 +420,7 @@ func _run() -> void:
 		expect(level.bulls.active and level.hud._text == expected[animal_id], "animal click shows its unresolved description during the game: " + animal_id)
 		expect(level.hud._tag.get_theme_stylebox("panel").bg_color == UI.TAG_MINIGAME,
 			"animal clue uses the green minigame tag: " + animal_id)
-		if level._descriptions.entries[animal_id].get("journal", true):    # the registry says whether the animal gets a card
+		if level._descriptions.card_of(animal_id) != "":    # the level's journals.json says whether the animal gets a card
 			expect(level.hud._journal_entries["procession/" + animal_id].text == expected[animal_id],
 				"animal clue records the observed description in the journal: " + animal_id)
 		else:

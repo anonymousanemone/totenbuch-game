@@ -3,6 +3,7 @@
     "prologue.intro": "The body is laid out in its burial chamber, and must be guarded before it is carried to the tomb.\n\nWalk with [b][←] [→][/b], and [b]click[/b] figures to read about them. Press [b]hint[/b] if you are stuck.",
     "prologue.tutorial.walk": "Walk left: [←] [→], or click the papyrus.",
     "prologue.tutorial.read": "Figures that glow under the pointer can be read. Click one to read about it.",
+    "prologue.tutorial.journal": "Your journal records important discoveries. Click on it to see the record.",
     "prologue.tutorial.hint": "If you are stuck, press hint. Each press tells you a little more. Try it now.",
     "prologue.tutorial.combine": "Visual and textual clues will tell you both the problems and the solutions. Pay attention to wording and movement.",
     "prologue.tutorial.goal": "Your goal is to move through the underworld after death, and help fix what is wrong in every level. ",
@@ -16,9 +17,7 @@
       "success": "You place the mummiforms back to their correct positions, and they now face Anubis with purpose and determination. You can walk left and move on to the next scene.",
       "feedback": {
         "wrong_drop": "The figure slides back to where it stood.",
-        "blocked": "You cannot move on until you've solved the puzzle. Press hint if you are still confused.",
-        "journal_title": "Anubis between two figures",
-        "journal_note": "Anubis lies on the shrine, with a mummiform figure on each side."
+        "blocked": "You cannot move on until you've solved the puzzle. Press hint if you are still confused."
       },
       "hints": {
         "phases": {
@@ -43,8 +42,6 @@
       "instructions": "Click the body on the bier to read about it and record it.",
       "success": "You record the body on the bier in the Journal.",
       "feedback": {
-        "journal_title": "The mummy on the lion bier",
-        "journal_note": "The wrapped body lies on its back on a bier shaped like a lion.",
         "blocked": "You haven't looked at everything yet."
       },
       "hints": {
@@ -55,7 +52,7 @@
       }
     },
     "prologue.signs": {
-      "instructions": "Also read the caption text, as they may also contain specific clues and objects.",
+      "instructions": "Read the caption texts, as they may also contain  clues.",
       "success": "You put the signs back where they belong.",
       "feedback": {
         "wrong_drop": "The sign does not belong there.",

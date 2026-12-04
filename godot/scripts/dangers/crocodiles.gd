@@ -344,6 +344,7 @@ func _croc_eats_word(c: Dictionary) -> void:
 ## the word off. Then the vignette closes and he is back on the scroll.
 func _croc_takes_word(c: Dictionary, why: String) -> void:
 	game.fight.lost = true
+	Sound.play("dangers.croc")
 	var e: Dictionary = game.fight.e
 	game.say("Scribe", why)
 	c.s = "thief"
@@ -431,6 +432,7 @@ func _croc_dies(c: Dictionary) -> void:
 
 
 func _croc_bites(c: Dictionary) -> void:
+	Sound.play("dangers.croc")
 	game.fight.red = 0.8
 	if game.fight.tut == "":
 		game.fight.health -= 1

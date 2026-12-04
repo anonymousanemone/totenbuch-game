@@ -1,0 +1,13 @@
+{
+ "cards": {
+  "standards": {
+   "members": [],
+   "title": "The standard bearers",
+   "states": {
+    "mixed": "Eight standard-bearers carry their standards in the wrong order. You do not know the right order yet.",
+    "ordered": "Eight standard-bearers carry their standards in the wrong order. The lector priest read out the right one: the jackal, the ibis, the falcon, the bull, the vulture, the placenta, the plumes and the falcon.",
+    "told": "The lector priest told you a lot of shapes. What could these be for?"
+   }
+  }
+ }
+}

@@ -9,12 +9,6 @@
    "descriptions": {
     "default": "A pylon stands between the benu heron and the ba. \"The dwelling of Tmu, Lord of Heliopolis, is my dwelling.\""
    },
-   "journal": true,
-   "journal_card": {
-    "title": "The dwelling and the ba",
-    "related_figures": ["spell47_ba"],
-    "note": "A benu heron stands by the pylon. The ba, a hawk with a human head, belongs on the other side."
-   },
    "reference": "Davis 1894"
   },
   "spell47_caption_1038": {
@@ -22,7 +16,6 @@
    "descriptions": {
     "default": "A chapter about not letting the man be deprived of his dwelling in the Netherworld."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell46_staff_bearer": {
@@ -30,7 +23,6 @@
    "descriptions": {
     "default": "The deceased stands with a long staff in his hand. The spell lets him who lives in the Netherworld arise and walk unharmed."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell46_caption_1036": {
@@ -38,7 +30,6 @@
    "descriptions": {
     "default": "A different reading of the title: about not being detrimental to the hour of life in the Netherworld."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell46_caption_1035": {
@@ -46,17 +37,12 @@
    "descriptions": {
     "default": "A chapter about not letting injure him who is living in the Netherworld."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell45_mummy": {
    "name": "Anubis and the mummy",
    "descriptions": {
     "default": "Jackal-headed Anubis holds up and protects a standing mummy, so that the body does not decay."
-   },
-   "journal": true,
-   "journal_card": {
-    "title": "Anubis steadies the mummy"
    },
    "reference": "Davis 1894"
   },
@@ -65,7 +51,6 @@
    "descriptions": {
     "default": "A chapter about escaping corruption in the Netherworld."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell44_shrine": {
@@ -73,7 +58,6 @@
    "descriptions": {
     "default": "A tall gate with a ribbed cornice. Through it lies the dark retreat where the shades fall, but the deceased passes and does not die again."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell44_caption_1031": {
@@ -81,7 +65,6 @@
    "descriptions": {
     "default": "A chapter about not dying again in the Netherworld."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell44_staff_bearer": {
@@ -89,19 +72,12 @@
    "descriptions": {
     "default": "The deceased stands before the gate with a staff in his hand."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell43_osiris": {
    "name": "Standing god",
    "descriptions": {
     "default": "A god with a long wig and beard holds two tall sceptres. The deceased adores him so that his head will not be cut off: \"They gave me back my head after cutting it off.\""
-   },
-   "journal": true,
-   "journal_card": {
-    "title": "The was-sceptres",
-    "related_figures": ["spell43_sceptre1", "spell43_sceptre2", "spell43_sceptre3"],
-    "note": "The god holds the was-sceptres. One crumbles each time the way goes wrong."
    },
    "reference": "Davis 1894; Mosher 2022 (a god with a was-sceptre, the Lord of the revered ones or the Great One)"
   },
@@ -110,7 +86,6 @@
    "descriptions": {
     "default": "The deceased stands with his hands raised in adoration before the god."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell43_caption_1027": {
@@ -118,19 +93,12 @@
    "descriptions": {
     "default": "A chapter about not letting the man's head be cut off in the Netherworld."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell52_seated_man": {
    "name": "Seated man",
    "descriptions": {
     "default": "The deceased sits on a chair before an altar heaped with loaves. He refuses filth and lives on bread, wheat and beer from the sycamore of Hathor."
-   },
-   "journal": true,
-   "journal_card": {
-    "title": "The loaves and the cup",
-    "related_figures": ["spell53_seated_man"],
-    "note": "Two seated figures face altars heaped with loaves. One holds out a cup."
    },
    "reference": "Davis 1894"
   },
@@ -139,18 +107,12 @@
    "descriptions": {
     "default": "A chapter about not eating any excrement in the Netherworld."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell51_walking_man": {
    "name": "Walking man",
    "descriptions": {
     "default": "The deceased stands upright, so that he does not go headlong in the Netherworld, where he would have to eat filth."
-   },
-   "journal": true,
-   "journal_card": {
-    "title": "The man turned headlong",
-    "note": "He comes out head first and risks eating filth if he goes on upside down."
    },
    "reference": "Davis 1894"
   },
@@ -159,7 +121,6 @@
    "descriptions": {
     "default": "A chapter about not going headlong in the Netherworld."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell50_caption_1046": {
@@ -167,7 +128,6 @@
    "descriptions": {
     "default": "A chapter about not entering the place of execution."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell50_walking_man": {
@@ -175,7 +135,6 @@
    "descriptions": {
     "default": "The deceased stands near the execution block and keeps away from it."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell50_mound": {
@@ -183,7 +142,6 @@
    "descriptions": {
     "default": "The block of the place of execution, with a long blade laid across its top. The gods fasten the bones of his neck so that he never comes to it."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell49_staff_bearer": {
@@ -191,7 +149,6 @@
    "descriptions": {
     "default": "The deceased goes out with his staff. The spell repeats chapter 11: he goes out against his foes like Ra rising from the horizon."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell49_caption_1042": {
@@ -199,7 +156,6 @@
    "descriptions": {
     "default": "A chapter about going out against one's foes in the Netherworld."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell48_caption_1041": {
@@ -207,19 +163,12 @@
    "descriptions": {
     "default": "A chapter about going out with the gift of the word being truth."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell48_walking_man": {
    "name": "Walking man",
    "descriptions": {
     "default": "The deceased stands ready to go out. The spell repeats chapter 10: he goes out justified, across heaven and earth."
-   },
-   "journal": true,
-   "journal_card": {
-    "title": "The feather and “true of voice”",
-    "related_figures": ["spell48_feather"],
-    "note": "The feather appears among the signs for “true of voice”."
    },
    "reference": "Davis 1894"
   },
@@ -228,7 +177,6 @@
    "descriptions": {
     "default": "The deceased sits before an altar of loaves and holds out a cup. He drinks nothing foul and eats the loaves of the Lord of offerings."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell53_caption_1129": {
@@ -236,17 +184,12 @@
    "descriptions": {
     "default": "A chapter about not drinking anything fetid."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell63_water": {
    "name": "Libation before fire",
    "descriptions": {
     "default": "The deceased pours a libation from two bowls before the tall hieroglyph for fire, so that he drinks water and is not dried up by flame. The spell's heading is written above."
-   },
-   "journal": true,
-   "journal_card": {
-    "title": "Libation before fire"
    },
    "reference": "Davis 1894"
   },
@@ -255,7 +198,6 @@
    "descriptions": {
     "default": "A goddess hidden in Nut's sycamore pours water onto the hands of the seated deceased: \"O this Nut's sycamore, give me the water which is in thee.\""
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell59_caption_1071": {
@@ -263,19 +205,12 @@
    "descriptions": {
     "default": "A chapter about drinking water in the Netherworld."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell57_tree": {
    "name": "Sycamore goddess",
    "descriptions": {
     "default": "From a sycamore, a hidden goddess holds out food and water to the bowing deceased."
-   },
-   "journal": true,
-   "journal_card": {
-    "title": "The sycamore goddess",
-    "related_figures": ["spell59_tree"],
-    "note": "The sycamore goddess offers food and water to a bowing man, and pours water over the hands of a seated man."
    },
    "reference": "Davis 1894; Mosher 2022 (the goddess in the sycamore, with a tray of bread)"
   },
@@ -284,7 +219,6 @@
    "descriptions": {
     "default": "A chapter about breathing air, about being in possession of the water in the Netherworld."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell62_caption_1053": {
@@ -292,7 +226,6 @@
    "descriptions": {
     "default": "Another chapter, about being in possession of the water."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell62_breath": {
@@ -300,7 +233,6 @@
    "descriptions": {
     "default": "The deceased carries the sail of breath. He asks for the water as he crosses heaven to the Aarru field."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell61_caption_1067": {
@@ -308,7 +240,6 @@
    "descriptions": {
     "default": "Another chapter, about being in possession of the water."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell61_breath": {
@@ -316,7 +247,6 @@
    "descriptions": {
     "default": "The deceased holds up the sail of breath. He comes out of the water and has power over it like the Nile god."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell60_caption_1065": {
@@ -324,7 +254,6 @@
    "descriptions": {
     "default": "Another chapter, about being in possession of the water."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell60_breath": {
@@ -332,7 +261,6 @@
    "descriptions": {
     "default": "The deceased raises the sail of breath. He opens the gates of heaven and asks to have the water in his power."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell56_caption_1063": {
@@ -340,19 +268,12 @@
    "descriptions": {
     "default": "Another chapter of breathing."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell56_ankh": {
    "name": "Breath and life",
    "descriptions": {
     "default": "The deceased raises the sail of breath and carries an ankh, the sign of life, in his lowered hand. Again he asks Tmu for the breath of his nostrils."
-   },
-   "journal": true,
-   "journal_card": {
-    "title": "The sail of breath",
-    "related_figures": ["spell56_sail"],
-    "note": "He raises the sail, the sign for breath, and holds the ankh, the sign for life, in his lowered hand."
    },
    "reference": "Davis 1894"
   },
@@ -361,7 +282,6 @@
    "descriptions": {
     "default": "Another chapter whereby air is given."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell55_breath": {
@@ -369,7 +289,6 @@
    "descriptions": {
     "default": "The deceased holds up the sail of breath. Speaking as Shu, god of the air, he draws breezes from the borders of heaven to the borders of earth."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell54_caption_1059": {
@@ -377,7 +296,6 @@
    "descriptions": {
     "default": "A chapter about giving air to the man in the Netherworld."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell54_breath": {
@@ -385,7 +303,6 @@
    "descriptions": {
     "default": "The deceased raises the sail, the hieroglyph for breath. He asks Tmu for the sweet breath of his nostrils."
    },
-   "journal": false,
    "reference": "Davis 1894; Mosher 2022 (the air sign)"
   },
   "spell58_drinking": {
@@ -393,7 +310,6 @@
    "descriptions": {
     "default": "The deceased holds the sail of breath and a vase. He asks for a door to open, names the parts of his boat, and asks for vases of milk and wine, cakes and meat."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell58_caption_1069": {
@@ -401,7 +317,6 @@
    "descriptions": {
     "default": "A chapter about breathing air and about being in possession of the water in the Netherworld."
    },
-   "journal": false,
    "reference": "Davis 1894"
   },
   "spell43_sceptres": {
@@ -409,7 +324,6 @@
    "descriptions": {
     "default": "Three was-sceptres, taken from the god's hand. One is lost each time the way goes wrong."
    },
-   "journal": false,
    "reference": "Mosher 2022 (was-sceptre); the rule is game text"
   },
   "breath_sign": {
@@ -417,7 +331,6 @@
    "descriptions": {
     "default": "Return these sails to their rightful owners."
    },
-   "journal": false,
    "reference": "Drawn on the scroll (spells 54–62)"
   }
  }

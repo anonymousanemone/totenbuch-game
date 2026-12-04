@@ -8,6 +8,8 @@ var _level: String
 var _outlines := {}          ## texture -> its drawing's filled outlines (polygons, in texture px)
 var _boxes := {}             ## registry ID -> Area2D: the few targets hit by their box, not their drawing
 const JOURNAL_LEVELS := ["prologue", "procession", "dangers"]   ## the levels with a Journal button (Survival and the rest have none)
+var cards := {}              ## the level's journals.json: card id -> {members, and optionally title, text, picture, crop, reflash, ...}; empty where the level has none
+var _card_of := {}           ## registry id -> the card it records into
 static var _ink_bounds := {}
 
 
@@ -15,6 +17,12 @@ func _init(level: String) -> void:
 	_level = level
 	var content: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/%s/registry.json" % level))
 	entries = content.entries
+	var path := "res://assets/%s/journals.json" % level
+	if FileAccess.file_exists(path):
+		cards = JSON.parse_string(FileAccess.get_file_as_string(path)).cards
+		for card in cards:
+			for member in cards[card].get("members", []):
+				_card_of[member] = card
 
 
 ## Whether this level's HUD has the Journal button.
@@ -27,8 +35,33 @@ func key(id: String) -> String:
 	return _level + "/" + id
 
 
+## How many cards the level's Journal can hold: its journals.json cards, or, in a level without one, its registry entries
+## that are not marked `journal: false`.
 func journal_total() -> int:
+	if not cards.is_empty():
+		return cards.size()
 	return entries.values().filter(func(entry): return entry.get("journal", true)).size()
+
+
+## The card that clicking registry entry `id` records into ("" if it records none).
+func card_of(id: String) -> String:
+	if not cards.is_empty():
+		return _card_of.get(id, "")
+	return id if entries[id].get("journal", true) else ""
+
+
+## The picture of the card that `id` records into: the drawing of the card's `picture` figure (cropped to its `crop`
+## rectangle, in that drawing's px), else `id`'s own drawing. `figures` maps registry id -> Sprite2D.
+func journal_picture(id: String, figures: Dictionary) -> Texture2D:
+	var meta: Dictionary = cards.get(card_of(id), {})
+	var source: Sprite2D = figures[meta.get("picture", id)]
+	if not meta.has("crop"):
+		return source.texture
+	var crop: Array = meta.crop
+	var atlas := AtlasTexture.new()
+	atlas.atlas = source.texture
+	atlas.region = Rect2(crop[0], crop[1], crop[2], crop[3])
+	return atlas
 
 
 func text(id: String, variant := "default") -> String:
@@ -54,22 +87,40 @@ func show(id: String, hud: CanvasLayer, variant := "default", spoken := false,
 
 
 ## `x` is the figure's place on the scroll (world x), which orders the Journal's row of icons; NAN where it has none.
+## `from` is the figure's rect in the world: a new entry's picture then flies from it into the Journal button. The card
+## keeps its own `title` and `text` where it has them; its `reflash` figures, read in their default state, flash the button
+## again.
 func remember(id: String, hud: CanvasLayer, journal: Array[String], image: Texture2D,
-		total: int, variant := "default", spoken := false, x := NAN) -> void:
-	if not entries[id].get("journal", true):
+		total: int, variant := "default", spoken := false, x := NAN, from := Rect2()) -> void:
+	var card := card_of(id)
+	if card == "":
 		return
-	if id not in journal:
-		journal.append(id)
-		Sound.play("journal.entry")
+	var meta: Dictionary = cards.get(card, {})
 	var content := line(id, variant, spoken)
-	hud.add_journal_entry(entries[id].name, content.text, image, journal.size(), total,
-		key(id), content.speaker, x)
+	var title: String = meta.get("title", entries[id].name)
+	var text: String = meta.get("text", content.text)
+	var speaker: String = content.speaker if text == content.text else title
+	if add_card(card, hud, journal, image, total, title, text, speaker, x, from):
+		return
+	if variant == "default" and id in meta.get("reflash", []):
+		hud.flash_journal()
+
+
+## Records (or updates) journal card `card`. True when it is new, with the sound and, given `from`, the flight into the button.
+func add_card(card: String, hud: CanvasLayer, journal: Array[String], image: Texture2D, total: int, title: String,
+		text: String, speaker := "", x := NAN, from := Rect2()) -> bool:
+	var is_new := card not in journal
+	if is_new:
+		journal.append(card)
+		Sound.play("journal.entry")
+	hud.add_journal_entry(title, text, image, journal.size(), total, key(card), speaker, x, from if is_new else Rect2())
+	return is_new
 
 
 func inspect(id: String, hud: CanvasLayer, journal: Array[String], image: Texture2D,
-		total: int, variant := "default", spoken := false, x := NAN) -> void:
+		total: int, variant := "default", spoken := false, x := NAN, from := Rect2()) -> void:
 	show(id, hud, variant, spoken)
-	remember(id, hud, journal, image, total, variant, spoken, x)
+	remember(id, hud, journal, image, total, variant, spoken, x, from)
 
 
 ## The level's Hitboxes node: one box per figure, an editor reference only, except boxes marked

@@ -169,7 +169,9 @@ func carried_at(point: Vector2) -> MoveableObject:
 
 func start_drag(obj: MoveableObject, point: Vector2) -> void:
 	_held = obj
-	obj.hold(Transform2D(0.0, obj.sprite.global_position - point))
+	# held as it is carried (turned with him when he faces right): only moved, never flipped back, so it stays under the pointer
+	var frame := obj.sprite.global_transform
+	obj.hold(Transform2D(frame.x, frame.y, obj.sprite.global_position - point))
 	TRACE.drag_start(obj.id, point)
 	obj.move_held(point)
 
@@ -185,7 +187,7 @@ func drop(point := Vector2.INF) -> void:
 	_held = null
 	if obj == null:
 		return
-	var hand := _hand_near(obj.sprite.global_position + obj.sprite.texture.get_size() / 2.0)
+	var hand := _hand_near(obj.sprite.to_global(obj.sprite.get_rect().get_center()))
 	if not point.is_finite():
 		point = obj.sprite.global_position
 	if hand == "":
@@ -224,6 +226,14 @@ func _hand_near(p: Vector2) -> String:
 ## All seven raised hands hold their sails.
 func all_filled() -> bool:
 	return HANDS.all(func(k): return filled.has(k))
+
+
+## Debug: every sail he has not yet found or given is in his hands now (seven in all, none left at the signs).
+func give_all() -> void:
+	for key in LOCS:
+		taken[key] = true
+	for i in HANDS.size() - carried.size() - filled.size() - flying.size():
+		give_sail(game.pieces[LOCS[0]].texture)
 
 
 ## Debug: every hand filled at once, as drawn.

@@ -942,7 +942,7 @@ func crown_tutorial(tag: String) -> void:
 
 
 ## A press on a mummiform before the read step begins starts a drag; its release arrives once the tutorial has the mouse.
-## The drag must still end, or the goal line never comes and nothing can be clicked again.
+## The drag must still end, or the journal step never comes and nothing can be clicked again.
 func tutorial_drag_release(tag: String) -> void:
 	root.get_node("Scroll").tutorial = true
 	var scene = load("res://scenes/prologue.tscn").instantiate()
@@ -979,8 +979,9 @@ func tutorial_drag_release(tag: String) -> void:
 	tutorial._process(0.01)
 	tutorial._process(tutorial.READ_PAUSE + 0.1)
 	expect(tutorial.step == "journal", tag + "(drag release) the journal line comes after the first figure is read")
-	tutorial._process(tutorial.JOURNAL_LIT + 0.1)
-	expect(tutorial.step == "goal", tag + "(drag release) and the goal line after it")
+	scene.hud.toggle_journal(true)
+	expect(tutorial.step == "free", tag + "(drag release) and the scene is free once the Journal is opened")
+	scene.hud.toggle_journal(false)
 	scene.queue_free()
 	root.get_node("Scroll").tutorial = false
 	await frames(2)
@@ -1070,23 +1071,19 @@ func tutorial(tag: String) -> void:
 		waited += 0.1
 	expect(not scene.avatar.is_walking() and clear.call(scene.read_target), tag + "standing in front of a figure, he steps aside rather than stay over it")
 	await frames(2)
-	expect(tutorial.step == "pause" and not hud.is_focused() and tutorial.scene_locked and hud._text != scene.PUZZLES.message("prologue.tutorial.goal"),
+	expect(tutorial.step == "pause" and not hud.is_focused() and tutorial.scene_locked and hud._text != scene.PUZZLES.message("prologue.tutorial.journal"),
 		tag + "the lit figure read: the dark fades away, its description is left on the strip, the scene locked")
 	tutorial.set_process(false)
 	await create_timer(hud.FOCUS_FADE + 0.2).timeout
 	expect(not hud._focus_world.visible, tag + "the dark is gone")
 	tutorial._process(tutorial.READ_PAUSE - 0.1)
-	expect(tutorial.step == "pause" and tutorial.scene_locked, tag + "the goal line waits %s s, the scene locked" % tutorial.READ_PAUSE)
+	expect(tutorial.step == "pause" and tutorial.scene_locked, tag + "the journal step waits %s s, the scene locked" % tutorial.READ_PAUSE)
 	tutorial._process(0.2)
 	await frames(2)
-	expect(tutorial.step == "journal" and hud._text == scene.PUZZLES.message("prologue.tutorial.journal") and hud.is_focused() and not hud._forced and tutorial.scene_locked and not scene.journal.is_empty(),
+	expect(tutorial.step == "journal" and hud._text == scene.PUZZLES.message("prologue.tutorial.journal") and hud.is_focused() and tutorial.scene_locked and not scene.journal.is_empty(),
 		tag + "then the dark comes back whole with the journal line, the scene locked, the first entry already saved")
-	tutorial._process(tutorial.JOURNAL_LIT - 0.1)
-	expect(tutorial.step == "journal" and hud.is_focused() and tutorial.scene_locked, tag + "the journal line stays %s s" % tutorial.JOURNAL_LIT)
-	tutorial._process(0.2)
-	await frames(2)
-	expect(tutorial.step == "goal" and hud._text == scene.PUZZLES.message("prologue.tutorial.goal") and hud.is_focused() and not hud._forced and tutorial.scene_locked,
-		tag + "then the dark stays, whole, with the goal line, the scene locked")
+	expect(hud._forced and hud._forced_journal and hud._journal_alert != null and hud._journal_alert.is_running(), tag + "the Journal button flashes red")
+	expect(hud._hint_box.get_child(0).disabled and not hud._journal_box.get_child(0).disabled, tag + "Hint is greyed out and the Journal button is the only one left to press")
 	expect(hud._focus_world.material.get_shader_parameter("masked") == false and hud._focus_world.material.get_shader_parameter("holes")[0] == Vector4.ZERO,
 		tag + "with nothing lit but the strip")
 	var click := InputEventMouseButton.new()
@@ -1096,21 +1093,21 @@ func tutorial(tag: String) -> void:
 	scene.get_viewport().push_input(click)
 	await frames(2)
 	expect(scene._drag.is_empty() and not scene.avatar.is_walking(), tag + "the scene cannot be clicked while it is dark")
-	tutorial._process(tutorial.GOAL_LIT - 0.1)
-	expect(hud.is_focused() and tutorial.scene_locked, tag + "it stays dark and locked for %s s" % tutorial.GOAL_LIT)
-	tutorial._process(0.2)
-	await frames(2)
-	expect(tutorial.step == "goal" and not hud.is_focused() and not tutorial.scene_locked and hud._text == scene.PUZZLES.message("prologue.tutorial.goal"),
-		tag + "then the dark fades, the scene is given back and the goal line stays")
 	tutorial._process(60.0)
-	expect(tutorial.step == "goal" and hud._text == scene.PUZZLES.message("prologue.tutorial.goal"), tag + "the goal line stays until another figure is clicked")
+	expect(tutorial.step == "journal" and hud.is_focused() and tutorial.scene_locked, tag + "the step waits for the Journal however long it takes")
+	hud._journal_pressed()
+	await frames(2)
+	expect(tutorial.step == "free" and not hud.is_focused() and not hud._forced and not hud._forced_journal and hud._journal_alert == null and not tutorial.scene_locked,
+		tag + "opening the Journal ends the step: no dark, no red, the scene given back")
+	hud.toggle_journal(false)
+	await frames(2)
 	scene.record(scene.SWAP[0])
 	await frames(2)
 	tutorial._process(0.01)
-	expect(tutorial.step == "goal" and tutorial.scene_locked and not hud.is_focused() and hud._text != scene.PUZZLES.message("prologue.tutorial.goal"),
-		tag + "a second figure read: its description replaces the goal line, and the scene is frozen")
+	expect(tutorial.step == "free" and tutorial.scene_locked and not hud.is_focused(),
+		tag + "a second figure read: the scene is frozen")
 	tutorial._process(tutorial.CLUES_DELAY - 0.1)
-	expect(tutorial.step == "goal" and tutorial.scene_locked, tag + "the clues line waits %s s after it, the scene still frozen" % tutorial.CLUES_DELAY)
+	expect(tutorial.step == "free" and tutorial.scene_locked, tag + "the clues line waits %s s after it, the scene still frozen" % tutorial.CLUES_DELAY)
 	var third := InputEventMouseButton.new()
 	third.button_index = MOUSE_BUTTON_LEFT
 	third.pressed = true
@@ -1253,7 +1250,7 @@ func tutorial(tag: String) -> void:
 ## Turning the tutorial off, from any of its steps, gives him the screen back: nothing is dark, locked or forced, and he
 ## walks and clicks as ever. With no tutorial the Hint step is not forced before the ending either.
 func tutorial_off(tag: String) -> void:
-	for state in ["walk", "read", "pause", "goal", "combine", "hint", "crown", "sprint", "balance", "jar"]:
+	for state in ["walk", "read", "pause", "journal", "free", "combine", "hint", "crown", "sprint", "balance", "jar"]:
 		var where: String = tag + "tutorial off from the " + state + " step: "
 		root.get_node("Scroll").tutorial = true
 		var scene = load("res://scenes/prologue.tscn").instantiate()

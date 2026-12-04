@@ -186,10 +186,24 @@
    },
    "reference": "Davis 1894"
   },
+  "spell63_caption": {
+   "name": "Spell 63",
+   "descriptions": {
+    "default": "A chapter about drinking water and not being dried up by fire."
+   },
+   "reference": "Davis 1894"
+  },
+  "spell63_fire": {
+   "name": "Fire",
+   "descriptions": {
+    "default": "The hieroglyph for fire, a flame burning on its stand. The deceased drinks water before it, so that he is not dried up by the flame."
+   },
+   "reference": "Davis 1894"
+  },
   "spell63_water": {
    "name": "Libation before fire",
    "descriptions": {
-    "default": "The deceased pours a libation from two bowls before the tall hieroglyph for fire, so that he drinks water and is not dried up by flame. The spell's heading is written above."
+    "default": "The deceased pours a libation from two bowls before the tall hieroglyph for fire, so that he drinks water and is not dried up by flame."
    },
    "reference": "Davis 1894"
   },

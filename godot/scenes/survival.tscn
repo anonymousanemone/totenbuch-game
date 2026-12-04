@@ -289,6 +289,9 @@ size = Vector2(92, 100)
 [sub_resource type="RectangleShape2D" id="hitbox_spell62_breath"]
 size = Vector2(180, 292)
 
+[sub_resource type="RectangleShape2D" id="hitbox_spell63_caption"]
+size = Vector2(482, 114)
+
 [sub_resource type="RectangleShape2D" id="hitbox_spell63_water"]
 size = Vector2(492, 488)
 
@@ -1115,12 +1118,14 @@ position = Vector2(54, 55)
 texture = ExtResource("spell63_caption")
 centered = false
 metadata/piece_id = "spell63_caption"
+metadata/registry_id = "spell63_caption"
 
 [node name="spell63_fire" type="Sprite2D" parent="Figures/Spell63" unique_id=956506246]
 position = Vector2(245, 467)
 texture = ExtResource("spell63_fire")
 centered = false
 metadata/piece_id = "spell63_fire"
+metadata/registry_id = "spell63_fire"
 
 [node name="spell63_flame" type="Sprite2D" parent="Figures/Spell63" unique_id=82988609]
 position = Vector2(186, 203)
@@ -1797,6 +1802,19 @@ metadata/registry_id = "spell62_breath"
 
 [node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell62_breath" unique_id=307680520]
 shape = SubResource("hitbox_spell62_breath")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell63_caption" type="Area2D" parent="Hitboxes"]
+position = Vector2(295, 112)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell63_caption"
+metadata/hit_by_box = true
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell63_caption"]
+shape = SubResource("hitbox_spell63_caption")
 debug_color = Color(0.35, 0.75, 0.9, 0.3)
 
 [node name="spell63_water" type="Area2D" parent="Hitboxes" unique_id=81290597]

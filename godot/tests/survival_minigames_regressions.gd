@@ -156,8 +156,8 @@ func _check(dimensions: Vector2i) -> void:
 	for facing in [-1, 1]:
 		scene.avatar.facing = facing
 		scene._update_avatar_look()
-		expect(is_equal_approx(scene.avatar.sprite.position.x, -18.0 if facing < 0 else 12.0),
-			tag + "50: the drawing sits 18 px left facing left and 12 px right facing right (10 px further right than first)")
+		expect(is_equal_approx(scene.avatar.sprite.position.x, blocks.drawing_offset(facing)),
+			tag + "50: the drawing sits left of his block's middle facing left and right of it facing right, by the named offsets")
 
 	# he is the 50 man wherever he stands among the blocks
 	scene.avatar.position.x = blocks.centre(0)
@@ -278,13 +278,33 @@ func _check(dimensions: Vector2i) -> void:
 
 	# debug playtest: a setup starts each game and a complete wins it, once
 	var actions: Array = scene.playtest_actions()
-	expect(actions.size() == 3 and _all_callable(actions), tag + "debug: the ending, and a setup and a complete for the blocks")
+	expect(actions.size() == 8 and _all_callable(actions), tag + "debug: the ending, the sails, a setup for each table and tree game, and a setup and a complete for the blocks")
 	scene.reset()
 	await frames()
 	scene._carried.clear()
 	actions[1][1].call()
+	expect(scene.breaths.carried.size() == 7 and scene.breaths.filled.is_empty(), tag + "debug: the sails' setup puts all seven in his hands")
+	actions[1][1].call()
+	expect(scene.breaths.carried.size() == 7, tag + "debug: choosing it again gives no more")
+	scene.reset()
+	await frames()
+	for pair in [[2, 52], [3, 53]]:
+		actions[pair[0]][1].call()
+		expect(scene.mode == scene.Mode.TABLE and scene.tables.g.get("sp", 0) == pair[1], tag + "debug: the setup begins the offering table game %d" % pair[1])
+		scene.reset()
+		await frames()
+	actions[4][1].call()
+	expect(scene.mode == scene.Mode.WATER57, tag + "debug: the setup begins the first tree game (57)")
+	scene.reset()
+	await frames()
+	actions[5][1].call()
+	await frames(3)
+	expect(scene._in_59 and scene._sequence_busy and not scene._solved.has(59), tag + "debug: the setup begins the second tree game's water signs (59)")
+	scene.reset()
+	await frames()
+	actions[6][1].call()
 	expect(scene.mode == scene.Mode.BLOCKS50 and not blocks.g.is_empty(), tag + "debug: the blocks' setup begins the game")
-	actions[2][1].call()
+	actions[7][1].call()
 	await seconds(0.8)
 	expect(scene._solved.has(50) and blocks.g.is_empty() and scene.mode == scene.Mode.WALK, tag + "debug: the blocks' complete wins it")
 

@@ -74,11 +74,6 @@ func setup() -> void:
 	_dress_picture()
 
 
-## The picture's drawings, which glow and read with the figure while they show (the streams and the figure itself are away until the ending, the pots until he has raised his hands).
-func pieces() -> Array:
-	return PIECES.map(func(key): return game.pieces[key])
-
-
 ## Every game with a win is won, he is on his feet, and nothing is in the way.
 func ready_to_start() -> bool:
 	return not active and not done and game.mode == game.Mode.WALK and not game.hud.is_blocking() \

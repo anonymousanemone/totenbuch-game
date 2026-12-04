@@ -39,7 +39,7 @@ const PLAYED_PIECES := ["spell43_head", "spell44_head", "spell48_head", "spell50
 ## The breath bearers (their figures) and the raised hand each holds its sail up with.
 const BREATH_HANDS := {"spell54_breath": "spell54_sail", "spell55_breath": "spell55_sail", "spell56_ankh": "spell56_sail",
 	"spell58_drinking": "spell58_sail", "spell60_breath": "spell60_sail", "spell61_breath": "spell61_sail", "spell62_breath": "spell62_sail"}
-const PARTED := ["spell45_mummy", "spell50_mound", "spell52_seated_man", "spell53_seated_man", "spell63_water",
+const PARTED := ["spell45_mummy", "spell50_mound", "spell52_seated_man", "spell53_seated_man", "spell63_fire",
 	"spell47_caption_1038", "spell48_caption_1041", "spell45_caption_1033", "spell50_caption_1046"]
 const DISSOLVE := preload("res://scripts/dangers/dissolve.gdshader")
 const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
@@ -861,8 +861,7 @@ func _pick(point: Vector2) -> String:
 ## under a text column.
 func _pick_figure(point: Vector2) -> String:
 	for id in PARTED:
-		# (63's man is away from his picture until the ending, while its pieces stay)
-		if (figures[id].is_visible_in_tree() or id == "spell63_water") and _parts(id).any(func(s): return _descriptions.hit(s, point)):
+		if figures[id].is_visible_in_tree() and _parts(id).any(func(s): return _descriptions.hit(s, point)):
 			return id
 	return super._pick(point)
 
@@ -881,8 +880,8 @@ func _parts(id: String) -> Array:
 		return [pieces.spell48_oar, pieces.spell48_feather]
 	if id == "spell45_caption_1033":      # the sign for "not" is part of its caption
 		return [pieces.spell45_tm]
-	if id == "spell63_water":         # its heading, fire, flame and pots, cut apart for the ending (63)
-		return ending.pieces().filter(func(p): return p.visible) if _ready_done else []
+	if id == "spell63_fire":          # the flame burns on the fire stand: they are one drawing of fire (63)
+		return [pieces.spell63_flame] if pieces.spell63_flame.visible else []
 	var hips := get_node_or_null("Figures/Spell%s/Hips" % id.substr(5, 2))
 	var parts: Array = hips.find_children("*", "Sprite2D", true, false) if hips else []
 	if id in ["spell52_seated_man", "spell53_seated_man"]:      # his chair is part of him
@@ -1916,9 +1915,47 @@ func _stand59() -> void:
 func playtest_actions() -> Array:
 	return [
 		["Complete Survival: play the ending (63)", debug_ending63],
+		["Setup: all seven sails of breath in his hands", debug_give_sails],
+		["Setup: offering table, first game (52)", debug_setup_table.bind(52)],
+		["Setup: offering table, second game (53)", debug_setup_table.bind(53)],
+		["Setup: sycamore goddess, first tree game (57)", debug_setup57],
+		["Setup: sycamore goddess, second tree game (59)", debug_setup59],
 		["Setup: execution blocks (50)", debug_setup50],
 		["Complete execution blocks (50)", blocks.debug_complete],
 	]
+
+
+## The debug setups work from walking, past the gate (nothing needs its gate used first).
+func _debug_walking() -> bool:
+	if mode != Mode.WALK:
+		return false
+	gate_used = true
+	avatar.min_x = min_x()
+	return true
+
+
+## Setup: all seven sails of breath are in his hands, ready to give to the raised hands.
+func debug_give_sails() -> void:
+	if _debug_walking():
+		breaths.give_all()
+
+
+## Setup: he takes his seat at the offering table of spell `sp` (52 or 53) and the game begins.
+func debug_setup_table(sp: int) -> void:
+	if _debug_walking() and not _solved.has(sp):
+		tables.start(sp)
+
+
+## Setup: he stands at the sycamore (57) and the game begins.
+func debug_setup57() -> void:
+	if _debug_walking():
+		_start57()
+
+
+## Setup: he stands at the seat of 59 and the water signs flash, as when he walks in.
+func debug_setup59() -> void:
+	if _debug_walking() and not _solved.has(59):
+		_place_at_stand(59)
 
 
 ## Complete: every game that has a win is marked won (their pictures are left as they are) and the ending begins.

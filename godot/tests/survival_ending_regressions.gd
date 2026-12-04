@@ -105,7 +105,7 @@ func _check(dimensions: Vector2i) -> void:
 
 	# --- the picture before the ending: read, never entered
 	expect(not figure.visible and scene.pieces.spell63_flame.visible and scene.pieces.spell63_fire.visible and scene.pieces.spell63_caption.visible
-		and ending.pieces().size() == 5 and ending.pieces().all(func(p): return p.get_parent() == figure.get_parent())
+		and ending.PIECES.all(func(key): return scene.pieces[key].get_parent() == figure.get_parent())
 		and ending.POTS.all(func(key): return not scene.pieces[key].visible),
 		tag + "63: the picture shows heading, flame and fire pot, without the man and without the pots")
 	expect(ending.STREAMS.all(func(key): return not scene.pieces[key].visible), tag + "63: the streams are not drawn until the pour")
@@ -114,10 +114,18 @@ func _check(dimensions: Vector2i) -> void:
 		return scene.pieces[key].position + scene.pieces[key].offset == Vector2(cut.x, cut.y) and scene.pieces[key].rotation == 0.0
 	expect(ending.POTS.all(pot_ok), tag + "63: the pots turn about their middles but are drawn where they were cut")
 	scene.gate_used = true
-	var shown_pieces: Array = ending.pieces().filter(func(p): return p.visible)
-	expect(shown_pieces.size() == 3 and shown_pieces.all(func(p): return pick_point(scene, p, "spell63_water") != Vector2.INF),
-		tag + "63: every drawing of the picture that shows reads as the picture, even past the gate: there is nothing to enter")
-	expect(scene._parts("spell63_water") == shown_pieces, tag + "63: its shown pieces glow and read with the picture; the pots, away, do not")
+	# the heading and the fire are two things, each with its own entry: the flame is read as the fire, never as the heading
+	var caption_at := pick_point(scene, scene.pieces.spell63_caption, "spell63_caption")
+	var flame_at := pick_point(scene, scene.pieces.spell63_flame, "spell63_fire")
+	var stand_at := pick_point(scene, scene.pieces.spell63_fire, "spell63_fire")
+	expect(caption_at != Vector2.INF and flame_at != Vector2.INF and stand_at != Vector2.INF,
+		tag + "63: the heading reads as the heading, and the flame and its stand as the fire, even past the gate: there is nothing to enter")
+	expect(scene._parts("spell63_fire") == [scene.pieces.spell63_flame] and scene._parts("spell63_caption").is_empty(),
+		tag + "63: the flame glows with its stand and the heading by itself; the pots, away, do not")
+	var texts := ["spell63_caption", "spell63_fire", "spell63_water"].map(func(id): return scene._descriptions.text(id))
+	expect(texts.all(func(t): return t != "") and texts.size() == texts.duplicate().filter(func(t): return texts.count(t) == 1).size()
+		and scene._descriptions.entries.spell63_caption.name != scene._descriptions.entries.spell63_fire.name,
+		tag + "63: the heading, the fire and the man each have their own name and description")
 
 	# --- the trigger
 	scene.reset()
@@ -230,7 +238,7 @@ func _check(dimensions: Vector2i) -> void:
 	expect(not (scene.hud._hint_box.get_child(0) as TextureButton).disabled, tag + "hint: after a restart the Hint button works again")
 	expect(not ending.active and not ending.done and scene.mode == scene.Mode.WALK and scene.avatar.visible and scene.avatar.keys and scene.arena_state.is_empty(),
 		tag + "restart: in the middle of the pour the level starts over, he walks")
-	expect(not figure.visible and ending.pieces().all(func(p): return p.visible != (p in ending.POTS.map(func(key): return scene.pieces[key]))) and ending.POTS.all(func(key): return scene.pieces[key].rotation == 0.0 and scene.pieces[key].modulate.a == 1.0)
+	expect(not figure.visible and ending.PIECES.all(func(key): return scene.pieces[key].visible != (key in ending.POTS)) and ending.POTS.all(func(key): return scene.pieces[key].rotation == 0.0 and scene.pieces[key].modulate.a == 1.0)
 		and ending.STREAMS.all(func(key): return not scene.pieces[key].visible) and ending._wave == null and scene._dark.modulate.a == 0.0,
 		tag + "restart: the picture is as before (no man, no pots, no streams, no wave, no dark)")
 	expect(not ending.ready_to_start(), tag + "restart: with nothing won the ending is not due")

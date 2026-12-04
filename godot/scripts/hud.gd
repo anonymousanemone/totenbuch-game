@@ -7,6 +7,7 @@ extends CanvasLayer
 
 const TRACE := preload("res://scripts/playtest_trace.gd")
 signal hint_pressed
+signal journal_toggled(open: bool)
 signal restart_pressed
 signal menu_pressed
 
@@ -116,6 +117,8 @@ var _hint_box: Control         ## the Hint button with its word
 var _journal_box: Control      ## the Journal button with its word (its count once something is recorded); null where the level has none
 var _strip: Control            ## the bottom strip: the speaker's tag, the line and Hint, above the tutorial's dark
 var _focused := false          ## the tutorial's dark is up (or, once released, fading out)
+var _forced_journal := false   ## the forced step is about the Journal: its button flashes red and is the only thing that can be pressed
+var _journal_alert: Tween
 var _forced := false           ## the screen above the strip is blocked until `release_focus`
 var _focus_world: ColorRect    ## the dark, under the strip; made on the first `focus`
 var _focus_fade: Tween
@@ -185,8 +188,8 @@ func is_blocking() -> bool:
 ## Darkens the screen above the bottom strip (the strip, with the speaker's tag, the line and Hint, stays lit). `force`
 ## also blocks everything above the strip and pauses the game, until `release_focus`. What stays lit is set by
 ## `set_focus_world`. While it is up the Hint button is greyed out, unless `force` (the step that is about Hint), when it
-## flashes red.
-func focus(force := false) -> void:
+## flashes red; a forced step `about_journal` is the same for the Journal button, and Hint stays greyed out.
+func focus(force := false, about_journal := false) -> void:
 	if _focus_fade != null:
 		_focus_fade.kill()
 		_focus_fade = null
@@ -203,9 +206,11 @@ func focus(force := false) -> void:
 		_root.move_child(_focus_world, _strip.get_index())
 	_focused = true
 	_forced = force
-	set_hint_enabled(force)      # Hint can be pressed only in the forced step, which is about it
-	_set_journal_enabled(false)
-	flash_hint(force)
+	_forced_journal = force and about_journal
+	set_hint_enabled(force and not about_journal)      # Hint can be pressed only in the forced step, which is about it
+	_set_journal_enabled(_forced_journal)
+	flash_hint(force and not about_journal)
+	_flash_journal_alert(_forced_journal)
 	_focus_world.mouse_filter = Control.MOUSE_FILTER_STOP if force else Control.MOUSE_FILTER_IGNORE
 	_focus_world.show()
 	(_focus_world.material as ShaderMaterial).set_shader_parameter("fade", 1.0)
@@ -263,9 +268,11 @@ func release_focus(fade := true) -> void:
 	var was_forced := _forced
 	_focused = false
 	_forced = false
+	_forced_journal = false
 	set_hint_enabled(true)
 	_set_journal_enabled(true)
 	flash_hint(false)
+	_flash_journal_alert(false)
 	_focus_world.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if fade and _focus_world.visible:
 		var mat := _focus_world.material as ShaderMaterial
@@ -335,6 +342,7 @@ func reset_view() -> void:
 	_set_journal_enabled(true)
 	_set_journal_word("journal")
 	flash_hint(false)
+	_flash_journal_alert(false)
 	_stop_journal_flash()
 	_revision += 1
 	_instructions.clear()
@@ -577,6 +585,28 @@ func _stop_journal_flash() -> void:
 		(_journal_box.get_child(1) as Label).add_theme_color_override("font_color", UI.OCHRE)
 
 
+## The Journal button (its sign and its word) flashes red until `_flash_journal_alert(false)`, as the Hint button does in its step.
+func _flash_journal_alert(on: bool) -> void:
+	if _journal_alert != null:
+		_journal_alert.kill()
+		_journal_alert = null
+	if _journal_box == null:
+		return
+	var button := _journal_box.get_child(0) as TextureButton
+	var word := _journal_box.get_child(1) as Label
+	if not on:
+		if _journal_flash == null or not _journal_flash.is_running():
+			button.self_modulate = Color.WHITE
+			word.add_theme_color_override("font_color", UI.OCHRE)
+		return
+	var tint := func(u: float) -> void:
+		var pulse := 0.5 + 0.5 * sin(u * TAU)
+		button.self_modulate = Color.WHITE.lerp(UI.inked(UI.RED), pulse)
+		word.add_theme_color_override("font_color", UI.OCHRE.lerp(UI.RED, pulse))
+	_journal_alert = create_tween().set_loops()
+	_journal_alert.tween_method(tint, 0.0, 1.0, HINT_FLASH)
+
+
 ## The Journal button (its sign and its word) pulses the success green JOURNAL_FLASHES times, then returns to its own colours.
 func flash_journal() -> void:
 	if _journal_box == null:
@@ -686,6 +716,7 @@ func toggle_journal(open := not _journal_page.visible) -> void:
 		TRACE.event("journal", {"open": open})
 	_apply_journal_open(open)
 	_sync_pause()
+	journal_toggled.emit(open)
 
 
 ## While the Journal is open the scribe's strip is hidden, and the title bar has the close sign in place of restart and menu.
@@ -699,9 +730,9 @@ func _apply_journal_open(open: bool) -> void:
 		_scroll_journal_to_chosen.call_deferred()
 
 
-## The Journal button: nothing happens under an intro, an outro or a forced tutorial step.
+## The Journal button: nothing happens under an intro, an outro or a forced tutorial step, unless that step is about the Journal.
 func _journal_pressed() -> void:
-	if _intro.visible or _outro.visible or _forced:
+	if _intro.visible or _outro.visible or (_forced and not _forced_journal):
 		return
 	toggle_journal()
 

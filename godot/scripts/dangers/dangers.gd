@@ -997,6 +997,7 @@ func begin_fight() -> void:
 		return
 	fight.waiting = false
 	fight.clock = 0.0
+	Sound.play("minigame.begin")
 	match fight.kind:
 		"apep":
 			apep._apep_idle_end()

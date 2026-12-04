@@ -254,6 +254,7 @@ func go() -> void:
 	if phase != Phase.WAITING:
 		return
 	phase = Phase.PLAYING
+	Sound.play("minigame.begin")
 	TRACE.attempt_live("procession.haul")
 	clock = -0.001
 

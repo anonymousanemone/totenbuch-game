@@ -169,6 +169,7 @@ func begin() -> void:
 	if not active or not waiting:
 		return
 	waiting = false
+	Sound.play("minigame.begin")
 	TRACE.attempt_live("procession.water")
 
 

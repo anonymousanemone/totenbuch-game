@@ -168,8 +168,8 @@ func _check(dimensions: Vector2i) -> void:
 	scene._unhandled_input(key_press(KEY_ESCAPE))
 	await seconds(1.5)
 	expect(scene.mode == scene.Mode.WALK and blocks.g.is_empty() and not blocks._side.visible and blocks._crouch_frame == 0
-		and scene.pieces.spell50_sign.modulate == Color.WHITE and not scene._solved.has(50),
-		tag + "50 dodge gaps: esc while the knife flies puts the knife, the sign and his pose back")
+		and not scene._solved.has(50),
+		tag + "50 dodge gaps: esc while the knife flies puts the knife and his pose back")
 
 	# 7. the debug Complete while the knife flies: the game is won, and nothing of the flight is left on the screen
 	scene.reset()

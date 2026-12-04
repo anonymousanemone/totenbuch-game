@@ -98,18 +98,8 @@ func setup() -> void:
 		r.texture = game.get_node("Strip").texture
 		layer.add_child(r)
 		_rules.append(r)
-	var still := Node2D.new()      # the columns of text where they stand: in the foreground, over the avatar as the columns are
-	still.name = "WallText"
-	still.z_index = 6
-	game.add_child(still)
-	for key in WALL_TEXT.values() + STILL_TEXT:
-		var item: Dictionary = game.level.pieces[key]
-		var art := Sprite2D.new()
-		art.texture = load("res://assets/survival/figures/%s.png" % key)
-		art.centered = false
-		art.position = Vector2(item.x, item.y)
-		still.add_child(art)
-		_text_home[key] = art
+	for key in WALL_TEXT.values() + STILL_TEXT:      # the columns of text where they stand (WallText in the scene): in the foreground, over the avatar as the columns are
+		_text_home[key] = game.get_node("WallText/" + key)
 	for i in 2:      # a pair of columns at the most
 		var paper := ColorRect.new()
 		paper.material = game.get_node("Papyrus").material

@@ -350,11 +350,14 @@ func _run() -> void:
 	level.tables.begin_play()
 	level.tables._lose()
 	await create_timer(1.9).timeout
+	expect(level.tables.g.is_empty() and level.mode == level.Mode.WALK, "a lost table game does not start again by itself")
+	level.tables.start(52)
+	await create_timer(0.6).timeout
 	level.tables.begin_play()
 	level.tables.leave()
 	var table_ends := rows(path, "attempt_end").filter(func(row): return row.puzzle == "survival.52")
 	expect(table_ends.size() == 3 and table_ends[1].outcome == "failure" and table_ends[2].outcome == "quit"
-		and table_ends[1].attempt_id != table_ends[2].attempt_id, "table retry starts a fresh live attempt")
+		and table_ends[1].attempt_id != table_ends[2].attempt_id, "entering the table again starts a fresh live attempt")
 	level.hud._restart()
 	level.hud.dismiss_intro()
 	level._take_sceptres()

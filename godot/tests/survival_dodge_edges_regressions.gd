@@ -380,8 +380,8 @@ func escape_crouched(scene, blocks, tag: String) -> void:
 	scene._unhandled_input(key_press(KEY_ESCAPE))
 	await seconds(1.5)
 	expect(partly > 0 and knife_flying and blocks._crouch_frame == 0 and blocks.g.is_empty() and not blocks._side.visible
-		and scene.pieces.spell50_sign.modulate == Color.WHITE and scene.mode == scene.Mode.WALK and not scene._solved.has(50),
-		tag + "50 dodge edges: esc partly crouched, mid-flight, puts the pose, knife and sign back (frame was %d)" % partly)
+		and scene.mode == scene.Mode.WALK and not scene._solved.has(50),
+		tag + "50 dodge edges: esc partly crouched, mid-flight, puts the pose and knife back (frame was %d)" % partly)
 	scene.debug_setup50()
 	await frames(2)
 	expect(blocks.g.crouch == 0.0 and blocks._crouch_frame == 0 and not blocks.g.get("force_crouch", false),

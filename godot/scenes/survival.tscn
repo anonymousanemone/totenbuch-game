@@ -129,6 +129,10 @@
 [ext_resource type="Texture2D" uid="uid://cxy7cad78c7r2" path="res://assets/survival/figures/spell63_stream1.png" id="spell63_stream1"]
 [ext_resource type="Texture2D" uid="uid://px3i55fr0lil" path="res://assets/survival/figures/spell63_stream2.png" id="spell63_stream2"]
 [ext_resource type="Texture2D" uid="uid://c4mx2xmlwf4sb" path="res://assets/survival/figures/spell63_water.png" id="spell63_water"]
+[ext_resource type="Texture2D" uid="uid://bt74uf58gtai" path="res://assets/survival/figures/spell52_vert.png" id="spell52_vert"]
+[ext_resource type="Texture2D" uid="uid://cvx8m7jyjq4od" path="res://assets/survival/figures/spell54_vert.png" id="spell54_vert"]
+[ext_resource type="Texture2D" uid="uid://c33o7migo7ifp" path="res://assets/survival/figures/spell57_vert.png" id="spell57_vert"]
+[ext_resource type="Texture2D" uid="uid://cc66r4gprhjjf" path="res://assets/survival/figures/spell58_vert.png" id="spell58_vert"]
 [ext_resource type="Texture2D" uid="uid://cuxtfkbwwywl3" path="res://assets/survival/figures/strip.png" id="strip"]
 
 [sub_resource type="ShaderMaterial" id="paper"]
@@ -1232,6 +1236,29 @@ mouse_filter = 2
 
 [node name="Ink" type="Sprite2D" parent="Foreground/Column5" unique_id=1720073595]
 texture = ExtResource("column_4")
+centered = false
+
+[node name="WallText" type="Node2D" parent="." unique_id=710200500]
+z_index = 6
+
+[node name="spell58_vert" type="Sprite2D" parent="WallText" unique_id=710200581]
+position = Vector2(1878, 213)
+texture = ExtResource("spell58_vert")
+centered = false
+
+[node name="spell57_vert" type="Sprite2D" parent="WallText" unique_id=710200571]
+position = Vector2(2509, 196)
+texture = ExtResource("spell57_vert")
+centered = false
+
+[node name="spell54_vert" type="Sprite2D" parent="WallText" unique_id=710200541]
+position = Vector2(3877, 180)
+texture = ExtResource("spell54_vert")
+centered = false
+
+[node name="spell52_vert" type="Sprite2D" parent="WallText" unique_id=710200521]
+position = Vector2(4817, 195)
+texture = ExtResource("spell52_vert")
 centered = false
 
 [node name="SpliceLines" type="Node2D" parent="." unique_id=843270966]

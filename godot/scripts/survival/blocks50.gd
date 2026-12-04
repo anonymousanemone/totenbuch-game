@@ -392,6 +392,7 @@ func begin_play() -> void:
 		return
 	g.waiting = false
 	g.playing = true
+	Sound.play("minigame.begin")
 	TRACE.attempt_live(PUZZLE)
 	_new_round()
 

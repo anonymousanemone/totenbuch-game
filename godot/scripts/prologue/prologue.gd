@@ -1532,6 +1532,7 @@ func _balance_input(event: InputEvent) -> void:
 	if MINIGAME_VIEW.is_begin(event):
 		if _balance_wait and _balance_phase == "play":
 			_balance_wait = false
+			Sound.play("minigame.begin")
 			hud.release_focus()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:

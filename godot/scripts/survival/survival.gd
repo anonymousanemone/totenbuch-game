@@ -1267,6 +1267,7 @@ func _begin45() -> void:
 	if not _mummy_waiting:
 		return
 	_mummy_waiting = false
+	Sound.play("minigame.begin")
 	TRACE.attempt_live("survival.45")
 
 
@@ -1651,6 +1652,7 @@ func _begin57() -> void:
 	_bend_waiting = false
 	_bending = true
 	_lift_ready = false
+	Sound.play("minigame.begin")
 	Sound.play("survival.water")
 	TRACE.attempt_live("survival.57")
 

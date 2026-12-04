@@ -42,6 +42,15 @@ func _run() -> void:
 	scene.avatar.set_process(false)
 
 	# the drawing is whole: every piece is in place, except where a rite starts wrong
+	var wall_text: Node = scene.get_node_or_null("WallText")
+	expect(wall_text != null and wall_text.z_index == scene.get_node("Foreground").z_index and wall_text.get_child_count() == 4, "the columns of vertical text are nodes of the scene (WallText), drawn with the foreground")
+	var text_ok: bool = wall_text != null
+	for key in ["spell52_vert", "spell54_vert", "spell57_vert", "spell58_vert"]:
+		var column: Sprite2D = wall_text.get_node_or_null(key) if wall_text != null else null
+		var item: Dictionary = scene.level.pieces[key]
+		text_ok = text_ok and column != null and not column.centered and column.position == Vector2(item.x, item.y) \
+			and column.texture.resource_path.ends_with("/%s.png" % key) and column.visible
+	expect(text_ok, "each column of text stands where it was cut, with its own picture")
 	expect(scene.pieces.size() + scene.widen._text_home.size() == scene.level.pieces.size(), "every cut piece has a saved sprite (the columns of text slid by the widened vignettes have theirs in widen.gd)")
 	for key in ["spell43_sceptre1", "spell44_door", "spell45_mummy_body", "spell59_mw1"]:
 		expect(scene.pieces[key].visible, key + " is drawn in place")
@@ -667,6 +676,45 @@ func _run() -> void:
 	b.drop()
 	await frames()
 	expect(b.carried.size() == 2 and front.state == MoveableObject.State.WORN, "dropped away from a hand, the sail goes back to him")
+	# turning around: the sails are never drawn turned round (mirrored); they only stand on his other side, where the mirror of
+	# his hand puts them. Turning again and again brings them back to the same place.
+	var sail_rects := func() -> Array:
+		return b.carried.map(func(o): return o.sprite.global_transform * o.sprite.get_rect())
+	var turn_to := func(facing: int) -> void:
+		scene.avatar.facing = facing
+		scene.avatar._process(0.0)
+		scene.breaths.turn()
+		await frames(3)
+	await turn_to.call(-1)
+	var rects_left: Array = sail_rects.call()
+	var axis: float = scene.avatar.global_position.x
+	await turn_to.call(1)
+	var rects_right: Array = sail_rects.call()
+	var mirrored_ok := true
+	for i in rects_left.size():
+		var want := Rect2(2.0 * axis - rects_left[i].end.x, rects_left[i].position.y, rects_left[i].size.x, rects_left[i].size.y)
+		mirrored_ok = mirrored_ok and rects_right[i].position.is_equal_approx(want.position) and rects_right[i].size.is_equal_approx(want.size)
+	expect(mirrored_ok, "facing right, each carried sail is where the mirror of his left side puts it")
+	expect(b.carried.all(func(o): return o.sprite.global_transform.determinant() > 0.0), "facing right, the sails are drawn as they are, not turned round")
+	await turn_to.call(-1)
+	await turn_to.call(1)
+	await turn_to.call(-1)
+	var rects_again: Array = sail_rects.call()
+	expect(rects_again.size() == rects_left.size() and range(rects_left.size()).all(func(i): return rects_again[i].position.is_equal_approx(rects_left[i].position)), "turning again and again leaves the sails where they were")
+	# turning round while he holds one: where it goes back to is the side he now faces
+	await turn_to.call(-1)
+	b.start_drag(front, front.sprite.global_position + front.sprite.texture.get_size() / 2.0)
+	scene.avatar.facing = 1
+	scene.avatar._process(0.0)
+	scene.breaths.turn()
+	await frames(3)
+	b.drop()
+	scene.breaths.turn()
+	await frames(3)
+	var rect_after: Rect2 = front.sprite.global_transform * front.sprite.get_rect()
+	var want_after: Rect2 = rects_right[rects_right.size() - 1]
+	expect(front.state == MoveableObject.State.WORN and is_equal_approx(rect_after.position.x, want_after.position.x), "turned round while holding a sail, it goes back to the side he faces")
+	await turn_to.call(-1)
 	grab = front.sprite.global_position + front.sprite.texture.get_size() / 2.0
 	b.start_drag(front, grab)
 	b.drag(hand.global_position + hand.texture.get_size() / 2.0)

@@ -32,6 +32,7 @@ var on_pylon: Array[MoveableObject] = []
 var flying: Array[MoveableObject] = []   ## found sails on their way to him: not carried, not draggable, until they land
 var _held: MoveableObject
 var _turn := 0.0                 ## how far over he was when the stack was last laid out (0 upright, 1 upside down)
+var _facing_right := false       ## which way he faced when the stack was last laid out
 
 
 func _init(level) -> void:
@@ -141,21 +142,26 @@ func _place(i: int, height: float) -> Vector2:
 
 
 ## The sail's pose in his carrying frame. The frame turns over with him; the pose turns the sail back, so it is
-## always drawn upright.
+## always drawn upright. The frame is also mirrored when he faces right; the pose mirrors it back, so the sail is
+## drawn as it always was and only stands on his other side (its place mirrored: its left edge becomes its right).
 func _pose(obj: MoveableObject, i: int) -> Transform2D:
 	var turned := -1.0 if game.avatar.upturn < 0.0 else 1.0
-	return Transform2D(0.0, Vector2(1.0, turned), 0.0, _place(i, obj.sprite.texture.get_height()))
+	var place := _place(i, obj.sprite.texture.get_height())
+	if game.avatar.sprite.flip_h:
+		return Transform2D(0.0, Vector2(-1.0, turned), 0.0, place + Vector2(obj.sprite.texture.get_width(), 0.0))
+	return Transform2D(0.0, Vector2(1.0, turned), 0.0, place)
 
 
 func _restack() -> void:
 	_turn = _over()
+	_facing_right = game.avatar.sprite.flip_h
 	for i in carried.size():
 		carried[i].wear(game.avatar, _pose(carried[i], i))
 
 
-## Each frame: as he turns over, the sails move between their two places with him.
+## Each frame: as he turns over, the sails move between their two places with him; as he turns round, to his other side.
 func turn() -> void:
-	if _over() != _turn and _held == null:
+	if (_over() != _turn or game.avatar.sprite.flip_h != _facing_right) and _held == null:
 		_restack()
 
 

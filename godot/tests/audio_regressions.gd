@@ -199,6 +199,8 @@ func _run() -> void:
 	level_scene.queue_free()
 	await frames(2)
 
+	await _minigame_begin()
+
 	# The BGM has its own volume under Sound; ducking holds it down and a new scene lets it back.
 	var before: float = AudioServer.get_bus_volume_db(AudioServer.get_bus_index("BGM"))
 	progress.set_bgm(3)
@@ -215,3 +217,47 @@ func _run() -> void:
 
 	print("AUDIO REGRESSIONS OK" if failures.is_empty() else "AUDIO REGRESSIONS FAILED: %s" % [failures])
 	quit(0 if failures.is_empty() else 1)
+
+
+func _minigame_begin() -> void:
+	var scene = load("res://scenes/dangers.tscn").instantiate()
+	root.add_child(scene)
+	current_scene = scene
+	await frames(6)
+	scene.hud.dismiss_intro()
+	scene.set_process(false)
+	scene._instant = true
+	var encounter: Dictionary = scene.ENCOUNTERS[0]
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.keycode = KEY_ENTER
+	heard.clear()
+	scene._unhandled_input(key)
+	scene.start_fight(encounter, true)
+	expect(_count("minigame.begin") == 0, "walking and opening a waiting fight do not play the start cue")
+	scene.fight.open = 0.5
+	scene._unhandled_input(key)
+	expect(scene.fight.waiting and _count("minigame.begin") == 0, "Enter during the opening animation does not play the cue")
+	scene.fight.open = 1.0
+	key.keycode = KEY_SPACE
+	scene._unhandled_input(key)
+	key.keycode = KEY_ENTER
+	key.echo = true
+	scene._unhandled_input(key)
+	expect(scene.fight.waiting and _count("minigame.begin") == 0, "Space and a repeated key event do not start the fight")
+	key.echo = false
+	scene._unhandled_input(key)
+	expect(not scene.fight.waiting and _count("minigame.begin") == 1, "Enter starts the fight and plays the cue")
+	scene._unhandled_input(key)
+	expect(_count("minigame.begin") == 1, "Enter during play does not replay the cue")
+	key.keycode = KEY_ESCAPE
+	scene._unhandled_input(key)
+	scene.start_fight(encounter, true)
+	scene._unhandled_input(key)
+	expect(scene.fight.is_empty() and _count("minigame.begin") == 1, "Esc leaves a waiting fight without playing the cue")
+	scene.start_fight(encounter, true)
+	key.keycode = KEY_KP_ENTER
+	scene._unhandled_input(key)
+	expect(not scene.fight.waiting and _count("minigame.begin") == 2, "keypad Enter starts a fresh attempt and plays the cue again")
+	scene.queue_free()
+	await frames(2)

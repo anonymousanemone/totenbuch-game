@@ -1999,15 +1999,11 @@ func _maybe_run_cli() -> void:
 			get_tree().quit()
 
 
-## Where the ankh stands (the top middle of what it stands over): above the bearer's head, but against the
-## Eater of the Ass above the donkey, and against the sheaf's snake above the sheaf.
+## Where the ankh stands: above the bearer's head, but against the Eater of the Ass above the donkey
+## (where that fight's flesh signs stand too).
 func _ankh_anchor(bearer_head: Vector2) -> Vector2:
 	if fight.kind == "donkey":
 		return _donkey_head_world()
-	if fight.kind == "sheaf":
-		var sheaf_top := actor_rect(sheaf.SHEAF_STALKS)
-		var snake_top := actor_rect(fight.e.foe)
-		return Vector2(sheaf_top.get_center().x, minf(sheaf_top.position.y, snake_top.position.y))
 	return Vector2(bearer_head.x + FLESH_SHIFT * fight.facing, bearer_head.y)
 
 
@@ -2278,7 +2274,7 @@ func _autotest() -> void:
 		begin_fight()
 		expect.call(not fight.waiting and fight.get("idle_waves", []).is_empty() and actors[ie.get("donkey", ie.foe)].rotation == 0.0, id + " [enter] ends the idling")
 		leave_fight()
-	# the ankh stands over the donkey and the sheaf, not over the bearer
+	# the ankh stands over the donkey, and over the bearer in the other fights
 	reset()
 	take(ENCOUNTERS.filter(func(x): return x.id == "e38")[0], "ankh38")
 	for id in ["e39", "e40", "e41"]:
@@ -2290,7 +2286,6 @@ func _autotest() -> void:
 		var anchor := _ankh_anchor(Vector2(7.0, 11.0))
 		match id:
 			"e40": expect.call(anchor.is_equal_approx(_donkey_head_world()), id + " the ankh stands above the donkey")
-			"e41": expect.call(is_equal_approx(anchor.x, actor_rect(sheaf.SHEAF_STALKS).get_center().x) and anchor.y <= actor_rect(sheaf.SHEAF_STALKS).position.y, id + " the ankh stands above the sheaf")
 			_: expect.call(anchor.y == 11.0, id + " the ankh stands above the bearer's head")
 		leave_fight()
 	print("AUTOTEST ", "OK" if fails.is_empty() else "FAILED")

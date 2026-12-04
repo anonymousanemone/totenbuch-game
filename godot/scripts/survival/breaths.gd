@@ -100,6 +100,13 @@ func give_sail(texture: Texture2D, from := Vector2.INF) -> void:
 	t.tween_callback(func(): _land(obj))
 
 
+## A sail that comes down from above the screen into his hands (the reward for the table that heaps the loaves).
+func give_sail_from_above(texture: Texture2D) -> void:
+	var top: float = (game.get_canvas_transform().affine_inverse() * Vector2.ZERO).y
+	var x: float = (game.avatar.carrying_transform() * Transform2D(0.0, CARRY)).origin.x
+	give_sail(texture, Vector2(x, top - texture.get_height()))
+
+
 ## Where a flying sail ends: its place in his stack, as he stands now.
 func _carry_point(obj: MoveableObject) -> Vector2:
 	return (game.avatar.carrying_transform() * _pose(obj, carried.size() + flying.find(obj))).origin

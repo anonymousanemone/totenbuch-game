@@ -1,6 +1,6 @@
 {
   "messages": {
-    "prologue.intro": "The body is laid out in its burial chamber, and must be guarded before it is carried to the tomb.\n\nWalk with [b][←] [→][/b], and [b]click[/b] figures to read about them. Press [b]hint[/b] if you are stuck.",
+    "prologue.intro": "The body is laid out in its burial chamber. Anubis tends the mummy on its bier, and the spells that guard the body have gone wrong. Set them right.\n\nWalk [b]right to left[/b] with [←] [→] or click the papyrus.",
     "prologue.tutorial.walk": "Walk left: [←] [→], or click the papyrus.",
     "prologue.tutorial.read": "Figures that glow under the pointer can be read. Click one to read about it.",
     "prologue.tutorial.journal": "Your journal records important discoveries. Click on it to see the record.",
@@ -9,7 +9,8 @@
     "prologue.tutorial.goal": "Your goal is to move through the underworld after death, and help fix what is wrong in every level. ",
     "prologue.tutorial.sprint": "The way on is long. Double-tap [←] or [→] and hold the second tap to sprint.",
     "prologue.tutorial.jar": "You can also pick things up. Try clicking on this object.",
-    "prologue.bowl_wrong_drop": "The bowl does not sit there."
+    "prologue.bowl_wrong_drop": "The bowl does not sit there.",
+    "prologue.sign_of": "The sign of %s."
   },
   "puzzles": {
     "prologue.swap": {
@@ -42,12 +43,9 @@
       "instructions": "Click the body on the bier to read about it and record it.",
       "success": "You record the body on the bier in the Journal.",
       "feedback": {
-        "blocked": "You haven't looked at everything yet."
+        "blocked": "You haven't looked at everything important yet."
       },
       "hints": {
-        "find": {
-          "default": "You haven't looked at everything important yet."
-        },
         "phases": {}
       }
     },
@@ -57,7 +55,7 @@
       "feedback": {
         "wrong_drop": "The sign does not belong there.",
         "spotted": "Well spotted.",
-        "blocked": "You have not fixed what is wrong."
+        "blocked": "You have not fixed what is wrong yet."
       },
       "hints": {
         "phases": {}
@@ -71,9 +69,6 @@
         "wrong_drop": "The jar does not belong there."
       },
       "hints": {
-        "find": {
-          "default": "Look for a small water jar lying beneath a jackal on a shrine."
-        },
         "phases": {
           "jar": [
             {
@@ -103,7 +98,7 @@
       },
       "hints": {
         "find": {
-          "default": "Look for two narrow false beards lying on a lion bier."
+          "default": "Look at your journal for what these mummiforms should look like."
         },
         "phases": {
           "beards": [
@@ -131,29 +126,14 @@
       },
       "hints": {
         "find": {
-          "default": "Look for a jackal lying on a shrine between two wrapped figures."
+          "default": "The mummiforms near Anubis still wobble."
         },
-        "phases": {
-          "balance": [
-            {
-              "level": "notice",
-              "text": "Look at the bar beneath Anubis: a line sweeps along it, and one part of the bar is coloured."
-            },
-            {
-              "level": "interpret",
-              "text": "The mummiform that rocks harder is the one whose turn it is. A press with the line in the coloured part steadies it."
-            },
-            {
-              "level": "act",
-              "text": "Press [space] the moment the line is inside the coloured part, and do not wait long between presses."
-            }
-          ]
-        }
+        "phases": {}
       }
     },
     "prologue.flip": {
       "instructions": "Turn the mummy round: press it and drag sideways.",
-      "success": "The body lies as drawn, with the rays of the sun upon it.",
+      "success": "You align the mummy back to where it should face.",
       "feedback": {},
       "hints": {
         "find": {

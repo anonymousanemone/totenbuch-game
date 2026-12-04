@@ -1,85 +1,9 @@
 {
  "cards": {
-  "spell47_bird_shrine": {
-   "members": [
-    "spell47_bird_shrine"
-   ],
-   "title": "The dwelling and the ba",
-   "note": "A benu heron stands by the pylon. The ba, a hawk with a human head, belongs on the other side.",
-   "related_figures": [
-    "spell47_ba"
-   ]
-  },
-  "spell45_mummy": {
-   "members": [
-    "spell45_mummy"
-   ],
-   "title": "Anubis steadies the mummy"
-  },
-  "spell43_osiris": {
-   "members": [
-    "spell43_osiris"
-   ],
+  "spell43_sceptres": {
+   "members": [],
    "title": "The was-sceptres",
-   "note": "The god holds the was-sceptres. One crumbles each time the way goes wrong.",
-   "related_figures": [
-    "spell43_sceptre1",
-    "spell43_sceptre2",
-    "spell43_sceptre3"
-   ]
-  },
-  "spell52_seated_man": {
-   "members": [
-    "spell52_seated_man"
-   ],
-   "title": "The loaves and the cup",
-   "note": "Two seated figures face altars heaped with loaves. One holds out a cup.",
-   "related_figures": [
-    "spell53_seated_man"
-   ]
-  },
-  "spell51_walking_man": {
-   "members": [
-    "spell51_walking_man"
-   ],
-   "title": "The man turned headlong",
-   "note": "He comes out head first and risks eating filth if he goes on upside down."
-  },
-  "spell48_walking_man": {
-   "members": [
-    "spell48_walking_man"
-   ],
-   "title": "The feather and “true of voice”",
-   "note": "The feather appears among the signs for “true of voice”.",
-   "related_figures": [
-    "spell48_feather"
-   ]
-  },
-  "spell63_water": {
-   "members": [
-    "spell63_water"
-   ],
-   "title": "Libation before fire"
-  },
-  "spell57_tree": {
-   "members": [
-    "spell57_tree"
-   ],
-   "title": "The sycamore goddess",
-   "note": "The sycamore goddess offers food and water to a bowing man, and pours water over the hands of a seated man.",
-   "related_figures": [
-    "spell59_tree"
-   ]
-  },
-  "spell56_ankh": {
-   "members": [
-    "spell56_ankh"
-   ],
-   "title": "The sail of breath",
-   "note": "He raises the sail, the sign for breath, and holds the ankh, the sign for life, in his lowered hand.",
-   "related_figures": [
-    "spell56_sail"
-   ]
+   "text": "A was-sceptre protects you each time your head is cut off."
   }
  }
 }

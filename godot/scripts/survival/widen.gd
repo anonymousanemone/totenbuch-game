@@ -37,6 +37,7 @@ const WALLS := {
 	57: [Vector2(2509.0, 2761.0)],
 }
 const LEFT_STAYS := [52, 57]         ## these vignettes' left double line does not move out
+const RIGHT_EXTRA := {52: 20.0}      ## strip px the right double line of these moves out beyond WIDEN (the author's)
 const CENTRED := [52, 53, 57]        ## the view slides to centre on these once opened
 const GROUND_RULE := 6.0             ## the ground rule's height
 const SEAM := 2.0                    ## strip px a gap's papyrus reaches into the vignette, so no sliver of the original double line shows at its seam
@@ -51,6 +52,7 @@ var _gaps: Array[ColorRect] = []     ## left band, left picture, right band, rig
 var _rules: Array[Sprite2D] = []     ## the rule under the captions, across each gap
 var walls: Array = []                ## this vignette's columns (WALLS)
 var left_stays := false              ## its left double line stays (LEFT_STAYS)
+var right_extra := 0.0               ## how much further its right double line moves out (RIGHT_EXTRA)
 var lowered := 0.0                   ## 0 the columns as drawn, 1 slid down
 var _paper: Array[ColorRect] = []    ## papyrus over each column as drawn
 var _ink: Array[Sprite2D] = []       ## each whole column from the strip, sliding down
@@ -113,13 +115,14 @@ func open(sp: int) -> void:
 	cell = CELLS[sp]
 	walls = WALLS.get(sp, [])
 	left_stays = sp in LEFT_STAYS
+	right_extra = RIGHT_EXTRA.get(sp, 0.0)
 	for s in sides:
 		s.visible = false
 	await _drawn()
 	if token != _token:
 		return
 	if sp in CENTRED:       # the view slides to centre on the vignette as it will be opened
-		var edges := Vector2(cell.x if left_stays else cell.x - WIDEN, cell.y + WIDEN)
+		var edges := Vector2(cell.x if left_stays else cell.x - WIDEN, cell.y + WIDEN + right_extra)
 		game.hold_view_at((edges.x + edges.y) / 2.0, CAMERA_SLIDE)
 		await game.get_tree().create_timer(CAMERA_SLIDE).timeout
 		if token != _token:
@@ -218,7 +221,7 @@ func _set_amount(k: float) -> void:
 		for c in _gaps:
 			c.size = Vector2.ZERO
 		return
-	var spread := [0.0 if left_stays else WIDEN * k, WIDEN * k]
+	var spread := [0.0 if left_stays else WIDEN * k, (WIDEN + right_extra) * k]
 	sides[0].visible = not left_stays
 	sides[1].visible = true
 	sides[0].position = _home[0] - Vector2(spread[0], 0.0)

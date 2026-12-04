@@ -156,8 +156,8 @@ func _check(dimensions: Vector2i) -> void:
 	for facing in [-1, 1]:
 		scene.avatar.facing = facing
 		scene._update_avatar_look()
-		expect(is_equal_approx(scene.avatar.sprite.position.x, -18.0 if facing < 0 else 2.0),
-			tag + "50: the drawing sits a little left facing left and a little right facing right")
+		expect(is_equal_approx(scene.avatar.sprite.position.x, -18.0 if facing < 0 else 12.0),
+			tag + "50: the drawing sits 18 px left facing left and 12 px right facing right (10 px further right than first)")
 
 	# he is the 50 man wherever he stands among the blocks
 	scene.avatar.position.x = blocks.centre(0)
@@ -183,9 +183,17 @@ func _check(dimensions: Vector2i) -> void:
 	scene.debug_setup50()
 	var flesh50: int = blocks.g.get("flesh", -9)
 	expect(blocks.g.get("practice", false) and is_equal_approx(blocks.g.timer, blocks.PRACTICE_SHADOW)
-		and scene.hud._text == scene._hints.message("survival.blocks50_practice"), tag + "50: the opening practice wave teaches the shadows")
+		and scene.hud._text == scene._hints.text("survival.50", "instructions"), tag + "50: the opening wave shows the game's one instruction, like the first fight of Dangers")
+	blocks_until(scene, "knives")
+	var strike_at: float = blocks.g.fall - blocks.g.strike
+	expect(blocks.g.strike > 0.0 and blocks.g.strike < blocks.g.fall and scene.avatar.modulate == Color.WHITE,
+		tag + "50: the knives reach his head before they pass his feet, and he is not yet red")
+	while blocks.g.fall - blocks.g.timer < blocks.g.strike:
+		blocks.process(0.01)
+	await seconds(blocks.HURT_IN + 0.05)
+	expect(scene.avatar.modulate != Color.WHITE and blocks.g.phase == "knives", tag + "50: a practice knife reddens him as it reaches his head, while it is still falling")
 	blocks_until(scene, "rest")
-	expect(blocks.g.round == 0 and blocks.g.hits == 0 and blocks.g.flesh == flesh50, tag + "50: a practice hit costs nothing")
+	expect(blocks.g.round == 0 and blocks.g.hits == 0 and blocks.g.flesh == flesh50, tag + "50: a practice hit reddens him but costs no flesh sign")
 	for safe in safe_blocks:
 		blocks_until(scene, "shadow")
 		expect(blocks.g.get("safe", -9) == safe and blocks.g.phase == "shadow", tag + "50: the round's shadow falls on the four doomed blocks and not on %d" % safe)
@@ -300,15 +308,30 @@ func _dodge(scene, tag: String) -> void:
 	expect(scene.arena_state.signs.has(scene.pieces.spell50_sign), tag + "50 dodge: the sign is carried with the caption as the vignette opens")
 	blocks_until(scene, "rest")
 	expect(blocks.sides_to_come.size() == 2 and blocks.g.get("round", -1) == 0, tag + "50 dodge: the practice round sends no side knife")
-	expect(scene.hud._text == scene._hints.message("survival.blocks50_practice"), tag + "50 dodge: practice keeps its own instruction")
+	expect(scene.hud._text == scene._hints.text("survival.50", "instructions"), tag + "50 dodge: the instruction is the game's own, never a practice line")
 	await frames()
 	var before: String = scene.hud._text
 	scene.hint()
 	expect((scene.hud._hint_box.get_child(0) as TextureButton).disabled and scene.hud._text == before,
 		tag + "50 dodge: in the game the Hint button is greyed out and the explore line is not shown")
-	# after the practice, the counted rounds' instruction mentions the crouch
+	# the counted rounds keep the same instruction, which teaches the crouch
 	blocks_until(scene, "shadow")
-	expect(scene.hud._text == scene._hints.message("survival.blocks50_dodge"), tag + "50 dodge: the counted rounds' instruction teaches [shift]")
+	expect(scene.hud._text == scene._hints.text("survival.50", "instructions") and scene._hints.text("survival.50", "instructions").contains("[shift]"),
+		tag + "50 dodge: the counted rounds keep the one instruction, which teaches [shift]")
+
+	# a side knife's sign starts to flash SIGN_LEAD s before the falling knives are loosed, not before
+	expect(blocks.g.side == -1 and blocks.g.phase == "shadow" and blocks.g.timer > blocks.SIGN_LEAD and scene.pieces.spell50_sign.modulate == Color.WHITE,
+		tag + "50 dodge: the round knows its side knife from its start, and the sign is plain while the shadows fall")
+	var shadow_left: float = blocks.g.timer
+	blocks.g.timer = blocks.SIGN_LEAD + 0.05
+	blocks.process(0.02)
+	expect(scene.pieces.spell50_sign.modulate == Color.WHITE and blocks.g.phase == "shadow", tag + "50 dodge: just over SIGN_LEAD before the knives fall, the sign is still plain")
+	for i in 5:
+		blocks.process(0.02)
+	expect(blocks.g.phase == "shadow" and scene.pieces.spell50_sign.modulate != Color.WHITE, tag + "50 dodge: within SIGN_LEAD of the knives falling, the sign flashes red already")
+	blocks.g.timer = shadow_left
+	blocks.g.flash = 0.0
+	scene.pieces.spell50_sign.modulate = Color.WHITE
 
 	# [shift] crouches him frame by frame in CROUCH_TIME, and back up; he cannot step while crouched
 	var stand_texture: Texture2D = scene.avatar.sprite.texture
@@ -365,7 +388,7 @@ func _dodge(scene, tag: String) -> void:
 	expect(blocks.g.phase == "shadow", tag + "50 dodge: then the falling knives go on")
 
 	# standing, the same knife from the right takes a flesh sign
-	blocks.sides_to_come = [1]
+	blocks.g.side = 1      # (the round's side is picked as it begins)
 	blocks.g.force_crouch = false
 	blocks_until(scene, "warn")
 	blocks_until(scene, "side")

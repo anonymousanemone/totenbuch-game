@@ -523,7 +523,6 @@ texture = ExtResource("avatar_texture")
 offset = Vector2(0, -148)
 
 [node name="Foreground" type="Node2D" parent="." unique_id=799813940]
-visible = false
 z_index = 6
 metadata/_edit_group_ = true
 metadata/_edit_lock_ = true

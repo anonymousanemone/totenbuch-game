@@ -24,6 +24,7 @@ const RETRACT := 50.0            ## his hand comes in this far from where it is 
 const LEAN_MAX := 0.4            ## rad he leans at most ...
 const STRETCH_MAX := 14.0        ## ... and his torso stretches (strip px), once his arm is straight
 const ARM_HALF := 7.0            ## 52: half the hand's thickness that keeps a piece off
+const WRIST_HALF := 4.0           ## 52: half the hand's thickness where it meets the wrist; it widens to ARM_HALF at the tip
 const HAND_LEN := 36.0           ## 52: the hand, the hooked end of the forearm up to the tip (strip px); the rest of the arm keeps nothing off
 const THIGH := Vector2(1.0, 0.12)  ## along his lap, from the hip
 ## 53: what is heaped on the table, in the order it is caught (from the bottom up)
@@ -194,7 +195,7 @@ func _puzzle(sp: int) -> String:
 
 
 func _instructions(sp: int) -> String:
-	return game._hints.message("survival.cover52" if sp == 52 else "survival.catch53")
+	return game._hints.text(_puzzle(sp), "instructions")
 
 
 func _in_play(sp: int) -> bool:
@@ -309,8 +310,7 @@ func _fall(delta: float) -> void:
 			var E: Vector2 = r.elbow.global_position
 			var T: Vector2 = r.eff.global_position
 			var pr := _filth_radius()
-			var near := _to_segment(c, T + (E - T).normalized() * minf(HAND_LEN, E.distance_to(T)), T)
-			if g.playing and near < ARM_HALF + pr:
+			if g.playing and hand_gap(c, T + (E - T).normalized() * minf(HAND_LEN, E.distance_to(T)), T) < pr:
 				f.done = true
 				g.blocked += 1
 				_fade(f, 0.25)
@@ -341,6 +341,14 @@ func _fall(delta: float) -> void:
 func _filth_radius() -> float:
 	var size: Vector2 = game.pieces.spell52_excrement.texture.get_size()
 	return minf(size.x, size.y) / 2.0 * 0.8
+
+
+## How far `p` is outside the hand, which runs from the wrist `a` to the tip `b`: as thick as ARM_HALF at the tip,
+## narrowing to WRIST_HALF at the wrist. Negative inside it.
+static func hand_gap(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.001), 0.0, 1.0)
+	return p.distance_to(a + ab * t) - lerpf(WRIST_HALF, ARM_HALF, t)
 
 
 static func _to_segment(p: Vector2, a: Vector2, b: Vector2) -> float:
@@ -442,7 +450,7 @@ func _lose() -> void:
 			f.done = true
 			_fade(f, 0.0)
 	if game._lose_sceptre():
-		game.hud.say("Scribe", game._hints.message("survival.table_lost"))
+		game.hud.say("Scribe", game._hints.text(_puzzle(sp), "feedback", "table_lost"))
 		var run: int = game._run
 		game.get_tree().create_timer(1.6).timeout.connect(func():
 			if run == game._run and not g.is_empty() and g.sp == sp:
@@ -499,16 +507,18 @@ func _win() -> void:
 	t.tween_callback(func():
 		UI.success_flash(game.pieces["spell52_altar" if sp == 52 else "spell53_offering_table"])
 		UI.success_flash(game.pieces["spell%d_chair" % sp])
+		if sp == 53:       # the loaves and the rest heaped on it glow with the table
+			for key in PARTS:
+				UI.success_flash(game.pieces[key])
 		g = {}
-		game.hud.say("Scribe", game._hints.message("survival.covered52" if sp == 52 else "survival.heaped53"))
+		game.hud.say("Scribe", game._hints.text(_puzzle(sp), "success"))
 		game.hud.flash_success())
 	t.tween_interval(game.GLOW_WAIT)       # the seat and the table glow green, then he is back
 	t.tween_callback(func():
 		if run == game._run:
-			_stand_up(sp)
-			if sp == 53:       # the loaves heaped on the altar give him a sail (52 gives none)
-				var man: Sprite2D = r.body
-				game.breaths.give_sail(game.pieces.breath_loc1.texture, man.global_position + man.texture.get_size() / 2.0))
+			_stand_up(sp, func():
+				if sp == 53 and run == game._run:       # the loaves heaped on the altar give him a sail (52 gives none), once he is there
+					game.breaths.give_sail_from_above(game.pieces.breath_loc1.texture)))
 
 
 ## [esc]: he gets up; the game is not kept.
@@ -553,6 +563,6 @@ func _stop_seat_transition() -> void:
 		_seat_transition = null
 
 
-func _stand_up(sp: int) -> void:
+func _stand_up(sp: int, then := Callable()) -> void:
 	game.widen.close()
-	game._stand_at(sp)
+	game._stand_at(sp, then)

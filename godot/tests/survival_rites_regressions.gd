@@ -231,15 +231,22 @@ func _run() -> void:
 	scene._was_x = scene.avatar.position.x
 	scene._process(0.016)
 
-	# 57: the stream is the target; the man is not drawn until he joins it.
+	# 57: the tree itself is the target (the stream is not); the man is not drawn until he joins it.
 	prior = scene.hud._text
 	walk(scene, scene._waist().x + 40.0)
 	expect(scene.hud._text == prior, "walking into 57 keeps the line")
-	scene.record("spell57_tree")
-	expect(scene.mode == scene.Mode.WALK and scene.hud._text.contains(scene._hints.message("survival.water57")), "the sycamore goddess only explains the stream")
 	expect(not scene.pieces.spell57_man.visible, "57: the bending man is not drawn before the game")
-	var stream := target_ink(scene, scene.pieces.spell57_stream, "#water57")
-	expect(stream.is_finite() and scene._click_rite(stream), "the stream's ink can be clicked")
+	expect(not scene.pieces.spell57_stream.visible or scene.pieces.spell57_stream.region_rect.size.y < scene.pieces.spell57_stream.texture.get_height(), "57: the stream shows only as far as the drawing has it, not in full")
+	var stream := target_ink(scene, scene.figures.spell57_tree, "#water57")
+	expect(stream.is_finite() and scene._special_sprites("#water57") == [scene.figures.spell57_tree], "57: the tree and the goddess in it light up and begin the game")
+	var stream_only := true      # (the stream's own ink beyond the tree's is nothing to hover or click)
+	var srect: Rect2 = scene.pieces.spell57_stream.get_rect()
+	for y in range(0, int(srect.size.y), 4):
+		var p: Vector2 = scene.pieces.spell57_stream.to_global(srect.position + Vector2(srect.size.x / 2.0, y))
+		if not scene._descriptions.hit(scene.figures.spell57_tree, p) and scene._pick(p) == "#water57":
+			stream_only = false
+	expect(stream_only, "57: the stream is not a target of its own")
+	expect(scene._click_rite(stream), "the tree's ink can be clicked")
 	arrive(scene)
 	expect(scene.avatar.position.x == 3195.0 and scene.avatar.facing == -1, "the avatar stands at his place inside the vignette")
 	await seconds(0.6)
@@ -263,7 +270,7 @@ func _run() -> void:
 	scene._unhandled_input(key_press(KEY_LEFT))
 	await seconds(0.8)
 	expect(scene.mode == scene.Mode.WALK and scene.avatar.visible and not scene.pieces.spell57_man.visible and scene._tray_best == best, "leaving 57: the man fades away, he stands there again, and the best progress is kept")
-	stream = target_ink(scene, scene.pieces.spell57_stream, "#water57")
+	stream = target_ink(scene, scene.figures.spell57_tree, "#water57")
 	if stream.is_finite():
 		scene._click_rite(stream)
 		arrive(scene)
@@ -274,8 +281,13 @@ func _run() -> void:
 	expect(scene.widen.amount == 1.0 and scene.widen.cell == scene.widen.CELLS[57], "57: the vignette opens out")
 	expect(scene.widen.walls == scene.widen.WALLS[57] and scene.widen.lowered == 1.0 and scene.widen._ink[0].position.y == scene.widen.GROUND + scene.widen.GROUND_RULE, "57: its column of text has slid down whole, its top under the ground rule")
 	expect(not scene.widen.sides[0].visible and scene.widen.sides[1].visible, "57: the left line stays where it is and only the right one pushes out")
-	expect(scene._bend_waiting and scene.pieces.spell57_stream.region_rect.size.y == scene.pieces.spell57_stream.texture.get_height(), "the water flows in full")
+	expect(scene._bend_waiting and not scene.pieces.spell57_stream.visible, "57: there is no water and no stream until [enter]")
 	scene._unhandled_input(key_press(KEY_ENTER))
+	scene._water57(scene.STREAM57_RUN / 2.0)
+	var run_so_far: float = scene.pieces.spell57_stream.region_rect.size.y
+	expect(run_so_far > 0.0 and run_so_far < scene.pieces.spell57_stream.texture.get_height() and scene._tray == 0.0, "57: [enter] sends the water down from the tip of the stream, and nothing fills before it reaches his hands")
+	scene._water57(scene.STREAM57_RUN)
+	expect(scene.pieces.spell57_stream.region_rect.size.y == scene.pieces.spell57_stream.texture.get_height(), "the water flows in full")
 	scene._water57(0.5)
 	expect(scene._bend < 0.0, "let go, he bends lower")
 	var waist: Vector2 = scene._waist()
@@ -285,6 +297,7 @@ func _run() -> void:
 			var where: Vector2 = waist + drawn.rotated(bend)    # the whole upper body turns as one about the waist
 			carried = carried and scene._unbent(where, waist, bend).distance_to(waist + drawn) < 0.5
 	expect(carried, "57: his arms, hands and head all turn down with the waist, however far he bends")
+	expect(scene._fray > 0.0, "57: where his hands miss it, the end of the stream breaks up")
 	expect(scene._drops.any(func(d): return d.kind == "fall"), "his hands out of the stream, it drips off its end")
 	var splashed := false
 	for i in 60:
@@ -297,8 +310,8 @@ func _run() -> void:
 		scene._water57(0.05)
 		if scene._solved.has(57):
 			break
-	expect(scene._solved.has(57), "kept in the stream, the tray comes all the way out")
-	expect(scene.hud._text.contains(scene._hints.message("survival.water57_won")), "57: the success line shows")
+	expect(scene._solved.has(57) and scene._fray == 0.0, "kept in the stream, the tray comes all the way out, and the stream comes together")
+	expect(scene.hud._text.contains(scene._hints.text("survival.57", "success")), "57: the success line shows")
 	await seconds(2.5)
 	expect(scene.breaths.carried.size() + scene.breaths.flying.size() == 1, "57: the water gives him a sail")
 	expect(scene.mode == scene.Mode.WALK and scene.avatar.visible and scene.pieces.spell57_man.visible, "he stands up beside the 57 man, who stays")
@@ -337,22 +350,20 @@ func _run() -> void:
 	for sp in [52, 53]:
 		var altar_id := "spell52_altar" if sp == 52 else "spell53_offering_table"
 		var altar := target_ink(scene, scene.pieces[altar_id], "#" + altar_id)
-		var journal_size: int = scene.journal.size()
-		expect(altar.is_finite() and scene._click_rite(altar) and scene.mode == scene.Mode.WALK and scene.journal.size() == journal_size
-			and scene.hud._text == UI.plain(scene._hints.message("survival.altar%d" % sp)), "%d: the altar explains the chair without entering or recording" % sp)
 		var chair := target_ink(scene, scene.pieces["spell%d_chair" % sp], "#seat%d" % sp)
 		scene.gate_used = true
 		scene.avatar.min_x = scene.min_x()
-		expect(chair.is_finite() and scene._click_rite(chair), "%d: the chair can be clicked" % sp)
-		arrive(scene)
-		var stand_x := 5203.0 if sp == 52 else 4437.0
-		expect(scene.avatar.position.x == stand_x and scene.avatar.facing == 1, "%d: he approaches the chair in the authored pose" % sp)
-		expect(scene.mode == scene.Mode.TABLE and not t.g.get("playing", true), "%d: the chair begins seating" % sp)
-		scene._unhandled_input(key_press(KEY_ESCAPE))
-		await seconds(1.1)
-		expect(scene.mode == scene.Mode.WALK and t.g.is_empty() and scene.avatar.visible and scene.avatar.modulate.a == 1.0,
-			"%d: Esc during seating safely restores the walking avatar" % sp)
-		expect(scene.avatar.position.x == stand_x and scene.avatar.facing == 1, "%d: he stands beside the chair in the same pose" % sp)
+		for target in [["the altar" if sp == 52 else "the offering table", altar], ["the chair", chair]]:
+			expect(target[1].is_finite() and scene._click_rite(target[1]), "%d: %s can be clicked" % [sp, target[0]])
+			arrive(scene)
+			var stand_x := 5203.0 if sp == 52 else 4437.0
+			expect(scene.avatar.position.x == stand_x and scene.avatar.facing == 1, "%d: he approaches the chair in the authored pose (clicking %s)" % [sp, target[0]])
+			expect(scene.mode == scene.Mode.TABLE and not t.g.get("playing", true), "%d: clicking %s begins seating" % [sp, target[0]])
+			scene._unhandled_input(key_press(KEY_ESCAPE))
+			await seconds(1.1)
+			expect(scene.mode == scene.Mode.WALK and t.g.is_empty() and scene.avatar.visible and scene.avatar.modulate.a == 1.0,
+				"%d: Esc during seating safely restores the walking avatar" % sp)
+			expect(scene.avatar.position.x == stand_x and scene.avatar.facing == 1, "%d: he stands beside the chair in the same pose" % sp)
 	for sp in [52, 53]:
 		var r: Dictionary = t.rigs[sp]
 		t.pose(r, r.T0.x)
@@ -392,6 +403,12 @@ func _run() -> void:
 	expect(scene.widen.amount == 1.0 and scene.widen.cell == scene.widen.CELLS[52], "52: the vignette opens out")
 	expect(scene.widen.walls == scene.widen.WALLS[52] and scene.widen.lowered == 1.0 and scene.widen._ink[0].position.y == scene.widen.GROUND + scene.widen.GROUND_RULE, "52: its column of text has slid down whole, its top under the ground rule")
 	expect(not scene.widen.sides[0].visible and scene.widen.sides[1].visible, "52: the left line stays where it is and only the right one pushes out")
+	expect(is_equal_approx(scene.widen.sides[1].position.x, scene.widen._home[1].x + scene.widen.WIDEN + scene.widen.RIGHT_EXTRA[52]), "52: the right line pushes out RIGHT_EXTRA beyond the others")
+	var hand_to := Vector2.ZERO
+	var wrist := Vector2(-t.HAND_LEN, 0.0)
+	expect(t.hand_gap(Vector2(0.0, t.ARM_HALF - 0.5), wrist, hand_to) < 0.0 and t.hand_gap(Vector2(0.0, t.ARM_HALF + 0.5), wrist, hand_to) > 0.0, "52: at its tip the hand keeps off as thick as before")
+	expect(t.hand_gap(Vector2(-t.HAND_LEN, t.WRIST_HALF - 0.5), wrist, hand_to) < 0.0 and t.hand_gap(Vector2(-t.HAND_LEN, t.WRIST_HALF + 0.5), wrist, hand_to) > 0.0 and t.WRIST_HALF < t.ARM_HALF, "52: where it meets the wrist the hand is narrower")
+	expect(t.hand_gap(Vector2(-t.HAND_LEN / 2.0, (t.ARM_HALF + t.WRIST_HALF) / 2.0 - 0.5), wrist, hand_to) < 0.0 and t.hand_gap(Vector2(-t.HAND_LEN / 2.0, (t.ARM_HALF + t.WRIST_HALF) / 2.0 + 0.5), wrist, hand_to) > 0.0, "52: and narrows steadily between")
 	var r52: Dictionary = t.rigs[52]
 	t._clear_falling()          # (it has been falling by itself while the room opened)
 	t.g.blocked = 0
@@ -542,6 +559,8 @@ func _run() -> void:
 	expect(scene._pick(ink) == "#claim", "47: the seat sign can be clicked")
 	scene._use("#claim", ink)
 	await seconds(0.3)
+	expect(scene.hud._text == scene._hints.message("survival.claimed") and scene._descriptions.text("spell47_bird_shrine") != scene._hints.message("survival.claimed"),
+		"47: clicking the home sign says the claim line; the pylon's own description is another line")
 	expect(scene.claimed and scene.pieces.spell47_ba.visible and scene.claim_count == 2, "47: claiming the dwelling brings the ba")
 	expect(scene._imprints.filter(func(s): return s.visible and s.modulate == Color.WHITE).size() == 2
 		and scene._sceptres.all(func(o): return not o.sprite.visible), "47: claiming puts both sceptres in ink on the pylon and clears his back")
@@ -665,7 +684,7 @@ func _run() -> void:
 	await until_mode(scene, scene.Mode.WALK)
 	expect(not scene.gate_used and scene._carried.size() == 3 and spent.sprite.visible and spent.sprite.material == spent._carry_material
 		and spent.sprite.modulate == Color.WHITE, "45: Esc refunds the visible sceptre at the black door")
-	expect(scene.hud._text == scene._hints.message("survival.left45"), "45: Esc shows the leave line")
+	expect(scene.hud._text == scene._hints.text("survival.45", "feedback", "left"), "45: Esc shows the leave line")
 	await frames(2)
 	expect(spent.state == MoveableObject.State.WORN and spent.sprite.global_position.is_equal_approx((scene.avatar.carrying_transform() * spent.carry_pose).origin)
 		and spent.sprite.z_index == spent.worn_z_index, "45: the refunded sceptre is back on his back, not where it was lost")

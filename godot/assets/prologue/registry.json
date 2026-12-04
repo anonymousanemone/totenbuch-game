@@ -158,7 +158,7 @@
    "name": "Lion bier",
    "descriptions": {
     "default": "A bier shaped like a lion, its head at one end and its tail curled up at the other.",
-    "beards": "You've seen a bier before. This one looks a little odd somehow."
+    "beards": "You've seen a bier before. This one looks a little odd somehow. Check your journal for how it appeared before."
    },
    "reference": "as drawn"
   },

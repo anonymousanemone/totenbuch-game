@@ -37,7 +37,7 @@ const PLAYED := ["spell44_staff_bearer", "spell46_staff_bearer",
 const PLAYED_PIECES := ["spell43_head", "spell44_head", "spell48_head", "spell50_head", "spell51_head"]
 ## Figures with drawings cut out of them (_parts): hit, glowed and read as one.
 const PARTED := ["spell45_mummy", "spell50_mound", "spell52_seated_man", "spell53_seated_man", "spell63_water",
-	"spell47_caption_1038", "spell48_caption_1041", "spell45_caption_1033"]
+	"spell47_caption_1038", "spell48_caption_1041", "spell45_caption_1033", "spell50_caption_1046"]
 const DISSOLVE := preload("res://scripts/dangers/dissolve.gdshader")
 const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
 const FIGURE_SHADER := preload("res://scripts/figure.gdshader")
@@ -113,6 +113,9 @@ const HEAD_ROLL := 36.0          ## px the head pops off along the ground, the w
 const HEAD_HOP := 16.0           ## px it hops up on the way
 
 # 57: holding him under the water
+const STREAM_FLOW := preload("res://scripts/survival/stream_flow.gdshader")   ## the 57 stream sways, and breaks up where his hands miss it
+const STREAM57_RUN := 0.5        ## s the water takes to run from the vase to his hands once [enter] begins it
+const FRAY_RATE := 6.0           ## per s the stream's end breaks up as his hands leave it, and comes together as they return
 const BEND_SINK := 0.9           ## rad/s² he bends lower when let go
 const BEND_LIFT := 1.5           ## rad/s² Space raises him
 const BEND_SPEED := 0.6
@@ -169,6 +172,8 @@ var _bend_tween: Tween
 var _trace_lifting := false
 var _bending := false            ## 57: he is under the water and must be held up
 var _bend_waiting := false       ## 57: the view is open and the water waits for [enter]
+var _stream_wait := 0.0          ## 57: s of its run left before the water reaches his hands
+var _fray := 0.0                 ## 57: how far the stream's end has broken up (0 landing in his hands, 1 missing them)
 var _lift_ready := true          ## 57: [enter] began it, so a lift counts only once the key has been let go
 var _mummy_waiting := false      ## 45: the view is open and the swaying waits for [enter]
 var _drops: Array = []           ## 57: {pos, vel, life, kind} off the stream, falling or splashing
@@ -287,6 +292,9 @@ func _setup_rites() -> void:
 	_descriptions.entries["breath_sign"] = registry.entries.breath_sign
 	for key in PLAYED_PIECES:
 		pieces[key].visible = false
+	var flow := ShaderMaterial.new()
+	flow.shader = STREAM_FLOW
+	pieces.spell57_stream.material = flow
 	_head_at = pieces.spell45_mummy_head.position
 	tables.setup()
 	widen.setup()
@@ -362,6 +370,8 @@ func _restart() -> void:
 	pieces.spell57_man.modulate = Color.WHITE
 	_set_tray(0.0)
 	STREAM.set_share(pieces.spell57_stream, 0.15)
+	_stream_wait = 0.0
+	_set_fray(0.0)
 	# 59: the chair is empty and no water flows
 	pieces.spell59_seated_man.visible = false
 	pieces.spell59_seated_man.modulate = Color.WHITE
@@ -769,7 +779,7 @@ func _crossings(x: float) -> void:
 	if _was_x >= SPLICE_50_51 and x < SPLICE_50_51 and gate_used:
 		if not upside:
 			upside = true
-			hud.say_instructions("Scribe", _hints.message("survival.upside"), "default", func(): return upside and mode == Mode.WALK)
+			hud.say_instructions("Scribe", _hints.text("survival.51", "instructions"), "default", func(): return upside and mode == Mode.WALK)
 	# headlong into 52
 	if upside and _was_x >= LINE_51_52 and x < LINE_51_52:
 		_eat_filth()
@@ -811,14 +821,14 @@ func _pick(point: Vector2) -> String:
 		for sp in [52, 53]:
 			if not _solved.has(sp) and not upside and _special_sprites("#seat%d" % sp).any(func(s): return _descriptions.hit(s, point)):
 				return "#seat%d" % sp
-		if not _solved.has(52) and _descriptions.hit(pieces.spell52_altar, point):
+		if not _solved.has(52) and not upside and _descriptions.hit(pieces.spell52_altar, point):
 			return "#spell52_altar"
-		if not _solved.has(53) and _descriptions.hit(pieces.spell53_offering_table, point):
+		if not _solved.has(53) and not upside and _descriptions.hit(pieces.spell53_offering_table, point):
 			return "#spell53_offering_table"
 		# the game lies beyond the gate: before it is used, its figure is only read
 		if gate_used and not _solved.has(50) and _special_sprites("#spell50_mound").any(func(s): return _descriptions.hit(s, point)):
 			return "#spell50_mound"
-		if not _solved.has(57) and _descriptions.hit(pieces.spell57_stream, point):
+		if not _solved.has(57) and not upside and _descriptions.hit(figures.spell57_tree, point):
 			return "#water57"
 		if _in_59 and not _solved.has(59) and not _sequence_busy:
 			for key in LINE_ORDER:
@@ -844,6 +854,8 @@ func _parts(id: String) -> Array:
 		return [pieces.spell45_mummy_body, pieces.spell45_mummy_head, pieces.spell45_arm]
 	if id == "spell50_mound":
 		return [pieces.spell50_knife]
+	if id == "spell50_caption_1046":      # the knife sign is part of its caption
+		return [pieces.spell50_sign]
 	if id == "spell47_caption_1038":      # the seat sign is part of its caption
 		return [pieces.spell47_seat]
 	if id == "spell48_caption_1041":      # so are the oar and the feather, the signs for "voice" and "true"
@@ -898,8 +910,8 @@ func _special_sprites(id: String) -> Array:
 			return _sceptres.filter(func(o): return o.sprite.visible).map(func(o): return o.sprite)
 		"#door":
 			return [pieces.spell44_door]
-		"#water57":
-			return [pieces.spell57_stream]
+		"#water57":     # the tree, and the goddess in it, begin the game
+			return [figures.spell57_tree]
 		"#seat52":     # the chair and the man on it are one figure
 			return [pieces.spell52_chair, figures.spell52_seated_man]
 		"#seat53":
@@ -992,7 +1004,7 @@ func _click_rite(point: Vector2) -> bool:
 	var id := _pick(point)
 	if not id.begins_with("#"):
 		return false
-	var reading := id in ["#spell52_altar", "#spell53_offering_table", "#pylon_sceptres"] or (id == "#sceptres" and not _carried.is_empty())
+	var reading := id in ["#pylon_sceptres"] or (id == "#sceptres" and not _carried.is_empty())
 	var target_class := "figure" if reading else "puzzle_affordance"
 	TRACE.click(id.trim_prefix("#"), target_class, not reading)
 	_use(id, point)
@@ -1026,9 +1038,9 @@ func _use(id: String, point: Vector2) -> void:
 		"#pylon_sceptres":
 			_descriptions.show("spell43_sceptres", hud)
 		"#spell52_altar":
-			hud.say("Scribe", _hints.message("survival.altar52"))
+			walk_then(stand_marker(52).global_position.x, tables.start.bind(52))
 		"#spell53_offering_table":
-			hud.say("Scribe", _hints.message("survival.altar53"))
+			walk_then(stand_marker(53).global_position.x, tables.start.bind(53))
 		"#spell50_mound":
 			walk_then(stand_marker(50).global_position.x, blocks.approach)
 		"#seat52", "#seat53":
@@ -1045,12 +1057,10 @@ func record(id: String) -> void:
 		return
 	var message := ""
 	if id == "spell47_bird_shrine" and not claimed:
-		message = "survival.dwelling"
-	elif id == "spell57_tree" and not _solved.has(57):
-		message = "survival.water57"
+		message = _hints.message("survival.dwelling")
 	if message != "":
 		var description: Dictionary = _descriptions.line(id)
-		hud.say(description.speaker, description.text + " " + _hints.message(message))
+		hud.say(description.speaker, description.text + " " + message)
 
 
 # ---------------------------------------------------------------- 47: the dwelling
@@ -1140,6 +1150,8 @@ func _take_sceptres() -> void:
 		obj.wear(avatar, pose)
 		_carried.append(obj)
 	_descriptions.show("spell43_sceptres", hud)
+	var card: Dictionary = _descriptions.cards.spell43_sceptres        # the Journal's one entry
+	_descriptions.add_card("spell43_sceptres", hud, journal, pieces.spell43_sceptre1.texture, card.title, card.text, card.title)
 
 
 # ---------------------------------------------------------------- 44–46: the gate and the mummy
@@ -1210,7 +1222,7 @@ func _rock_mummy(run: int) -> void:
 		_mummy_waiting = true
 		$Figures/Spell45/Mummy.z_index = widen.layer.z_index + 1   # it may fall into the room opened out
 		widen.open(45)
-		hud.say_instructions("Scribe", _hints.message("survival.steady45"), "minigame", func(): return mode == Mode.MUMMY))
+		hud.say_instructions("Scribe", _hints.text("survival.45", "instructions"), "minigame", func(): return mode == Mode.MUMMY))
 
 
 ## [enter]: the swaying begins.
@@ -1373,7 +1385,7 @@ func _after_fall45(run: int) -> void:
 	t.tween_interval(DARK + 0.2)
 	t.tween_callback(func():
 		if run == _run:
-			_back_to_door("survival.fell45"))
+			_back_to_door("fell"))
 
 
 ## Its head, knocked off by the blow against the line at `wall`: it keeps what the fall gave it, bounces on the ground
@@ -1449,11 +1461,11 @@ func _leave45() -> void:
 	var run := _run
 	_fade_dark(1.0).tween_callback(func():
 		if run == _run:
-			_back_to_door("survival.left45"))
+			_back_to_door("left"))
 
 
 ## After a fall: the mummy stands in Anubis's hands again, and he stands before the black door.
-func _back_to_door(message: String) -> void:
+func _back_to_door(feedback: String) -> void:
 	_reset_mummy()
 	widen.close(true)
 	gate_used = false
@@ -1471,7 +1483,7 @@ func _back_to_door(message: String) -> void:
 	_fade_dark(0.0).tween_callback(func():
 		mode = Mode.WALK
 		avatar.keys = true
-		hud.say("Scribe", _hints.message(message)))
+		hud.say("Scribe", _hints.text("survival.45", "feedback", feedback)))
 
 
 ## The sceptres on his back are whole and in view again (they crumbled with him at the gate).
@@ -1517,7 +1529,7 @@ func _enter46() -> void:
 	_fade_dark(0.0).tween_callback(func():
 		mode = Mode.WALK
 		avatar.keys = true
-		hud.say("Scribe", _hints.message("survival.mummy")))
+		hud.say("Scribe", _hints.text("survival.45", "success")))
 
 
 # ---------------------------------------------------------------- 51–52: upside down
@@ -1541,7 +1553,7 @@ func _flip_input(event: InputEvent) -> void:
 			mode = Mode.WALK
 			avatar.keys = true
 			if up:
-				hud.say("Scribe", _hints.message("survival.upright")))
+				hud.say("Scribe", _hints.text("survival.51", "success")))
 
 
 func _eat_filth() -> void:
@@ -1552,7 +1564,7 @@ func _eat_filth() -> void:
 		_die("48", avatar.position, avatar.facing)
 		return
 	_lose_sceptre()
-	hud.say("Scribe", _hints.message("survival.filth"))
+	hud.say("Scribe", _hints.text("survival.51", "feedback", "filth"))
 	var t := create_tween()
 	t.tween_property(avatar, "modulate", UI.inked(UI.RED), 0.2)
 	t.tween_property(avatar, "modulate", Color.WHITE, 0.6)
@@ -1587,10 +1599,12 @@ func _start57() -> void:
 	_set_bend(0.0)
 	widen.open(57)
 	_become57()
-	STREAM.set_share(pieces.spell57_stream, 1.0)
+	STREAM.set_share(pieces.spell57_stream, 0.0)      # no water until [enter]
+	_stream_wait = STREAM57_RUN
+	_set_fray(0.0)
 	_bend_waiting = true
 	_trace_lifting = false
-	hud.say_instructions("Scribe", _hints.message("survival.bend"), "minigame", func(): return mode == Mode.WATER57)
+	hud.say_instructions("Scribe", _hints.text("survival.57", "instructions"), "minigame", func(): return mode == Mode.WATER57)
 
 
 ## [enter]: the water begins; the key that began it lifts nothing until it is let go.
@@ -1620,6 +1634,11 @@ func _water57(delta: float) -> void:
 		_bend = clampf(_bend, BEND_LOW, BEND_HIGH)
 		_bend_v = 0.0
 	_set_bend(_bend)
+	_stream_wait = maxf(0.0, _stream_wait - delta)
+	STREAM.set_share(pieces.spell57_stream, 1.0 - _stream_wait / STREAM57_RUN)      # it runs down from the vase
+	if _stream_wait > 0.0:
+		return       # the water has not reached his hands yet
+	_set_fray(move_toward(_fray, 1.0 if absf(_bend) >= BEND_WINDOW else 0.0, FRAY_RATE * delta))
 	if absf(_bend) < BEND_WINDOW:
 		_tray = minf(1.0, _tray + delta / TRAY_FILL)
 		_tray_best = maxf(_tray_best, _tray)
@@ -1674,6 +1693,11 @@ func _waist() -> Vector2:
 	return $Figures/Spell57/Waist.global_position
 
 
+func _set_fray(k: float) -> void:
+	_fray = k
+	(pieces.spell57_stream.material as ShaderMaterial).set_shader_parameter("fray", k)
+
+
 func _set_bend(a: float) -> void:
 	(pieces.spell57_man.material as ShaderMaterial).set_shader_parameter("bend", a)
 
@@ -1712,10 +1736,11 @@ func _solve57() -> void:
 	TRACE.attempt_end("win", {}, "survival.57")
 	_solved[57] = true
 	_bending = false
+	_set_fray(0.0)
 	_bend_waiting = false
 	mode = Mode.SCENE
 	hud.end_instructions()
-	hud.say("Scribe", _hints.message("survival.water57_won"))
+	hud.say("Scribe", _hints.text("survival.57", "success"))
 	hud.flash_success()
 	UI.success_flash(pieces.spell57_man)
 	UI.success_flash(pieces.spell57_tray)
@@ -1736,6 +1761,7 @@ func _solve57() -> void:
 func _leave57() -> void:
 	TRACE.attempt_end("quit", {}, "survival.57")
 	STREAM.set_share(pieces.spell57_stream, 0.15)
+	_set_fray(0.0)
 	_bending = false
 	_bend_waiting = false
 	hud.end_instructions()
@@ -1767,7 +1793,8 @@ func _place_at_stand(sp: int) -> void:
 
 
 ## The walker fades back in beside the scene.
-func _stand_at(sp: int) -> void:
+## He appears at the stand of spell `sp` and then can walk; `then` is called once he has appeared.
+func _stand_at(sp: int, then := Callable()) -> void:
 	_place_at_stand(sp)
 	avatar.visible = true
 	avatar.modulate.a = 0.0
@@ -1775,7 +1802,9 @@ func _stand_at(sp: int) -> void:
 	t.tween_property(avatar, "modulate:a", 1.0, 0.4)
 	t.tween_callback(func():
 		mode = Mode.WALK
-		avatar.keys = true)
+		avatar.keys = true
+		if then.is_valid():
+			then.call())
 
 
 # ---------------------------------------------------------------- 59: the water lines

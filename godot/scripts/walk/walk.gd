@@ -120,8 +120,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if id == "":
 			walk_then(point.x)
 		else:
-			TRACE.click(id, _descriptions.target_class(id))
-			walk_then(stand_x(bounds(id)), record.bind(id))
+			_click(id)
+
+
+## A click on figure `id`: he walks to it and records it. A level may do something else first.
+func _click(id: String) -> void:
+	TRACE.click(id, _descriptions.target_class(id))
+	walk_then(stand_x(bounds(id)), record.bind(id))
 
 
 ## Where he stands to deal with a figure that spans `r`: its nearer edge. A level may stand him clear of it instead.
@@ -181,15 +186,9 @@ func record(id: String) -> void:
 	_inspect(id, "default")
 
 
-## Reads figure `id` in `variant` and records it: the card's picture flies from the figure into the Journal button.
+## Reads figure `id` in `variant` and records it in the Journal.
 func _inspect(id: String, variant: String) -> void:
-	_descriptions.inspect(id, hud, journal, _descriptions.journal_picture(id, figures), _journal_total(), variant, false,
-		_scroll_x(id), _descriptions.sprite_bounds(figures[id]))
-
-
-## How many entries the Journal can hold.
-func _journal_total() -> int:
-	return _descriptions.journal_total() if only_present_entries or not _descriptions.cards.is_empty() else figures.size()
+	_descriptions.inspect(id, hud, journal, _descriptions.journal_picture(id, figures), variant, false, _scroll_x(id))
 
 
 ## A figure's place on the scroll (the middle of its drawing), which orders the Journal's icons.

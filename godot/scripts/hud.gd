@@ -33,10 +33,7 @@ const INTRO_BUTTON_GAP := 4   ## added to the 16 px the text label keeps below i
 ## tags ("[s]" would otherwise start a strikethrough).
 const FOCUS_FADE := 0.8       ## s a tutorial highlight takes to fade away once its step is done
 const HINT_FLASH := 1.25      ## s of one red pulse of the Hint button (Dangers' signs pulse at 5 rad/s)
-const JOURNAL_RISE := 0.25    ## s a figure rises before it flies into the Journal button
-const JOURNAL_RISE_PX := 24.0 ## px it rises
-const JOURNAL_FLY := 0.55     ## s it takes to shrink and fly into the button
-const JOURNAL_FLASH := 0.35   ## s of one red pulse of the Journal button
+const JOURNAL_FLASH := 0.35   ## s of one green pulse of the Journal button
 const JOURNAL_FLASHES := 2    ## pulses when the button flashes
 const FOCUS_SHADER := """shader_type canvas_item;
 uniform vec2 size_px;
@@ -497,17 +494,18 @@ func update_held(piece: String, tex: Texture2D, zoom: float) -> void:
 
 ## Records an entry (or updates it, keeping its place). The row runs in the order the figures come on the scroll, which reads
 ## right to left, so the first sits at the right edge; `x` is the figure's place on the scroll, and entries without one
-## (NAN) come newest first at the left end. The entry just recorded is the one the page shows.
-func add_journal_entry(label: String, note: String, tex: Texture2D, count: int, total: int, id := "", speaker := "",
-		x := NAN, from := Rect2()) -> void:
-	_journal_title.text = "Journal · %d/%d" % [count, total]
-	_set_journal_word("%d/%d" % [count, total])
+## (NAN) come newest first at the left end. The entry just recorded is the one the page shows. A new entry, or one whose
+## name, text or picture changed, plays the writing sound and flashes the Journal button green; recording it again as it
+## is does neither.
+func add_journal_entry(label: String, note: String, tex: Texture2D, id := "", speaker := "", x := NAN) -> void:
 	if id == "":
 		id = label
 	if speaker == "":
 		speaker = label
 	if _journal_entries.has(id):
 		var old: Dictionary = _journal_entries[id]
+		if old.name != label or old.text != note or not _same_picture(old.picture.texture, tex):
+			_journal_recorded()
 		old.name = label
 		old.picture.texture = tex
 		old.text = note
@@ -519,8 +517,7 @@ func add_journal_entry(label: String, note: String, tex: Texture2D, count: int, 
 		if _journal_sel == id:
 			_show_journal_entry()
 		return
-	if from.has_area():     # a new entry from a click: its figure flies into the button
-		fly_to_journal(tex, from)
+	_journal_recorded()
 	var cell := MarginContainer.new()
 	cell.add_theme_constant_override("margin_left", 16)
 	cell.add_theme_constant_override("margin_right", 16)
@@ -552,33 +549,21 @@ func add_journal_entry(label: String, note: String, tex: Texture2D, count: int, 
 	_show_journal_entry()
 
 
-## The page shows entry `id`.
-## A copy of `tex`, drawn at `from` (a world rect), rises a little, shrinks and flies into the Journal button, which then
-## flashes red. Nothing where the level has no Journal button.
-func fly_to_journal(tex: Texture2D, from: Rect2) -> void:
-	if _journal_box == null or tex == null or not _journal_box.is_inside_tree():
-		return
-	var screen: Rect2 = get_viewport().get_canvas_transform() * from
-	var icon := TextureRect.new()
-	icon.texture = tex
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icon.position = screen.position
-	icon.size = screen.size
-	icon.pivot_offset = screen.size / 2.0
-	_root.add_child(icon)
-	var target: Vector2 = _journal_box.get_global_rect().get_center() - screen.size / 2.0
-	var tween := create_tween()
-	tween.tween_property(icon, "position:y", screen.position.y - JOURNAL_RISE_PX, JOURNAL_RISE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tween.set_parallel(true)
-	tween.tween_property(icon, "position", target, JOURNAL_FLY).set_delay(JOURNAL_RISE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	tween.tween_property(icon, "scale", Vector2(0.1, 0.1), JOURNAL_FLY).set_delay(JOURNAL_RISE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	tween.set_parallel(false)
-	tween.tween_callback(func():
-		icon.queue_free()
-		flash_journal())
+## Whether two journal pictures show the same thing: the same texture, the same crop of one, or the same pixels.
+static func _same_picture(a: Texture2D, b: Texture2D) -> bool:
+	if a == b:
+		return true
+	if a is AtlasTexture and b is AtlasTexture:
+		return a.atlas == b.atlas and a.region == b.region
+	if a is ImageTexture and b is ImageTexture:
+		return a.get_size() == b.get_size() and a.get_image().get_data() == b.get_image().get_data()
+	return false
+
+
+## Something was written into the Journal: the writing sound, and the button flashes green.
+func _journal_recorded() -> void:
+	Sound.play("journal.entry")
+	flash_journal()
 
 
 func _stop_journal_flash() -> void:
@@ -590,7 +575,7 @@ func _stop_journal_flash() -> void:
 		(_journal_box.get_child(1) as Label).add_theme_color_override("font_color", UI.OCHRE)
 
 
-## The Journal button (its sign and its word) pulses red JOURNAL_FLASHES times, then returns to its own colours.
+## The Journal button (its sign and its word) pulses the success green JOURNAL_FLASHES times, then returns to its own colours.
 func flash_journal() -> void:
 	if _journal_box == null:
 		return
@@ -600,8 +585,8 @@ func flash_journal() -> void:
 	var word := _journal_box.get_child(1) as Label
 	var tint := func(u: float) -> void:
 		var pulse := sin(u * PI)
-		button.self_modulate = Color.WHITE.lerp(UI.inked(UI.RED), pulse)
-		word.add_theme_color_override("font_color", UI.OCHRE.lerp(UI.RED, pulse))
+		button.self_modulate = Color.WHITE.lerp(UI.inked(UI.SUCCESS_INK), pulse)
+		word.add_theme_color_override("font_color", UI.OCHRE.lerp(UI.SUCCESS_INK, pulse))
 	_journal_flash = create_tween()
 	for i in JOURNAL_FLASHES:
 		_journal_flash.tween_method(tint, 0.0, 1.0, JOURNAL_FLASH)
@@ -610,6 +595,7 @@ func flash_journal() -> void:
 		word.add_theme_color_override("font_color", UI.OCHRE))
 
 
+## The page shows entry `id`.
 func select_journal(id: String) -> void:
 	if not _journal_entries.has(id):
 		return

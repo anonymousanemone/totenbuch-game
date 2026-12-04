@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b4ann6jljkner"]
 
 [ext_resource type="Script" uid="uid://cfiivvydggr46" path="res://scripts/avatar.gd" id="avatar"]
+[ext_resource type="Texture2D" uid="uid://ce5fnujh0raxy" path="res://assets/survival/figures/avatar_48.png" id="avatar_48"]
 [ext_resource type="Texture2D" uid="uid://cg1tom4ykpy7g" path="res://assets/survival/figures/breath_loc1.png" id="breath_loc1"]
 [ext_resource type="Texture2D" uid="uid://f1jvww5vrhsg" path="res://assets/survival/figures/breath_loc2.png" id="breath_loc2"]
 [ext_resource type="Texture2D" uid="uid://b775iwlqnwiat" path="res://assets/survival/figures/breath_loc3.png" id="breath_loc3"]
@@ -41,9 +42,8 @@
 [ext_resource type="Texture2D" uid="uid://b14uuab8u0kt6" path="res://assets/survival/figures/spell47_seat.png" id="spell47_seat"]
 [ext_resource type="Texture2D" uid="uid://dnebhj53g1fc1" path="res://assets/survival/figures/spell48_caption_1041.png" id="spell48_caption_1041"]
 [ext_resource type="Texture2D" uid="uid://b0o0jq8mkfoux" path="res://assets/survival/figures/spell48_feather.png" id="spell48_feather"]
-[ext_resource type="Texture2D" uid="uid://cagooaerxfayk" path="res://assets/survival/figures/spell48_oar.png" id="spell48_oar"]
 [ext_resource type="Texture2D" uid="uid://bfauej1m7lvr8" path="res://assets/survival/figures/spell48_head.png" id="spell48_head"]
-[ext_resource type="Texture2D" uid="uid://ce5fnujh0raxy" path="res://assets/survival/figures/avatar_48.png" id="avatar_48"]
+[ext_resource type="Texture2D" uid="uid://cagooaerxfayk" path="res://assets/survival/figures/spell48_oar.png" id="spell48_oar"]
 [ext_resource type="Texture2D" uid="uid://c3p70u23ycd8k" path="res://assets/survival/figures/spell49_caption_1042.png" id="spell49_caption_1042"]
 [ext_resource type="Texture2D" uid="uid://b1i448treh6vi" path="res://assets/survival/figures/spell49_staff_bearer.png" id="spell49_staff_bearer"]
 [ext_resource type="Texture2D" uid="uid://bdstuta1vub3x" path="res://assets/survival/figures/spell50_caption_1046.png" id="spell50_caption_1046"]
@@ -133,6 +133,8 @@
 
 [sub_resource type="ShaderMaterial" id="paper"]
 shader = ExtResource("papyrus")
+shader_parameter/base = Color(0, 0, 0, 1)
+shader_parameter/fibre = Color(0, 0, 0, 1)
 
 [sub_resource type="AtlasTexture" id="Line43_44"]
 atlas = ExtResource("strip")
@@ -396,7 +398,9 @@ offset_top = 274.0
 offset_right = 8336.0
 offset_bottom = 508.0
 mouse_filter = 2
-metadata/palette = { "color": "INK" }
+metadata/palette = {
+"color": "INK"
+}
 
 [node name="spell44_door" type="Sprite2D" parent="Figures/Spell44" unique_id=390206022]
 position = Vector2(8228, 270)
@@ -511,7 +515,7 @@ texture = ExtResource("avatar_48")
 centered = false
 metadata/registry_id = "spell48_walking_man"
 
-[node name="spell48_head" type="Sprite2D" parent="Figures/Spell48"]
+[node name="spell48_head" type="Sprite2D" parent="Figures/Spell48" unique_id=1187142684]
 visible = false
 position = Vector2(6922, 258)
 texture = ExtResource("spell48_head")
@@ -576,12 +580,6 @@ metadata/registry_id = "spell50_walking_man"
 
 [node name="spell50_mound" type="Sprite2D" parent="Figures/Spell50" unique_id=889594517]
 position = Vector2(5956, 204)
-texture = ExtResource("spell50_mound")
-centered = false
-metadata/registry_id = "spell50_mound"
-
-[node name="spell50_mound" type="Sprite2D" parent="Figures/Spell50/spell50_mound" unique_id=615446999]
-position = Vector2(-187, 1)
 texture = ExtResource("spell50_mound")
 centered = false
 metadata/registry_id = "spell50_mound"
@@ -913,7 +911,7 @@ centered = false
 metadata/piece_id = "spell57_man"
 
 [node name="spell57_stream" type="Sprite2D" parent="Figures/Spell57" unique_id=870657608]
-position = Vector2(3076, 192)
+position = Vector2(3074, 192)
 texture = ExtResource("spell57_stream")
 centered = false
 metadata/piece_id = "spell57_stream"
@@ -1155,7 +1153,7 @@ centered = false
 metadata/piece_id = "spell63_pot2"
 
 [node name="Avatar" type="Node2D" parent="." unique_id=172270628]
-position = Vector2(9000, 534)
+position = Vector2(8930, 534)
 script = ExtResource("avatar")
 
 [node name="Sprite" type="Sprite2D" parent="Avatar" unique_id=1538476992]
@@ -1223,7 +1221,7 @@ position = Vector2(4793, 180)
 
 [node name="Papyrus" type="ColorRect" parent="Foreground/Column5" unique_id=2042064893]
 material = SubResource("paper")
-offset_right = 276.0
+offset_right = 279.0
 offset_bottom = 357.0
 mouse_filter = 2
 

@@ -521,8 +521,7 @@ func _record_actor(name: String) -> void:
 	if _stats.has(id):
 		_journal_fight(id)
 	else:
-		_descriptions.remember(id, hud, journal, _picture(actors[name]).texture, _descriptions.journal_total(), variant, false, NAN,
-			_descriptions.sprite_bounds(_picture(actors[name])))
+		_descriptions.remember(id, hud, journal, _picture(actors[name]).texture, variant)
 
 
 func _hover_at(p: Vector2) -> Array:
@@ -763,7 +762,7 @@ func _solve(e: Dictionary, item := "") -> void:
 		_journal_fight(e.id)
 	else:
 		var pic: String = e.foes[0] if e.kind == "crocs" else e.get("foe", item)
-		_descriptions.remember(e.id, hud, journal, load(ASSET % pic), _descriptions.journal_total(), "settled")
+		_descriptions.remember(e.id, hud, journal, load(ASSET % pic), "settled")
 	_refresh()
 	if current.is_empty() and not finished:   # the last danger overcome: the level ends where you are
 		var revision: int = _session
@@ -965,7 +964,7 @@ func start_fight(e: Dictionary, wait := false) -> void:
 	_stats.get_or_add(e.id, {"attempts": 0, "time": 0.0}).attempts += 1     # each start is an attempt, Esc and back too
 	fight.trace_time_start = _stats[e.id].time
 	fight.trace_score_start = _life_scores.get(e.id, 0)
-	_journal_fight(e.id, true)
+	_journal_fight(e.id)
 	fight_instructions(_hints.text("dangers." + e.id, "instructions"))
 
 
@@ -1445,8 +1444,8 @@ func _life_hit() -> void:
 
 
 ## The journal entry of creature `id` once it has been fought: its description, how often and how long
-## it has been fought, and (the ankh) its score. Updated quietly.
-func _journal_fight(id: String, fly := false) -> void:
+## it has been fought, and (the ankh) its score. Each change writes into the Journal like a new entry.
+func _journal_fight(id: String) -> void:
 	var card := _descriptions.card_of(id)
 	if card == "":
 		return
@@ -1459,16 +1458,7 @@ func _journal_fight(id: String, fly := false) -> void:
 	if _life_scores.has(id):
 		note += "\n\n" + _hints.text("dangers." + id, "feedback", "life_score") % int(_life_scores[id])
 	var pic: String = e.foes[0] if e.kind == "crocs" else e.foe
-	hud.add_journal_entry(_descriptions.entries[id].name, note, load(ASSET % pic), journal.size(),
-		_descriptions.journal_total(), _descriptions.key(card), "", NAN, _actor_rect(id) if fly else Rect2())
-
-
-## Where creature `id` is drawn in the world, for its journal picture to fly from; empty where it has no actor.
-func _actor_rect(id: String) -> Rect2:
-	for actor: Node2D in actors.values():
-		if actor.has_meta("registry_id") and actor.get_meta("registry_id") == id:
-			return _descriptions.sprite_bounds(_picture(actor))
-	return Rect2()
+	hud.add_journal_entry(_descriptions.entries[id].name, note, load(ASSET % pic), _descriptions.key(card))
 
 
 ## "Fought 4 times, for 3 min 12s total."

@@ -19,6 +19,7 @@ const FRAME_FROM_TOP := true
 const DATA_PATH := "res://assets/procession/level.json"
 const ILLUSTRATION := preload("res://assets/procession/figures/illustration.png")
 const BESIDE := 70.0         ## stand just behind (right of) what you interact with, not on top of it
+const SPRINT_AFTER := 5.0     ## s of walking, without clicking a figure, before the sprint reminder darkens the screen (once)
 const STAND_GAP := 6.0       ## plate px between you and the plumed lector, whom you stand in front of
 
 ## Movable pieces and how the scribe names them.
@@ -151,6 +152,10 @@ var _feedback := {}
 var _camera_hold := {}
 var _focus := ""             ## what the camera holds on: "" (you), "table", "water", "standards" or "haul"
 var _refocus := {}           ## an ease to a new focus under way: its start (zoom, x) and time
+var _roam := 0.0             ## s he has walked since a figure was last clicked; counts toward the sprint reminder
+var _roam_x := 0.0           ## where he stood last frame, to tell walking from standing
+var _sprint_reminded := false  ## the dark sprint reminder has come: it comes once
+var _sprint_dark := false    ## the screen is dark with only him lit, until he sprints
 var _dust: Array = []
 var _time := 0.0
 var _table := {}
@@ -287,7 +292,7 @@ func _ready() -> void:
 		"journal_hint": "Click figures in the scroll to record them here.",
 		"journal": _descriptions.journal_enabled(),
 		"intro_title": "Spells 1–15: The Funeral Procession",
-		"intro_body": "The bier has stalled on its way to the tomb. Help put the procession in order.\n\nWalk with [b][←] [→][/b], and [b]click[/b] figures to read about them. Press [b]hint[/b] if you are stuck.",
+		"intro_body": PUZZLES.message("procession.intro"),
 		"outro_title": "The procession reaches the tomb",
 	})
 	hud.menu_pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/menu.tscn"))
@@ -351,6 +356,11 @@ func reset() -> void:
 	avatar.position = Vector2(start_x, ground)
 	avatar.facing = -1
 	hud.reset_view()
+	_roam = 0.0
+	_roam_x = avatar.position.x
+	_sprint_reminded = false
+	_sprint_dark = false
+	hud.release_focus(false)
 	var introduction := PUZZLES.message("view.start" if Scroll.viewing else "procession.start")
 	_last_said = introduction
 	hud.say_instructions("Scribe", introduction)
@@ -378,6 +388,9 @@ func _restore_all() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if hud.is_blocking() or finished:
+		return
+	if _sprint_dark and event is InputEventMouseButton:   # nothing but the arrows gets him out of the dark
+		get_viewport().set_input_as_handled()
 		return
 	if _object_press != null and _carried_input(event):
 		return
@@ -532,6 +545,8 @@ func _click_world(p: Vector2) -> void:
 	if Scroll.viewing:
 		_view_click(h, p)
 		return
+	if not h.is_empty():
+		_roam = 0.0     # blank papyrus is not a click; a figure is
 	if h.is_empty():
 		walk_then(p.x)
 	elif h.type == "worn":
@@ -576,7 +591,7 @@ func _click_world(p: Vector2) -> void:
 		_descriptions.show(h.id, hud)
 	elif h.type == "slot":
 		TRACE.click(h.id, "figure" if solved.t2 else "puzzle_affordance", not solved.t2)
-		_journal_bearers(h.id)
+		_journal_bearers()
 		if solved.t2:
 			_describe_standard(h.id)
 		else:
@@ -617,7 +632,7 @@ func _view_click(h: Dictionary, p: Vector2) -> void:
 			bulls.plumes_object.request_description()
 		"slot":
 			TRACE.click(h.id, "figure")
-			_journal_bearers(h.id)
+			_journal_bearers()
 			_describe_standard(h.id)
 		"water":
 			TRACE.click("priest_with_jar", "figure")
@@ -638,7 +653,7 @@ func _trace_hot_click(spot: Dictionary, puzzle_action := false) -> void:
 func _view_record(h: Dictionary) -> void:
 	if h == _lector:
 		_hear_lector()
-	_descriptions.inspect(h.id, hud, journal, _inspection_picture(h), hotspots.size(), _description_variant(h.id), false, _hot_x(h.id))
+	_descriptions.inspect(h.id, hud, journal, _inspection_picture(h), _description_variant(h.id), false, _hot_x(h.id))
 
 
 ## What is under the pointer: a loose offering, a hidden piece of the offering stand or its place,
@@ -1550,7 +1565,7 @@ func record(h: Dictionary) -> void:
 		say_game("Lector priest", PUZZLES.text("procession.offerings", "feedback", "speaking"))
 		offerings.speak()
 		return
-	_descriptions.inspect(h.id, hud, journal, _inspection_picture(h), hotspots.size(), _description_variant(h.id), false, _hot_x(h.id))
+	_descriptions.inspect(h.id, hud, journal, _inspection_picture(h), _description_variant(h.id), false, _hot_x(h.id))
 
 
 func _description_variant(id: String) -> String:
@@ -1571,31 +1586,30 @@ func _description_variant(id: String) -> String:
 func _add_journal(h: Dictionary) -> void:
 	if h == _lector:
 		_hear_lector()
-	_descriptions.remember(h.id, hud, journal, _inspection_picture(h), hotspots.size(), _description_variant(h.id), false, _hot_x(h.id))
+	_descriptions.remember(h.id, hud, journal, _inspection_picture(h), _description_variant(h.id), false, _hot_x(h.id))
 
 
 ## The standard-bearers' Journal card, saved the first time any of them is clicked.
-func _journal_bearers(pole: String) -> void:
+func _journal_bearers() -> void:
 	_bearers_seen = true
-	_journal_standards(_slot_hit_rect(pole))
+	_journal_standards()
 
 
 ## The plumed lector has read out the standards: the card (made now if it was not yet) shows them in his order.
 func _hear_lector() -> void:
 	_lector_heard = true
-	_journal_standards(_lector.rect)
+	_journal_standards()
 
 
 ## The card follows what the player knows: the bearers' wrong order (with the standards as they stand now) until the lector
 ## has been heard, then the right order; if the lector came first, only what he told.
-func _journal_standards(from: Rect2) -> void:
+func _journal_standards() -> void:
 	var state := "mixed"
 	if _lector_heard:
 		state = "ordered" if _bearers_seen else "told"
 	var meta: Dictionary = _descriptions.cards.standards
 	var order: Array = POLES.map(func(pole: String) -> String: return slot[pole] if state == "mixed" else SLOTS[pole].home)
-	_descriptions.add_card("standards", hud, journal, _standards_picture(order), _descriptions.journal_total(), meta.title,
-		meta.states[state], meta.title, NAN, from)
+	_descriptions.add_card("standards", hud, journal, _standards_picture(order), meta.title, meta.states[state], meta.title)
 
 
 ## The standards drawn side by side in `order` ("" = a bare pole, left out), standing on one groundline.
@@ -1811,6 +1825,31 @@ func say(who: String, text: String) -> void:
 
 # ---------------------------------------------------------------- per-frame
 
+## The sprint reminder, once: after SPRINT_AFTER s of walking (stops between count) with no figure clicked, the screen goes
+## dark with only him lit, until he sprints. Skipped if he has already sprinted; clicking blank papyrus is not a click.
+func _update_sprint_reminder(delta: float) -> void:
+	var moved := absf(avatar.position.x - _roam_x) > 0.01
+	_roam_x = avatar.position.x
+	if _sprint_dark:
+		hud.set_focus_world([], avatar.sprite)
+		if avatar.sprinted or finished or Scroll.viewing:
+			_sprint_dark = false
+			hud.release_focus()
+			hud.end_instructions()
+		return
+	var free: bool = _focus == "" and _refocus.is_empty() and not finished and avatar.keys and not hud.is_blocking() \
+		and not mouth.active and not in_standards and not in_table and not haul.held()
+	if _sprint_reminded or avatar.sprinted or not Scroll.tutorial or Scroll.viewing or not free:
+		return
+	if moved:
+		_roam += delta
+	if _roam >= SPRINT_AFTER:
+		_sprint_reminded = true
+		_sprint_dark = true
+		hud.say_instructions("Scribe", PUZZLES.message("procession.sprint"))
+		hud.focus()
+
+
 func _process(delta: float) -> void:
 	_time += delta
 	avatar.min_x = min_x()
@@ -1826,6 +1865,7 @@ func _process(delta: float) -> void:
 	_dust = _dust.filter(func(d): return d.life > 0.0)
 
 	_update_camera(delta)
+	_update_sprint_reminder(delta)
 	TRACE.explore(delta, avatar.position, _focus == "" and _refocus.is_empty() and not finished
 		and avatar.keys and not hud.is_blocking())
 	if held != "":
@@ -2654,7 +2694,49 @@ func _autotest_table(expect: Callable) -> void:
 	expect.call(offerings._held_sprite.visible, "a carried offering is visible before restarting")
 	reset()
 	expect.call(offerings.holding() == "" and not offerings._held_sprite.visible , "restarting clears the carried offering")
+	_autotest_sprint(expect)
 	_autotest_soft_lock(expect)
+
+
+## Walks `seconds` of game time in half-second steps (position moves each step), through the sprint reminder's own clock.
+func _roam_for(seconds: float) -> void:
+	for i in int(seconds / 0.5):
+		avatar.position.x += 1.0
+		_update_sprint_reminder(0.5)
+
+
+## The sprint reminder: dark once, after more than SPRINT_AFTER s of walking with no figure clicked; never after he sprints.
+func _autotest_sprint(expect: Callable) -> void:
+	reset()
+	hud.dismiss_intro()
+	_roam_for(SPRINT_AFTER - 0.5)
+	expect.call(not _sprint_dark and not hud.is_focused(), "sprint reminder: not before the walking passes the limit")
+	for i in 40:
+		_update_sprint_reminder(0.5)    # standing still adds nothing
+	expect.call(not _sprint_dark, "sprint reminder: standing does not count")
+	_roam = 0.0                         # a figure was clicked
+	_roam_for(SPRINT_AFTER - 0.5)
+	expect.call(not _sprint_dark, "sprint reminder: clicking a figure restarts the count")
+	_roam_for(1.0)
+	expect.call(_sprint_dark and hud.is_focused(), "sprint reminder: the screen goes dark after the walking passes the limit")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	var blank_clicks := avatar.position.x
+	_unhandled_input(click)
+	expect.call(avatar.position.x == blank_clicks and _sprint_dark, "sprint reminder: a click does not get him out of the dark")
+	avatar.sprinted = true
+	_update_sprint_reminder(0.1)
+	expect.call(not _sprint_dark and not hud.is_focused(), "sprint reminder: sprinting lifts the dark")
+	avatar.sprinted = false
+	_roam_for(10.0)
+	expect.call(not _sprint_dark, "sprint reminder: it never comes a second time")
+	reset()
+	hud.dismiss_intro()
+	avatar.sprinted = true
+	_roam_for(10.0)
+	expect.call(not _sprint_dark, "sprint reminder: skipped if he has already sprinted")
+	avatar.sprinted = false
 
 
 ## Before the stela shows the imprint (other rites undone), the stand's pieces stay where they hide.

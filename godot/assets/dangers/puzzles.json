@@ -1,10 +1,10 @@
 {
   "messages": {
-	"dangers.intro": "Walk with [b][←] [→][/b], and [b]click[/b] figures to read about them. Press [b]hint[/b] if you are stuck. [esc] leaves a fight.",
+	"dangers.intro": "In the netherworld, crocodiles, snakes and insects threaten the deceased's body. Fight them off.\n\nWalk [b]right to left[/b] with [←] [→] or click the papyrus.",
 	"dangers.defeated": "One bite too many: the spear-bearer crumbles to dust.",
 	"dangers.left_fight": "You back out of the fight. %s awaits your next visit.",
 	"dangers.left_fight_plural": "You back out of the fight. %s await your next visit.",
-	"dangers.click_to_fight": "Click the creature to take up the spear.",
+	"dangers.click_to_fight": "Click the creature to fight it.",
 	"dangers.heka_controls": "Hold [shift] while striking to use magic on the red crocodiles. Don't waste magic on the plain ones: they'll make off with your power.",
 	"dangers.start": "",
 	"dangers.blocked": "The man in front refuses you entry until you have vanquished all the dangers behind you.",
@@ -34,7 +34,7 @@
 	  "hints": {
 		"find": {
 		  "default": "Look for the four crocodiles side-eyeing you.",
-		  "nearby": "Click the creature to take up the spear."
+		  "nearby": "Click the creature to fight it."
 		},
 		"phases": {
 		  "heka": [
@@ -70,7 +70,7 @@
 	  "hints": {
 		"find": {
 		  "default": "Look for the four crocodiles facing you.",
-		  "nearby": "Click the creature to take up the spear."
+		  "nearby": "Click the creature to fight it."
 		},
 		"phases": {
 		  "heka": [
@@ -101,7 +101,7 @@
 	  "hints": {
 		"find": {
 		  "default": "Look for a large coiled snake with its tail raised up threateningly.",
-		  "nearby": "Click the creature to take up the spear."
+		  "nearby": "Click the creature to fight it."
 		}
 	  }
 	},
@@ -116,7 +116,7 @@
 	  "hints": {
 		"find": {
 		  "default": "Look for a small coiled snake, folded over.",
-		  "nearby": "Click the creature to take up the spear."
+		  "nearby": "Click the creature to fight it."
 		}
 	  }
 	},
@@ -130,7 +130,7 @@
 	  "hints": {
 		"find": {
 		  "default": "Look for the beetle.",
-		  "nearby": "Click the creature to take up the spear."
+		  "nearby": "Click the creature to fight it."
 		}
 	  }
 	},
@@ -148,12 +148,20 @@
 	  "hints": {
 		"find": {
 		  "default": "Look for a snake looking away from the spear, folded thrice over.",
-		  "nearby": "Click the creature to take up the spear."
+		  "nearby": "Click the creature to fight it."
 		},
 		"phases": {
 		  "fight": [
 			{
 			  "level": "notice",
+			  "text": "Look at the captions above for any helpful clues."
+			},
+			{
+			  "level": "interpret",
+			  "text": "See the two snake signs flash as you fight the snakes."
+			},
+			{
+			  "level": "act",
 			  "text": "Two signs above stand for the two snakes. The one that flashes red marks the snake about to attack."
 			}
 		  ]
@@ -190,7 +198,7 @@
 	  "hints": {
 		"find": {
 		  "default": "Look for a long serpent stretched across the road.",
-		  "nearby": "Click the creature to take up the spear."
+		  "nearby": "Click the creature to fight it."
 		},
 		"phases": {
 		  "fight": [
@@ -216,7 +224,7 @@
 	  "hints": {
 		"find": {
 		  "default": "Look for the snake sliding along a donkey's back.",
-		  "nearby": "Click the creature to take up the spear."
+		  "nearby": "Click the creature to fight it."
 		}
 	  }
 	},
@@ -232,7 +240,7 @@
 	  "hints": {
 		"find": {
 		  "default": "Look for the bound sheaf of grain with a snake hidden inside.",
-		  "nearby": "Click the creature to take up the spear."
+		  "nearby": "Click the creature to fight it."
 		},
 		"phases": {
 		  "fight": [

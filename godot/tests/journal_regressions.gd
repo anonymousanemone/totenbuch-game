@@ -1,4 +1,4 @@
-## The Journal's catalog (each level's journals.json): its cards and their members, what a click records, the flight into the button.
+## The Journal's catalog (each level's journals.json): its cards and their members, what a click records, the green flash of the button.
 extends SceneTree
 const DESCRIPTIONS := preload("res://scripts/descriptions.gd")
 var failures: Array[String] = []
@@ -15,17 +15,18 @@ func frames(count := 4) -> void:
 
 func _run() -> void:
 	_catalogs()
-	await _flight()
+	await _recording()
 	await _prologue()
 	await _procession()
 	await _dangers()
+	await _survival()
 	print("JOURNAL REGRESSIONS ", "OK" if failures.is_empty() else "FAILED")
 	quit(0 if failures.is_empty() else 1)
 
 
 ## Every level that has a journals.json: its cards are well formed, and no registry holds a journal hook any more.
 func _catalogs() -> void:
-	var counts := {"prologue": 6, "procession": 1, "dangers": 10, "survival": 9}
+	var counts := {"prologue": 6, "procession": 1, "dangers": 10, "survival": 1}
 	for key in counts:
 		var catalog = DESCRIPTIONS.new(key)
 		expect(catalog.cards.size() == counts[key] and catalog.journal_total() == counts[key], "%s: journal_total is the number of cards in journals.json (%d)" % [key, counts[key]])
@@ -61,8 +62,8 @@ func _catalogs() -> void:
 	expect(prologue.card_of("spell151ab_anubis") == "spell151ab_anubis" and prologue.card_of("spell152_seated_man") == "", "a figure with no card records none")
 
 
-## A new entry's picture rises, flies into the button and the button flashes red; an update or an entry with no place flies nothing.
-func _flight() -> void:
+## A new or changed entry flashes the Journal button green and flies nothing; the same entry again does neither; no count shows.
+func _recording() -> void:
 	var level = load("res://scenes/procession.tscn").instantiate()
 	root.add_child(level)
 	level.hud.dismiss_intro()
@@ -73,35 +74,34 @@ func _flight() -> void:
 	var image := Image.create(12, 12, false, Image.FORMAT_RGBA8)
 	image.fill(Color.WHITE)
 	var tex := ImageTexture.create_from_image(image)
-	var from := Rect2(200, 300, 60, 60)
 	var before: int = hud._root.get_child_count()
-	hud.add_journal_entry("One", "first", tex, 1, 2, "t/one", "", NAN)
-	expect(hud._root.get_child_count() == before and hud._journal_flash == null, "an entry with no place to fly from flies nothing and flashes nothing")
-	hud.add_journal_entry("Two", "second", tex, 2, 2, "t/two", "", NAN, from)
-	var icon: TextureRect = hud._root.get_child(hud._root.get_child_count() - 1)
-	var screen: Rect2 = hud.get_viewport().get_canvas_transform() * from
-	expect(hud._root.get_child_count() == before + 1 and icon.texture == tex and icon.position.is_equal_approx(screen.position) and icon.size.is_equal_approx(screen.size),
-		"a new entry's copy appears over its figure, at its size")
-	hud.add_journal_entry("Two", "changed", tex, 2, 2, "t/two", "", NAN, from)
-	expect(hud._root.get_child_count() == before + 1, "an entry already in the Journal flies nothing again")
-	await create_timer(hud.JOURNAL_RISE + hud.JOURNAL_FLY + 0.15).timeout
-	expect(not is_instance_valid(icon) or icon.is_queued_for_deletion(), "the copy is gone once it has reached the button")
+	hud.add_journal_entry("One", "first", tex, "t/one")
+	expect(hud._root.get_child_count() == before, "a new entry flies nothing")
 	expect(hud._journal_flash != null and hud._journal_flash.is_valid(), "and the button flashes")
-	await create_timer(hud.JOURNAL_FLASH * hud.JOURNAL_FLASHES + 0.2).timeout
+	await create_timer(hud.JOURNAL_FLASH * 0.5).timeout
 	var button := hud._journal_box.get_child(0) as TextureButton
+	var word := hud._journal_box.get_child(1) as Label
+	var pulse: Color = word.get_theme_color("font_color")
+	expect(pulse.g > pulse.r, "the flash is the success green, not red")
+	hud._stop_journal_flash()
+	hud.add_journal_entry("One", "first", tex, "t/one")
+	expect(hud._journal_flash == null, "recording an entry as it already is flashes nothing")
+	hud.add_journal_entry("One", "changed", tex, "t/one")
+	expect(hud._journal_flash != null and hud._journal_flash.is_valid(), "an entry whose text changed flashes the button again")
+	expect(hud._journal_title.text == "JOURNAL" and (hud._journal_box.get_child(1) as Label).text == "journal", "no count anywhere: the page says Journal and the button says journal")
+	await create_timer(hud.JOURNAL_FLASH * hud.JOURNAL_FLASHES + 0.2).timeout
 	expect(button.self_modulate == Color.WHITE, "the flash ends with the button in its own colour")
 	hud.flash_journal()
 	hud.reset_view()
 	expect(hud._journal_flash == null and button.self_modulate == Color.WHITE, "a restart puts a flash out")
 	level.free()
-	var survival = load("res://scenes/survival.tscn").instantiate()
-	root.add_child(survival)
+	var bare = load("res://scenes/cosmos.tscn").instantiate()
+	root.add_child(bare)
 	await frames(3)
-	var count: int = survival.hud._root.get_child_count()
-	survival.hud.fly_to_journal(tex, from)
-	survival.hud.flash_journal()
-	expect(survival.hud._journal_box == null and survival.hud._root.get_child_count() == count, "a level with no Journal button flies and flashes nothing")
-	survival.free()
+	var count: int = bare.hud._root.get_child_count()
+	bare.hud.flash_journal()
+	expect(bare.hud._journal_box == null and bare.hud._root.get_child_count() == count, "a level with no Journal button flashes nothing")
+	bare.free()
 	await frames(2)
 
 
@@ -113,20 +113,20 @@ func _prologue() -> void:
 	scene.avatar.set_process(false)
 	var hud = scene.hud
 	var meta: Dictionary = scene._descriptions.cards.mummiform
-	var flights: int = hud._root.get_child_count()
 	scene.record("spell151ab_mummy_left")
 	expect(scene.journal == ["mummiform"] and hud._journal_entries.has("prologue/mummiform"), "the first click on a mummiform records the mummiform card")
 	var entry: Dictionary = hud._journal_entries["prologue/mummiform"]
 	expect(entry.name == meta.title and entry.text == meta.text, "its title and text are the card's own, not the figure's")
 	var picture: Texture2D = entry.picture.texture
 	expect(picture is AtlasTexture and picture.region.size == Vector2(meta.crop[2], meta.crop[3]), "its picture is the drawing cut to the card's crop")
-	expect(hud._root.get_child_count() == flights + 1, "the new card's picture flies to the button")
+	expect(hud._journal_flash != null, "the new card flashes the button")
+	hud._stop_journal_flash()
 	scene.record("spell151ab_mummy_right")
-	expect(scene.journal == ["mummiform"] and hud._root.get_child_count() == flights + 1, "the other mummiform is the same card: no second entry, no second flight")
+	expect(scene.journal == ["mummiform"] and hud._journal_flash == null, "the other mummiform is the same card: no second entry, no second flash")
 	scene.record("spell151ab_anubis")
 	expect(scene.journal == ["mummiform", "spell151ab_anubis"] and hud._journal_entries["prologue/spell151ab_anubis"].name == scene._descriptions.cards.spell151ab_anubis.title,
 		"Anubis is a card of his own, with his own title")
-	expect(hud._journal_title.text == "Journal · 2/6", "the page counts the cards out of the six")
+	expect(hud._journal_title.text == "JOURNAL", "the page shows no count")
 	# the 151de pair says the same thing again: the card is not added twice, and the button flashes to say it was read again
 	scene.balance_done = true
 	for beard in scene.BEARDS:
@@ -155,11 +155,10 @@ func _prologue() -> void:
 	expect(scene.journal.is_empty() and hud._text == scene._descriptions.text("spell151c_isis"), "a goddess without her signs is read, not recorded")
 	expect(scene.SIGNS.keys().filter(func(id: String) -> bool: return scene.SIGNS[id] == "spell151c_isis").size() == 2, "each goddess has two signs")
 	var isis_signs: Array = scene.SIGNS.keys().filter(func(id: String) -> bool: return scene.SIGNS[id] == "spell151c_isis")
-	flights = hud._root.get_child_count()
 	scene._drop_sign(scene._descriptions.sprite_bounds(scene._imprints[isis_signs[0]]).get_center(), {"id": isis_signs[0]})
 	expect(scene.journal.is_empty(), "one of her signs back is not enough")
 	scene._drop_sign(scene._descriptions.sprite_bounds(scene._imprints[isis_signs[1]]).get_center(), {"id": isis_signs[1]})
-	expect(scene.journal == ["spell151c_isis"] and hud._root.get_child_count() == flights + 1, "both of her signs back: Isis is recorded, and flies to the button")
+	expect(scene.journal == ["spell151c_isis"] and hud._journal_flash != null, "both of her signs back: Isis is recorded, and the button flashes")
 	expect(not scene.signs_done, "Nephthys, still short of her signs, is not")
 	scene._complete_signs()
 	expect(scene.signs_done and scene.journal.count("spell151c_isis") == 1 and scene.journal.count("spell151c_nephthys") == 1, "all the signs back records both goddesses once")
@@ -181,25 +180,24 @@ func _procession() -> void:
 	var hud = level.hud
 	var states: Dictionary = level._descriptions.cards.standards.states
 	var key := "procession/standards"
-	var pole: String = level.POLES[0]
-	var flights: int = hud._root.get_child_count()
-	level._journal_bearers(pole)
+	level._journal_bearers()
 	expect(level.journal == ["standards"] and hud._journal_entries[key].text == states.mixed, "a bearer's click records the standards card, in its mixed state")
-	expect(hud._root.get_child_count() == flights + 1, "and the card flies to the button")
+	expect(hud._journal_flash != null, "and the button flashes")
 	var mixed: PackedByteArray = hud._journal_entries[key].picture.texture.get_image().get_data()
-	level._journal_bearers(pole)
-	expect(level.journal.size() == 1 and hud._root.get_child_count() == flights + 1, "another bearer is the same card, with no second flight")
+	hud._stop_journal_flash()
+	level._journal_bearers()
+	expect(level.journal.size() == 1 and hud._journal_flash == null, "another bearer is the same card, with no second flash")
 	level._add_journal(level._lector)
 	expect(level.journal == ["standards"] and hud._journal_entries[key].text == states.ordered, "the lector heard after the bearers: the card tells the right order")
 	var home: Array = level.POLES.map(func(p: String) -> String: return level.SLOTS[p].home)
 	var ordered: Image = hud._journal_entries[key].picture.texture.get_image()
 	expect(ordered.get_data() == level._standards_picture(home).get_image().get_data() and ordered.get_data() != mixed, "and its picture shows the standards in the right order, which is not the mixed one")
-	expect(hud._journal_title.text == "Journal · 1/1", "the page counts the one card")
+	expect(hud._journal_title.text == "JOURNAL", "the page shows no count")
 	level.reset()
 	expect(level.journal.is_empty() and hud._journal_entries.is_empty(), "a restart empties the Journal")
 	level._add_journal(level._lector)
 	expect(level.journal == ["standards"] and hud._journal_entries[key].text == states.told, "the lector heard first: the card says only what he told")
-	level._journal_bearers(pole)
+	level._journal_bearers()
 	expect(hud._journal_entries[key].text == states.ordered, "the bearers clicked after him: the same card turns to the right order")
 	level.free()
 	await frames(2)
@@ -214,19 +212,44 @@ func _dangers() -> void:
 	await frames(3)
 	var hud = d.hud
 	d._stats["e31"] = {"attempts": 3, "time": 192.0}
-	var flights: int = hud._root.get_child_count()
-	d._journal_fight("e31", true)
+	d._journal_fight("e31")
 	var entry: Dictionary = hud._journal_entries["dangers/e31"]
 	expect(d.journal == ["e31"] and entry.text.ends_with(d._stats_text(d._stats.e31)), "a fought creature's card holds its description, then its attempts and total time")
-	expect(d._actor_rect("e31").has_area() and hud._root.get_child_count() == flights + 1, "its card flies from the creature to the button when the fight starts")
+	expect(hud._journal_flash != null, "its card flashes the button when the fight starts")
+	hud._stop_journal_flash()
 	d._stats["e31"].attempts = 4
 	d._stats["e31"].time = 250.0
 	d._journal_fight("e31")
-	expect(d.journal.size() == 1 and hud._journal_entries["dangers/e31"].text.ends_with(d._stats_text(d._stats.e31)) and hud._root.get_child_count() == flights + 1,
-		"a later fight updates the same card quietly, with no flight")
+	expect(d.journal.size() == 1 and hud._journal_entries["dangers/e31"].text.ends_with(d._stats_text(d._stats.e31)) and hud._journal_flash != null,
+		"a later fight updates the same card, and the button flashes for the change")
 	d._stats["e34"] = {"attempts": 1, "time": 5.0}
 	d._journal_fight("e34")
 	expect(d._descriptions.card_of("e34") == "" and d.journal.size() == 1, "a fight with no card in journals.json records none")
-	expect(d._descriptions.journal_total() == 10 and hud._journal_title.text == "Journal · 1/10", "the page counts the cards out of ten")
+	expect(d._descriptions.journal_total() == 10 and hud._journal_title.text == "JOURNAL", "the level has ten cards, and the page shows no count")
 	d.free()
+	await frames(2)
+
+
+## Survival: the Journal button is there, and its one entry is the was-sceptres, written when he takes them.
+func _survival() -> void:
+	var scene = load("res://scenes/survival.tscn").instantiate()
+	root.add_child(scene)
+	await frames(8)
+	scene.hud.dismiss_intro()
+	scene.avatar.set_process(false)
+	var hud = scene.hud
+	var card: Dictionary = scene._descriptions.cards.spell43_sceptres
+	expect(hud._journal_box != null, "survival: the Journal button is there")
+	scene.record("spell47_bird_shrine")
+	scene.record("spell45_mummy")
+	expect(scene.journal.is_empty() and hud._journal_entries.is_empty(), "survival: clicking figures records nothing")
+	scene._take_sceptres()
+	expect(scene.journal == ["spell43_sceptres"] and hud._journal_entries.has("survival/spell43_sceptres"), "survival: taking the was-sceptres records the one entry")
+	var entry: Dictionary = hud._journal_entries["survival/spell43_sceptres"]
+	expect(entry.name == card.title and entry.text == card.text, "survival: its title and text are the card's own")
+	expect(hud._journal_flash != null, "survival: the new entry flashes the button")
+	hud._stop_journal_flash()
+	scene.record("spell43_osiris")
+	expect(scene.journal.size() == 1 and hud._journal_entries.size() == 1, "survival: the Journal still holds that one entry after other clicks")
+	scene.free()
 	await frames(2)

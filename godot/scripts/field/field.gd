@@ -178,7 +178,7 @@ func _set_hover(id: String) -> void:
 
 
 func record(id: String) -> void:
-	_descriptions.inspect(id, hud, journal, figures[id].texture, figures.size())
+	_descriptions.inspect(id, hud, journal, figures[id].texture)
 
 
 func _process(delta: float) -> void:

@@ -1,6 +1,6 @@
 {
  "source": "art/survival43-63.mdp",
- "sha256": "943891feec544bdca37e83fbf1cf4a259a199712c747b77ede1f3fe8cc2cb41b",
+ "sha256": "4f584e459c01fe1a63dfbe86ba7efb19443dd5750928ae80d356c2a05e4c81ab",
  "width": 9094,
  "height": 1500,
  "ground": 534,
@@ -580,9 +580,9 @@
    "source_layer": 1106
   },
   "spell57_stream": {
-   "x": 3076,
+   "x": 3074,
    "y": 192,
-   "w": 63,
+   "w": 65,
    "h": 131,
    "figure": "spell57_tree",
    "source_layer": 1147

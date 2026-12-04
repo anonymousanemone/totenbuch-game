@@ -152,7 +152,7 @@ func _run() -> void:
 			if dimensions.x == 800 and name == "procession":
 				await shot("dialogue-800")
 			for i in 12:
-				hud.add_journal_entry("Figure %d" % i, "A figure in the procession.", level.get_node("Strip").texture, i + 1, 12)
+				hud.add_journal_entry("Figure %d" % i, "A figure in the procession.", level.get_node("Strip").texture)
 			level.set_process(true)
 			hud.toggle_journal(true)
 			var before: Vector2 = level.avatar.position
@@ -491,7 +491,7 @@ func _test_procession_camera_hold() -> void:
 	await frames()
 
 
-## The Journal button is in the Prologue, Procession and Dangers strips and nowhere else; no level has a J key. The button opens
+## The Journal button is in the Prologue, Procession, Dangers and Survival strips and nowhere else; no level has a J key. The button opens
 ## and closes the page, does nothing under the intro or a forced tutorial step, and shows the recorded count once there is one.
 func _test_journal_button() -> void:
 	for key in ["hall", "survival", "prologue", "procession", "dangers"]:
@@ -499,7 +499,7 @@ func _test_journal_button() -> void:
 		root.add_child(level)
 		await frames(8)
 		var hud = level.hud
-		var wanted: bool = key in ["prologue", "procession", "dangers"]
+		var wanted: bool = key in ["prologue", "procession", "dangers", "survival"]
 		var buttons := []
 		for b in hud._root.find_children("*", "TextureButton", true, false):
 			if b.texture_normal != null and b.texture_normal.resource_path.contains("icon_journal"):
@@ -517,8 +517,8 @@ func _test_journal_button() -> void:
 			expect(hud._journal_page.visible and paused, "%s: the Journal button opens the page and pauses" % key)
 			button.pressed.emit()
 			expect(not hud._journal_page.visible and not paused, "%s: the Journal button closes the page and resumes" % key)
-			hud.add_journal_entry("A figure", "Text.", load("res://assets/procession/figures/avatar.png"), 1, 12)
-			expect((hud._journal_box.get_child(1) as Label).text == "1/12", "%s: the button shows the recorded count" % key)
+			hud.add_journal_entry("A figure", "Text.", load("res://assets/procession/figures/avatar.png"))
+			expect((hud._journal_box.get_child(1) as Label).text == "journal", "%s: the button still says 'journal' once something is recorded: it shows no count" % key)
 			hud.focus(false)
 			expect(button.disabled, "%s: the Journal button is greyed out while the tutorial's dark is up" % key)
 			hud.focus(true)
@@ -544,10 +544,10 @@ func _test_journal_page() -> void:
 	hud.dismiss_intro()
 	var tex: Texture2D = load("res://assets/procession/figures/avatar.png")
 	expect(hud._journal_empty.visible and not hud._journal_name.visible, "an empty Journal shows the level's hint, not an entry")
-	hud.add_journal_entry("Left figure", "Left text.", tex, 1, 9, "a", "Left", 100.0)
-	hud.add_journal_entry("Right figure", "Right text.", tex, 2, 9, "b", "Right", 300.0)
-	hud.add_journal_entry("Lesson", "Lesson text.", tex, 3, 9, "c")
-	hud.add_journal_entry("Later lesson", "Later text.", tex, 4, 9, "d")
+	hud.add_journal_entry("Left figure", "Left text.", tex, "a", "Left", 100.0)
+	hud.add_journal_entry("Right figure", "Right text.", tex, "b", "Right", 300.0)
+	hud.add_journal_entry("Lesson", "Lesson text.", tex, "c")
+	hud.add_journal_entry("Later lesson", "Later text.", tex, "d")
 	var cells: Array = hud._journal_reel.get_children()
 	var expected := ["d", "c", "a", "b"]
 	expect(expected.all(func(id): return cells[expected.find(id)] == hud._journal_entries[id].node),

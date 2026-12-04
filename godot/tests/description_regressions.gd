@@ -36,7 +36,7 @@ func _run() -> void:
 	var region_ids: Array = p.get_node("Hitboxes").get_children().filter(func(r): return r.has_meta("registry_id")).map(func(r): return r.get_meta("registry_id"))
 	expect(region_ids.size() == p.hotspots.size() + p.CAPTIONS.size() and region_ids.all(func(id): return p._descriptions.entries.has(id)), "every saved box under Hitboxes resolves a unique registry ID")
 	var before_caption: int = p.journal.size()
-	p._descriptions.inspect("caption_1", p.hud, p.journal, p.get_node("Strip").texture, p.hotspots.size())
+	p._descriptions.inspect("caption_1", p.hud, p.journal, p.get_node("Strip").texture)
 	expect(p.journal.size() == before_caption and p.hud._tag_label.text == "Spell 1", "background captions use registry text without adding unwanted journal cards")
 	_link(p._descriptions, "stela")     # Procession ships one card only (the standards): link the stela and the calf as fixtures, to test the shared path
 	_link(p._descriptions, "calf")
@@ -74,9 +74,9 @@ func _run() -> void:
 	p._descriptions.entries["npc_b"] = {"name": "Priest", "descriptions": {"default": "A different observed figure."}}
 	_link(p._descriptions, "npc_a")
 	_link(p._descriptions, "npc_b")
-	p._descriptions.inspect("npc_a", p.hud, p.journal, art.texture, 32, "default", true)
+	p._descriptions.inspect("npc_a", p.hud, p.journal, art.texture, "default", true)
 	expect(p.hud._text == "A spoken clue." and p.hud._tag_label.text == "The priest", "NPC speech uses the authored speaker and spoken clue")
-	p._descriptions.inspect("npc_b", p.hud, p.journal, art.texture, 32)
+	p._descriptions.inspect("npc_b", p.hud, p.journal, art.texture)
 	expect(p.hud._journal_entries.has("procession/npc_a") and p.hud._journal_entries.has("procession/npc_b"), "identically named subjects retain separate journal entries")
 	expect(p._hints._steps.is_empty(), "inspection and NPC clues do not advance Hint-button progression")
 	var ra: Dictionary = p.hotspots.filter(func(h): return h.id == "ra_enthroned")[0]

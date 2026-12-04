@@ -45,10 +45,10 @@ const FALLEN := 22.0          ## degrees a fall through which takes FALL_TIME; a
 const FALL_TIME := 0.35       ## s a fall through FALLEN degrees takes ...
 const FALL_STEP := 0.5        ## degrees at a time the fall is tried against what is in its way
 const TIP_EASE := 5.0         ## degrees over which a falling mummy goes over from rocking about its feet to tipping about its corner
-const FALL_BEAT := 0.4        ## s it lies after the thud before the screen slides back
+const FALL_BEAT := 0.5        ## s it lies after the thud before the screen slides back (and it stands up again)
 const BAR_FADE := 0.8         ## s the bar and its line take to fade out once the screen slides back after a loss: until then they stand frozen
-const FALLEN_REST := 0.7      ## ... lies there ...
-const RISE := 0.5             ## ... and takes to stand up again, wobbling
+const FALLEN_REST := 0.7      ## s a fall with no screen to slide back lies there ...
+const RISE := 0.6             ## ... and takes to stand up again: as long as the screen takes to slide back (PUSH_TIME), which it does with it
 const ENDING_WAIT := 1.5      ## s after the last lesson before he walks to the bier
 const HEAD_GAP := 40.0        ## px past the head of 154's bier where he stands for the ending
 const SWAP := ["spell151ab_mummy_left", "spell151ab_mummy_right"]
@@ -89,7 +89,6 @@ const LEANING := "spell151de_mummy_left"   ## the left of the two mummiforms the
 const RIGHT_MUMMY := "spell151de_mummy_right"   ## and the right one: both rock, each about its feet
 const PUSH := 255.0           ## px 151de's left double line is pushed out for the balance (the seated man's width, as drawn)
 const PUSH_TIME := 0.6        ## s it takes to go out, and to come back
-const STAND_GAP := 60.0       ## px between his body and the left mummiform when he stands behind it for the balance
 const FIGURE_GAP := 8.0        ## px between his body and a figure he has walked to
 const MUMMY_151C := "spell151c_mummy"
 const SWAP_ENTRY := "prologue.swap"
@@ -133,6 +132,7 @@ var read_any := false         ## a figure has been clicked and read (the tutoria
 var _balance_wait := false    ## the balance is in place but paused until [enter] (the first time, with the screen dark)
 var _balance_taught := false  ## the balance's tutorial has been shown
 var _bumps := 0               ## fresh pushes against 151ab's left wall before the swap is done
+var _wall_pushes := 0         ## fresh pushes against 151c's closed left wall
 var _bump_frame := -10
 var _start_x := 0.0           ## where he starts in the first vignette: his drawing's place in the scene
 var read_target := ""         ## the mummiform the tutorial's read step lights and waits for
@@ -156,13 +156,11 @@ var _pivot_home := {}         ## and where each stands (a fallen one tips about 
 var _falling: Node2D          ## the pivot of the mummiform that is lying or getting up: the rocking leaves it be
 var _push_goal := 0.0         ## how far out the left double line is meant to be (the avatar may walk that far left)
 var _push_amount := 0.0       ## how far out it is now
-var _glow_for := -1           ## whose turn the glow is on: 0 left, 1 right
 var _push_tween: Tween
 var _push_line                ## push_line.gd: the slat and the figures left of 151de's left line, slid out to the left
 var _sweeps := 0              ## bumped on each start and end of a balance: a stale sweep does nothing
 var _bar                      ## reflex_bar.gd: the balance's bar
 var _bar_fade: Tween          ## the bar fading out after a loss
-var _balance_glow: Sprite2D   ## the soft glow on the mummiform whose turn it is
 var _framing: Tween
 var _camera_hold := 0.0       ## s the camera stays where the jar lesson held it: the dark is still fading from where it was
 var _fall: Tween              ## a fallen mummy lying and getting up; the wobble waits for it
@@ -540,7 +538,8 @@ func _on_left_wall() -> void:
 			if _bumps >= BUMPS_BEFORE_NOTE:
 				_say("Scribe", PUZZLES.text(SWAP_ENTRY, "feedback", "blocked"))
 		elif level.column[part] == "151c" and frame - _bump_frame > 1:
-			_say("Scribe", PUZZLES.text("prologue.mummy" if not mummy_done else SIGNS_ENTRY, "feedback", "blocked"))
+			_wall_pushes += 1
+			_say("Scribe", PUZZLES.text(SIGNS_ENTRY if not signs_done else "prologue.mummy", "feedback", "blocked"))
 		_bump_frame = frame
 		return
 	descend()
@@ -746,8 +745,15 @@ func hint() -> void:
 	if Scroll.viewing:
 		super.hint()
 		return
+	if _minigame:     # a game of skill: what the Hint button says is only its ladder, which the balance does not have
+		var inside := _hints.advance("prologue.balance", HINT_PHASES["prologue.balance"])
+		if inside != "":
+			hud.say("Hint", inside)
+		return
 	var puzzle := _hint_lesson()
-	if puzzle == "":
+	if puzzle == "" or not _hints.data.puzzles.has(puzzle):     # the bowl in his hand has no hints of its own
+		return
+	if puzzle == "prologue.mummy" and _wall_pushes < BUMPS_BEFORE_NOTE:     # 151c gives no instructions: Hint speaks only once he keeps pushing at the wall
 		return
 	var line := ""
 	if _opened.has(puzzle) or _found.has(puzzle):
@@ -762,8 +768,6 @@ func hint() -> void:
 
 
 func _hint_lesson() -> String:
-	if _minigame:
-		return "prologue.balance"
 	if not _carried.is_empty():
 		return CARRIED[_carried[0]]
 	var lessons := []
@@ -827,6 +831,7 @@ func _reset_lessons() -> void:
 	_balance_taught = false
 	_swap_read.clear()
 	_bumps = 0
+	_wall_pushes = 0
 	swap_done = false
 	mummy_done = false
 	signs_done = false
@@ -1289,10 +1294,9 @@ func _set_imprints() -> void:
 		_imprints[id].visible = not Scroll.viewing and not _pieces[id].locked_in_place
 
 
-## "You pick up the crown of Nephthys."
+## "The sign of Nephthys."
 func _pick_up_line(id: String) -> String:
-	var title := str(_descriptions.entries[id].name)
-	return PUZZLES.message("interaction.pick_up") % ("the " + title.substr(0, 1).to_lower() + title.substr(1))
+	return PUZZLES.message("prologue.sign_of") % str(_descriptions.entries[SIGNS[id]].name)
 
 
 ## A sign dropped on its own imprint is put back and locked; anywhere else it slides back to where it was taken from.
@@ -1350,8 +1354,8 @@ func _journal_goddess(goddess: String) -> void:
 		var r: Rect2 = part.global_transform * part.get_rect()
 		image.blend_rect(source, Rect2i(Vector2i.ZERO, source.get_size()), Vector2i((r.position - rect.position).round()))
 	var meta: Dictionary = _descriptions.cards[goddess]
-	_descriptions.add_card(goddess, hud, journal, ImageTexture.create_from_image(image), _descriptions.journal_total(),
-		meta.title, meta.text, meta.title, _scroll_x(goddess), rect)
+	_descriptions.add_card(goddess, hud, journal, ImageTexture.create_from_image(image), meta.title, meta.text, meta.title,
+		_scroll_x(goddess))
 
 
 func _complete_signs() -> void:
@@ -1458,10 +1462,10 @@ func _show_figures(shown: bool) -> void:
 		_pieces[id].visible = shown
 
 
-## Where he stands for the game: left of the left mummiform, STAND_GAP clear of it, in the room the sweep gives.
+## Where he stands for the game, whichever mummiform was clicked: as far left as the sweep lets him, so the left mummiform
+## can fall flat behind it without meeting him.
 func _stand_x() -> float:
-	return _pivot.global_position.x - _figure_sprite(LEANING).texture.get_width() / 2.0 \
-		- avatar.sprite.texture.get_width() / 2.0 - STAND_GAP
+	return min_x()
 
 
 ## He is in place: he faces Anubis, the bar appears and the line starts (after the tutorial's pause, the first time).
@@ -1535,7 +1539,7 @@ func _balance_input(event: InputEvent) -> void:
 
 
 ## Each frame of the game: the line sweeps and both mummiforms rock as the game says (before it starts they rock as
-## ever), the soft glow stays on the one whose turn it is, and the bar is drawn again.
+## ever) and the bar is drawn again; nothing lights the one whose turn it is.
 func _balance_update(delta: float) -> void:
 	_bar.queue_redraw()
 	if _balance_phase != "play" or _balance_wait:     # waiting for [enter], both sway as ever
@@ -1545,8 +1549,6 @@ func _balance_update(delta: float) -> void:
 		for id in _pivots:
 			if _pivots[id] != _resting_pivot():
 				_pivots[id].rotation = deg_to_rad(_balance.rock(0 if id == LEANING else 1))
-	if _balance_phase == "play" and _balance.mummy() != _glow_for and _balance.outcome == "":
-		_set_balance_glow(_balance.mummy())
 	if _balance.outcome != "" and _balance_phase != "falling":
 		_balance_end()
 
@@ -1564,24 +1566,6 @@ func _resting_pivot() -> Node2D:
 	return _falling if _fall != null and _fall.is_running() else null
 
 
-func _set_balance_glow(turn: int) -> void:
-	_clear_balance_glow()
-	var id := LEANING if turn == 0 else RIGHT_MUMMY
-	_balance_glow = UI.sprite_glow(_figure_sprite(id), UI.Glow.PROCESSION)
-	for beard in BEARDS:
-		if BEARDS[beard] == id and _pieces[beard].locked_in_place:
-			UI.glow_include(_balance_glow, _figure_sprite(beard))
-	UI.glow_step(_balance_glow.create_tween(), _balance_glow, 0.0, 1.0, UI.HOVER_FADE)
-	_glow_for = turn
-
-
-func _clear_balance_glow() -> void:
-	if is_instance_valid(_balance_glow):
-		_balance_glow.queue_free()
-	_balance_glow = null
-	_glow_for = -1
-
-
 func _balance_end() -> void:
 	var outcome: String = _balance.outcome
 	var fell: Node2D = _pivots[LEANING if _balance.failed == 0 else RIGHT_MUMMY] if _balance.failed >= 0 else null
@@ -1591,7 +1575,7 @@ func _balance_end() -> void:
 		# the view holds: it falls, thuds and lies there; only then does the screen slide back
 		_balance_phase = "falling"
 		_balance.finish()
-		_clear_balance_glow()     # the bar and its line stay frozen where the press missed while it falls
+		# the bar and its line stay frozen where the press missed while it falls
 		_fall_over(fell, side, _end_after_fall)
 		return
 	_end_minigame()
@@ -1613,8 +1597,8 @@ func _end_after_fall() -> void:
 
 ## It falls on over, the way it was swaying (`side` -1 to the left, 1 to the right), tipping about its lower corner as
 ## gravity pulls it, until it lies on the ground or hits something (the shrine, the other mummiform, him, the frame);
-## it thuds, rests there (`then` is called after a beat, and the screen slides back while it lies), then gets up and
-## rocks as ever.
+## it thuds and lies there a beat; then (`then` is called, and the screen slides back) it gets up and rocks as ever,
+## standing as the screen comes back. With no `then` it lies FALLEN_REST first.
 func _fall_over(pivot: Node2D, side: float, then := Callable()) -> void:
 	if _fall != null:
 		_fall.kill()
@@ -1633,8 +1617,8 @@ func _fall_over(pivot: Node2D, side: float, then := Callable()) -> void:
 	if then.is_valid():
 		_fall.tween_interval(FALL_BEAT)
 		_fall.tween_callback(then)
-		_fall.tween_interval(PUSH_TIME)       # it lies still while the screen slides back
-	_fall.tween_interval(FALLEN_REST)
+	else:
+		_fall.tween_interval(FALLEN_REST)
 	_fall.tween_method(_tip.bind(id, side, 0.0, deg_to_rad(TIP_EASE)), rest, 0.0, RISE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_fall.tween_callback(func(): _wobble_time = 0.0)
 
@@ -1786,7 +1770,6 @@ func _end_minigame() -> void:
 	_balance_phase = ""
 	_hide_bar()
 	_shrine_lines.visible = true
-	_clear_balance_glow()
 	if _balance_wait:
 		_balance_wait = false
 		hud.release_focus()

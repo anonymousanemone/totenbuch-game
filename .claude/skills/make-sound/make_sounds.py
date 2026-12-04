@@ -226,6 +226,15 @@ def kneel():
     return fade_edges(normalise(mix(cloth, [v * 0.5 for v in rustle]), 0.5), 0.03)
 
 
+def write():
+    """A reed pen on papyrus (0.55 s): three quick dry strokes of different length, the last with a small flick."""
+    def stroke(seconds, seed, gain):
+        x = swell(band(noise(seconds, seed), 1800, 7500), 0.45, 0.7)
+        return [v * gain for v in x]
+    return fade_edges(normalise(mix(stroke(0.13, 101, 1.0), delayed(stroke(0.15, 103, 0.8), 0.17),
+                                    delayed(stroke(0.2, 107, 0.9), 0.37), delayed(stroke(0.05, 109, 0.5), 0.52)), 0.45), 0.006)
+
+
 def shimmer():
     parts = [delayed(tone(f, 1.6, 2.2), 0.06 * i, 0.5) for i, f in enumerate((880.0, 1175.0, 1568.0, 1976.0, 2349.0))]
     return fade_edges(normalise(swell(mix(*parts), 0.3, 1.0), 0.45), 0.05)
@@ -379,6 +388,7 @@ NEW_SOUNDS = {
     "creak.wav": creak,
     "growl.wav": growl,
     "bray.wav": bray,
+    "write.wav": write,
     "shimmer.wav": shimmer,
 }
 SOUNDS.update(NEW_SOUNDS)

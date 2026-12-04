@@ -5,7 +5,7 @@
 ## light red shadow gathers at the base of every block but one, and `SHADOW` s later the knives drop on the doomed
 ## ones, from above the screen, past his feet, fading out below the ground. [←] [→] step him one block. A knife on his block costs a flesh sign (flesh_signs.gd, as Dangers draws his health); with the last one
 ## the game is lost, a was-sceptre with it, the knife cuts his head off and the game is over: he is whole again and
-## stands at his block. With none left he dies. A harmless practice wave precedes the ten waves that count. [esc] leaves.
+## stands at his block. With none left he dies. A practice wave precedes the ten waves that count: a knife on his block reddens him but costs no flesh sign. [esc] leaves.
 ## Holding [shift] crouches him (the approved sheet `animation/spell50_dodge_sheet`, frame by frame as he goes down and
 ## up); he cannot step while crouched. After the falling knives have passed, half the counted rounds send a knife
 ## in from the side: the sign cut from the caption (`spell50_sign`) flashes red for `SIDE_WARN` s, then the knife
@@ -33,22 +33,24 @@ const MOUND_BLOCK := 3            ## the drawn mound is the block right of the m
 const START_HOLD := 0.35          ## s he stands at his place, facing as placed, before the vignette opens
 const BLOCKS_FADE := 0.4          ## s the other blocks take to fade in, once the vignette has opened (survival.gd DANGERS.CROC_OPEN)
 const LEFT_DRAWING_OFFSET := -18.0    ## px his picture sits left of his block's middle facing left, and right of it facing right, so his head is over the block's top
-const RIGHT_DRAWING_OFFSET := 2.0
+const RIGHT_DRAWING_OFFSET := 12.0
 const KNIFE_PIECE := "spell50_knife"   ## the knife, cut out on its own in the .mdp
 const SIGN := "spell50_sign"      ## the sign cut from the caption (the author's), which flashes red before a side knife
 const SIDE_CHANCE := 0.5          ## the chance a counted round sends a knife in from the side (the author's, to be tuned later)
-const SIDE_WARN := 0.5            ## s after the falling knives land that the side knife flies; the sign has flashed red since they began to fall
-const SIDE_SPEED := 1100.0        ## px/s the side knife flies across the screen
+const SIDE_WARN := 0.5            ## s after the falling knives land that the side knife flies; the sign has flashed red since SIGN_LEAD s before they began to fall
+const SIDE_SPEED := 1500.0        ## px/s the side knife flies across the screen
 const SIDE_TILT := 23.0           ## degrees the knife is turned from its drawing so that its tip leads (the drawing's tip rises 22.9 degrees)
 const SIDE_CLEAR := 4.0           ## px the side knife passes over his head when he is fully crouched (it touches him standing)
 const CROUCH_TIME := 0.2          ## s he takes to crouch, and to stand again
+const SIGN_LEAD := 0.5            ## s before the falling knives are loosed that the sign starts to flash, when a side knife follows them
 const SIGN_FLASH := 8.0           ## rad/s the sign's red pulses at (the 47 seat's pulse is 5)
 const HIT_STEP := 6.0             ## px between the knife's positions tested for touching him (finer than its lines are thick)
 const SHADOW := 1.5              ## s the shadow takes to fall on each doomed block before the knives drop
 const PRACTICE_SHADOW := 3.0
-const KNIFE_FALL := 0.6           ## s a knife takes from above the screen to KNIFE_PAST below his feet (falling faster)
+const KNIFE_FALL := 0.45          ## s a knife takes from above the screen to KNIFE_PAST below his feet (falling faster)
 const KNIFE_PAST := 110.0         ## px past his feet a knife falls, fading out as it goes below them
 const ROUND_REST := 1.0           ## s between a round's knives and the next shadow
+const HURT_IN := 0.05            ## s he takes to turn red when a knife touches him
 const STEP_TIME := 0.15           ## s he takes to step one block
 const ROLL := 36.0                ## px the cut head rolls along the ground
 const CUT_TIME := 2.3             ## s from the cut to the game's end (or its start again)
@@ -249,7 +251,7 @@ func start() -> void:
 	game.open_arena(OUTER, [mound.get_parent()], captions, centre(START))
 	_load_crouch()
 	_begin(true)
-	game.hud.say_instructions("Scribe", game._hints.message("survival.blocks50_practice"), "minigame", Callable(self, "_active"))
+	game.hud.say_instructions("Scribe", game._hints.text(PUZZLE, "instructions"), "minigame", Callable(self, "_active"))
 
 
 ## The caption's drawings are carried with it as the vignette opens out: the caption, and the sign cut from it.
@@ -265,7 +267,9 @@ func process(delta: float) -> void:
 		return
 	_crouching(delta)
 	g.timer -= delta
-	if g.phase == "warn" or (g.phase == "knives" and g.side != 0):
+	if g.phase == "knives" and not g.struck and g.fall - g.timer >= g.strike:
+		_strike()
+	if g.phase == "warn" or (g.side != 0 and (g.phase == "knives" or (g.phase == "shadow" and g.timer <= SIGN_LEAD))):
 		_flash_sign(delta)
 	elif g.phase == "side":
 		_fly()
@@ -378,6 +382,8 @@ func begin_play() -> void:
 ## A round: the shadow falls on every block but the safe one.
 func _new_round() -> void:
 	g.safe = _pick_safe()
+	g.side = 0 if g.practice else _pick_side()     # a side knife's sign starts flashing just before the knives fall
+	g.flash = 0.0
 	g.phase = "shadow"
 	var warning := PRACTICE_SHADOW if g.practice else SHADOW
 	g.timer = warning
@@ -393,9 +399,10 @@ func _new_round() -> void:
 ## The knives drop on the doomed blocks; the round is decided as they pass his feet.
 func _knives_fall() -> void:
 	g.phase = "knives"
-	g.timer = _fall_until(_feet())
-	g.side = 0 if g.practice else _pick_side()     # a side knife's sign starts flashing as the knives fall
-	g.flash = 0.0
+	g.fall = _fall_until(_feet())
+	g.timer = g.fall
+	g.strike = _fall_until(_head_top() - _knives[0].texture.get_height())
+	g.struck = false
 	for i in BLOCKS:
 		if i != g.safe:
 			_fall(_knives[i], centre(i))
@@ -418,12 +425,21 @@ func _fall(knife: Sprite2D, x: float) -> void:
 	t.tween_callback(func(): knife.visible = false)
 
 
-## The knives have passed his feet: a knife on his block costs a flesh sign. Then a counted round may send a knife in
-## from the side (the sign flashes first); otherwise the round rests (they fall on).
+## The knives reach his head: a knife on his block reddens him at once, and in a counted round costs a flesh sign.
+func _strike() -> void:
+	g.struck = true
+	if g.index == g.safe:
+		return
+	if g.practice:
+		_redden()
+	else:
+		_hurt()
+
+
+## The knives have passed his feet. A counted round may then send a knife in from the side (the sign flashes first);
+## otherwise the round rests (they fall on).
 func _resolve() -> void:
 	_unshade()
-	if g.index != g.safe and not g.practice:
-		_hurt()
 	if not g.playing:
 		game.pieces[SIGN].modulate = Color.WHITE
 		return
@@ -543,17 +559,21 @@ func _hurt() -> void:
 	TRACE.action(PUZZLE, "knife_hit")
 	Sound.play("survival.plop")
 	Sound.play("survival.sign_lost")
-	var t: Tween = game.avatar.create_tween()
-	t.tween_property(game.avatar, "modulate", UI.inked(UI.RED), 0.15)
-	t.tween_property(game.avatar, "modulate", Color.WHITE, 0.4)
+	_redden()
 	if g.flesh <= 0:
 		_lose()
+
+
+## He turns red and fades back, as when a knife touches him.
+func _redden() -> void:
+	var t: Tween = game.avatar.create_tween()
+	t.tween_property(game.avatar, "modulate", UI.inked(UI.RED), HURT_IN)
+	t.tween_property(game.avatar, "modulate", Color.WHITE, 0.4)
 
 
 func _next_round() -> void:
 	if g.practice:
 		g.practice = false
-		game.hud.say_instructions("Scribe", game._hints.message("survival.blocks50_dodge"), "minigame", Callable(self, "_active"))
 	else:
 		g.round += 1
 	if g.round >= ROUNDS:
@@ -573,14 +593,14 @@ func _lose() -> void:
 	_hide_round()
 	var lost: bool = game._lose_sceptre() != null
 	if lost:
-		game.hud.say("Scribe", game._hints.message("survival.blocks50_lost"))
+		game.hud.say("Scribe", game._hints.text(PUZZLE, "feedback", "lost"))
 	var avatar: Node2D = game.avatar
 	var sprite: Sprite2D = avatar.sprite
 	var size := sprite.texture.get_size()
 	var top := avatar.position + sprite.position + sprite.offset - size / 2.0
 	var facing: int = avatar.facing
 	var token := _token
-	# the knife that took the last flesh sign has just passed through him: his head is off
+	# the knife that took the last flesh sign has just reached his head: it is off
 	var t: Tween = game.create_tween()
 	t.tween_callback(func():
 		if token == _token:
@@ -639,7 +659,7 @@ func _win() -> void:
 	TRACE.attempt_end("win", {"flesh": g.flesh, "hits": g.hits}, PUZZLE)
 	game._solved[50] = true
 	game.hud.end_instructions()
-	game.hud.say("Scribe", game._hints.message("survival.blocks50_won"))
+	game.hud.say("Scribe", game._hints.text(PUZZLE, "success"))
 	game.hud.flash_success()
 	_leave_view(func():
 		UI.success_flash(game.figures[FIGURE])
@@ -730,6 +750,11 @@ func _knife_from() -> float:
 ## ... and pass his feet (the ground he stands on) ...
 func _feet() -> float:
 	return game.avatar.position.y
+
+
+## ... where the top of his head is (strip y): a knife whose lower edge reaches it has struck him ...
+func _head_top() -> float:
+	return _picture_top() + _crouch_tops[0]
 
 
 ## ... this many s into their fall (they fall faster as they go: y runs as the square of the time).

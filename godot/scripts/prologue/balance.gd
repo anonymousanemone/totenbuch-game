@@ -7,6 +7,7 @@ extends RefCounted
 
 const SIZES := [0.24, 0.18, 0.12]   ## the coloured part's width as a share of the bar: large, medium, small
 const LINE_WIDTH := 0.02            ## the line's own width as a share of the bar (the line itself is drawn this wide)
+const LEEWAY := 0.015               ## and a press still counts this much of the bar beyond the coloured part's edge, once the line itself touches it
 const SPEED := 1.2                  ## bars a second the line travels
 const IDLE_LIMIT := 5.0             ## s without a press before the mummiform whose turn it is falls
 const START_LEVEL := 0.5            ## how much each mummiform rocks at the start: 0 still, 1 about to fall
@@ -75,9 +76,9 @@ func _new_band() -> void:
 			break
 
 
-## Whether the line is now inside the coloured part.
+## Whether the line is now inside the coloured part: any of its width on the colour counts, with LEEWAY more on either side.
 func inside() -> bool:
-	return absf(line - band_center) <= band_half
+	return absf(line - band_center) <= band_half + LINE_WIDTH / 2.0 + LEEWAY
 
 
 func press() -> void:

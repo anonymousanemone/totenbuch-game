@@ -3,7 +3,9 @@
     "procession.complete": "Off to the left, something glows.",
     "procession.stela_glows": "The stela glows faintly.",
     "procession.stela_far": "Something has changed to the %s.",
-    "procession.start": "The procession has stalled. Walk left and see what is wrong. Click on things to examine them.",
+    "procession.start": "The procession has stalled. Walk left and see what is wrong. Click on things to examine them. Double-tap [←] or [→] and hold the second tap to sprint.",
+    "procession.sprint": "Double-tap [←] or [→] and hold the second tap to sprint.",
+    "procession.intro": "Welcome to the funeral procession. On the day of burial, the dead is carried to the tomb so that he may go forth by day. But the procession is in disarray. Please help set it right.\n\nWalk [b]right to left[/b] with [←] [→] or click the papyrus.",
     "procession.kneel": "The procession has arrived. Kneel before Ra as he sets."
   },
   "puzzles": {
@@ -58,7 +60,7 @@
       }
     },
     "procession.offerings": {
-      "instructions": "Can you help restore the offering table? Drag items to their rightful place. I can help you if you get lost.",
+      "instructions": "Can you help restore the offering table? Drag items to their rightful place. You can also put things up on the shelf if they are in your way. I can help you if you get lost.",
       "success": "The offering table is whole again.",
       "feedback": {
         "missing_support": "It needs support. Place the lower offerings first.",
@@ -98,8 +100,8 @@
       },
       "hints": {
         "find": {
-          "default": "Look for the man behind an offering table, holding a bread loaf in his hands.",
-          "empty": "His arms are empty. He carried a goose; it must be among the fallen offerings."
+          "default": "The man standing behind the collapsed offering table is holding something odd.",
+          "empty": "The man behind the offering table used to carry offerings with purpose and joy, but now he stares sadly at his empty arms."
         },
         "phases": {
         }

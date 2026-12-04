@@ -161,6 +161,34 @@ func _run() -> void:
 	expect(scene.mode == scene.Mode.WALK and scene.avatar.visible and scene.avatar.facing == 1, "52: then he is back, facing right")
 	expect(scene.figures.spell52_seated_man.visible and scene.tables.rigs[52].hips.visible, "52: the seated man stays drawn")
 
+	# 53: the offerings glow with the table; he appears only once the glow is over, and then the sail comes down from above the screen
+	scene.reset()
+	await frames()
+	t.start(53)
+	await until_playing(t)
+	for key in t.PARTS:
+		scene.pieces[key].visible = true      # (as if every part had been caught)
+	t._win()
+	await seconds(1.0)
+	expect(t.PARTS.all(func(k): return scene.pieces[k].get_children().any(func(c): return c.has_meta("flash"))), "53: the loaves and the rest on the table glow green with it")
+	expect(not scene.avatar.visible or scene.avatar.modulate.a < 0.5, "53: he is not back while they glow")
+	var waited := 0.0
+	while waited < scene.GLOW_WAIT + 3.0 and not (scene.avatar.visible and scene.avatar.modulate.a > 0.0):
+		await frames(1)
+		waited += 0.016
+	expect(scene.breaths.flying.is_empty() and scene.breaths.carried.is_empty(), "53: no sail yet while he is only appearing")
+	waited = 0.0
+	while waited < 2.0 and scene.breaths.flying.is_empty():
+		await frames(1)
+		waited += 0.016
+	var screen_top: float = (scene.get_canvas_transform().affine_inverse() * Vector2.ZERO).y
+	expect(scene.breaths.flying.size() == 1 and scene.avatar.modulate.a == 1.0, "53: once he has appeared, a sail flies to him")
+	if scene.breaths.flying.size() == 1:
+		var sail: MoveableObject = scene.breaths.flying[0]
+		expect(sail.sprite.global_position.y + sail.sprite.texture.get_height() <= screen_top + 40.0, "53: it comes down from above the screen")
+	await seconds(scene.breaths.FLIGHT + 0.3)
+	expect(scene.breaths.carried.size() == 1 and scene.mode == scene.Mode.WALK, "53: it lands in his hands")
+
 	# the water of 59: he becomes the seated man, the water flows, the scene glows, he is back, and the sail flies to him
 	scene.reset()
 	await frames()

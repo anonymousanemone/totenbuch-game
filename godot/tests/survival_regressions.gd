@@ -100,10 +100,10 @@ func _run() -> void:
 		scene.walk_then(scene.min_x(), func(): scene.record(id))
 		scene.avatar._process(100.0)
 		scene.avatar._process(0.1)
-		expect(scene.journal.has(id) and scene.hud._text == scene._descriptions.text(id), tag + "walking arrival displays and journals the figure description")
+		expect(scene.journal.is_empty() and scene.hud._text == scene._descriptions.text(id), tag + "walking arrival displays the figure description and records nothing: the Journal has one entry, the was-sceptres")
 		scene.record(id)
 		scene.record("spell43_caption_1027")
-		expect(scene.journal.size() == 1, tag + "repeat looks and captions do not add extra journal entries")
+		expect(scene.journal.is_empty(), tag + "repeat looks and captions add no journal entries")
 		scene.hud.toggle_journal(true)
 		var before: Vector2 = scene.avatar.position
 		scene.avatar.set_process(true)

@@ -200,6 +200,46 @@ func _goose_joy_and_arm_bend() -> void:
 	level.free()
 
 
+func _round_breads_interchangeable() -> void:
+	var level = load("res://scenes/procession.tscn").instantiate()
+	root.add_child(level)
+	level.process_mode = Node.PROCESS_MODE_DISABLED
+	var offerings = level.offerings
+	level.enter_table(true)
+	var breads := ["t03", "t04", "t05", "t06"]
+	var combinations_pass := true
+	for source in breads:
+		for target in breads:
+			offerings.reset()
+			offerings.take(source)
+			var outcome: String = offerings.drop_at(offerings.pieces[target].rect.get_center())
+			combinations_pass = combinations_pass and outcome == "placed"
+			combinations_pass = combinations_pass and offerings.placed.keys() == [target]
+			combinations_pass = combinations_pass and offerings._authored[target].visible
+			combinations_pass = combinations_pass and not offerings.objects[source].sprite.visible
+			var other: String = breads.filter(func(id): return id != source)[0]
+			combinations_pass = combinations_pass and offerings.sprite_of(other) != null
+			offerings.reset()
+	expect(combinations_pass, "each of the four lower breads fills each lower slot and reveals that slot's authored drawing")
+	offerings.reset()
+	offerings.take("t04")
+	offerings.drop_at(offerings.pieces.t03.rect.get_center())
+	var saved: Dictionary = offerings.save_state()
+	offerings.load_state(saved)
+	expect(offerings.placed.has("t03") and offerings._authored.t03.visible and offerings.used_breads.get("t04") == "t03"
+		and offerings.sprite_of("t03") != null and offerings.sprite_of("t04") == null,
+		"saving a cross-placement preserves its slot drawing and leaves the unplaced matching loaf loose")
+	offerings.reset()
+	offerings.take("t04")
+	offerings.drop_at(offerings.pieces.t03.rect.get_center())
+	offerings.take("t03")
+	var second_place: String = offerings.drop_at(offerings.pieces.t04.rect.get_center())
+	expect(second_place == "placed" and offerings._authored.t03.visible and offerings._authored.t04.visible
+		and offerings.placed.size() == 2,
+		"a loaf whose matching slot is already filled can still fill another lower slot")
+	level.free()
+
+
 func _run() -> void:
 	var level = load("res://scenes/procession.tscn").instantiate()
 	root.add_child(level)
@@ -477,5 +517,6 @@ func _run() -> void:
 	_locked_belong_to_whole()
 	_grouped_drawings_draw_in_figures()
 	_goose_joy_and_arm_bend()
+	_round_breads_interchangeable()
 	print("PROCESSION INTERACTIONS ", "OK" if failures.is_empty() else "FAILED")
 	quit(0 if failures.is_empty() else 1)

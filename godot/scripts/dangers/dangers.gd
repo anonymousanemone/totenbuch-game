@@ -461,6 +461,10 @@ func _carried_item_input(event: InputEvent) -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if hud.is_blocking() or finished:
 		return
+	if fight.get("waiting", false):
+		TRACE.waiting_input(event)
+	else:
+		_trace_held_control(event)
 	if event.is_action_pressed("ui_cancel") and not fight.is_empty():   # Esc always steps out of a fight
 		leave_fight()
 		get_viewport().set_input_as_handled()
@@ -499,6 +503,33 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if not (_hover.is_empty() and _caption.is_empty()) else Input.CURSOR_ARROW)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_click_world(get_global_mouse_position())
+
+
+## The held controls a fight reads each frame (moving, turning, stepping, Shift's heka) are recorded as a
+## puzzle action when their key goes down in a running fight, as Survival records its held controls. Apep's
+## hops and the sheaf's lean are recorded where they act.
+const HELD_CONTROLS := {"crocs": ["move", "turn"], "creep": ["move", "turn"], "roach": ["turn"], "twin": ["turn"],
+	"donkey": ["step"]}
+
+
+func _trace_held_control(event: InputEvent) -> void:
+	if fight.is_empty() or fight.open < 1.0 or fight.get("lost", false) or fight.get("closing", false):
+		return
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var held: Array = HELD_CONTROLS.get(fight.kind, [])
+	var control := ""
+	if event.keycode == KEY_SHIFT:
+		control = "heka"
+	elif event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down") or event.keycode in [KEY_W, KEY_S]:
+		control = "move" if "move" in held else ""
+	elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right") or event.keycode in [KEY_A, KEY_D]:
+		if "step" in held:
+			control = "step"
+		elif "turn" in held and (fight.kind not in ["crocs", "creep"] or fight.get("both", false)):    # ← → turn only with foes on both sides
+			control = "turn"
+	if control != "":
+		TRACE.action(fight.e.id, control)
 
 
 func _click_world(p: Vector2) -> void:

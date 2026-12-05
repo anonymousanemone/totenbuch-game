@@ -554,6 +554,7 @@ func add_journal_entry(label: String, note: String, tex: Texture2D, id := "", sp
 	_size_journal_icon(entry)
 	cell.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			TRACE.event("journal_select", {"entry": id})
 			select_journal(id))
 	_journal_reel.add_child(cell)
 	_journal_sel = id
@@ -880,6 +881,7 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if _journal_page.visible and event.keycode in [KEY_LEFT, KEY_RIGHT, KEY_HOME, KEY_END]:
+		TRACE.event("journal_scroll", {"control": OS.get_keycode_string(event.keycode).to_lower()})
 		match event.keycode:
 			KEY_LEFT: _journal_scroll.scroll_horizontal += 120
 			KEY_RIGHT: _journal_scroll.scroll_horizontal -= 120
@@ -1107,6 +1109,7 @@ func _build_journal_page() -> void:
 	_journal_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_journal_scroll.gui_input.connect(func(e):    # the wheel moves the row sideways
 		if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			TRACE.event("journal_scroll", {"control": "wheel_up" if e.button_index == MOUSE_BUTTON_WHEEL_UP else "wheel_down"})
 			_journal_scroll.scroll_horizontal += 90 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -90
 			_journal_scroll.accept_event())
 	v.add_child(_journal_scroll)

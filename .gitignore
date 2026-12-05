@@ -1,4 +1,4 @@
-references/
+references*
 archive/tools/
 **__pycache__**
 *.pyc
@@ -7,3 +7,4 @@ archive/tools/
 project-docs/decision-log.md
 project-docs/telemetry/playtraces/*.jsonl
 project-docs/telemetry/playtraces/playtest-agent-notes-*.md
+release/

@@ -24,6 +24,7 @@ const PIECE_LAYER := 2       ## loose pieces collide with each other and the flo
 const SHELF_LAYER := 4       ## the upper register line, a platform
 const FLOOR_DEPTH := 400.0   ## px of solid floor under the ground line, so a fast piece cannot pass through it
 const LOST_MARGIN := 40.0    ## px past the table scene's edges (or below the ground) at which a piece counts as lost
+const ROUND_BREADS := ["t03", "t04", "t05", "t06"]
 
 var _descriptions = preload("res://scripts/descriptions.gd").new("procession")
 var objects := {}
@@ -32,7 +33,8 @@ var lector_rect := Rect2()
 var _centered := {}
 
 var pieces := {}             ## id -> {rect, kind, name, rests_on, hull}
-var placed := {}             ## id -> true
+var placed := {}             ## target slot id -> true
+var used_breads := {}        ## loose bread id -> lower slot id
 var bearer := ""             ## what the goose-bearer holds: a table piece id, "goose" or ""
 var floor_x := Vector2.ZERO  ## the physics floor, extending to the goose-bearer (x from, x to)
 var _scatter_x := Vector2.ZERO  ## starting positions over the table between the bouquets
@@ -103,10 +105,17 @@ func setup(table: Dictionary, goose: Rect2, ground_y: float, nodes: Dictionary, 
 	for id in pieces.keys() + ["goose"]:
 		var item := MoveableObject.new()
 		add_child(item)
-		item.setup(id, nodes[id])
+		var authored: Sprite2D = nodes[id]
+		item.setup(id, authored)
 		_centered[id] = nodes[id].centered
 		if id != "goose":
 			item.set_to_loc(nodes[id].get_parent(), Transform2D(0.0, pieces[id].rect.position), 0)
+		if id in ROUND_BREADS:
+			var token: Sprite2D = authored.duplicate() as Sprite2D
+			token.name = id + "_loose"
+			token.visible = false
+			authored.get_parent().add_child(token)
+			item.setup(id, token)
 		objects[id] = item
 	_build_floor()
 	_clothes = nodes.clothes
@@ -138,6 +147,7 @@ func reset() -> void:
 		item.sprite.visible = false
 		item.sprite.centered = _centered[item.id]
 	placed.clear()
+	used_breads.clear()
 	_speak_i = 0
 	_stop_speaking()
 	bearer = ""
@@ -187,7 +197,7 @@ func save_state() -> Dictionary:
 	put_back()
 	if placed.is_empty() and pieces.get(bearer, {}).get("kind", "") == "held":
 		return {}
-	return {"placed": placed.keys(), "bearer": bearer}
+	return {"placed": placed.keys(), "used_breads": used_breads.duplicate(), "bearer": bearer}
 
 
 ## Puts a saved table back: the pieces in place, the bearer's hands as left, the rest scattered as at the start.
@@ -195,11 +205,23 @@ func load_state(state: Dictionary) -> void:
 	reset()
 	for id in state.placed:
 		placed[id] = true
-		objects[id].place()
-		objects[id].lock_in_place()
+		if id in ROUND_BREADS:
+			var source: String = id
+			for token in state.get("used_breads", {}):
+				if state.used_breads[token] == id:
+					source = token
+					break
+			used_breads[source] = id
+			objects[source].place()
+			objects[source].lock_in_place()
+			objects[source].sprite.visible = false
+		else:
+			objects[id].place()
+			objects[id].lock_in_place()
 		_authored[id].visible = true
 	for b in _bodies.get_children():
-		if placed.has(b.get_meta("id")) or (b.get_meta("id") == "goose" and state.bearer == "goose"):
+		var body_id: String = b.get_meta("id")
+		if (body_id in ROUND_BREADS and used_breads.has(body_id)) or (body_id not in ROUND_BREADS and placed.has(body_id)) or (body_id == "goose" and state.bearer == "goose"):
 			b.hide()
 			b.queue_free()
 	if placed.keys().any(func(id): return pieces[id].kind == "held"):
@@ -219,6 +241,8 @@ func load_state(state: Dictionary) -> void:
 
 ## Everything this piece rests on is already in place (the frond goes on last).
 func can_place(id: String) -> bool:
+	if id in ROUND_BREADS:
+		return not used_breads.has(id) and ROUND_BREADS.any(func(slot): return not placed.has(slot))
 	if pieces[id].kind == "frond":
 		return pieces.keys().all(func(o): return o == id or placed.has(o))
 	return pieces[id].rests_on.all(func(o): return placed.has(o))
@@ -234,7 +258,8 @@ func goose_returned() -> bool:
 
 ## Pieces that could go on now, lowest first.
 func stackable() -> Array:
-	var out: Array = pieces.keys().filter(func(id): return not placed.has(id) and can_place(id))
+	var out: Array = pieces.keys().filter(func(id):
+		return (not used_breads.has(id) if id in ROUND_BREADS else not placed.has(id)) and can_place(id))
 	out.sort_custom(func(a, b): return pieces[a].rect.end.y > pieces[b].rect.end.y \
 		or (pieces[a].rect.end.y == pieces[b].rect.end.y and pieces[a].rect.position.x < pieces[b].rect.position.x))
 	return out
@@ -328,6 +353,16 @@ func drop_at(p: Vector2) -> String:
 	if id == "":
 		return ""
 	_let_go()
+	if id in ROUND_BREADS:
+		var target := _round_bread_slot_at(p)
+		if target != "":
+			if not placed.has(target):
+				TRACE.drag_finish(id, p, target, "placed")
+				_place_round_bread(id, target)
+				return "placed"
+			TRACE.drag_finish(id, p, target, "toppled")
+			_fall(id, pieces[target].rect.get_center(), true)
+			return "toppled"
 	if id != "goose" and p.distance_to(pieces[id].rect.get_center()) <= SNAP:
 		if can_place(id):
 			TRACE.drag_finish(id, p, id, "placed")
@@ -339,6 +374,32 @@ func drop_at(p: Vector2) -> String:
 	TRACE.drag_finish(id, p, "floor", "dropped")
 	_fall(id, p, false)
 	return "dropped"
+
+
+func _round_bread_slot_at(p: Vector2) -> String:
+	var closest := ""
+	var distance := SNAP
+	for id in ROUND_BREADS:
+		var candidate: float = p.distance_to(pieces[id].rect.get_center())
+		if candidate <= distance:
+			closest = id
+			distance = candidate
+	return closest
+
+
+func _place_round_bread(id: String, slot: String) -> void:
+	if speaking() == id:
+		_stop_speaking()
+	used_breads[id] = slot
+	placed[slot] = true
+	objects[id].place()
+	objects[id].lock_in_place()
+	objects[id].sprite.visible = false
+	var authored: Sprite2D = _authored[slot]
+	authored.visible = true
+	Sound.play("procession.offering.snap")
+	UI.flash(authored)
+	changed.emit()
 
 
 ## A valid piece snaps into place without waiting for mouse release.
@@ -422,7 +483,10 @@ func speak() -> bool:
 	var size: Vector2 = _tex[id].get_size()
 	var s := minf(1.0, minf(_speech.size.x / size.x, _speech.size.y / size.y))
 	_placement_imprint.texture = _tex[id]
-	_placement_imprint.position = pieces[id].rect.get_center()
+	var imprint_slot: String = id
+	if id in ROUND_BREADS:
+		imprint_slot = ROUND_BREADS.filter(func(slot): return not placed.has(slot))[0]
+	_placement_imprint.position = pieces[imprint_slot].rect.get_center()
 	_placement_imprint.modulate = Color(UI.inked(UI.FAINT_INK), 0.0)
 	_placement_imprint.visible = true
 	_speak.texture = _ink_only(id)
@@ -596,7 +660,7 @@ func reject_held() -> void:
 
 func placed_at(p: Vector2) -> String:
 	for id in placed:
-		if objects[id].contains_point(p):
+		if _descriptions.hit(_authored[id], p):
 			return id
 	return ""
 

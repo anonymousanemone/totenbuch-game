@@ -389,6 +389,9 @@ func _survival() -> void:
 	var taken: Array = played.breaths.taken.keys()
 	var filled: Array = played.breaths.filled.keys()
 	var sceptres: int = played._carried.size()
+	var legacy: Dictionary = played.save_state()
+	legacy.carried = 1
+	legacy.on_pylon = 2
 	_leave(played)
 	expect(scroll.has_partial("survival"), "survival: leaving by the menu button keeps the run")
 	var resumed := _load("survival")
@@ -407,6 +410,16 @@ func _survival() -> void:
 	resumed.hud._restart()
 	expect(not scroll.has_partial("survival"), "survival: Restart throws the saved run away")
 	resumed.free()
+	scroll.save_partial("survival", legacy)
+	var legacy_run := _load("survival")
+	var default_sail: Texture2D = legacy_run.pieces.breath_loc1.texture
+	expect(legacy_run.breaths.carried.map(func(o): return o.sprite.texture) == [default_sail],
+		"survival: an older save restores its carried sail with the default drawing")
+	expect(legacy_run.breaths.on_pylon.map(func(o): return o.sprite.texture) == [default_sail, default_sail],
+		"survival: an older save restores both sails on the pylon with the default drawing")
+	expect(_journal_ids(legacy_run) == ids, "survival: an older save also restores the Journal")
+	legacy_run.free()
+	scroll.clear_partial("survival")
 
 
 ## Before the gate: the sceptres on his back, and leaving in the middle of the mummy game (45).
@@ -436,9 +449,9 @@ func _survival_early() -> void:
 		if resumed.mode == resumed.Mode.MUMMY:
 			break
 	expect(resumed.mode == resumed.Mode.MUMMY, "survival: the mummy game (45) is on")
+	await seconds(1.0)
 	var state: Dictionary = resumed.save_state()
 	expect(state.gate == false and state.sceptres == 3 and absf(state.x - door) < 1.0, "survival: leaving the mummy game keeps him at the door with the sceptre it took")
-	await seconds(1.0)
 	_leave(resumed)
 	var again := _load("survival")
 	await seconds(1.0)

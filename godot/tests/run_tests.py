@@ -76,10 +76,8 @@ def main():
             command = [godot, "--headless", "--path", str(project),
                        "--log-file", str(Path(logs) / f"{name}.log"), *arguments]
             try:
-                env = None
-                if name in ("survival_dodge_gaps", "playtest_trace", "levels", "session", "saving"):
-                    home = str(Path(logs) / f"{name}-home")
-                    env = {**os.environ, "HOME": home, "XDG_DATA_HOME": home}
+                home = str(Path(logs) / f"{name}-home")
+                env = {**os.environ, "HOME": home, "XDG_DATA_HOME": home}
                 result = subprocess.run(command, capture_output=True, text=True, timeout=SUITE_SECONDS, env=env, start_new_session=True)
             except subprocess.TimeoutExpired:
                 print(f"FAIL {name}: exceeded {SUITE_SECONDS} seconds")

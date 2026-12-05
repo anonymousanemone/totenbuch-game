@@ -351,7 +351,10 @@ func _run() -> void:
 	level.tables._lose()
 	await create_timer(1.9).timeout
 	expect(level.tables.g.is_empty() and level.mode == level.Mode.WALK, "a lost table game does not start again by itself")
-	level.tables.start(52)
+	level._use("#spell52_altar", level.pieces.spell52_altar.global_position)
+	var retry_deadline := Time.get_ticks_msec() + 4000
+	while level.mode != level.Mode.TABLE and Time.get_ticks_msec() < retry_deadline:
+		await process_frame
 	await create_timer(0.6).timeout
 	level.tables.begin_play()
 	level.tables.leave()
@@ -460,5 +463,122 @@ func _run() -> void:
 		and rows(failing, "attempt_live").size() == 1 and current_scene.hud._text != "",
 		"post-header failure leaves the attempt and run incomplete while HUD still works")
 	DirAccess.remove_absolute(failing)
+	await _alpha_controls(id)
 	print("PLAYTEST TRACE REGRESSIONS OK" if failures == 0 else "PLAYTEST TRACE REGRESSIONS FAILED")
 	quit(0 if failures == 0 else 1)
+
+
+func _walk_round(scene) -> void:
+	for i in 600:
+		if scene.avatar.is_walking() or scene._balance_phase != "enter":
+			break
+		await process_frame
+	for i in 80:
+		scene.avatar._process(0.1)
+	await process_frame
+	await process_frame
+
+
+## The alpha's controls: interleaved Prologue lessons, the balance and the Dangers fights waiting for [enter], held
+## fight controls, and moving about the Journal.
+func _alpha_controls(id: String) -> void:
+	var path := "user://playtrace/%s_alpha.jsonl" % id
+	expect(TRACE.start(path, id + "_alpha"), "alpha fixture writes a header")
+	var progress = root.get_node("Scroll")
+	var tutorial: bool = progress.tutorial
+	progress.tutorial = false
+	change_scene_to_file("res://scenes/prologue.tscn")
+	await scene_changed
+	await process_frame
+	var scene = current_scene
+	scene.hud.dismiss_intro()
+	scene.avatar.set_process(false)
+	scene.place("151de")
+	var bl := "spell151de_mummy_left_beard"
+	var br := "spell151de_mummy_right_beard"
+	for piece in [bl, br, "spell152_water_jar"]:
+		scene.record(piece)
+	for pair in [[bl, "spell151de_mummy_left"], [br, "spell151de_mummy_right"]]:
+		scene._pieces[pair[0]].follow()
+		var grip: Vector2 = scene.figures[pair[0]].global_position
+		scene._press(pair[0], grip)
+		scene._drag_motion(grip + Vector2(0, -80))
+		scene._drag_release(scene._head(pair[1]).get_center())
+	var beard_ends := rows(path, "attempt_end").filter(func(row): return row.puzzle == "prologue.beards")
+	expect(scene.beards_done and beard_ends.size() == 2 and beard_ends[0].outcome == "quit" and beard_ends[1].outcome == "win",
+		"a lesson left for another and taken up again records its win on a new attempt")
+
+	scene.record(scene.LEANING)
+	await _walk_round(scene)
+	expect(rows(path, "attempt_live").back().puzzle != "prologue.balance", "the balance is not live before [enter]")
+	scene._balance_input(press(KEY_SPACE))
+	scene._balance_input(press(KEY_ENTER))
+	var waiting := rows(path, "waiting_input")
+	expect(waiting.size() == 2 and waiting[0].key == "Space" and waiting[1].key == "Enter"
+		and waiting[0].puzzle == "prologue.balance", "keys before [enter] are recorded as waiting input")
+	expect(rows(path, "attempt_live").back().puzzle == "prologue.balance", "[enter] makes the balance live")
+	scene._balance.idle_time = 3.0
+	scene._balance.line = scene._balance.band_center
+	scene._balance_input(press(KEY_SPACE))
+	expect(rows(path, "puzzle_action").back().target == "prologue.balance", "a balance press is a puzzle action")
+	scene._balance_input(press(KEY_ESCAPE))
+	await create_timer(scene.PUSH_TIME + 0.4).timeout
+	scene.record(scene.LEANING)
+	await _walk_round(scene)
+	scene._balance_input(press(KEY_ENTER))
+	scene._balance.line = 0.0
+	scene._balance.band_center = 0.9
+	scene._balance_input(press(KEY_SPACE))
+	await process_frame
+	await process_frame
+	var balance_ends := rows(path, "attempt_end").filter(func(row): return row.puzzle == "prologue.balance")
+	expect(balance_ends.size() == 2 and balance_ends[0].outcome == "quit" and balance_ends[1].outcome == "fail"
+		and balance_ends[0].attempt_id != balance_ends[1].attempt_id, "every balance attempt is recorded, a retry on its own")
+
+	var hud = scene.hud
+	hud.add_journal_entry("First", "", null, "fixture_first")
+	hud.add_journal_entry("Second", "", null, "fixture_second")
+	hud.toggle_journal(true)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	var entry := "fixture_first"
+	hud._journal_entries[entry].node.gui_input.emit(click)
+	hud._input(press(KEY_LEFT))
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	hud._journal_scroll.gui_input.emit(wheel)
+	hud.toggle_journal(false)
+	var scrolls := rows(path, "journal_scroll")
+	expect(rows(path, "journal_select").back().entry == entry and scrolls.size() == 2
+		and scrolls[0].control == "left" and scrolls[1].control == "wheel_down", "choosing and scrolling in the Journal is recorded")
+	progress.tutorial = tutorial
+
+	change_scene_to_file("res://scenes/dangers.tscn")
+	await scene_changed
+	await process_frame
+	scene = current_scene
+	scene.hud.dismiss_intro()
+	scene._instant = true
+	for fight_id in ["e31", "e32"]:
+		var e: Dictionary = scene.ENCOUNTERS.filter(func(entry): return entry.id == fight_id)[0]
+		scene.start_fight(e, true)
+		scene.fight.open = 1.0
+		scene._focused = true
+		scene._unhandled_input(press(KEY_UP))
+		scene._unhandled_input(press(KEY_ENTER))
+		scene._update_fight(0.01)
+		for k in [KEY_UP, KEY_LEFT, KEY_SHIFT]:
+			scene._unhandled_input(press(k))
+		scene.leave_fight()
+	var fight_waits := rows(path, "waiting_input").filter(func(row): return row.puzzle in ["e31", "e32"])
+	expect(fight_waits.size() == 4 and fight_waits[0].key == "Up", "a key before a fight's [enter] is recorded as waiting input")
+	var controls := {}
+	for row in rows(path, "puzzle_action").filter(func(row): return row.target in ["e31", "e32"]):
+		controls[row.target] = controls.get(row.target, []) + [row.control]
+	expect(controls.get("e31", []) == ["move", "heka"] and controls.get("e32", []) == ["move", "turn", "heka"],
+		"held fight controls are recorded when they act: no turn where the bearer cannot turn")
+	TRACE.close_visit("fixture")
+	TRACE._file = null
+	DirAccess.remove_absolute(path)

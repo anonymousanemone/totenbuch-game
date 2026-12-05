@@ -205,6 +205,8 @@ var _arena_tween: Tween
 var _arena_token := 0            ## bumped on each opening and each end: a stale opening does nothing
 var _press_at := Vector2.INF     ## where a drag of a carried sail began (a click reads it)
 
+@onready var _door_x: float = $Figures/Spell44/DoorDark.get_global_rect().get_center().x
+
 
 func _ready() -> void:
 	for node in $Figures.find_children("*", "Sprite2D", true, false):
@@ -328,7 +330,7 @@ func save_state() -> Dictionary:
 		Mode.MUMMY:
 			gate = false
 			sceptres += 1 if _spent45 != null else 0
-			x = $Figures/Spell44/DoorDark.get_global_rect().get_center().x
+			x = _door_x     # the opened vignette has moved the neighbouring door
 		Mode.WATER57:
 			x = stand_marker(57).global_position.x
 		Mode.BLOCKS50:
@@ -348,6 +350,16 @@ func save_state() -> Dictionary:
 ## of the games are drawn as breath_loc1.
 func _sail_keys(sails: Array) -> Array:
 	return sails.map(func(obj: MoveableObject) -> String: return BREATHS.LOCS.filter(func(k): return pieces[k].texture == obj.sprite.texture)[0])
+
+
+## Older saves kept only a count. They restored every sail with the first drawing.
+func _saved_sail_keys(value: Variant) -> Array:
+	if value is Array:
+		return value
+	var keys := []
+	keys.resize(int(value))
+	keys.fill("breath_loc1")
+	return keys
 
 
 ## Puts a saved run back on a freshly reset level: no animation, message or sound.
@@ -383,11 +395,12 @@ func load_state(state: Dictionary) -> void:
 		breaths.filled[key] = true
 		pieces[key].visible = true
 		pieces[key].modulate.a = 1.0
-	for key in state.on_pylon:      # dead with the dwelling claimed: the sails lie on the pylon (to_pylon takes all he carries)
+	var on_pylon := _saved_sail_keys(state.on_pylon)
+	for key in on_pylon:      # dead with the dwelling claimed: the sails lie on the pylon (to_pylon takes all he carries)
 		breaths.give_sail(pieces[key].texture, Vector2.INF, true)
-	if not state.on_pylon.is_empty():
+	if not on_pylon.is_empty():
 		breaths.to_pylon()
-	for key in state.carried:
+	for key in _saved_sail_keys(state.carried):
 		breaths.give_sail(pieces[key].texture, Vector2.INF, true)
 	journal.assign(state.journal)
 	hud.journal_restore(state.hud_journal)
@@ -1093,6 +1106,8 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _ready_done or hud.is_blocking():
 		return
+	if mode in [Mode.WATER57, Mode.TABLE, Mode.MUMMY, Mode.BLOCKS50]:
+		TRACE.waiting_input(event)     # a key before [enter] begins the game (nothing once it is live)
 	match mode:
 		Mode.WATER57:
 			if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.DRAG):

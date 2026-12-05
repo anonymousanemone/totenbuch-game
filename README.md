@@ -325,11 +325,19 @@ notes themselves out of the trace.
    automatic assists separately. Read each attempt from `attempt_open`
    through `attempt_live` and `attempt_end`. Use the end outcome and duration.
    Check `level_finish` for restoration and `visit_end` for what happened next.
-4. Use `position_sample` to locate exploration stalls. The trace samples
+   A minigame that waits for [enter] goes live at [enter]; keys pressed before
+   that are `waiting_input` rows, with the key. Prologue lessons can be
+   interleaved, so one lesson's attempt can end in `quit` when another is taken
+   up, and a later attempt for it carries its win. Held controls (move, turn,
+   step, heka, Survival's hand and lift) are a `puzzle_action` when the key goes
+   down, not for as long as it is held.
+4. In the Journal, `journal` rows are open and close, `journal_select` is an
+   icon chosen, and `journal_scroll` is the row moved by arrow, Home, End or wheel.
+5. Use `position_sample` to locate exploration stalls. The trace samples
    every ten active seconds without a logged click, including repeated
    positions. Drag records identify the piece, level-local pointer positions,
    destination and result. Cross-check both with timed observation notes.
-5. For G4, pair a triaged issue with a fresh verification run. For G5, compare
+6. For G4, pair a triaged issue with a fresh verification run. For G5, compare
    the results across builds and retain the run IDs behind each finding.
 
 #### Run the game-agent

@@ -293,6 +293,22 @@ static func attempt_live(puzzle: String) -> void:
 	event("attempt_live", {"puzzle": puzzle, "attempt_id": _attempt.attempt_id}, _attempt.live_at)
 
 
+## The puzzle whose attempt is open, or "".
+static func current_attempt() -> String:
+	return _attempt.get("puzzle", "")
+
+
+## A key pressed while the open attempt waits to go live (a minigame view waiting for [enter]): what the
+## player tried before the game began. [enter] itself is recorded too, just before `attempt_live`.
+static func waiting_input(input: InputEvent) -> void:
+	if _attempt.is_empty() or _attempt.live_at >= 0:
+		return
+	if not (input is InputEventKey and input.pressed and not input.echo):
+		return
+	var code: Key = input.keycode if input.keycode != KEY_NONE else input.physical_keycode
+	event("waiting_input", {"puzzle": _attempt.puzzle, "attempt_id": _attempt.attempt_id, "key": OS.get_keycode_string(code)})
+
+
 static func attempt_end(outcome: String, fields := {}, puzzle := "") -> void:
 	if _attempt.is_empty() or (puzzle != "" and _attempt.puzzle != puzzle):
 		return

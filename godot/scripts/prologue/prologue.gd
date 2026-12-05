@@ -149,7 +149,7 @@ var _crown_flashing := false   ## the crown is pulsing red (in 151c, until it is
 var _swap_read := {}          ## the 151ab figures read so far: the two mummiforms and Anubis
 var _found := {}              ## puzzles whose Find line Hint has given, so the next press climbs their ladder
 var _drag := {}               ## the press in progress: kind, id, moved, p0, origin, turn_from
-var _opened := {}             ## puzzles whose attempt has opened (for the trace)
+var _opened := {}             ## puzzles taken up (Hint then gives their ladder)
 var _balance = BALANCE.new()
 var _minigame := false        ## the balance is on: the camera holds, and the keys are the balance's
 var _balance_phase := ""      ## "enter" while the line goes out and he walks round behind the left mummiform, then "play"
@@ -933,12 +933,16 @@ func _say(who: String, text: String) -> void:
 		hud.say(who, text)
 
 
+## The trace opens an attempt for `puzzle` unless it is the one open; the lessons can be played in any order and
+## interleaved, so a lesson taken up again after another opens a new attempt (its win is then recorded). The
+## balance goes live only at [enter] (`_balance_input`), the drag lessons at once.
 func _open(puzzle: String) -> void:
-	if _opened.has(puzzle):
-		return
 	_opened[puzzle] = true
+	if TRACE.current_attempt() == puzzle:
+		return
 	TRACE.attempt_open(puzzle)
-	TRACE.attempt_live(puzzle)
+	if puzzle != "prologue.balance":
+		TRACE.attempt_live(puzzle)
 
 
 ## A locked part is picked as the whole it belongs to.
@@ -1022,6 +1026,8 @@ func _begin(kind: String, id: String, p: Vector2) -> void:
 		_open(SIGNS_ENTRY)
 	elif kind == "turn":
 		_open("prologue.flip")
+	elif kind == "carry":
+		_open(CARRIED[id])
 	var sprite := _figure_sprite(id)
 	_drag = {"kind": kind, "id": id, "p0": p, "moved": false, "origin": sprite.transform, "turn_from": sprite.scale.x}
 
@@ -1691,14 +1697,17 @@ func balance_waiting() -> bool:
 
 
 func _balance_input(event: InputEvent) -> void:
+	TRACE.waiting_input(event)
 	if MINIGAME_VIEW.is_begin(event):
 		if _balance_wait and _balance_phase == "play":
 			_balance_wait = false
 			Sound.play("minigame.begin")
+			TRACE.attempt_live("prologue.balance")
 			hud.release_focus()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
 		if not _balance_wait and _balance_phase == "play":
+			TRACE.action("prologue.balance", "press")
 			_balance.press()
 		get_viewport().set_input_as_handled()
 	elif MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.TAKE_PLACE):

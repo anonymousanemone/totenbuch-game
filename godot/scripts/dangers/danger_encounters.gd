@@ -100,6 +100,8 @@ const ENCOUNTERS := [
 		"height": 12.0,          # medium wave height
 		"width": 30.0,           # medium wave half-width
 		"teach": 2,              # first waves are all medium
+		"lesson_speed": 150.0,   # then one slow large wave to hop back from (px/s) ...
+		"lesson_tries": 2,       # ... sent again if it bites, at most this many in all
 		"small": 0.25,           # share of small waves (feints) after that
 		"large": 0.38,           # share of large waves (hop back)
 		"dodge": 40.0,           # hop-back distance

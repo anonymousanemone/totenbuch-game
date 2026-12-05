@@ -1188,10 +1188,13 @@ func tutorial(tag: String) -> void:
 	await frames(2)
 	expect(not scene._minigame and not scene.avatar.is_walking() and tutorial.sprint_due(),
 		tag + "a mummiform pressed while he is still coming into the row, before the sprint's dark has come, starts no balance")
+	var arrived := [false]
+	scene.avatar.walk_to(scene.avatar.position.x - 3000.0, func(): arrived[0] = true)   # on his way to a figure clicked before the row
 	scene._changing = false
 	await frames(3)
 	expect(tutorial.step == "sprint" and hud._text == scene.PUZZLES.message("prologue.tutorial.sprint") and not hud._forced,
 		tag + "on the row the tutorial offers the sprint, unforced")
+	expect(not scene.avatar.is_walking() and not arrived[0], tag + "a walk to a figure clicked before the row stops when the sprint begins, so arriving cannot end it")
 	press_mummiform.call()
 	await frames(2)
 	expect(not scene._minigame and not scene.avatar.is_walking() and tutorial.step == "sprint",

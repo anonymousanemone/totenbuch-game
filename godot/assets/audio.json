@@ -241,9 +241,9 @@
       ],
       "volume_db": -14.0
     },
-    "survival.sail_fill": {
+    "survival.sail_return": {
       "files": [
-        "sfx/fill.wav"
+        "sfx/sail_return.wav"
       ],
       "volume_db": -10.0
     },

@@ -2694,6 +2694,20 @@ func _autotest_table(expect: Callable) -> void:
 	offerings.take(some)
 	leave_table()
 	expect.call(not in_table and offerings.holding() == "" and offerings.sprite_of(some) != null, "Esc steps away from the table; what you held goes back")
+	var frond := ""
+	for id in offerings.pieces:
+		if offerings.pieces[id].kind == "frond":
+			frond = id
+	var home: Vector2 = offerings.sprite_of(frond).get_parent().position   # where it lies on the shelf at first
+	offerings.sprite_of(frond).get_parent().position = Vector2(home.x, offerings.ground + 500.0)   # through the floor
+	offerings.sprite_of(some).get_parent().position.x = offerings.view.y + 500.0                    # off the side
+	offerings._process(0.0)
+	var frond_body: Node2D = offerings.sprite_of(frond).get_parent()
+	var some_body: Node2D = offerings.sprite_of(some).get_parent()
+	expect.call(frond_body.position.distance_to(home) < 1.0 and frond_body.get_meta("from", "") == "parked",
+		"a frond lost under the floor goes back to its place on the shelf")
+	expect.call(some_body.position.x > offerings.floor_x.x and some_body.position.x < offerings.floor_x.y and some_body.position.y < offerings.ground,
+		"an offering lost off the side falls back onto the floor")
 	_table_now()
 	expect.call(not offerings.stackable().is_empty(), "something can be stacked at the start")
 	var high := ""

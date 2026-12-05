@@ -208,7 +208,7 @@ func drop(point := Vector2.INF) -> void:
 	obj.lock_in_place()
 	carried.erase(obj)
 	filled[hand] = true
-	Sound.play("survival.sail_fill")
+	Sound.play("survival.sail_return")
 	game.hud.say("Scribe", game._hints.text("survival.sails", "feedback", "filled"))
 	piece.visible = true
 	piece.modulate.a = 0.0

@@ -72,6 +72,8 @@ func _apep_start(e: Dictionary) -> void:
 	game.fight.last_arrival = -INF
 	game.fight.last_kind = ""         # the last medium or large wave sent
 	game.fight.last_small = false
+	game.fight.lesson = "due" if e.has("lesson_speed") else ""   # due, on (the slow large wave is out), done
+	game.fight.lesson_left = int(e.get("lesson_tries", 1))
 	game.fight.head = {"phase": "rest", "t": 0.0, "f": 0.0, "f0": 0.0, "miss": false}
 	game.fight.stance = "strike"      # strike (at the fold) or dodge (hopped back)
 	game.fight.hop = 0.0              # how far back he is now (px)
@@ -270,10 +272,16 @@ func _apep_launch_due() -> void:
 	if game.fight.clock < game.fight.next or _apep_on_body() >= int(_apep_e("most")) or game.fight.waves.size() >= APEP_WAVES:
 		return
 	var e: Dictionary = game.fight.e
+	if game.fight.lesson == "on":      # nothing else comes while the lesson's wave is out
+		return
+	# the lesson: once the medium ones are taught, one slow large wave on its own, until he hops back from one
+	var lesson: bool = game.fight.lesson == "due" and game.fight.launched >= int(e.teach)
+	if lesson and _apep_on_body() > 0:
+		return
 	var k := _apep_k()
 	var sp: Array = _apep_e("speed")
-	var v = lerpf(float(sp[0]), float(sp[1]), k) * game.unit
-	var kind := _apep_kind()
+	var v = float(e.lesson_speed) * game.unit if lesson else lerpf(float(sp[0]), float(sp[1]), k) * game.unit
+	var kind := "large" if lesson else _apep_kind()
 	if kind != "small":
 		var arrive: float = game.fight.clock + float(e.lash) * float(APEP_SIZE[kind][2]) + game.fight.point_x / v
 		var gap: float = float(_apep_e("min_gap") if kind == game.fight.last_kind or game.fight.last_kind == "" else _apep_e("switch_gap"))
@@ -283,7 +291,11 @@ func _apep_launch_due() -> void:
 			return
 		game.fight.last_arrival = arrive
 		game.fight.last_kind = kind
-	_apep_launch(kind, v)
+	var w := _apep_launch(kind, v)
+	if lesson:
+		w.lesson = true
+		game.fight.lesson = "on"
+		game.say("Scribe", game._feedback_text("lesson_large"))
 	game.fight.last_small = kind == "small"
 	game.fight.launched += 1
 	var g: Array = _apep_e("gap")
@@ -465,6 +477,12 @@ func _apep_passed(w: Dictionary) -> void:
 	if w.kind == "small":
 		return
 	var back: bool = game.fight.stance == "dodge"
+	if w.get("lesson", false):     # the lesson's wave: hopped back from, the lesson is over; else it bites, and another comes
+		game.fight.lesson_left -= 1
+		game.fight.lesson = "done" if back or game.fight.lesson_left <= 0 else "due"
+		_apep_slip(w)
+		game.fight.head.lesson = not back
+		return
 	if back and w.kind == "medium" and game.hard():
 		_apep_advance()
 	if back:
@@ -486,6 +504,7 @@ func _apep_passed(w: Dictionary) -> void:
 ## (hopped back, it will snap at nothing).
 func _apep_slip(_w: Dictionary) -> void:
 	game.fight.head.miss = game.fight.stance == "dodge"
+	game.fight.head.lesson = false
 	_apep_head_phase("rear")
 	game.fight.next = maxf(game.fight.next, game.fight.clock + 0.6)
 
@@ -545,6 +564,10 @@ func _apep_head(dt: float) -> void:
 func _apep_bites() -> void:
 	game._dev_shot("SHOT_ON_BITE")
 	game.fight.red = 0.8
+	if game.fight.head.get("lesson", false):   # bitten in the lesson: it costs nothing, and the scribe says why
+		game.fight.head.lesson = false
+		game._bite("lesson_bite")
+		return
 	if not game._life_mistake():
 		game.fight.health -= 1
 	game.bites += 1
@@ -912,6 +935,7 @@ func autotest(e: Dictionary, expect: Callable) -> void:
 		game.fight.last_arrival = -INF
 		game.fight.last_kind = ""
 		game.fight.launched = int(e.teach)
+		game.fight.lesson = "done"
 		var arrivals := []
 		for i in 80:           # asked for a wave every 0.1 s
 			var before: int = game.fight.launched
@@ -942,6 +966,49 @@ func autotest(e: Dictionary, expect: Callable) -> void:
 		game.fight.adv_to = 0.0
 		if hard:
 			game.items.append("sail38")
+	# the lesson: after the medium ones, one slow large wave with its line; bitten, it costs nothing and another comes;
+	# hopped back from, the mixed waves begin
+	var run_lesson := func(back: bool) -> Dictionary:
+		game.fight.waves = []
+		game.fight.stance = "dodge" if back else "strike"
+		game.fight.hop = float(e.dodge) * game.unit if back else 0.0
+		_apep_head_phase("rest")
+		game.fight.next = game.fight.clock
+		_apep_launch_due()
+		var w: Dictionary = game.fight.waves[0] if game.fight.waves.size() == 1 else {}
+		var said: String = game.hud._text
+		var bites0: int = game.bites
+		for i in 600:
+			_apep(1.0 / 60.0)
+			if game.bites > bites0 or game.fight.head.phase == "back":
+				break
+		return {"w": w, "said": said}
+	game.fight.launched = int(e.teach)
+	game.fight.lesson = "due"
+	game.fight.lesson_left = int(e.lesson_tries)
+	game.fight.health = game.CROC_HEALTH
+	b0 = game.bites
+	var first: Dictionary = run_lesson.call(false)
+	expect.call(first.w.get("kind", "") == "large" and first.w.get("lesson", false) and is_equal_approx(first.w.v, float(e.lesson_speed) * game.unit)
+		and first.said == UI.plain(game._feedback_text("lesson_large")), e.id + " lesson: after the medium waves, one slow large wave, and the scribe says to hop back")
+	expect.call(game.bites == b0 + 1 and game.fight.health == game.CROC_HEALTH and game.hud._text == UI.plain(game._feedback_text("lesson_bite")) and game.fight.lesson == "due",
+		e.id + " lesson: not hopped back from, it bites with its own line, costs nothing, and the lesson goes on")
+	b0 = game.bites
+	var second: Dictionary = run_lesson.call(true)
+	expect.call(second.w.get("lesson", false) and game.bites == b0 and game.fight.lesson == "done", e.id + " lesson: hopped back from, it snaps at nothing and the lesson is over")
+	game.fight.waves = []
+	game.fight.next = game.fight.clock
+	_apep_launch_due()
+	expect.call(game.fight.waves.size() == 1 and not game.fight.waves[0].get("lesson", false), e.id + " lesson: then the mixed waves follow")
+	game.fight.lesson = "due"
+	game.fight.lesson_left = 1
+	run_lesson.call(false)
+	expect.call(game.fight.lesson == "done", e.id + " lesson: never hopped back from, it ends after %d waves" % int(e.lesson_tries))
+	game.fight.waves = []
+	game.fight.next = INF
+	game.fight.stance = "strike"
+	game.fight.hop = 0.0
+	game.fight.health = game.CROC_HEALTH
 	# the third bite and he crumbles
 	game.fight.health = 1
 	_apep_try(INF, slow)

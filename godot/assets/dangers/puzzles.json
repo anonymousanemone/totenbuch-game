@@ -191,6 +191,8 @@
 		"wave_passed": "The wave lifted his head from under your spear. When it reaches the point, thrust.",
 		"controls": "Press [space] to attack, [→] to hop back and [←] to hop forward.",
 		"large_wave": "Too big to press down: hop back from the big waves with [→].",
+		"lesson_large": "Here comes a big wave, too big to press down. Hop back with [→].",
+		"lesson_bite": "The big wave lifted his head from under your spear, and he bit you.",
 		"dodged": "You hop back, and he snaps at nothing. Hop forward again with [←].",
 		"advanced": "You gave ground for nothing: Apep slides nearer.",
 		"at_wall": "Your back is to the wall: nowhere left to hop."
@@ -216,6 +218,7 @@
 	  "feedback": {
 		"life_score": "The Eater of the Ass speared %d times.",
 		"life_donkey_speared": "The spear strikes the donkey, but life holds.",
+		"donkey_grazed": "Don't strike the donkey! This time the spear only grazes it.",
 		"donkey_speared": "The spear goes into the donkey! Strike only when the snake's head is up at your point.",
 		"donkey_eaten": "The snake has eaten the donkey, and laughs.",
 		"donkey_bitten": "It bites the donkey. When it stops and its coils tighten, step to it: its head is about to come up.",

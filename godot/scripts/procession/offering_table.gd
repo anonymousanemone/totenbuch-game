@@ -22,6 +22,8 @@ const SPEAK_FADE_OUT := 0.6
 const SEED := 7              ## the same scatter every time
 const PIECE_LAYER := 2       ## loose pieces collide with each other and the floor, nothing else
 const SHELF_LAYER := 4       ## the upper register line, a platform
+const FLOOR_DEPTH := 400.0   ## px of solid floor under the ground line, so a fast piece cannot pass through it
+const LOST_MARGIN := 40.0    ## px past the table scene's edges (or below the ground) at which a piece counts as lost
 
 var _descriptions = preload("res://scripts/descriptions.gd").new("procession")
 var objects := {}
@@ -41,6 +43,7 @@ var ground := 526.0
 var _held := ""              ## what the player carries: a table piece id, "goose" or ""
 var _held_from := ""         ## "floor", "parked" or "bearer"
 var _last_park := {}         ## id -> where it last lay there (centre)
+var _frond_home := Vector2.INF  ## where the frond lies on the shelf at first (centre)
 var _tex := {}               ## id -> Texture2D (and "goose")
 var _ink_tex := {}           ## id -> the drawing's ink alone, no papyrus fill (for the lector to show)
 var _img := {}               ## id -> Image, for clicking on the ink only
@@ -93,6 +96,7 @@ func setup(table: Dictionary, goose: Rect2, ground_y: float, nodes: Dictionary, 
 	for id in pieces:   # the frond lies in the band above at first
 		if pieces[id].kind == "frond" and table.has("frond_rest"):
 			_last_park[id] = nodes[id].position + _tex[id].get_size() / 2.0
+			_frond_home = _last_park[id]
 
 	_placed_layer = $Layout
 	_bodies = $Bodies
@@ -452,6 +456,27 @@ func _process(_delta: float) -> void:
 		if b.has_meta("through") and b.position.y - b.get_meta("through") > header.y + 8.0:
 			b.collision_mask |= SHELF_LAYER
 			b.remove_meta("through")
+	_recover_lost()
+
+
+## Last resort: a piece that has left the table scene (off its sides, or under the floor) goes back where it began: the
+## frond to its place on the shelf, anything else dropped onto the middle of the floor.
+func _recover_lost() -> void:
+	var left := minf(view.x, floor_x.x) - LOST_MARGIN
+	var right := maxf(view.y, floor_x.y) + LOST_MARGIN
+	for b in _bodies.get_children():
+		if b.is_queued_for_deletion():
+			continue
+		var p: Vector2 = b.position
+		if p.x >= left and p.x <= right and p.y <= ground + LOST_MARGIN:
+			continue
+		var id: String = b.get_meta("id")
+		b.queue_free()
+		if id in pieces and pieces[id].kind == "frond" and _frond_home != Vector2.INF:
+			_park(id, _frond_home)
+		else:
+			_fall(id, Vector2(lerpf(floor_x.x, floor_x.y, 0.5), ground - 200.0), false)
+		TRACE.event("automatic_assist", {"message": "procession.offering_recovered", "piece": id})
 
 
 # ---------------------------------------------------------------- internals
@@ -525,6 +550,7 @@ func _spawn(id: String, at: Vector2, rot: float, through := false) -> RigidBody2
 	mat.bounce = 0.05
 	b.physics_material_override = mat
 	b.angular_damp = 1.5
+	b.continuous_cd = RigidBody2D.CCD_MODE_CAST_SHAPE   # a fast or thin piece (the frond) cannot step through the floor
 	var sprite := Sprite2D.new()
 	sprite.texture = _tex[id]
 	b.add_child(sprite)
@@ -593,7 +619,7 @@ func _build_floor() -> void:
 	add_child(body)
 	var w := floor_x.y - floor_x.x
 	var barriers := [
-		Rect2(floor_x.x - 40.0, ground, w + 80.0, 60.0),        # the floor
+		Rect2(floor_x.x - 40.0, ground, w + 80.0, FLOOR_DEPTH),  # the floor
 		Rect2(floor_x.x - 40.0, -600.0, 40.0, ground + 660.0),   # the bouquets on the left ...
 		Rect2(floor_x.y, -600.0, 40.0, ground + 660.0),          # ... and on the right
 	]

@@ -119,6 +119,8 @@ func _begin(next: String) -> void:
 	elif next == "crown":
 		_level.avatar.stop()
 		_level.avatar.keys = false
+	elif next == "sprint":
+		_level.avatar.stop()   # a walk to a clicked figure ends here: arriving would take its jar or start its lesson and end the sprint
 	if next == "free":
 		_free_reached = true
 	if next == "combine":

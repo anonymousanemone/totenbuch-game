@@ -295,9 +295,14 @@ func _donkey_struck() -> void:
 	game._dev_shot("SHOT_ON_CATCH")
 
 
-## The point went into the donkey: it flicks its tail, and loses a flesh sign.
+## The point went into the donkey: it flicks its tail, and loses a flesh sign. The first time in a fight it is
+## only grazed: the same reaction, no flesh sign lost, and the scribe says not to strike the donkey.
 func _donkey_speared() -> void:
 	game.fight.flick = 0.0
+	if not game.endless() and not game.fight.get("grazed", false):
+		game.fight.grazed = true
+		_donkey_wounded("donkey_grazed", true)
+		return
 	_donkey_wounded("life_donkey_speared" if game.endless() else "donkey_speared")
 
 
@@ -308,11 +313,11 @@ func _donkey_bitten() -> void:
 
 
 ## The donkey hurt (by the snake or the spear): a flesh sign lost, unless life holds (the ankh);
-## the third and it is eaten. `say`: what the scribe says (once a fight).
-func _donkey_wounded(say: String) -> void:
+## the third and it is eaten. `say`: what the scribe says (once a fight). `spared`: it keeps its flesh signs.
+func _donkey_wounded(say: String, spared := false) -> void:
 	Sound.play("dangers.donkey")
 	var e: Dictionary = game.fight.e
-	if not game._life_mistake():
+	if not spared and not game._life_mistake():
 		game.fight.donkey_health -= 1
 	game._shake(game.actors[e.donkey])
 	game._hurt(game.actors[e.donkey])
@@ -532,9 +537,16 @@ func autotest(e: Dictionary, expect: Callable) -> void:
 	game.fight.step = 0.5
 	step.call(0.3)
 	thrust.call()
-	expect.call(game.fight.donkey_health == game.CROC_HEALTH - 1 and not game.fight.lost, e.id + " a thrust while its head is down goes into the donkey: a flesh sign lost")
+	expect.call(game.fight.donkey_health == game.CROC_HEALTH and game.hud._text == UI.plain(game._feedback_text("donkey_grazed")),
+		e.id + " the first thrust into the donkey only grazes it: no flesh sign lost, and the scribe says not to strike it")
 	step.call(DONKEY_FLICK[0] - 0.02)
 	expect.call(game.actors[e.tail].rotation < -0.3, e.id + " ... and the donkey flicks its tail")
+	step.call(0.5)
+	hold.call(0.5)
+	game.fight.step = 0.5
+	step.call(0.3)
+	thrust.call()
+	expect.call(game.fight.donkey_health == game.CROC_HEALTH - 1 and not game.fight.lost, e.id + " after that a thrust while its head is down goes into the donkey: a flesh sign lost")
 	step.call(0.5)
 	# its head up, but away from his point: into the donkey
 	hold.call(0.9)

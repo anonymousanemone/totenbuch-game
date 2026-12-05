@@ -434,7 +434,7 @@ NEW_SOUNDS = {
     "plop.wav": lambda: fade_edges(normalise(mix(tone(300, 0.18, 22, -0.9), [v * 0.3 for v in shaped(lowpass(noise(0.18, 83), 700), 0, 40)]), 0.5), 0.004),
     "sign_lost.wav": lambda: fade_edges(normalise(bell_note(196.0, 1.4, [(1.0, 1.0, 3.2), (2.0, 0.4, 4.4), (2.76, 0.25, 6.0)]), 0.5), 0.03),
     "wind.wav": lambda: whoosh(1.0, 400, 3200, 89, 0.5),
-    "fill.wav": lambda: fade_edges(normalise(mix(shaped(band(noise(0.25, 91), 600, 3500), 0.0, 22), [v * 0.4 for v in tone(260, 0.25, 18, 0.3)]), 0.5), 0.005),
+    "sail_return.wav": lambda: fade_edges(normalise(mix(swell(band(noise(0.7, 93), 250, 1800), 0.35, 1.4), [v * 0.35 for v in tone(196, 0.7, 4, 0.5)], delayed(tone(294, 0.5, 6, 0.2), 0.18, 0.3)), 0.5), 0.02),
     "splash.wav": lambda: fade_edges(normalise(mix(swell(band(noise(0.9, 97), 600, 5500), 0.2, 1.2), wet(0.9, 98, 900, 3000, 10)), 0.45), 0.04),
     "creak.wav": creak,
     "growl.wav": growl,

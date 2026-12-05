@@ -39,6 +39,7 @@ const RUSTLE := preload("res://scripts/dangers/rustle.gdshader")
 
 
 func _sheaf_start(e: Dictionary) -> void:
+	Sound.play("dangers.hiss")
 	var mid_x: float = (game.actors[e.spear].get_meta("home").x + game.actors[e.bundle].get_meta("home").x) / 2.0
 	game._arena_setup(e, false, [e.foe] + SHEAF_BANDS + [SHEAF_STALKS], {"y1": game.ground + 24.0 * game.unit, "x": mid_x})
 	game.fight.stand = game.actors[e.spear].get_meta("home")

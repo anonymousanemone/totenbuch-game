@@ -42,6 +42,7 @@ const FIGURE := preload("res://scripts/figure.gdshader")
 
 
 func _donkey_start(e: Dictionary) -> void:
+	Sound.play("dangers.donkey")
 	var mid_x: float = (game.actors[e.spear].get_meta("home").x + game.actors[e.donkey].get_meta("home").x) / 2.0
 	game._arena_setup(e, false, [e.foe, e.donkey, e.tail], {"y1": game.ground + 40.0 * game.unit, "x": mid_x})
 	game.fight.stand = game.actors[e.spear].get_meta("home")

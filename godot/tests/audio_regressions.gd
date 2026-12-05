@@ -200,6 +200,7 @@ func _run() -> void:
 	await frames(2)
 
 	await _minigame_begin()
+	await _fight_start_noises()
 
 	# The BGM has its own volume under Sound; ducking holds it down and a new scene lets it back.
 	var before: float = AudioServer.get_bus_volume_db(AudioServer.get_bus_index("BGM"))
@@ -259,5 +260,28 @@ func _minigame_begin() -> void:
 	key.keycode = KEY_KP_ENTER
 	scene._unhandled_input(key)
 	expect(not scene.fight.waiting and _count("minigame.begin") == 2, "keypad Enter starts a fresh attempt and plays the cue again")
+	scene.queue_free()
+	await frames(2)
+
+
+## Every Dangers fight plays an animal's noise as it opens, on top of the shared cues.
+func _fight_start_noises() -> void:
+	var scene = load("res://scenes/dangers.tscn").instantiate()
+	root.add_child(scene)
+	current_scene = scene
+	await frames(6)
+	scene.hud.dismiss_intro()
+	scene.set_process(false)
+	scene._instant = true
+	var shared := ["dangers.expand", "minigame.begin", "ui.click"]
+	for encounter in scene.ENCOUNTERS:
+		if not encounter.has("spear"):
+			continue
+		await create_timer(0.6).timeout   # past each noise's cooldown, so this fight's plays
+		heard.clear()
+		scene.start_fight(encounter, true)
+		var own: Array = heard.filter(func(id): return id.begins_with("dangers.") and id not in shared)
+		expect(own.size() == 1, "fight %s opens with one animal noise (heard %s)" % [encounter.id, heard])
+		scene.leave_fight()
 	scene.queue_free()
 	await frames(2)

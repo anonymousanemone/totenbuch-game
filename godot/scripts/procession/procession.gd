@@ -20,6 +20,8 @@ const DATA_PATH := "res://assets/procession/level.json"
 const ILLUSTRATION := preload("res://assets/procession/figures/illustration.png")
 const BESIDE := 70.0         ## stand just behind (right of) what you interact with, not on top of it
 const SPRINT_AFTER := 5.0     ## s of walking, without clicking a figure, before the sprint reminder darkens the screen (once)
+const STANDARDS_STUCK_SECONDS := 60.0   ## s in the standards view before the stuck line, if the lector is unheard
+const STANDARDS_STUCK_FAILS := 30       ## standards set on poles not their own, in a row, before the stuck line, if the lector is unheard
 const STAND_GAP := 6.0       ## plate px between you and the plumed lector, whom you stand in front of
 
 ## Movable pieces and how the scribe names them.
@@ -149,6 +151,9 @@ var _refocus := {}           ## an ease to a new focus under way: its start (zoo
 var _roam := 0.0             ## s he has walked since a figure was last clicked; counts toward the sprint reminder
 var _roam_x := 0.0           ## where he stood last frame, to tell walking from standing
 var _sprint_reminded := false  ## the dark sprint reminder has come: it comes once
+var _standards_stuck_time := 0.0   ## s in the standards view this visit
+var _standards_stuck_fails := 0     ## standards set on poles not their own since one was set on its own
+var _standards_stuck_said := false  ## the stuck line has come this visit
 var _sprint_dark := false    ## the screen is dark with only him lit, until he sprints
 var _dust: Array = []
 var _time := 0.0
@@ -1270,10 +1275,18 @@ func enter_standards() -> void:
 		avatar.stop()
 		avatar.facing = 1 if stand == left else -1
 		_standards_view = Vector2(left - 60.0 * unit, right + 60.0 * unit)
-		TRACE.attempt_open("procession.standards")
-		TRACE.attempt_live("procession.standards")
-		in_standards = true
-		_instruct_game("Standard-bearers", PUZZLES.text("procession.standards", "instructions"), func(): return in_standards and not solved.t2))
+		_open_standards())
+
+
+## Standing by the bearers: the standards game opens, its view held.
+func _open_standards() -> void:
+	TRACE.attempt_open("procession.standards")
+	TRACE.attempt_live("procession.standards")
+	in_standards = true
+	_standards_stuck_time = 0.0
+	_standards_stuck_fails = 0
+	_standards_stuck_said = false
+	_instruct_game("Standard-bearers", PUZZLES.text("procession.standards", "instructions"), func(): return in_standards and not solved.t2)
 
 
 func leave_standards() -> void:
@@ -1312,10 +1325,14 @@ func act_slot(id: String) -> void:
 			say_game("Scribe", PUZZLES.text("procession.standards", "feedback", "standard_placed") % [NAMES[held], s.label])
 		if _god(held) == _god(s.home):
 			_flash(_pieces[held])
+			_standards_stuck_fails = 0
+		else:
+			_standards_stuck_fails += 1
 		held = ""
 		held_from = ""
 	_check()
 	_render()
+	_update_standards_stuck(0.0)
 
 
 ## With the standard-bearers: drag a standard. Press on it to take it up; let go over any pole to
@@ -1851,6 +1868,8 @@ func _update_sprint_reminder(delta: float) -> void:
 			_sprint_dark = false
 			hud.release_focus()
 			hud.end_instructions()
+		elif hud._text != UI.plain(PUZZLES.message("procession.sprint")):   # nothing may take its line while the dark holds
+			hud.say_instructions("Scribe", PUZZLES.message("procession.sprint"))
 		return
 	var free: bool = _focus == "" and _refocus.is_empty() and not finished and avatar.keys and not hud.is_blocking() \
 		and not mouth.active and not in_standards and not in_table and not haul.held()
@@ -1861,8 +1880,22 @@ func _update_sprint_reminder(delta: float) -> void:
 	if _roam >= SPRINT_AFTER:
 		_sprint_reminded = true
 		_sprint_dark = true
+		avatar.stop()   # a walk to a clicked figure ends here, so it can't arrive and replace the line
 		hud.say_instructions("Scribe", PUZZLES.message("procession.sprint"))
 		hud.focus()
+
+
+## Stuck at the standards without having heard the lector up ahead: once a visit, after STANDARDS_STUCK_SECONDS in
+## the view or STANDARDS_STUCK_FAILS standards in a row set on poles not their own, the scribe says there is more to do ahead.
+func _update_standards_stuck(delta: float) -> void:
+	if not in_standards or solved.t2 or _lector_heard or _standards_stuck_said:
+		return
+	if not hud.is_blocking():
+		_standards_stuck_time += delta
+	if _standards_stuck_time >= STANDARDS_STUCK_SECONDS or _standards_stuck_fails >= STANDARDS_STUCK_FAILS:
+		_standards_stuck_said = true
+		TRACE.event("automatic_assist", {"message": "procession.standards.stuck"})
+		say_game("Scribe", PUZZLES.text("procession.standards", "feedback", "stuck"))
 
 
 func _process(delta: float) -> void:
@@ -1881,6 +1914,7 @@ func _process(delta: float) -> void:
 
 	_update_camera(delta)
 	_update_sprint_reminder(delta)
+	_update_standards_stuck(delta)
 	TRACE.explore(delta, avatar.position, _focus == "" and _refocus.is_empty() and not finished
 		and avatar.keys and not hud.is_blocking())
 	if held != "":
@@ -2055,7 +2089,7 @@ func _clear_recital() -> void:
 ## `-- --autotest` solves the level through the same rules the player uses and prints the
 ## result. `-- --screenshot=path.png` saves a frame after start-up and quits; `--recite` shows
 ## the plumed lector's whole line of signs at once, `--speak` has the lector beside the table show
-## a piece, `--table` stands you at the offering table, `--hover=x,y` hovers there (strip px), and `--wait` lets the fallen offerings settle (about 5 s) before the screenshot.
+## a piece, `--table` stands you at the offering table, `--standards` opens the standards game, `--hover=x,y` hovers there (strip px), and `--wait` lets the fallen offerings settle (about 5 s) before the screenshot.
 func _maybe_run_cli() -> void:
 	var args := OS.get_cmdline_user_args()
 	if "--autotest" in args:
@@ -2107,6 +2141,9 @@ func _maybe_run_cli() -> void:
 			avatar.position.x = level.table.stand
 			_table_now()
 			_update_camera(1.0)
+		elif a == "--standards":   # dev: walk to the standard-bearers and open their game
+			hud.dismiss_intro()
+			enter_standards()
 		elif a.begins_with("--hover="):   # dev: hover there (strip px "x,y") for a screenshot of the glow
 			var xy := a.trim_prefix("--hover=").split(",")
 			_set_hover(_pick(Vector2(xy[0].to_float(), xy[1].to_float())))
@@ -2714,6 +2751,7 @@ func _autotest_table(expect: Callable) -> void:
 	expect.call(offerings.holding() == "" and not offerings._held_sprite.visible , "restarting clears the carried offering")
 	_autotest_sprint(expect)
 	_autotest_soft_lock(expect)
+	_autotest_standards_stuck(expect)
 
 
 ## Walks `seconds` of game time in half-second steps (position moves each step), through the sprint reminder's own clock.
@@ -2735,14 +2773,20 @@ func _autotest_sprint(expect: Callable) -> void:
 	_roam = 0.0                         # a figure was clicked
 	_roam_for(SPRINT_AFTER - 0.5)
 	expect.call(not _sprint_dark, "sprint reminder: clicking a figure restarts the count")
+	var arrived := [false]
+	avatar.walk_to(avatar.position.x + 2000.0, func(): arrived[0] = true)   # on the way to a clicked figure
 	_roam_for(1.0)
 	expect.call(_sprint_dark and hud.is_focused(), "sprint reminder: the screen goes dark after the walking passes the limit")
+	expect.call(not avatar.is_walking() and not arrived[0], "sprint reminder: a walk to a clicked figure stops when the dark comes")
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	var blank_clicks := avatar.position.x
 	_unhandled_input(click)
 	expect.call(avatar.position.x == blank_clicks and _sprint_dark, "sprint reminder: a click does not get him out of the dark")
+	say("Scribe", "")
+	_update_sprint_reminder(0.1)
+	expect.call(hud._text == UI.plain(PUZZLES.message("procession.sprint")), "sprint reminder: the line comes back if anything replaces it in the dark")
 	avatar.sprinted = true
 	_update_sprint_reminder(0.1)
 	expect.call(not _sprint_dark and not hud.is_focused(), "sprint reminder: sprinting lifts the dark")
@@ -2766,3 +2810,61 @@ func _autotest_soft_lock(expect: Callable) -> void:
 		act_ending(nm)
 	expect.call(ending.worn.is_empty(), "the stand's pieces can't be taken before the stela shows them")
 	expect.call(_last_said == "This might come in handy later, but you wouldn't want your hands full right now.", "a hidden piece says it may come in handy later")
+
+
+## Takes a standard and sets it on a pole that is not its own (it swaps with the one there).
+func _wrong_pole() -> void:
+	for p in POLES:
+		for q in POLES:
+			if q != p and _god(slot[p]) != _god(SLOTS[q].home):
+				act_slot(p)
+				act_slot(q)
+				return
+
+
+## Takes a standard that is off its own pole and sets it on its own.
+func _right_pole() -> void:
+	for p in POLES:
+		if _god(slot[p]) != _god(SLOTS[p].home):
+			for q in POLES:
+				if _god(slot[p]) == _god(SLOTS[q].home):
+					act_slot(p)
+					act_slot(q)
+					return
+
+
+## Stuck at the standards with the lector unheard: the line comes once a visit, after the time or the wrong poles in a row.
+func _autotest_standards_stuck(expect: Callable) -> void:
+	var stuck := PUZZLES.text("procession.standards", "feedback", "stuck")
+	reset()
+	hud.dismiss_intro()
+	_open_standards()
+	_update_standards_stuck(STANDARDS_STUCK_SECONDS - 1.0)
+	expect.call(_last_said != stuck, "standards stuck: not before the time in the view runs out")
+	_update_standards_stuck(1.0)
+	expect.call(_last_said == stuck, "standards stuck: the line comes after the time in the view")
+	say_game("Scribe", "")
+	_update_standards_stuck(STANDARDS_STUCK_SECONDS)
+	expect.call(_last_said != stuck, "standards stuck: once a visit")
+	leave_standards()
+	_open_standards()
+	expect.call(_standards_stuck_time == 0.0 and not _standards_stuck_said, "standards stuck: leaving and coming back starts the count again")
+	for i in STANDARDS_STUCK_FAILS - 1:
+		_wrong_pole()
+	expect.call(_last_said != stuck and held == "", "standards stuck: not before the wrong poles in a row reach the limit")
+	_right_pole()
+	expect.call(_standards_stuck_fails == 0 and not solved.t2, "standards stuck: a standard set on its own pole ends the run")
+	for i in STANDARDS_STUCK_FAILS - 1:
+		_wrong_pole()
+	expect.call(_last_said != stuck, "standards stuck: the run counts again from the start")
+	_wrong_pole()
+	expect.call(_last_said == stuck, "standards stuck: the line comes after the wrong poles in a row")
+	leave_standards()
+	_hear_lector()
+	_open_standards()
+	for i in STANDARDS_STUCK_FAILS:
+		_wrong_pole()
+	_update_standards_stuck(STANDARDS_STUCK_SECONDS * 2.0)
+	expect.call(_last_said != stuck, "standards stuck: never once the lector up ahead has been heard")
+	leave_standards()
+	reset()

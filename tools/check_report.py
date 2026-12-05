@@ -1,6 +1,6 @@
-"""Check a game-agent report against its trace and the scripted baseline.
+"""Check a game-agent report against its trace files and the scripted baseline.
 
-Fails (exit 1, "UNVALIDATED") when a cited trace line does not exist, a per-puzzle
+Fails (exit 1, "UNVALIDATED") when a cited line is past the end of the longest trace, a per-puzzle
 count disagrees with the baseline, findings are not labelled, or the model is not named.
 """
 
@@ -52,10 +52,10 @@ def check(report, trace_lines, baseline):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
-    parser.add_argument("trace", type=Path)
-    parser.add_argument("baseline", type=Path)
+    parser.add_argument("traces", nargs="+", type=Path)
+    parser.add_argument("--baseline", type=Path, required=True)
     args = parser.parse_args()
-    lines = sum(1 for _ in args.trace.open(encoding="utf-8"))
+    lines = max(sum(1 for _ in trace.open(encoding="utf-8")) for trace in args.traces)
     problems = check(args.report.read_text(encoding="utf-8"), lines, args.baseline.read_text(encoding="utf-8"))
     if problems:
         print("UNVALIDATED")

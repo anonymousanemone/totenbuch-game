@@ -28,6 +28,7 @@ const CROC_FORWARD := 30.0      ## in one-sided fights he stands this far in fro
 
 
 func _crocs_start(e: Dictionary) -> void:
+	Sound.play("dangers.croc")
 	game._arena_setup(e, e.get("both_sides", false), e.foes)
 	var full: Rect2 = game.fight.full
 	game.fight.copies = []

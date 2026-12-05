@@ -40,7 +40,8 @@
         "empty_pole": "Take a standard from another bearer first.",
         "standard_taken": "You take %s from %s.",
         "wrong_pole": "%s doesn't belong at %s.",
-        "standard_placed": "You set %s at %s."
+        "standard_placed": "You set %s at %s.",
+        "stuck": "There is more to do ahead, maybe going forth is the answer."
       },
       "hints": {
         "find": {

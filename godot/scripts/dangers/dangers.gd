@@ -565,7 +565,7 @@ func _record_actor(name: String) -> void:
 	if _stats.has(id):
 		_journal_fight(id)
 	else:
-		_descriptions.remember(id, hud, journal, _picture(actors[name]).texture, variant)
+		_descriptions.remember(id, hud, journal, null, variant, false, NAN, [name])
 
 
 func _hover_at(p: Vector2) -> Array:
@@ -820,8 +820,7 @@ func _solve(e: Dictionary, item := "") -> void:
 	if _stats.has(e.id):
 		_journal_fight(e.id)
 	else:
-		var pic: String = e.foes[0] if e.kind == "crocs" else e.get("foe", item)
-		_descriptions.remember(e.id, hud, journal, load(ASSET % pic), "settled")
+		_descriptions.remember(e.id, hud, journal, null, "settled", false, NAN, [] if item.is_empty() else [item])
 	_refresh()
 	if was_gated and gate.is_empty() and item == "":      # the dangers that blocked the way are overcome: the man lets him through
 		var opened: int = _session
@@ -1551,16 +1550,12 @@ func _journal_fight(id: String) -> void:
 	var card := _descriptions.card_of(id)
 	if card == "":
 		return
-	if card not in journal:
-		journal.append(card)
-	var e: Dictionary = ENCOUNTERS.filter(func(entry): return entry.id == id)[0]
 	var note := _descriptions.text(id, "settled" if solved.has(id) else "default")
 	if _stats.has(id):
 		note += "\n\n" + _stats_text(_stats[id])
 	if _life_scores.has(id):
 		note += "\n\n" + _hints.text("dangers." + id, "feedback", "life_score") % int(_life_scores[id])
-	var pic: String = e.foes[0] if e.kind == "crocs" else e.foe
-	hud.add_journal_entry(_descriptions.entries[id].name, note, load(ASSET % pic), _descriptions.key(card))
+	_descriptions.add_card(card, hud, journal, null, _descriptions.entries[id].name, note)
 
 
 ## "Fought 4 times, for 3 min 12s total."

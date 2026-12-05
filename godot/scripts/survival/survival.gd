@@ -1304,7 +1304,7 @@ func _take_sceptres() -> void:
 		_carried.append(obj)
 	_descriptions.show("spell43_sceptres", hud)
 	var card: Dictionary = _descriptions.cards.spell43_sceptres        # the Journal's one entry
-	_descriptions.add_card("spell43_sceptres", hud, journal, pieces.spell43_sceptre1.texture, card.title, card.text, card.title)
+	_descriptions.add_card("spell43_sceptres", hud, journal, null, card.title, card.text, card.title)
 
 
 # ---------------------------------------------------------------- 44–46: the gate and the mummy

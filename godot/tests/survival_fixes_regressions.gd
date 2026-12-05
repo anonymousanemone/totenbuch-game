@@ -55,16 +55,15 @@ func _run() -> void:
 	expect(is_equal_approx(scene.avatar.min_x - scene._masked_look("43").get_width() / 2.0, scene.LINE_44_45),
 		"the worshipper stops with his picture against the barred line")
 
-	# the vignette's papyrus reaches past the seam on both sides, so no sliver of the old double line shows
+	# the figures beyond the double lines move out with the opening vignette and are home again once it is closed
 	var w = scene.widen
 	w.cell = w.CELLS[45]
+	w._gather_neighbours()
+	var placed: Array = w._neigh.duplicate()
 	w._set_amount(0.4)
-	var left_end: float = w._gaps[0].position.x + w._gaps[0].size.x
-	var right_start: float = w._gaps[2].position.x
-	expect(left_end >= w.cell.x + w.DOUBLE + w.SEAM - 0.01 and right_start <= w.cell.y - w.DOUBLE - w.SEAM + 0.01,
-		"the opening vignette's papyrus overlaps its seam on the left and the right")
-	expect(w._gaps[1].position.x == w._gaps[0].position.x and w._gaps[3].position.x == w._gaps[2].position.x, "both of a side's gaps share the seam")
+	expect(not w._neigh.is_empty() and w._neigh.any(func(n): return not is_equal_approx(n.node.position.x, n.home)), "the opening vignette moves the figures beyond its lines")
 	w._set_amount(0.0)
+	expect(w._neigh.is_empty() and placed.all(func(n): return n.node.position.x == n.home), "closed again, the figures beyond the lines are back where they stood")
 
 	# a column that has slid away leaves its foreground column nothing to hide: its papyrus no longer covers the rules beside it
 	var fg: Node = scene.get_node("WallText")
@@ -80,8 +79,8 @@ func _run() -> void:
 		expect(not col5.visible and col4.visible == (sp == 52), "%d: the foreground column over a slid column is hidden, the others are not" % sp)
 		expect(w._paper[0].visible and w._ground[0].visible, "%d: each slid column keeps its papyrus and its ground rule below the ground" % sp)
 		if sp == 53:
-			expect(w._paper[0].position.y == w.GROUND and w._paper[1].position.y == w.GROUND and not col4.visible,
-				"53: a column beyond the lines is drawn only below the ground; above it the pushed picture holds its place")
+			expect(w._paper[0].position.y == w.RULE.y and w._paper[1].position.y == w.RULE.y and not col4.visible,
+				"53: a slid column beyond the lines is drawn from the caption rule down, and its foreground column is hidden")
 	w.lowered = 0.0
 	w.amount = 0.0
 	w._place_walls()

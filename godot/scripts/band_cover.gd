@@ -1,9 +1,10 @@
-## The caption band stays at its walking size while a minigame's picture is framed closer (ScrollCamera.OPEN_ZOOM):
-## a picture of the rows above the rule under the captions, taken from the screen before the camera moves in, is held
-## over the closer view, so the top rules, the captions and the rule under them are drawn as they were. `cut` and
-## `fill` build it again each frame from that picture and fresh papyrus (Survival's vignette lines move apart
-## across it); with no call it is the band as drawn. Everything is in screen px: the node follows the camera.
-## Nothing is held in a headless run (no picture is drawn).
+## What stays at walking size while a minigame's picture is framed closer (ScrollCamera.OPEN_ZOOM): a picture taken before
+## the camera moves in is held over the closer view and drawn in screen px, so the lines, rules, captions and text are never
+## scaled. One cover holds the rows above the rule under the captions as the screen drew them (z 40, over everything); a second
+## holds the frame below it (strip, lines, ground rule, text) from frame_shot.gd's picture without the figures, in the
+## level's children just before the figures (z 0), so the live, zoomed figures stand over it. `cut`, `fill` and `lay_frame`
+## build it again each frame from the picture and fresh papyrus; with no call a band is as drawn. The node follows the
+## camera. Nothing is held in a headless run (no picture is drawn).
 extends RefCounted
 
 const EXTRA_FROM := 8.0             ## screen px above the ground rule where the stretch of lines that is repeated ends

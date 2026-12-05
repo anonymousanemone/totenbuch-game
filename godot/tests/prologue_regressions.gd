@@ -1374,8 +1374,8 @@ func balance_sweep(tag: String) -> void:
 	expect(is_equal_approx((scene._pin_row() - scene.camera.position.y) * scene.camera.zoom.x + scene.get_viewport_rect().size.y / 2.0, rule_y),
 		tag + "its top row stays under the caption rule, so the ground sits lower")
 	var line = scene._push_line
-	expect(sliding.keys().all(func(n): return is_equal_approx(n.position.x, sliding[n].x - scene.PUSH) and n.position.y == sliding[n].y),
-		tag + "the moveable lines and the figures of 152 and 154 have slid left by the sweep, level")
+	expect(sliding.keys().all(func(n): return is_equal_approx(n.position.x, sliding[n].x - scene.PUSH - line._gap[line._movers.find(n)] * scene._closer()) and n.position.y == sliding[n].y),
+		tag + "the moveable lines and the figures of 152 and 154 have slid left by the sweep (each as far from the line as at walking size), level")
 	expect(staying.keys().all(func(n): return n.position == staying[n]),
 		tag + "the captions and the strips stay where they are drawn")
 	var kneeling: Sprite2D = scene.figures["spell152_kneeling_woman"]

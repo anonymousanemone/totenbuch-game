@@ -38,8 +38,8 @@ func _run() -> void:
 	var before_caption: int = p.journal.size()
 	p._descriptions.inspect("caption_1", p.hud, p.journal, p.get_node("Strip").texture)
 	expect(p.journal.size() == before_caption and p.hud._tag_label.text == "Spell 1", "background captions use registry text without adding unwanted journal cards")
-	_link(p._descriptions, "stela")     # Procession ships one card only (the standards): link the stela and the calf as fixtures, to test the shared path
-	_link(p._descriptions, "calf")
+	_link(p._descriptions, "stela", "figures/stela.png")     # Procession ships only the standards card.
+	_link(p._descriptions, "calf", "figures/calf.png")
 	var stela: Dictionary = p.hotspots.filter(func(h): return h.id == "stela")[0]
 	p.record(stela)
 	var observed: Dictionary = p.hud._journal_entries["procession/stela"]
@@ -72,8 +72,8 @@ func _run() -> void:
 	expect(p.hud._journal_entries["procession/stela"].picture.texture == art.texture, "sprite journal pictures use the actual saved sprite texture")
 	p._descriptions.entries["npc_a"] = {"name": "Priest", "descriptions": {"default": "An observed figure."}, "speech": "A spoken clue.", "speaker": "The priest"}
 	p._descriptions.entries["npc_b"] = {"name": "Priest", "descriptions": {"default": "A different observed figure."}}
-	_link(p._descriptions, "npc_a")
-	_link(p._descriptions, "npc_b")
+	_link(p._descriptions, "npc_a", "figures/stela.png")
+	_link(p._descriptions, "npc_b", "figures/stela.png")
 	p._descriptions.inspect("npc_a", p.hud, p.journal, art.texture, "default", true)
 	expect(p.hud._text == "A spoken clue." and p.hud._tag_label.text == "The priest", "NPC speech uses the authored speaker and spoken clue")
 	p._descriptions.inspect("npc_b", p.hud, p.journal, art.texture)
@@ -187,6 +187,6 @@ func _run() -> void:
 
 
 ## Makes registry entry `id` record into a journal card of its own (a fixture: the shipped catalog decides in play).
-func _link(descriptions, id: String) -> void:
-	descriptions.cards[id] = {"members": [id]}
+func _link(descriptions, id: String, picture: String) -> void:
+	descriptions.cards[id] = {"members": [id], "picture": picture}
 	descriptions._card_of[id] = id

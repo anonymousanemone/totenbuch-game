@@ -38,11 +38,13 @@ func _catalogs() -> void:
 			for member in card.get("members", []):
 				sound = sound and catalog.entries.has(member) and not claimed.has(member) and catalog.card_of(member) == card_id
 				claimed[member] = card_id
-			if card.has("picture"):
-				sound = sound and str(card.picture).ends_with("-journal.png") and load("res://assets/%s/%s" % [key, card.picture]) is Texture2D
+			var paths: Array = [card.get("picture", "")]
+			paths.append_array(card.get("pictures", {}).values())
+			for path: String in paths:
+				sound = sound and not path.is_empty() and load("res://assets/%s/%s" % [key, path]) is Texture2D
 			sound = sound and not card.has("crop")
 			sound = sound and (not card.has("title") or not str(card.title).is_empty())
-		expect(sound, "%s: every card's members are registry ids, each id in one card at most, and its picture (if any) is a loaded *-journal.png file" % key)
+		expect(sound, "%s: cards have unique registry members and valid image paths" % key)
 		var hooks := false
 		for entry in catalog.entries.values():
 			hooks = hooks or entry.has("journal") or entry.has("journal_card")
@@ -178,6 +180,12 @@ func _prologue() -> void:
 	expect(scene.journal.size() == 2, "completing again records nothing more")
 	scene.record("spell151c_mummy")
 	expect(scene.journal.count("mummy_bier") == 1 and scene.journal.size() == 3, "the 151c mummy and bier are one card: three cards at 151c")
+	scene.record("spell152_kneeling_woman")
+	for id in ["spell151c_isis", "spell151c_nephthys", "spell152_kneeling_woman"]:
+		var path: String = scene._descriptions.cards[id].get("picture", "")
+		var recorded: Dictionary = hud._journal_entries.get("prologue/" + id, {})
+		expect(not path.is_empty() and not recorded.is_empty() and recorded.picture.texture == load("res://assets/prologue/" + path),
+			"%s records the texture named in the Journal catalog" % id)
 	scene.free()
 	await frames(2)
 
@@ -190,25 +198,35 @@ func _procession() -> void:
 	level.avatar.set_process(false)
 	await frames(3)
 	var hud = level.hud
-	var states: Dictionary = level._descriptions.cards.standards.states
+	var card: Dictionary = level._descriptions.cards.standards
+	var states: Dictionary = card.states
+	var fixed: Texture2D = load("res://assets/procession/" + card.picture)
 	var key := "procession/standards"
 	level._journal_bearers()
 	expect(level.journal == ["standards"] and hud._journal_entries[key].text == states.mixed, "a bearer's click records the standards card, in its mixed state")
 	expect(hud._journal_flash != null, "and the button flashes")
 	var mixed: PackedByteArray = hud._journal_entries[key].picture.texture.get_image().get_data()
+	var first_id: String = level.slot[level.POLES[0]]
+	var first: Image = load("res://assets/procession/" + card.pictures[first_id]).get_image()
+	first.convert(Image.FORMAT_RGBA8)
+	var row: Image = hud._journal_entries[key].picture.texture.get_image()
+	var first_rect := Rect2i(0, row.get_height() - first.get_height(), first.get_width(), first.get_height())
+	var expected_first := Image.create(first.get_width(), first.get_height(), false, Image.FORMAT_RGBA8)
+	expected_first.blend_rect(first, Rect2i(Vector2i.ZERO, first.get_size()), Vector2i.ZERO)
+	expect(row.get_region(first_rect).get_data() == expected_first.get_data(), "the mixed row starts with the catalog picture of the standard on the first pole")
 	hud._stop_journal_flash()
 	level._journal_bearers()
 	expect(level.journal.size() == 1 and hud._journal_flash == null, "another bearer is the same card, with no second flash")
 	level._add_journal(level._lector)
 	expect(level.journal == ["standards"] and hud._journal_entries[key].text == states.ordered, "the lector heard after the bearers: the card tells the right order")
-	var home: Array = level.POLES.map(func(p: String) -> String: return level.SLOTS[p].home)
-	var ordered: Image = hud._journal_entries[key].picture.texture.get_image()
-	expect(ordered.get_data() == level._standards_picture(home).get_image().get_data() and ordered.get_data() != mixed, "and its picture shows the standards in the right order, which is not the mixed one")
+	var ordered: Texture2D = hud._journal_entries[key].picture.texture
+	expect(ordered == fixed and ordered.get_image().get_data() != mixed, "hearing the lector swaps the mixed row for the fixed illustration")
 	expect(hud._journal_title.text == "JOURNAL", "the page shows no count")
 	level.reset()
 	expect(level.journal.is_empty() and hud._journal_entries.is_empty(), "a restart empties the Journal")
 	level._add_journal(level._lector)
 	expect(level.journal == ["standards"] and hud._journal_entries[key].text == states.told, "the lector heard first: the card says only what he told")
+	expect(hud._journal_entries[key].picture.texture == fixed, "hearing the lector first also uses the fixed illustration")
 	level._journal_bearers()
 	expect(hud._journal_entries[key].text == states.ordered, "the bearers clicked after him: the same card turns to the right order")
 	level.free()
@@ -223,10 +241,15 @@ func _dangers() -> void:
 	d.avatar.set_process(false)
 	await frames(3)
 	var hud = d.hud
+	d._record_actor("c31b")
+	var crocs: Dictionary = d._descriptions.cards.e31
+	expect(hud._journal_entries["dangers/e31"].picture.texture == load("res://assets/dangers/" + crocs.pictures.c31b),
+		"reading a crocodile uses the catalog picture for the creature clicked")
 	d._stats["e31"] = {"attempts": 3, "time": 192.0}
 	d._journal_fight("e31")
 	var entry: Dictionary = hud._journal_entries["dangers/e31"]
 	expect(d.journal == ["e31"] and entry.text.ends_with(d._stats_text(d._stats.e31)), "a fought creature's card holds its description, then its attempts and total time")
+	expect(entry.picture.texture == load("res://assets/dangers/" + crocs.picture), "the fight summary uses the card's default picture")
 	expect(hud._journal_flash != null, "its card flashes the button when the fight starts")
 	hud._stop_journal_flash()
 	d._stats["e31"].attempts = 4
@@ -259,6 +282,7 @@ func _survival() -> void:
 	expect(scene.journal == ["spell43_sceptres"] and hud._journal_entries.has("survival/spell43_sceptres"), "survival: taking the was-sceptres records the one entry")
 	var entry: Dictionary = hud._journal_entries["survival/spell43_sceptres"]
 	expect(entry.name == card.title and entry.text == card.text, "survival: its title and text are the card's own")
+	expect(entry.picture.texture == load("res://assets/survival/" + card.picture), "taking the was-sceptres uses the catalog picture")
 	expect(hud._journal_flash != null, "survival: the new entry flashes the button")
 	hud._stop_journal_flash()
 	scene.record("spell43_osiris")

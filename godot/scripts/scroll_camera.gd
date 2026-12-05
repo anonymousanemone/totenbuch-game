@@ -6,9 +6,9 @@ extends RefCounted
 const VIEW_TOP := 36.0
 
 
-## How much closer than its walking zoom a minigame's opened-out vignette is framed (screen modes 1 and 2, listed at
-## the top of survival/widen.gd: Survival's games and the Prologue's balance; the Dangers fights fit their own rows). The picture below the rule under the
-## captions grows by this and its ground sits lower on the screen; the caption band stays at walking size
+## How much closer than walking a minigame's opened-out vignette is framed (screen modes 1 and 2, listed at the top of
+## survival/widen.gd: Survival's games and the Prologue's balance; the Dangers fights fit their own rows). In mode 1 only
+## the figures grow by this and stand on a lower ground; the caption band, lines and text keep their walking size
 ## (band_cover.gd). This is the one number that tunes how close those games are.
 const OPEN_ZOOM := 1.2
 

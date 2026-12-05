@@ -1417,26 +1417,12 @@ func _goddess_whole(goddess: String) -> bool:
 		.all(func(sign_id: String) -> bool: return _pieces[sign_id].locked_in_place)
 
 
-## The finished goddess becomes her Journal entry: a copy of her, signs on, flies into the button. Once only.
+## Record each goddess once, when both signs are restored.
 func _journal_goddess(goddess: String) -> void:
 	if goddess in journal:
 		return
-	var parts: Array = drawings(goddess)
-	var rect := Rect2()
-	for part: Sprite2D in parts:
-		var r: Rect2 = part.global_transform * part.get_rect()
-		rect = r if rect.size == Vector2.ZERO else rect.merge(r)
-	var image := Image.create(int(ceil(rect.size.x)), int(ceil(rect.size.y)), false, Image.FORMAT_RGBA8)
-	for part: Sprite2D in parts:
-		var source := part.texture.get_image()
-		source.convert(Image.FORMAT_RGBA8)
-		if part.flip_h:
-			source.flip_x()
-		var r: Rect2 = part.global_transform * part.get_rect()
-		image.blend_rect(source, Rect2i(Vector2i.ZERO, source.get_size()), Vector2i((r.position - rect.position).round()))
 	var meta: Dictionary = _descriptions.cards[goddess]
-	_descriptions.add_card(goddess, hud, journal, ImageTexture.create_from_image(image), meta.title, meta.text, meta.title,
-		_scroll_x(goddess))
+	_descriptions.add_card(goddess, hud, journal, null, meta.title, meta.text, meta.title, _scroll_x(goddess))
 
 
 func _complete_signs() -> void:

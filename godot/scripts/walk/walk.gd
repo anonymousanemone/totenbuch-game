@@ -193,7 +193,8 @@ func record(id: String) -> void:
 
 ## Reads figure `id` in `variant` and records it in the Journal.
 func _inspect(id: String, variant: String) -> void:
-	_descriptions.inspect(id, hud, journal, _descriptions.journal_picture(id, figures), variant, false, _scroll_x(id))
+	_descriptions.inspect(id, hud, journal, figures[id].texture if _descriptions.cards.is_empty() else null,
+		variant, false, _scroll_x(id))
 
 
 ## A figure's place on the scroll (the middle of its drawing), which orders the Journal's icons.

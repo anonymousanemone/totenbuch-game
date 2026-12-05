@@ -41,20 +41,23 @@
     "spell151c_isis"
    ],
    "title": "Isis",
-   "text": "Isis kneels at the foot of the bier. A narrow upright sign sits on her head, and she stamps a round seal on the ground."
+   "text": "Isis kneels at the foot of the bier. A narrow upright sign sits on her head, and she stamps a round seal on the ground.",
+   "picture": "journal/isis-journal.png"
   },
   "spell151c_nephthys": {
    "members": [
     "spell151c_nephthys"
    ],
    "title": "Nephthys",
-   "text": "Nephthys kneels at the head of the bier. A wide sign that flares at the top sits on her head, and she stamps a round seal on the ground."
+   "text": "Nephthys kneels at the head of the bier. A wide sign that flares at the top sits on her head, and she stamps a round seal on the ground.",
+   "picture": "journal/nephthys-journal.png"
   },
   "spell152_kneeling_woman": {
    "members": [
     "spell152_kneeling_woman"
    ],
    "title": "The woman with the water jar",
+   "picture": "journal/water_jar_woman-journal.png",
    "note": "A kneeling woman holds up a water jar, and water pours to the seated man's hand.",
    "related_figures": [
     "spell152_bowl",

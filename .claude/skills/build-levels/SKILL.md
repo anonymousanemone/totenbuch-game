@@ -87,14 +87,14 @@ Gates). That gives the shared avatar, HUD, hover glow, figure picking, descripti
 journal. Allow the complete scroll to be explored without puzzles or progression barriers.
 
 **The Journal.** A level that has a Journal button holds its cards in `godot/assets/<level>/journals.json`,
-beside `registry.json` (`{"cards": {card_id: {members, title?, text?, picture?, reflash?, states?, note?,
+beside `registry.json` (`{"cards": {card_id: {members, picture, pictures?, title?, text?, reflash?, states?, note?,
 related_figures?}}}`). `members` are the registry ids whose click records the card, so the registry holds no
 `journal` or `journal_card` key. A figure in no card is read but not recorded. A card id is the primary
-registry id where there is one. `title` and `text` replace the figure's own; `picture` is an image file under
-the level's folder (`journal/<name>-journal.png`, a composite or crop of the figures' drawings, made once and kept
-there), else the clicked figure's own drawing is used; `reflash` lists members that make the button flash again when
-they are read in their default state. A card a script makes itself (Procession's standards, the Prologue's
-goddesses) is added with `Descriptions.add_card`. A new card's picture flies from its figure to the button, then
+registry id where there is one. `title` and `text` replace the figure's own. Set `picture` to a path relative to
+the level's folder. Use an existing figure or a dedicated image in `journal/`. Optional `pictures` maps IDs to
+alternate image paths. Pass one image ID for a variant or an ordered list for a row of figures. The shared
+`Descriptions.add_card` loads the catalog art, including for cards made by scripts. `reflash` lists members
+that make the button flash again when read in their default state. A new card's picture flies from its figure to the button, then
 the button flashes (`hud.gd`: `JOURNAL_RISE`, `JOURNAL_FLY`, `JOURNAL_FLASH`); pass the figure's world rect as
 `from`. The build tools never write journal keys into a registry. A level with no `journals.json` (Cosmos, Field,
 Gates, Hall, Mounds, Mouth, Doors, Creatures) records each registry entry as its own card unless it says

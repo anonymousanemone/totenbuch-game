@@ -1,8 +1,9 @@
 ## THE THREE WAYS A MINIGAME'S SCREEN WIDENS (the Procession's games use none of them; the camera only holds):
-##  1. Zoom, keep the text: the picture is framed ScrollCamera.OPEN_ZOOM (1.2) closer, with the ground lowered; the caption
-##     band and the text below the ground stay (the band at walking size: band_cover.gd); the vignette's vertical double
-##     lines are pushed outward, with what lies beyond them, and fresh papyrus fills the gap. This file (Survival 45, 52, 53
-##     and 57) and the Prologue's balance (push_line.gd slides its left side out).
+##  1. Zoom the figures, keep the frame: only the figures (the current one and those beside it in view) are brought
+##     ScrollCamera.OPEN_ZOOM (1.2) closer, standing on the lowered ground. The caption band, the vignette's vertical double
+##     lines, the ground rule and the text below are never scaled, only moved: they stay at walking size, drawn from pictures
+##     taken before the view moves in (band_cover.gd; frame_shot.gd for the frame without the figures), the lines pushed
+##     outward and lengthened to the lowered ground. This file (Survival 45, 52, 53 and 57) and the Prologue's balance.
 ##  2. Open screen: the same closer framing (OPEN_ZOOM), centred on the vignette, but the frame (vignette_frame.gd) moves
 ##     out to the edges of the screen, the text below drops away and everything else on the scroll is hidden. Survival 50
 ##     (survival.gd `open_arena`) and the Dangers close fights (lunge, twin, Apep, donkey, sheaf), which fit their own rows
@@ -11,17 +12,17 @@
 ##     zoomed out to fit, so the figures shrink. Only four Dangers fights: the two crocodile games (e31, e32), the snakes that
 ##     creep (e35) and the beetles (e36).
 ##
-## Survival's minigames open their vignette out a little: halfway between the Procession (which
-## doesn't) and Dangers (whose vignette fills the screen). Everything in view beyond the
-## vignette's two double lines, from under the top rules down to the ground rule, is pushed
-## outward WIDEN px, the same each side, with the lines themselves; the vignette grows by fresh
-## papyrus in between, the rule under the captions carried across. The top rules and the text
-## below the ground stay where they are, and the neighbours still show beyond the pushed lines.
-## (The camera holds still in a minigame, so what is pushed is a picture of the view as it was.)
-## The picture below the rule under the captions is framed closer as it opens (ScrollCamera.OPEN_ZOOM, the ground
-## lower), the caption band at its walking size: a picture of the band, taken before the view moves in, is held over
-## it (band_cover.gd) with its two sides drawn where the picture's lines now are, fresh papyrus and the rule between.
-## The columns of vertical text beside a vignette (WALLS) slide down first, each whole with the rules
+## How mode 1 is made here. The camera holds still in a minigame; it keeps the vignette's middle and the row under the
+## rule under the captions where they stood and zooms by OPEN_ZOOM (survival.gd `_update_camera`), so every live figure grows
+## about them. Everything that must not grow is hidden live (Strip, WallText, SpliceLines, the captions and the signs on
+## the columns) and drawn from two pictures at walking size: `band` (the rows above the caption rule, from the screen) and
+## `frame` (the rows below it, from a viewport without the figures, under them). Each frame the pieces are laid where the
+## zoomed geometry puts the lines: the part beyond each double line moved out with it, the lines lengthened by repeating a
+## stretch, papyrus between, the ground rule and the text below set lower as they were. The figures of the spells beyond
+## the lines are live nodes, moved out with the lines and drawn as near them as at walking size.
+##
+## The vignette opens out a little: halfway between the Procession (which doesn't) and Dangers (whose vignette fills the
+## screen). The columns of vertical text beside a vignette (WALLS) slide down first, each whole with the rules
 ## that stand beside it: the part above the ground and the text below it together, until its top
 ## rests under the ground rule, which runs on across where it stood. Then the lines spread. The left
 ## line stays where it is for the vignettes in LEFT_STAYS (the dropped columns leave the room), and

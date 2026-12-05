@@ -46,7 +46,6 @@ const SLOTS := {
 	"pole8": {"kind": "std",   "home": "emb_e8",  "label": "the eighth standard-bearer"},
 }
 
-const STANDARDS_GAP := 8     ## px between the standards in the Journal's picture of them
 
 ## The disorder the player finds: the mummy's sledge stalled (see haul.gd), standards deranged,
 ## the offering table collapsed, with the goose-bearer holding a loaf (see offering_table.gd), the
@@ -94,9 +93,6 @@ const CAPTIONS := [
 	{"spell": 15, "id": "caption_3"},
 	{"spell": 15, "id": "caption_4"},
 ]
-## Figures whose arm turns in code (see haul.gd, pour_water.gd): their Journal picture is the frame
-## as drawn of their (hand-drawn) sheet, each frame the whole figure.
-const SHEETS := {"haul_driver": "haul_driver_sheet", "water_priest": "water_sheet"}
 ## Journal figures that are sprites of the hauling now: they glow as those drawings.
 const HAUL_GLOW := {"hauler": ["haul_hauler", "haul_rope"], "ox_driver": ["haul_driver", "haul_driver_arm"]}
 ## The figures of the three bulls (see bulls.gd); clicking one steps up to them until they are set right.
@@ -168,7 +164,6 @@ var water: PourWater
 var mouth: OpeningMouth
 var bulls: ThreeBulls
 var _testing := false        ## the autotest: the ending does not leave the scene
-var _strip_img: Image        ## the strip, for journal pictures of figures that are sprites now
 var _recital: Node2D
 var _recital_tween: Tween
 var _show_hits := false
@@ -726,7 +721,7 @@ func _trace_hot_click(spot: Dictionary, puzzle_action := false) -> void:
 func _view_record(h: Dictionary) -> void:
 	if h == _lector:
 		_hear_lector()
-	_descriptions.inspect(h.id, hud, journal, _inspection_picture(h), _description_variant(h.id), false, _hot_x(h.id))
+	_descriptions.inspect(h.id, hud, journal, null, _description_variant(h.id), false, _hot_x(h.id))
 
 
 ## What is under the pointer: a loose offering, a hidden piece of the offering stand or its place,
@@ -1651,7 +1646,7 @@ func record(h: Dictionary) -> void:
 		TRACE.description(h.id)
 		say_game(_descriptions.line(h.id).speaker, _stand_text())
 		return
-	_descriptions.inspect(h.id, hud, journal, _inspection_picture(h), _description_variant(h.id), false, _hot_x(h.id))
+	_descriptions.inspect(h.id, hud, journal, null, _description_variant(h.id), false, _hot_x(h.id))
 
 
 ## The stand of instruments has not been used yet: the mummy's mouth is not carved.
@@ -1683,7 +1678,7 @@ func _description_variant(id: String) -> String:
 func _add_journal(h: Dictionary) -> void:
 	if h == _lector:
 		_hear_lector()
-	_descriptions.remember(h.id, hud, journal, _inspection_picture(h), _description_variant(h.id), false, _hot_x(h.id))
+	_descriptions.remember(h.id, hud, journal, null, _description_variant(h.id), false, _hot_x(h.id))
 
 
 ## The standard-bearers' Journal card, saved the first time any of them is clicked.
@@ -1705,91 +1700,14 @@ func _journal_standards() -> void:
 	if _lector_heard:
 		state = "ordered" if _bearers_seen else "told"
 	var meta: Dictionary = _descriptions.cards.standards
-	var order: Array = POLES.map(func(pole: String) -> String: return slot[pole] if state == "mixed" else SLOTS[pole].home)
-	_descriptions.add_card("standards", hud, journal, _standards_picture(order), meta.title, meta.states[state], meta.title)
-
-
-## The standards drawn side by side in `order` ("" = a bare pole, left out), standing on one groundline.
-func _standards_picture(order: Array) -> Texture2D:
-	var sprites: Array = order.filter(func(piece: String) -> bool: return piece != "").map(func(piece: String) -> Sprite2D: return _pieces[piece])
-	var width := 0
-	var height := 0
-	var images: Array[Image] = []
-	for sprite: Sprite2D in sprites:
-		var image := sprite.texture.get_image()
-		image.convert(Image.FORMAT_RGBA8)
-		images.append(image)
-		width += image.get_width() + STANDARDS_GAP
-		height = maxi(height, image.get_height())
-	var canvas := Image.create(maxi(width - STANDARDS_GAP, 1), maxi(height, 1), false, Image.FORMAT_RGBA8)
-	var x := 0
-	for image in images:
-		canvas.blend_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), Vector2i(x, height - image.get_height()))
-		x += image.get_width() + STANDARDS_GAP
-	return ImageTexture.create_from_image(canvas)
-
-
-func _inspection_picture(h: Dictionary) -> Texture2D:
-	if _inspection_sprites.has(h.id) and _static_figures(h.id).size() == 1:
-		return _inspection_sprites[h.id].texture
-	return _journal_picture(h.rect)
+	var order: Array = POLES.map(func(pole: String) -> String: return slot[pole]) if state == "mixed" else []
+	_descriptions.add_card("standards", hud, journal, null, meta.title, meta.states[state], meta.title, NAN, order)
 
 
 ## The saved drawings of registry entry `id` (several where the scene keeps them together in a node: the canopy
 ## and its hauler, Anubis's chest and its hauler).
 func _static_figures(id: String) -> Array:
 	return _figure_sprites.get(id, []).filter(func(n): return n.has_meta("source_layer_id"))
-
-
-## The strip under `r`, with the figures that are sprites now (the hauling, the water priest,
-## and the stream once it runs) drawn in as drawn.
-func _journal_picture(r: Rect2) -> Texture2D:
-	var overlays: Array = HaulSledge.PIECES + ["ox", "water_priest", "calf", "plumed_ox", "plumes", "mouth_mummy", "mouth_features"] + (["water_stream"] if water.done else [])
-	overlays = overlays.filter(func(nm): return r.intersects(_drawn_rect(nm)))
-	if overlays.is_empty():
-		var tex := AtlasTexture.new()
-		tex.atlas = ILLUSTRATION
-		tex.region = r
-		return tex
-	if _strip_img == null:
-		_strip_img = ILLUSTRATION.get_image()
-		if _strip_img.is_compressed():
-			_strip_img.decompress()
-		_strip_img.convert(Image.FORMAT_RGBA8)
-	var ri := Rect2i(r)
-	var img := _strip_img.get_region(ri)
-	for nm in overlays:
-		var src := _drawn_image(nm)
-		img.blend_rect(src, Rect2i(Vector2i.ZERO, src.get_size()), Vector2i(_drawn_rect(nm).position) - ri.position)
-	return ImageTexture.create_from_image(img)
-
-
-## Where a figure that is a sprite now lies as drawn on the strip: its cut's box, or its sheet's cell.
-func _drawn_rect(nm: String) -> Rect2:
-	if SHEETS.has(nm):
-		var m := _sheet(nm)
-		return Rect2(m.origin[0], m.origin[1], m.cell[0], m.cell[1])
-	var s: Dictionary = level.sprites[nm]
-	return Rect2(s.x, s.y, s.w, s.h)
-
-
-## A figure's drawing as drawn (of a sheet, its frame as drawn).
-func _drawn_image(nm: String) -> Image:
-	var folder := "animation" if SHEETS.has(nm) else "figures"
-	var src: Image = load("res://assets/procession/%s/%s.png" % [folder, SHEETS.get(nm, nm)]).get_image()
-	if src.is_compressed():
-		src.decompress()
-	src.convert(Image.FORMAT_RGBA8)
-	if SHEETS.has(nm):
-		var m := _sheet(nm)
-		var cell := Vector2i(int(m.cell[0]), int(m.cell[1]))
-		var rest := int(m.rest)
-		src = src.get_region(Rect2i(Vector2i(rest % int(m.cols), rest / int(m.cols)) * cell, cell))
-	return src
-
-
-func _sheet(nm: String) -> Dictionary:
-	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/procession/animation/%s.json" % SHEETS[nm]))
 
 
 ## Everything is in order: you walk to the adorer's place before Ra and kneel there, and the light
@@ -2495,16 +2413,6 @@ func _autotest_water(expect: Callable) -> void:
 	expect.call(water.progress == 0.0 and reveal.call() == 0.0 and is_equal_approx(water.tilt, PourWater.START_TILT), "at the start the jar is upright and no water runs")
 	expect.call(is_equal_approx(water.arm_sprite().rotation, PourWater.START_TILT), "his arm shows the jar raised upright")
 	var priest: Dictionary = hotspots.filter(func(h): return h.label == "Priest with jar")[0]
-	var ink := func(img: Image) -> float:
-		var n := 0.0
-		for y in range(0, img.get_height(), 2):
-			for x in range(0, img.get_width(), 2):
-				n += img.get_pixel(x, y).a
-		return n
-	var bare := AtlasTexture.new()
-	bare.atlas = $Strip.texture
-	bare.region = priest.rect
-	expect.call(ink.call(_journal_picture(priest.rect).get_image()) > ink.call(bare.get_image()) * 1.5, "he is not in the strip, but his Journal picture shows him (his sheet's frame as drawn)")
 	var h := _pick(_point_on(priest))
 	expect.call(h.get("type") == "hot" and h.spot == priest, "the priest with the jar can be clicked")
 	expect.call(_pick(water.arm_rect().get_center()).get("type") == "water", "his jar can be clicked from along the scroll")

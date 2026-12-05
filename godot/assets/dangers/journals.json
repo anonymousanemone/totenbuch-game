@@ -3,52 +3,83 @@
   "e31": {
    "members": [
     "e31"
-   ]
+   ],
+   "picture": "figures/c31a.png",
+   "pictures": {
+    "c31b": "figures/c31b.png",
+    "c31c": "figures/c31c.png",
+    "c31d": "figures/c31d.png"
+   }
   },
   "e32": {
    "members": [
     "e32"
-   ]
+   ],
+   "picture": "figures/c32a.png",
+   "pictures": {
+    "c32b": "figures/c32b.png",
+    "c32c": "figures/c32c.png",
+    "c32d": "figures/c32d.png"
+   }
   },
   "e33": {
    "members": [
     "e33"
-   ]
+   ],
+   "picture": "figures/snake33.png"
   },
   "e35": {
    "members": [
     "e35"
-   ]
+   ],
+   "picture": "figures/snake35.png"
   },
   "e36": {
    "members": [
     "e36"
-   ]
+   ],
+   "picture": "figures/beetle36.png"
   },
   "e37": {
    "members": [
     "e37"
-   ]
+   ],
+   "picture": "figures/snake37.png"
   },
   "e38": {
    "members": [
     "e38"
-   ]
+   ],
+   "picture": "figures/breath_giver.png",
+   "pictures": {
+    "ankh38": "figures/ankh38.png",
+    "sail38": "figures/sail38.png"
+   }
   },
   "e39": {
    "members": [
     "e39"
-   ]
+   ],
+   "picture": "figures/apep.png"
   },
   "e40": {
    "members": [
     "e40"
-   ]
+   ],
+   "picture": "figures/snake40.png",
+   "pictures": {
+    "donkey40": "figures/donkey40.png",
+    "tail40": "figures/tail40.png"
+   }
   },
   "e41": {
    "members": [
     "e41"
-   ]
+   ],
+   "picture": "figures/snake41.png",
+   "pictures": {
+    "bundle41": "figures/bundle41.png"
+   }
   }
  }
 }

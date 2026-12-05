@@ -3,6 +3,17 @@
   "standards": {
    "members": [],
    "title": "The standard bearers",
+   "picture": "journal/standards-ordered-journal.png",
+   "pictures": {
+    "emb_e1": "figures/emb_e1.png",
+    "emb_e2": "figures/emb_e2.png",
+    "emb_e3": "figures/emb_e3.png",
+    "emb_e4": "figures/emb_e4.png",
+    "emb_e5": "figures/emb_e5.png",
+    "emb_e6": "figures/emb_e6.png",
+    "emb_e7": "figures/emb_e7.png",
+    "emb_e8": "figures/emb_e8.png"
+   },
    "states": {
     "mixed": "Eight standard-bearers carry their standards in the wrong order. You do not know the right order yet.",
     "ordered": "Eight standard-bearers carry their standards in the wrong order. The lector priest read out the right one: the jackal, the ibis, the falcon, the bull, the vulture, the placenta, the plumes and the falcon.",

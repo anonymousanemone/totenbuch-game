@@ -3,6 +3,7 @@ extends RefCounted
 
 const TRACE := preload("res://scripts/playtest_trace.gd")
 const HIT_CELL := 4          ## outlines are traced at 1/4 size (two halvings): about this many px of air round a drawing count as a hit
+const JOURNAL_PICTURE_GAP := 8
 var entries: Dictionary
 var _level: String
 var _outlines := {}          ## texture -> its drawing's filled outlines (polygons, in texture px)
@@ -50,13 +51,30 @@ func card_of(id: String) -> String:
 	return id if entries[id].get("journal", true) else ""
 
 
-## The picture of the card that `id` records into: the image file the card's `picture` names (a path from the level's
-## folder, `journal/<name>-journal.png`), else `id`'s own drawing. `figures` maps registry id -> Sprite2D.
-func journal_picture(id: String, figures: Dictionary) -> Texture2D:
-	var meta: Dictionary = cards.get(card_of(id), {})
-	if meta.has("picture"):
-		return load("res://assets/%s/%s" % [_level, meta.picture])
-	return figures[id].texture
+## Catalog paths are relative to the level folder. Named pictures can replace the default or form a row on one groundline.
+func _journal_picture(card: Dictionary, picture_ids: Array) -> Texture2D:
+	var pictures: Dictionary = card.get("pictures", {})
+	if picture_ids.size() <= 1:
+		var path: String = card.picture if picture_ids.is_empty() else pictures.get(picture_ids[0], card.picture)
+		return load("res://assets/%s/%s" % [_level, path])
+	var images: Array[Image] = []
+	var width := 0
+	var height := 0
+	for id in picture_ids:
+		if id == "":
+			continue
+		var texture: Texture2D = load("res://assets/%s/%s" % [_level, pictures[id]])
+		var image := texture.get_image()
+		image.convert(Image.FORMAT_RGBA8)
+		images.append(image)
+		width += image.get_width() + JOURNAL_PICTURE_GAP
+		height = maxi(height, image.get_height())
+	var canvas := Image.create(maxi(width - JOURNAL_PICTURE_GAP, 1), maxi(height, 1), false, Image.FORMAT_RGBA8)
+	var x := 0
+	for image in images:
+		canvas.blend_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), Vector2i(x, height - image.get_height()))
+		x += image.get_width() + JOURNAL_PICTURE_GAP
+	return ImageTexture.create_from_image(canvas)
 
 
 func text(id: String, variant := "default") -> String:
@@ -84,8 +102,8 @@ func show(id: String, hud: CanvasLayer, variant := "default", spoken := false,
 ## `x` is the figure's place on the scroll (world x), which orders the Journal's row of icons; NAN where it has none.
 ## The card keeps its own `title` and `text` where it has them; its `reflash` figures, read in their default state, flash
 ## the button again.
-func remember(id: String, hud: CanvasLayer, journal: Array[String], image: Texture2D,
-		variant := "default", spoken := false, x := NAN) -> void:
+func remember(id: String, hud: CanvasLayer, journal: Array[String], fallback: Texture2D,
+		variant := "default", spoken := false, x := NAN, picture_ids: Array = []) -> void:
 	var card := card_of(id)
 	if card == "":
 		return
@@ -94,18 +112,19 @@ func remember(id: String, hud: CanvasLayer, journal: Array[String], image: Textu
 	var title: String = meta.get("title", entries[id].name)
 	var text: String = meta.get("text", content.text)
 	var speaker: String = content.speaker if text == content.text else title
-	if add_card(card, hud, journal, image, title, text, speaker, x):
+	if add_card(card, hud, journal, fallback, title, text, speaker, x, picture_ids):
 		return
 	if variant == "default" and id in meta.get("reflash", []):
 		hud.flash_journal()
 
 
 ## Records (or updates) journal card `card`; the HUD plays the writing sound and flashes for a new or changed entry. True when it is new.
-func add_card(card: String, hud: CanvasLayer, journal: Array[String], image: Texture2D, title: String,
-		text: String, speaker := "", x := NAN) -> bool:
+func add_card(card: String, hud: CanvasLayer, journal: Array[String], fallback: Texture2D, title: String,
+		text: String, speaker := "", x := NAN, picture_ids: Array = []) -> bool:
 	var is_new := card not in journal
 	if is_new:
 		journal.append(card)
+	var image := _journal_picture(cards[card], picture_ids) if cards.has(card) else fallback
 	hud.add_journal_entry(title, text, image, key(card), speaker, x)
 	return is_new
 

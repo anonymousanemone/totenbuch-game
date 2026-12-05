@@ -146,7 +146,15 @@ func _test_clue() -> void:
 	scene._life_clue_hold = 0.0
 	scene.say("Scribe", "Later feedback")
 	scene._tick_life(10.0)
-	expect(scene.hud._text == "Later feedback", "the automatic clue is given only once")
+	expect(scene.hud._text == "Later feedback", "the clue is not said again within a minute")
+	scene._tick_life(GAME.LIFE_CLUE_REPEAT - 10.0)
+	expect(scene.hud._text == clue, "after another minute of endless fighting, the clue is said again")
+	scene._life_clue_hold = 0.0
+	scene.say("Scribe", "Later feedback")
+	scene.leave_fight()
+	expect(scene.hud._text == clue, "leaving an endless fight says the clue again")
+	scene.start_fight(encounter(scene, "e39"))
+	scene.fight.open = 1.0
 	scene.reset()
 	scene.hud.dismiss_intro()
 	scene.take(encounter(scene, "e38"), "ankh38")

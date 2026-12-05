@@ -1323,8 +1323,7 @@ func act_slot(id: String) -> void:
 			slot[held_from] = here
 		else:
 			say_game("Scribe", PUZZLES.text("procession.standards", "feedback", "standard_placed") % [NAMES[held], s.label])
-		if _god(held) == _god(s.home):
-			_flash(_pieces[held])
+		if _god(held) == _god(s.home):   # no glow of its own: the standards glow only once all are in order
 			_standards_stuck_fails = 0
 		else:
 			_standards_stuck_fails += 1
@@ -1644,11 +1643,11 @@ func record(h: Dictionary) -> void:
 	if h.id == "ra_enthroned":
 		ending.show_base_clue()
 	if h == _lector:  # describe him as he reads out the signs; stand before him, facing him
-		_add_journal(h)
+		_descriptions.remember(h.id, hud, journal, null, _description_variant(h.id), false, _hot_x(h.id))
 		TRACE.description(h.id)
 		say_game(h.label, _descriptions.text(h.id) + " " + PUZZLES.text("procession.standards", "feedback", "speaking"))
 		avatar.facing = 1
-		recite()
+		recite(_recited)   # once every sign is spoken, the order goes into the journal
 		return
 	if h == _table and solved.t3:
 		say_game("Scribe", PUZZLES.text("procession.offerings", "success"))
@@ -2050,9 +2049,16 @@ func _flash(node: CanvasItem) -> void:
 	UI.flash(node)
 
 
+## The plumed lector has read out every sign: the order goes into the journal, which flashes, and the Scribe says so.
+func _recited() -> void:
+	_hear_lector()
+	hud.flash_journal()
+	say_game("Scribe", PUZZLES.text("procession.standards", "feedback", "recorded"))
+
+
 ## The plumed lector reads out the standards in the order they walk, jackal first: one sign at a
-## time, centred over the top of his sheet, each replacing the one before.
-func recite() -> void:
+## time, centred over the top of his sheet, each replacing the one before. `then` runs once the last has faded.
+func recite(then := Callable()) -> void:
 	_clear_recital()
 	var r: Dictionary = level.recital
 	var signs: Array = POLES.map(func(p): return SLOTS[p].home)
@@ -2073,6 +2079,8 @@ func recite() -> void:
 		_recital_tween.tween_property(glyph, "modulate:a", 1.0, RECITE_FADE_IN)
 		_recital_tween.tween_interval(RECITE_STEP - RECITE_FADE_IN - RECITE_FADE_OUT)
 		_recital_tween.tween_property(glyph, "modulate:a", 0.0, RECITE_FADE_OUT)
+	if then.is_valid():
+		_recital_tween.tween_callback(then)
 	_recital_tween.tween_callback(_clear_recital)
 
 
@@ -2209,6 +2217,10 @@ func _autotest() -> void:
 	_recital_tween.custom_step(RECITE_STEP * 2.5)
 	var lit: Array = _recital.get_children().filter(func(c): return c.modulate.a > 0.5)
 	expect.call(lit.size() == 1 and lit[0].texture == order[2], "one sign at a time: the third replaces the second")
+	expect.call(not _lector_heard, "mid-recital, the order is not yet in the journal")
+	_recital_tween.custom_step(RECITE_STEP * 8.0)
+	expect.call(_lector_heard and _last_said == PUZZLES.text("procession.standards", "feedback", "recorded") and hud._journal_flash != null and hud._journal_flash.is_running(),
+		"once every sign is spoken, the order goes into the journal, the Journal button flashes and the Scribe says so")
 	# a click in the middle of every slot and journal region picks exactly that region (unless a
 	# fallen offering or a hidden piece of the offering stand lies over it)
 	var missed: Array[String] = []
@@ -2263,6 +2275,7 @@ func _autotest() -> void:
 	expect.call(_pick(ox_box.get_center()).get("spot", {}).get("id", "") == "ox_driver", "a click on the ox is a click on the ox-driver")
 	_set_hover({})
 	_autotest_haul(expect)
+	var lone_glow := false
 	for p in POLES:  # take the right standard from wherever it is and set it here: the two swap
 		if _god(slot[p]) == _god(SLOTS[p].home):
 			continue
@@ -2270,7 +2283,10 @@ func _autotest() -> void:
 			if q != p and _god(slot[q]) == _god(SLOTS[p].home) and _god(slot[q]) != _god(SLOTS[q].home):
 				act_slot(q)
 				act_slot(p)
+				if not solved.t2:
+					lone_glow = lone_glow or _success_glowing(_pieces[slot[p]])
 				break
+	expect.call(not lone_glow, "a standard set on its own pole does not glow while the others are still out of order")
 	expect.call(held == "", "setting a standard down swaps it with the one there: nothing is left in hand")
 	expect.call(solved.t2, "all eight standards on their own poles")
 	expect.call(_success_glowing(_pieces[slot.pole1]), "in order, the standards flash pale green")

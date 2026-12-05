@@ -1173,7 +1173,10 @@ func _drop_swap(p: Vector2, d: Dictionary) -> void:
 	var other_id: String = SWAP[1] if d.id == SWAP[0] else SWAP[0]
 	var other: MoveableObject = _pieces[other_id]
 	var target: Rect2 = _descriptions.sprite_bounds(figures[other_id]).grow(DROP)
-	if target.has_point(p):
+	var anubis_x: float = _descriptions.sprite_bounds(figures[SWAP_ANUBIS]).get_center().x
+	var other_x: float = _descriptions.sprite_bounds(figures[other_id]).get_center().x
+	var past_anubis := signf(p.x - anubis_x) == signf(other_x - anubis_x)     # anywhere on the other one's side of Anubis
+	if target.has_point(p) or past_anubis:
 		var there: Transform2D = figures[other_id].transform
 		piece.set_to_loc(piece.from_loc_parent, there, piece.from_loc_z_index)
 		piece.place()
@@ -1849,10 +1852,13 @@ func _lands_at(id: String, side: float, from: float) -> float:
 	return PI / 2.0
 
 
-## What a falling mummiform can hit: the shrine and Anubis, the other mummiform, him, and the frame's right-hand line.
+## What a falling mummiform can hit: the shrine and Anubis, the other mummiform, him (not when it falls losing the game), and
+## the frame's right-hand line.
 func _fall_obstacles(id: String) -> Array:
 	var out := []
-	var solids: Array[Sprite2D] = [avatar.sprite, _figure_sprite(RIGHT_MUMMY if id == LEANING else LEANING)]
+	var solids: Array[Sprite2D] = [_figure_sprite(RIGHT_MUMMY if id == LEANING else LEANING)]
+	if _balance_phase != "falling":   # a loss in the game falls past him, at his spot beside it, all the way down
+		solids.append(avatar.sprite)
 	for solid in [ANUBIS, SHRINE]:
 		solids.append_array(drawings(solid))
 	for sprite in solids:

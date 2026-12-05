@@ -314,6 +314,14 @@ func _run() -> void:
 	expect(scene.pieces.spell57_stream.region_rect.size.y == scene.pieces.spell57_stream.texture.get_height(), "the water flows in full")
 	scene._water57(0.5)
 	expect(scene._bend < 0.0, "let go, he bends lower")
+	expect(scene.hud._text.contains(scene._hints.text("survival.57", "feedback", "low")), "57: sunk out of the stream, the water runs through his fingers and the line says so")
+	var sunk: float = scene._bend
+	scene._bend = scene.BEND_HIGH
+	scene._bend_v = 0.0
+	scene._water57(0.01)
+	expect(scene.hud._text.contains(scene._hints.text("survival.57", "feedback", "high")), "57: held up above the stream, the line says the water falls past his hands")
+	scene._bend = sunk
+	scene._bend_v = 0.0
 	var waist: Vector2 = scene._waist()
 	var carried := true
 	for drawn in [Vector2(-100, -58), Vector2(-60, -62), Vector2(-8, -28), Vector2(2, -88)]:   # a hand, the other hand, a shoulder, the head
@@ -328,12 +336,15 @@ func _run() -> void:
 		scene._move_drops(0.02)
 		splashed = splashed or scene._drops.any(func(d): return d.kind == "splash")
 	expect(splashed, "the drops splash where they land")
+	var caught_said := false
 	for i in 200:
 		scene._bend = 0.0
 		scene._bend_v = 0.0
 		scene._water57(0.05)
+		caught_said = caught_said or scene.hud._text.contains(scene._hints.text("survival.57", "feedback", "catching"))
 		if scene._solved.has(57):
 			break
+	expect(caught_said, "57: in the stream, the line says the water runs into his hands")
 	expect(scene._solved.has(57) and scene._fray == 0.0, "kept in the stream, the tray comes all the way out, and the stream comes together")
 	expect(scene.hud._text.contains(scene._hints.text("survival.57", "success")), "57: the success line shows")
 	await seconds(2.5)

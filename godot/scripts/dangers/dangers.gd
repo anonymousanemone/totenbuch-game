@@ -42,6 +42,7 @@ const AFTER_CHOICE := ["e39", "e40", "e41"]
 const LIFE_CLUE_READ_SECONDS := 6.0
 const LIFE_GAME_CLUE := 60.0       ## active seconds in one encounter, across visits
 const LIFE_TOTAL_CLUE := 120.0     ## active seconds across all three encounters
+const LIFE_CLUE_REPEAT := 60.0     ## active seconds of endless fighting from one telling of the life clue to the next
 const LIFE_FLASH := 0.8
 const BESIDE := 50.0
 const MINIGAME_VIEW := preload("res://scripts/minigame_view.gd")
@@ -84,6 +85,7 @@ var _stats := {}         ## each creature fought: {attempts, time (s of active f
 var _focused := true     ## the game window has the focus (time away from it is not fighting time)
 var _life_clue_given := false
 var _life_clue_hold := 0.0
+var _life_clue_wait := 0.0     ## active endless seconds since the life clue was last said
 var _breath_times := {}       ## without either sign: active seconds per encounter, toward the breath clue
 var _breath_total := 0.0
 var _breath_clue_given := false
@@ -253,6 +255,7 @@ func reset() -> void:
 	_journal_due.clear()
 	_life_clue_given = false
 	_life_clue_hold = 0.0
+	_life_clue_wait = 0.0
 	bites = 0
 	finished = false
 	fight = {}
@@ -1090,6 +1093,7 @@ func leave_fight() -> void:
 	_kill_fight_tweens()
 	_life_clue_hold = 0.0
 	var e: Dictionary = fight.e
+	var nudge := endless() and _life_clue_given      # leaving an endless fight once the clue is due, it is said again
 	var out := func():
 		if fight.kind in ARENA_FIGHTS:
 			_crocs_cleanup()
@@ -1101,7 +1105,10 @@ func leave_fight() -> void:
 		avatar.position.x = rects[e.spear].get_center().x
 		avatar.visible = true
 		avatar.set_process(true)
-		say("Scribe", _left_fight_line(e))
+		if nudge:
+			_say_life_clue()
+		else:
+			say("Scribe", _left_fight_line(e))
 	if fight.kind in ARENA_FIGHTS and not _instant:
 		_crocs_close(out)
 	else:
@@ -1605,11 +1612,22 @@ func _tick_life(dt: float) -> void:
 	var id: String = fight.e.id
 	_life_times[id] = float(_life_times.get(id, 0.0)) + dt
 	_life_total += dt
-	if not _life_clue_given and (_life_times[id] >= LIFE_GAME_CLUE or _life_total >= LIFE_TOTAL_CLUE):
-		_life_clue_given = true
-		TRACE.event("automatic_assist", {"message": "dangers.life_clue"})
-		say("Scribe", _hints.message("dangers.life_clue"), null, LIFE_CLUE_READ_SECONDS)
-		_life_clue_hold = LIFE_CLUE_READ_SECONDS
+	if not _life_clue_given:
+		if _life_times[id] >= LIFE_GAME_CLUE or _life_total >= LIFE_TOTAL_CLUE:
+			_say_life_clue()
+		return
+	_life_clue_wait += dt
+	if _life_clue_wait >= LIFE_CLUE_REPEAT:
+		_say_life_clue()
+
+
+## The life clue, said and held a while; then again every LIFE_CLUE_REPEAT s of endless fighting, and on leaving such a fight.
+func _say_life_clue() -> void:
+	_life_clue_given = true
+	_life_clue_wait = 0.0
+	TRACE.event("automatic_assist", {"message": "dangers.life_clue"})
+	say("Scribe", _hints.message("dangers.life_clue"), null, LIFE_CLUE_READ_SECONDS)
+	_life_clue_hold = LIFE_CLUE_READ_SECONDS
 
 
 ## Without either sign the later fights are at their hardest: after as long as the ankh's clue

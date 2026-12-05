@@ -180,6 +180,7 @@ var _bend_waiting := false       ## 57: the view is open and the water waits for
 var _stream_wait := 0.0          ## 57: s of its run left before the water reaches his hands
 var _fray := 0.0                 ## 57: how far the stream's end has broken up (0 landing in his hands, 1 missing them)
 var _lift_ready := true          ## 57: [enter] began it, so a lift counts only once the key has been let go
+var _told57 := {}                ## 57: the feedback lines already said this attempt
 var _mummy_waiting := false      ## 45: the view is open and the swaying waits for [enter]
 var _drops: Array = []           ## 57: {pos, vel, life, kind} off the stream, falling or splashing
 var _drip_clock := 0.0
@@ -1768,6 +1769,7 @@ func _begin57() -> void:
 	_bend_waiting = false
 	_bending = true
 	_lift_ready = false
+	_told57.clear()
 	Sound.play("minigame.begin")
 	Sound.play("survival.water")
 	TRACE.attempt_live("survival.57")
@@ -1797,7 +1799,10 @@ func _water57(delta: float) -> void:
 	if absf(_bend) < BEND_WINDOW:
 		_tray = minf(1.0, _tray + delta / TRAY_FILL)
 		_tray_best = maxf(_tray_best, _tray)
+		if _tray > 0.15:
+			_say57("catching")
 	else:
+		_say57("low" if _bend < 0.0 else "high")
 		_tray = maxf(_tray_best * TRAY_KEEP, _tray - TRAY_DRAIN * delta)
 		# his hands miss the stream: it drips off its end and splashes over him or onto the ground
 		_drip_clock -= delta
@@ -1809,6 +1814,14 @@ func _water57(delta: float) -> void:
 	_set_tray(_tray)
 	if _tray >= 1.0:
 		_solve57()
+
+
+## A 57 feedback line, once an attempt (as the procession's water jar).
+func _say57(key: String) -> void:
+	if _told57.has(key):
+		return
+	_told57[key] = true
+	hud.say("Scribe", _hints.text("survival.57", "feedback", key), "minigame")
 
 
 ## The drops off the 57 stream (as the procession's water jar): falling ones splash into a few

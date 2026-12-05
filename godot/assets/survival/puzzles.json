@@ -73,7 +73,11 @@
   "survival.57": {
    "instructions": "Hold [space] to keep him up with his hands in the water. Press [esc] to exit and [enter] to begin.",
    "success": "His hands are full of water. He does not go thirsty.",
-   "feedback": {},
+   "feedback": {
+    "catching": "The water runs into his cupped hands. Keep them there.",
+    "low": "He sinks too low: the water runs off his fingers and splashes over him.",
+    "high": "He rises too high: the water falls past his hands to the ground."
+   },
    "hints": {
     "phases": {}
    }

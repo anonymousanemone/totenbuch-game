@@ -318,12 +318,15 @@ func lessons(tag: String) -> void:
 	scene._drag_release(left.global_position + Vector2(0, -300))
 	await create_timer(0.4).timeout
 	expect(not scene.swap_done and left.position.is_equal_approx(start_left), tag + "a mummy dropped away from the other slides back")
-	# a drop on the other mummy swaps them into their places and locks them
+	# a drop anywhere on the other mummy's side of Anubis, even well away from it, swaps them into their places and locks them
+	var away: Rect2 = scene._descriptions.sprite_bounds(right).grow(scene.DROP)
+	var past := right.global_position + Vector2(0, -300)
+	expect(not away.has_point(past), tag + "(the drop point is off the other mummy)")
 	scene._press("spell151ab_mummy_left", left.global_position)
 	scene._drag_motion(left.global_position + Vector2(0, -60))
-	scene._drag_release(right.global_position)
+	scene._drag_release(past)
 	expect(scene.swap_done and left.position.is_equal_approx(home_left) and right.position.is_equal_approx(home_right),
-		tag + "dropped on the other, the mummies swap into their places")
+		tag + "dropped past Anubis on the other's side, the mummies swap into their places")
 	expect(scene._pieces["spell151ab_mummy_left"].locked_in_place and scene._pieces["spell151ab_mummy_right"].locked_in_place,
 		tag + "the right places lock")
 	expect("prologue.swap" not in scene.journal, tag + "the swap adds no journal entry of its own: only a click on a figure records")
@@ -1419,6 +1422,14 @@ func balance_sweep(tag: String) -> void:
 	expect(-rad_to_deg(left_pivot.rotation) > 80.0 and left_pivot.position.y < home[scene.LEANING].y,
 		tag + "swaying to the left, with nothing in the way, it falls flat on the ground, tipping about its foot")
 	await create_timer(scene.FALLEN_REST + scene.RISE + 0.3).timeout
+	scene.avatar.position.x = scene._stand_x()     # where the game puts him, and the game is lost
+	scene._balance_phase = "falling"
+	scene._fall_over(left_pivot, -1.0)
+	await create_timer(scene.FALL_TIME * 2.1 + 0.3).timeout
+	var from_stand := -rad_to_deg(left_pivot.rotation)
+	expect(from_stand > 80.0, tag + "with him at his spot for the game, the left one swaying left still falls flat (%.0f degrees)" % from_stand)
+	await create_timer(scene.FALLEN_REST + scene.RISE + 0.3).timeout
+	scene._balance_phase = ""
 	# standing right behind it (not where he is put for the game), it would hit him
 	var mummy_left: float = scene.bounds(scene.LEANING).position.x
 	scene.avatar.position.x = mummy_left - scene.avatar.sprite.texture.get_width() / 2.0 - 60.0

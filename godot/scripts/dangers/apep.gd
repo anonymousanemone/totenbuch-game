@@ -20,8 +20,8 @@ func _init(level) -> void:
 # are three sizes, and the lash shows which. A medium wave is pressed flat by a thrust (Space) whose
 # point is down on the fold as the crest reaches it, and the barb rests a step further in; `need`
 # and he lies still, the spear as drawn. A small one is a feint: it runs under the point and does
-# nothing, but a thrust on it works the barb loose a step and, in hard mode, provokes a bite.
-# A thrust on a still neck works the barb loose. A large one cannot be pressed: [→] hops the
+# nothing; in hard mode a thrust on it provokes a bite. A missed thrust never takes a pressed wave
+# back: the count only goes up. A large one cannot be pressed: [→] hops the
 # bearer back out of reach of its bite (he stays back until [←] hops him
 # forward again). A medium or large wave that gets past the point while he is at the fold lifts
 # Apep's head out from under it: it rears, turns and bites the bearer's foot. In hard mode (see
@@ -441,7 +441,7 @@ func _apep_pressed(w: Dictionary) -> void:
 
 
 ## A thrust at the fold that pressed nothing down: early for a wave on its way, or else on a still
-## neck (or a small wave).
+## neck (or a small wave). It never takes a pressed wave back.
 func _apep_jab() -> void:
 	var px: float = game.fight.point_x
 	if game.hard():      # a thrust at a small wave (about to reach the point, or at it) is stabbing a feint: it bites
@@ -454,9 +454,6 @@ func _apep_jab() -> void:
 	var coming: bool = game.fight.waves.any(func(w): return w.kind == "medium" and w.s in ["lash", "run"] and px - w.x < w.v * APEP_EARLY)
 	if coming:
 		game._feedback_once("Too early", game._feedback_text("too_early"))
-	elif game.fight.hits > 0:
-		game.fight.hits -= 1
-		game._feedback_once("The barb slipped back", game._feedback_text("barb_slipped"))
 	else:
 		game._feedback_once("Wait for a wave to reach the spear point", game._feedback_text("no_wave"))
 
@@ -770,7 +767,7 @@ func autotest(e: Dictionary, expect: Callable) -> void:
 	_apep_place()
 	expect.call(game.actors[wave_signs.medium].self_modulate.a == 0.0 and game.actors[wave_signs.large].self_modulate == game._sign_flash(),
 		e.id + " each sign returns to ink only when its own wave has ended")
-	# a small wave is a feint to the end: it runs under the point, no bite; a thrust on it loosens the barb
+	# a small wave is a feint to the end: it runs under the point, no bite; with the breath a thrust on it does nothing
 	b0 = game.bites
 	_apep_try(INF, slow, 1.0 / 240.0, "small")
 	step.call(0.8)
@@ -778,7 +775,7 @@ func autotest(e: Dictionary, expect: Callable) -> void:
 	game.fight.hits = 2
 	_apep_try(-0.05, slow, 1.0 / 240.0, "small")
 	step.call(0.3)
-	expect.call(game.fight.hits == 1 and game.bites == b0, e.id + " with the breath, a thrust on a feint loosens the barb without a bite")
+	expect.call(game.fight.hits == 2 and game.bites == b0, e.id + " with the breath, a thrust on a feint costs neither a bite nor a pressed wave")
 	game.fight.hits = 0
 	# a large wave cannot be pressed down: at the fold it bites
 	b0 = game.bites
@@ -830,10 +827,12 @@ func autotest(e: Dictionary, expect: Callable) -> void:
 	_apep_try(INF, slow, 1.0 / 240.0, "small")
 	step.call(0.8)
 	expect.call(game.bites == b0, e.id + " in hard mode a feint can safely pass the spear point")
+	game.fight.hits = 2
 	_apep_try(-0.05, slow, 1.0 / 240.0, "small")
 	step.call(0.8)
-	expect.call(game.bites == b0 + 1 and game.fight.health == game.CROC_HEALTH - 1,
-		e.id + " in hard mode stabbing a feint at the spear point costs one bite")
+	expect.call(game.bites == b0 + 1 and game.fight.health == game.CROC_HEALTH - 1 and game.fight.hits == 2,
+		e.id + " in hard mode stabbing a feint at the spear point costs one bite, and no pressed wave")
+	game.fight.hits = 0
 	game.fight.health = game.CROC_HEALTH
 	b0 = game.bites
 	_apep_try(-0.3, slow, 1.0 / 240.0, "small")
@@ -862,12 +861,29 @@ func autotest(e: Dictionary, expect: Callable) -> void:
 	game.leave_fight()
 	game.start_fight(e)
 	game.fight.open = 1.0
-	# a thrust on a still neck works the barb loose a step
+	# a thrust on a still neck: no bite, and the pressed waves still count
 	game.fight.waves = []
 	game.fight.hits = 2
+	b0 = game.bites
 	game._croc_thrust()
 	_apep(game.THRUST_TIME[0] + game.THRUST_TIME[1] + 0.01)
-	expect.call(game.fight.hits == 1, e.id + " a thrust on a still neck works the barb loose a step")
+	expect.call(game.fight.hits == 2 and game.bites == b0, e.id + " a thrust on a still neck costs nothing, the pressed waves still count")
+	# a thrust just too late for a medium wave, or at a large one: bitten, and the pressed waves still count
+	game.fight.health = 99
+	for kind in ["medium", "large"]:
+		game.fight.hits = 2
+		b0 = game.bites
+		_apep_try(0.03, slow, 1.0 / 240.0, kind)
+		step.call(1.2)
+		expect.call(game.fight.hits == 2 and game.bites == b0 + 1, e.id + " a thrust that misses a %s wave as it gets past: bitten, the pressed waves still count" % kind)
+	# a thrust while his head rears from a wave let past: the pressed waves still count
+	game.fight.hits = 2
+	_apep_try(INF, slow)
+	game._croc_thrust()
+	step.call(game.THRUST_TIME[0] + game.THRUST_TIME[1] + 0.01)
+	expect.call(game.fight.hits == 2, e.id + " a thrust while his head rears to bite: the pressed waves still count")
+	step.call(1.2)
+	game.fight.health = game.CROC_HEALTH
 	game.fight.hits = 0
 	# each wave pressed down drives the barb a step in, the waves coming faster
 	var mid: float = (good[0] + good[1]) / 2.0

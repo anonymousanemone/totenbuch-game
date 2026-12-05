@@ -186,7 +186,6 @@
 	  "feedback": {
 		"life_score": "Waves pressed back %d times.",
 		"too_early": "Too early: wait until the wave reaches your spear point.",
-		"barb_slipped": "The barb jars on a still neck and works loose a step. Thrust only as a wave reaches the point.",
 		"no_wave": "Nothing there to press down. Thrust only as a wave reaches the point.",
 		"missed_wave": "Too early: your spear came and went before the wave reached it.",
 		"wave_passed": "The wave lifted his head from under your spear. When it reaches the point, thrust.",

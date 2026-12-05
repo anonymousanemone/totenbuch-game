@@ -47,3 +47,22 @@ python3 ../../../tools/trace_summary.py \
 ### Related agent evaluation
 
 The `game-agent` (Claude Sonnet 5.5) analyzed the recorded session after play. The evaluation links the exact prompt and report, documents the budget and cost, and checks the agent's claims against the baseline and trace. [G2/G3 live agent evaluation](telemetry/2026-11-29-game-agent-sonnet-evaluation.md)
+
+## December 5, 2026 · Web playtest of alpha 1.0
+
+- **Test question.** Can a player who has not seen the game play it from the Prologue to the Survival ending without coaching? This was the uncoached external playtest the Beta check needs.
+- **Participant and consent.** External player with code `robin`. The author asked for consent verbally and the player agreed. The player confirmed it by clicking "record playtrace" in the game and emailed the trace files to the author.
+- **Prior exposure.** Not recorded.
+- **Build and configuration.** The alpha 1.0 web build from itch.io, at commit `592746abf4138607cb10d825ca151620d95ec9f9` of the course repository (it is not in this checkout), clean tree, Godot 4.7.2, no development arguments. Trace format 1. The player used their own browser on their own computer, which also meets the Beta check that the export runs on a second machine.
+- **Procedure.** A silent playtest with no coaching. The player played the whole game in one session. The page was reloaded between levels, so the session is recorded as three trace files. Each one resumes from saved progress and ends with Download trace:
+  - `c5c0bf6e42d715724e9bd6a2`, started 16:34:05 UTC, 37.0 min: Prologue and Procession (Procession restarted once, line 818).
+  - `d02901109ef3c4f0096a16d7`, started 17:11:17 UTC, 40.8 min: Dangers.
+  - `dc4734b4c0ecc65c10b23937`, started 17:52:13 UTC, 19.5 min: Survival, to its ending.
+- **What the player said, and the author's notes.** These are on the tracker page [silent playtest of alpha 1.0](https://app.notion.com/p/42d67ab14ecf80c9a7e7c273edc112ea), together with the trace files, the game-agent report and what the traces show click by click.
+- **Restart.** The palm frond on the Procession offering table fell off the screen, and the player restarted the level. This is in the author's notes; the trace shows only the restart click.
+- **Findings turned into tasks.** In Totenbuch Tasks:
+  - Procession: the palm frond can leave the screen.
+  - Survival 59: clicks meant for the water lines land on the caption and the tree.
+  - Survival: the Hint ladders are empty.
+  - Prologue: a click skips the sprint tutorial.
+- **Trace analysis.** The [game-agent report](telemetry/2026-12-05-robin-alpha-1.0-game-agent-report.md) and the [scripted summary](telemetry/2026-12-05-robin-alpha-1.0-summary.txt) read the three files as one session.

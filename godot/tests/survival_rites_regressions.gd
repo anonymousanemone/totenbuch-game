@@ -303,7 +303,7 @@ func _run() -> void:
 	await seconds(scene.widen.CAMERA_SLIDE + scene.widen.DROP + scene.widen.OPEN + 0.3)
 	expect(scene.widen.amount == 1.0 and scene.widen.cell == scene.widen.CELLS[57], "57: the vignette opens out")
 	expect(is_equal_approx(scene.camera.zoom.x, walking_zoom57 * SCROLL_CAMERA.OPEN_ZOOM), "57: and the picture is framed closer (ScrollCamera.OPEN_ZOOM)")
-	expect(scene.widen.walls == scene.widen.WALLS[57] and scene.widen.lowered == 1.0 and scene.widen._ink[0].position.y == scene.widen.GROUND_BOTTOM, "57: its column of text has slid down whole, its top under the double ground line")
+	expect(scene.widen.walls == scene.widen.WALLS[57] and scene.widen.lowered == 1.0 and scene.widen._ink[0].position.y == scene.widen.REST, "57: its column of text has slid down whole, its top under the double ground line")
 	expect(neighbours_keep_distance(scene.widen, scene.camera.zoom.x, walking_zoom57) and scene.widen._neigh.any(func(n): return n.side > 0.0 and n.node.position.x > n.home - n.gap), "57: the figures beyond the right line are pushed out with it (the left line stays where it is)")
 	expect(scene._bend_waiting and not scene.pieces.spell57_stream.visible, "57: there is no water and no stream until [enter]")
 	scene._unhandled_input(key_press(KEY_ENTER))
@@ -474,7 +474,7 @@ func _run() -> void:
 	expect(t.g.playing and not t.g.waiting, "52: [enter] begins the game")
 	await seconds(scene.widen.CAMERA_SLIDE + scene.widen.DROP + scene.widen.OPEN + 0.3)
 	expect(scene.widen.amount == 1.0 and scene.widen.cell == scene.widen.CELLS[52], "52: the vignette opens out")
-	expect(scene.widen.walls == scene.widen.WALLS[52] and scene.widen.lowered == 1.0 and scene.widen._ink[0].position.y == scene.widen.GROUND_BOTTOM, "52: its column of text has slid down whole, its top under the double ground line")
+	expect(scene.widen.walls == scene.widen.WALLS[52] and scene.widen.lowered == 1.0 and scene.widen._ink[0].position.y == scene.widen.REST, "52: its column of text has slid down whole, its top under the double ground line")
 	expect(scene.widen._spread()[0] == 0.0 and is_equal_approx(scene.widen._spread()[1], scene.widen.WIDEN + scene.widen.RIGHT_EXTRA[52]), "52: the left line stays where it is and the right one pushes out RIGHT_EXTRA beyond the others")
 	expect(neighbours_keep_distance(scene.widen, scene.camera.zoom.x, scene.camera.zoom.x / SCROLL_CAMERA.OPEN_ZOOM), "52: the figures beyond the lines keep their walking-size distance from them")
 	var hand_to := Vector2.ZERO

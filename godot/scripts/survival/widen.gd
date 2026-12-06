@@ -22,10 +22,10 @@
 ## the lines are live nodes, moved out with the lines and drawn as near them as at walking size.
 ##
 ## The vignette opens out a little: halfway between the Procession (which doesn't) and Dangers (whose vignette fills the
-## screen). The columns of vertical text beside a vignette (WALLS) slide down first, each whole with the rules
-## that stand beside it: the part above the ground and the text below it together, until its top
-## rests under the double ground line, which the gap-stoppers (their own layer in the .mdp) carry across where the column stood.
-## Nothing else is put where the column was: the papyrus shows. Then the lines spread. The left
+## screen). The columns of vertical text beside a vignette (WALLS) slide down first, each whole with its papyrus, the
+## rules that stand in it and the sail signs drawn in it: the part above the ground and the text below it together, until
+## its top rests just under the double ground line, which the gap-stoppers (their own layer in the .mdp) carry across where
+## the column stood. Nothing else is put where the column was: the papyrus shows. Then the lines spread. The left
 ## line stays where it is for the vignettes in LEFT_STAYS (the dropped columns leave the room), and
 ## for 52, 53 and 57 the view first slides to centre on the opened vignette.
 extends RefCounted
@@ -38,7 +38,9 @@ const DOUBLE := 20.0                 ## a double line's width (two 6 px lines, 8
 const TOP := 50.0                    ## strip y under the top rules, where the pushed part begins ...
 const RULE := Vector2(180.0, 186.0)  ## ... the rule under the captions (carried across the gap) ...
 const GROUND := 526.0                ## ... and the double ground line's top, where it ends
-const GROUND_BOTTOM := 546.0         ## the double ground line's lower edge (the gap-stoppers' last row + 1): a slid column's top rests under it
+const GROUND_BOTTOM := 546.0         ## the double ground line's lower edge (the gap-stoppers' last row + 1) ...
+const REST := GROUND_BOTTOM + 2.0    ## ... and a slid column's top, 2 px under it (the author's)
+const SEAM := 2.0                    ## screen px the caption band's middle piece is cut short at each side, fresh papyrus over the gap
 ## Each minigame's vignette: from the left edge of its left double line to the right edge of its
 ## right one (strip x).
 const CELLS := {
@@ -61,6 +63,7 @@ const RIGHT_EXTRA := {52: 20.0}      ## strip px the right double line of these 
 ## in the foreground over the strip where it stands. 58's column is only drawn: no game opens beside it.
 const WALL_TEXT := {2509.0: "spell57_vert", 3867.0: "spell54_vert", 4813.0: "spell52_vert"}
 const STILL_TEXT := ["spell58_vert"]
+const SIGNS := ["breath_loc1", "breath_loc2", "breath_loc3", "breath_loc4"]   ## the sail signs: those standing in a column slide with it
 const CENTRED := [52, 53, 57]        ## the view slides to centre on these once opened
 const STOPPERS := "res://assets/survival/figures/gap_stoppers.png"
 const SCROLL_CAMERA := preload("res://scripts/scroll_camera.gd")
@@ -74,6 +77,7 @@ var _walk := {}                      ## the view the pictures were taken in: x, 
 var _parts := []                     ## the frame's own sprites under the figures (captions, joins): in the picture, not live
 var _hidden_parts := []              ## those of them that were showing, put back when the room closes
 var _signs: Array[Sprite2D] = []     ## the signs of text on the sliding columns, left out while the frame is drawn from its picture
+var _sign_home := {}                 ## each sail sign -> its y as drawn
 var _neigh := []                     ## the figures beyond the double lines: node, home x, side (-1 left, 1 right), x distance from the line
 var layer: Node2D                    ## above the scroll's foreground columns
 var cell := Vector2.ZERO
@@ -82,10 +86,12 @@ var walls: Array = []                ## this vignette's columns (WALLS)
 var left_stays := false              ## its left double line stays (LEFT_STAYS)
 var right_extra := 0.0               ## how much further its right double line moves out (RIGHT_EXTRA)
 var lowered := 0.0                   ## 0 the columns as drawn, 1 slid down
+var _paper: Array[ColorRect] = []    ## each sliding column's papyrus, under its ink
 var _ink: Array[Sprite2D] = []       ## each whole column from the strip, sliding down
 var _lines: Array[Sprite2D] = []     ## and the rules standing beside it (the strip's moveable verticals), sliding with it
 var _stops: Array[Sprite2D] = []     ## the gap-stoppers: the double ground line carried across where each column stood (under it)
 var _stoppers: Dictionary            ## their picture's place and the x range of each stretch (level.json `gap_stoppers`)
+var _vert_rest: Array[Sprite2D] = [] ## the moveable verticals beside the sliding columns, drawn instead of the whole layer while they are slid
 var _text: Array[Sprite2D] = []      ## each sliding column's own text, over its papyrus
 var _text_home := {}                 ## piece key -> the column of text where it stands (the foreground, drawn as the strip had it)
 var _tween: Tween
@@ -105,7 +111,23 @@ func setup() -> void:
 	for key in WALL_TEXT.values() + STILL_TEXT:      # the columns of text where they stand (WallText in the scene): in the foreground, over the avatar as the columns are
 		_text_home[key] = game.get_node("WallText/Spell%s/%s" % [key.substr(5, 2), key])
 	_stoppers = game.level.gap_stoppers
+	for key in SIGNS:
+		_sign_home[game.pieces[key]] = game.pieces[key].position.y
+	var verticals: Sprite2D = game.get_node("Strip/MoveableVert")
+	for i in 3:      # the layer either side of a pair of columns, and between them
+		var rest := Sprite2D.new()
+		rest.centered = false
+		rest.region_enabled = true
+		rest.region_filter_clip_enabled = true
+		rest.texture = verticals.texture
+		rest.visible = false
+		verticals.add_sibling(rest)
+		_vert_rest.append(rest)
 	for i in 2:      # a pair of columns at the most
+		var paper := ColorRect.new()
+		paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(paper)
+		_paper.append(paper)
 		for kind in 3:
 			var w := Sprite2D.new()
 			w.centered = false
@@ -240,7 +262,7 @@ func _hide_live(hidden: bool) -> void:
 ## the column, so the live ones, left standing where the column was, are left out.
 func _hide_signs() -> void:
 	_signs.clear()
-	for key in ["breath_loc1", "breath_loc2", "breath_loc3", "breath_loc4"]:
+	for key in SIGNS:
 		var sprite: Sprite2D = game.pieces.get(key)
 		if sprite == null or not sprite.visible:
 			continue
@@ -340,8 +362,8 @@ func place_band() -> void:
 	band.begin()
 	band.cut(Rect2(0.0, y50, was_l, band.bottom - y50), Vector2(line_l - was_l, y50))
 	band.cut(Rect2(was_r, y50, vp.x - was_r, band.bottom - y50), Vector2(line_r, y50))
-	band.cut(Rect2(was_l, y50, width, band.bottom - y50), Vector2(from, y50))
-	for gap in [Vector2(line_l, from), Vector2(from + width, line_r)]:
+	band.cut(Rect2(was_l + SEAM, y50, width - 2.0 * SEAM, band.bottom - y50), Vector2(from + SEAM, y50))      # (its edges are the old lines' edges: no seam)
+	for gap in [Vector2(line_l, from + SEAM), Vector2(from + width - SEAM, line_r)]:
 		var w: float = gap.y - gap.x
 		band.fill(Rect2(gap.x - 1.0, y50, w + 2.0, y180 - y50))
 		band.cut(Rect2(was_l + 4.0 * walking, y180, minf(w, width - 8.0 * walking), band.bottom - y180),
@@ -360,7 +382,7 @@ func _place_frame(line_l: float, line_r: float, was_l: float, was_r: float) -> v
 	frame.lay_frame(was_l, was_r, line_l, line_r, ground, (game.camera.zoom.x - walking) * (GROUND - RULE.y))
 
 
-## The columns slide down with their rules: at k 1 each one's top rests under the ground rule, which
+## The columns slide down with their papyrus, rules and sail signs: at k 1 each one's top rests under the ground rule, which
 ## fades in across where it stood; the strip's foot cuts it off below.
 func _set_walls(k: float) -> void:
 	lowered = k
@@ -376,12 +398,13 @@ func _place_walls() -> void:
 	var k := lowered
 	layer.visible = k > 0.0 and not frame.held      # (the picture of the frame holds them while the room is open)
 	var foot: float = game.get_node("Strip").texture.get_height()
-	var drop := (GROUND_BOTTOM - RULE.y) * k
+	var drop := (REST - RULE.y) * k
 	var verticals: Sprite2D = game.get_node("Strip/MoveableVert")
 	var sliding := []
 	var covered := []       # the foreground columns whose text has slid away: nothing is left for them to hide
 	for i in 2:
 		var has := i < walls.size() and k > 0.0
+		_paper[i].visible = has
 		_text[i].visible = has
 		_stops[i].visible = has
 		_ink[i].visible = has
@@ -394,6 +417,12 @@ func _place_walls() -> void:
 		sliding.append(key)
 		covered.append(_column_at(wall.x))
 		var item: Dictionary = game.level.pieces[key]
+		var column: Node = _column_at(wall.x)
+		var paper: ColorRect = column.get_node("Papyrus")
+		var paper_top := RULE.y + drop
+		_paper[i].material = paper.material
+		_paper[i].position = Vector2(wall.x, paper_top)
+		_paper[i].size = Vector2(w, maxf(minf(column.position.y + paper.offset_bottom + drop, foot) - paper_top, 0.0))
 		_text[i].texture = _text_home[key].texture
 		_text[i].position = Vector2(item.x, item.y + drop)
 		_text[i].region_rect = Rect2(0.0, 0.0, item.w, maxf(foot - item.y - drop, 0.0))      # the strip's foot cuts it off below
@@ -410,6 +439,36 @@ func _place_walls() -> void:
 		_text_home[key].visible = not key in sliding
 	for column in game.get_node("WallText").get_children():
 		column.visible = not column in covered
+	_place_signs(drop if not covered.is_empty() else 0.0)
+	_split_verticals(verticals, walls if not covered.is_empty() else [])
+
+
+## The sail signs drawn in a sliding column go down with it, `drop` px (under its papyrus: the column's text draws them).
+func _place_signs(drop: float) -> void:
+	for sprite: Sprite2D in _sign_home:
+		var home: float = _sign_home[sprite]
+		var at := (sprite.get_global_transform() * sprite.get_rect()).get_center().x
+		var inside := walls.any(func(wall: Vector2): return at >= wall.x and at <= wall.y and home > RULE.y)
+		sprite.position.y = home + (drop if inside else 0.0)
+
+
+## While columns are slid, the moveable verticals are drawn without their stretch under each column (its rules slide
+## with it, `_lines`); otherwise the layer is drawn whole.
+func _split_verticals(verticals: Sprite2D, gone: Array) -> void:
+	verticals.visible = gone.is_empty()
+	var left := 0.0
+	var width := float(verticals.texture.get_width())
+	var cuts := gone.duplicate()
+	cuts.sort_custom(func(a: Vector2, b: Vector2): return a.x < b.x)
+	for i in _vert_rest.size():
+		var rest := _vert_rest[i]
+		var right: float = width if i >= cuts.size() else cuts[i].x - verticals.position.x
+		rest.visible = not gone.is_empty() and i <= cuts.size() and right > left
+		if rest.visible:
+			rest.position = verticals.position + Vector2(left, 0.0)
+			rest.region_rect = Rect2(left, 0.0, right - left, verticals.texture.get_height())
+		if i < cuts.size():
+			left = (cuts[i] as Vector2).y - verticals.position.x
 
 
 ## The x range (strip x) of the gap-stoppers' stretch that lies under the column `wall`.

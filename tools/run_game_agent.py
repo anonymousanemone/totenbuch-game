@@ -13,16 +13,19 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 QUESTIONS = (
-    "Answer these four questions: (1) where do the instructions, hints and feedback seem adequate, and where "
-    "might the player need more guidance; (2) where does the player stall, hesitate or backtrack, and which of "
-    "those could be ordinary exploration; (3) what kind of player is this in this session; (4) what is the "
-    "highest-priority follow-up for the next playtest, and what evidence would tell a guidance problem from an "
-    "execution problem. End with a section 'What the scripted baseline already gives, and what this agent adds'. "
+    "Follow the report structure in your definition. Explain why things may have happened, what the player may "
+    "have felt, and what each moment may say about the game, with ranked hypotheses and the evidence for and "
+    "against each. Cover the four standing questions: (1) where do the instructions, hints and feedback seem "
+    "adequate, and where might the player need more guidance; (2) where does the player stall, hesitate or "
+    "backtrack, and which of those could be ordinary exploration; (3) what kind of player is this in this session; "
+    "(4) what is the highest-priority follow-up for the next playtest, and what evidence would tell a guidance "
+    "problem from an execution problem. Add every other consideration in your definition that the trace supports. "
     "Mark every claim as an observed action or an interpretation, cite trace lines as T:<line>, state what the "
     "trace cannot show, and name the model each subagent used. Write with the relative path given, and do not "
     "edit the Playtest Log."
 )
-TOOLS = ["Agent", "Read", "Grep", "Glob", "Bash(python3 tools/trace_summary.py:*)", "Bash(python3 -I tools/trace_summary.py:*)"]
+TOOLS = ["Agent", "Read", "Grep", "Glob", "Bash(python3 tools/trace_summary.py:*)", "Bash(python3 -I tools/trace_summary.py:*)",
+         "Bash(python3 tools/trace_moments.py:*)", "Bash(python3 -I tools/trace_moments.py:*)"]
 
 
 def baseline(traces, authors):

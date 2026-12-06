@@ -81,10 +81,10 @@ Position: About the game. The telemetry analyst reviews desktop playtest traces 
 | Item | Value |
 |---|---|
 | Artifact | **[Exists]** `.claude/agents/game-agent.md` |
-| Purpose | Report where players stall, quit or ignore a mechanic, from the release build's play-event traces; the student checks it against the Playtest Log |
+| Purpose | Explain a playtest from the release build's play-event traces: where players stall, quit or ignore a mechanic, why it may have happened, what the player may have felt, and what it may say about the game, as ranked hypotheses with evidence for and against; the student checks it against the Playtest Log and observer notes |
 | World state vs. agent view | The game holds frames, text and full state. The agent sees only logged events: level, visit, puzzle and attempt ids, times, outcomes, hint requests, position samples and run labels. No frames, no text bodies, no player identity |
 | Context | Named desktop JSONL traces, `tools/trace_summary.py` output, per-level puzzle data, `project-docs/playtest-log.md` and supplied observer notes |
-| Tools / permissions | Read, search, write its report; shell only for `tools/trace_summary.py` (instruction, not enforced) |
+| Tools / permissions | Read, search, write its report; shell only for `tools/trace_summary.py` and `tools/trace_moments.py` (instruction, not enforced) |
 | Prohibited | Editing code, JSON, tests, assets, traces, the Playtest Log or Notion; other shell commands; committing |
 | Memory | None between reports |
 | Model / settings | Claude Code subagent, `model: sonnet`. The live trial ran it as `claude-sonnet-5-5` with default settings, one run per batch. |
@@ -92,7 +92,7 @@ Position: About the game. The telemetry analyst reviews desktop playtest traces 
 | Data source | The desktop debug recorder saves JSONL locally. The student supplies the named traces after obtaining consent. Web capture is **[Planned]**. |
 | Scripted baseline / fallback | `tools/trace_summary.py` lists attempts, outcomes, durations, visit completion, descriptions and hints with trace citations. Observer-confirmed takeovers are labeled separately. Fallback: if a run hits the cap, passes an optional `--timeout`, or writes no report, `tools/run_game_agent.py` publishes the baseline output labelled "BASELINE ONLY" instead. |
 | Evaluation | [G2/G3 live gameplay-experience evaluation](telemetry/2026-11-29-game-agent-sonnet-evaluation.md). Check factual claims against the trace and deterministic baseline. Review gameplay interpretations separately from trace facts. |
-| Failure modes | Miscounting; counting debug, bot or coached runs; reading one player as a trend; inventing causes; leaning on the log, since it reads it (findings must still cite trace lines) |
+| Failure modes | Miscounting; counting debug, bot or coached runs; reading one player as a trend; stating a cause or a feeling as fact (a ranked, evidenced hypothesis is wanted; "unknown" is acceptable when no hypothesis is better supported); leaning on the log, since it reads it (findings must still cite trace lines) |
 | Human override | The student chooses which traces go in, approves every report, and decides what changes |
 | Timeout / spending | No latency limit since 2026-12-05 (the author accepts longer runs; the Sonnet trial used 146 s of API time). Cost budget: USD 0.75 per run, no retries (the first trial had a USD 0.25 cap, cost USD 0.294 and was stopped). `tools/run_game_agent.py` enforces the cap. |
 

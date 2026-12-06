@@ -360,6 +360,11 @@ the author played, add `--author-attempt RUN_ID:ATTEMPT_ID`, using the ID
 inside the trace. The summary labels those attempts separately and includes
 the source line numbers.
 
+`python3 tools/trace_moments.py "/path/to/trace.jsonl"` adds what the summary
+leaves out: per-attempt waiting time, puzzle clicks against other clicks and
+drag results, per-puzzle trends, click bursts, idle gaps and the reading before
+each puzzle's first attempt, all with line numbers. The `game-agent` runs both.
+
 #### Worked example from the desktop dry run
 
 Selected events across the run, including Dangers visit 3 and its ending:

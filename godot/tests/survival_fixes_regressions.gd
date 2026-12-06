@@ -77,18 +77,44 @@ func _run() -> void:
 		w.lowered = 1.0
 		w._place_walls()
 		expect(not col5.visible and col4.visible == (sp == 52), "%d: the foreground column over a slid column is hidden, the others are not" % sp)
-		expect(w._stops[0].visible and w._ink[0].position.y == w.GROUND_BOTTOM, "%d: a slid column rests under the double ground line, which the gap-stoppers carry across where it stood" % sp)
+		expect(w._stops[0].visible and w._ink[0].position.y == w.REST and w.REST > w.GROUND_BOTTOM, "%d: a slid column rests under the double ground line, which the gap-stoppers carry across where it stood" % sp)
+		var verticals: Sprite2D = scene.get_node("Strip/MoveableVert")
+		var rests: Array = w._vert_rest.filter(func(r): return r.visible)
+		var spans: Array = rests.map(func(r): return Vector2(r.position.x, r.position.x + r.region_rect.size.x))
+		var line_in_wall := func(x: float) -> bool: return spans.any(func(v): return x >= v.x and x < v.y)
+		for i in w.walls.size():
+			var wall: Vector2 = w.walls[i]
+			var paper: ColorRect = w._paper[i]
+			expect(paper.visible and paper.position == Vector2(wall.x, w._ink[i].position.y) and paper.size.x == wall.y - wall.x and paper.size.y > 0.0
+				and paper.material == w._column_at(wall.x).get_node("Papyrus").material, "%d: column %d's papyrus slides down with its text, at its width" % [sp, i])
+			expect(not verticals.visible and not line_in_wall.call(wall.y - 3.0) and w._lines[i].visible and w._lines[i].position.y == verticals.position.y + w.REST - w.RULE.y,
+				"%d: column %d's own rules are not left standing: they slide with it" % [sp, i])
+		expect(line_in_wall.call(w.cell.x + 2.0) and line_in_wall.call(w.cell.y - 2.0), "%d: the vignette's own double lines stay drawn" % sp)
 		for i in w.walls.size():
 			var stretch: Array = w._stretch(w.walls[i])
 			expect(w._stops[i].position.x == stretch[0] and w._stops[i].region_rect.size.x == stretch[1] - stretch[0] and w._stops[i].region_rect.size.y == w.GROUND_BOTTOM - w.GROUND
 				and stretch[0] <= w.walls[i].x and stretch[1] >= w.walls[i].y - 6.0, "%d: the gap-stoppers' stretch under column %d covers it" % [sp, i])
 		if sp == 53:
-			expect(w._ink[1].position.y == w.GROUND_BOTTOM and w._stops[1].visible and not col4.visible,
+			expect(w._ink[1].position.y == w.REST and w._stops[1].visible and not col4.visible,
 				"53: a slid column beyond the lines is under the double ground line too, and its foreground column is hidden")
 	w.lowered = 0.0
 	w.amount = 0.0
 	w._place_walls()
 	expect(fg.get_children().all(func(c): return c.visible), "back as drawn, every column of text shows again")
+	expect(scene.get_node("Strip/MoveableVert").visible and w._vert_rest.all(func(r): return not r.visible) and w._paper.all(func(p): return not p.visible),
+		"back as drawn, the moveable lines are drawn whole and no papyrus slides")
+	# 57: the sign57 sign drawn in its column slides down with it, and is back where it was drawn once the column is up
+	var sign57: Sprite2D = scene.pieces.breath_loc2
+	var sign57_y := sign57.position.y
+	w.cell = w.CELLS[57]
+	w.walls = w.WALLS[57]
+	w.lowered = 1.0
+	w._place_walls()
+	expect(sign57.position.y == sign57_y + w.REST - w.RULE.y and scene.pieces.breath_loc1.position.y == w._sign_home[scene.pieces.breath_loc1],
+		"57: the sign57 sign in its column slides down with the text; the signs elsewhere stay")
+	w.lowered = 0.0
+	w._place_walls()
+	expect(sign57.position.y == sign57_y, "57: the column back up, its sign57 sign is where it was drawn")
 	w._set_amount(0.0)
 
 	# the frame's double lines that can move away are a sprite of their own over the strip, which holds none of their ink

@@ -120,7 +120,7 @@
    }
   },
   "survival.57": {
-   "instructions": "Hold [space] to keep him up with his hands in the water. Press [esc] to exit and [enter] to begin.",
+   "instructions": "Hold [space] to keep his hands in the water, and watch the goddess's hand reach out of the tree. Press [esc] to exit and [enter] to begin.",
    "success": "His hands are full of water. He does not go thirsty.",
    "feedback": {
     "catching": "The water runs into his cupped hands. Keep them there.",
@@ -135,7 +135,9 @@
    }
   },
   "survival.59": {
+   "instructions": "You take a closer look at the water signs. They were flashing before...",
    "feedback": {
+    "wrong": "Hmm...",
     "pattern": "A goddess hidden in the tree pours water: \"O this Nut's sycamore, give me the water which is in thee.\" The rhythm of water plays in order."
    },
    "hints": {

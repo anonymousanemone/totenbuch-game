@@ -356,16 +356,24 @@ func _run() -> void:
 	# 59: the lines blink while unsolved; the tree plays their order; a line opens the zoom, where only the order wins
 	walk(scene, 1720.0)
 	expect(not scene._sequence_busy and scene.mode == scene.Mode.WALK, "walking into 59 plays nothing")
-	scene._clock59 = 0.0
-	scene._paint59(0.01)
 	var red: Color = UI.inked(UI.RED)
-	expect(scene.LINE_ORDER.all(func(k): return scene.pieces[k].modulate == red), "59 unsolved: the six lines blink red together")
-	scene._paint59(scene.BLINK59_ON)
-	expect(scene.LINE_ORDER.all(func(k): return scene.pieces[k].modulate == Color.WHITE), "between blinks the lines are plain")
-	expect(scene.LINE_ORDER.all(func(k): return target_ink(scene, scene.pieces[k], "#" + k).is_finite()), "59: before the tree, each water line can be picked")
-	scene._set_hover("#" + scene.LINE_ORDER[0])
-	expect(scene._special_sprites("#" + scene.LINE_ORDER[0]) == [scene.pieces[scene.LINE_ORDER[0]]] and scene._special_glows.size() == 1,
-		"59: a water line glows on its own under the pointer, part for whole")
+	var shades := []
+	for i in 12:
+		await seconds(0.06)
+		var first: Color = scene.pieces[scene.LINE_ORDER[0]].modulate
+		expect(scene.LINE_ORDER.all(func(k): return scene.pieces[k].modulate == first), "59 unsolved: the six lines pulse together")
+		shades.append(first.g)
+	expect(shades.max() - shades.min() > 0.3 and shades.min() >= 0.999 and shades.max() <= red.g + 0.001,
+		"59 unsolved: the lines pulse between plain and red, as the 47 seat and 50 knife signs do")
+	expect(scene.LINE_ORDER.all(func(k): return target_ink(scene, scene.pieces[k], "#lines59").is_finite()), "59: before the tree, every water line picks the six together")
+	scene._set_hover("#lines59")
+	var six: Array = scene.LINE_ORDER.map(func(k): return scene.pieces[k])
+	expect(scene._special_glows.map(func(g): return g.get_parent()) == six, "59: under the pointer a water line glows with the other five, and nothing else")
+	scene._set_hover("")
+	var caption59 := target_ink(scene, scene.figures.spell59_caption_1071, "spell59_caption_1071")
+	scene._set_hover("spell59_caption_1071")
+	var caption_glows: Array = scene._special_glows.map(func(g): return g.get_parent())
+	expect(caption59.is_finite() and six.all(func(s): return s in caption_glows), "59: the caption glows whole, its six water signs with it")
 	scene._set_hover("")
 	var tree59 := target_ink(scene, scene.figures.spell59_tree, "#tree59")
 	expect(tree59.is_finite() and scene._click_rite(tree59), "59: the tree can be clicked")
@@ -383,21 +391,28 @@ func _run() -> void:
 	sorted_order.sort()
 	expect(not zigzag and sorted_order.size() == 6 and sorted_order == ["spell59_mw1", "spell59_mw2", "spell59_mw3", "spell59_mw4", "spell59_mw5", "spell59_mw6"], "59: every line is in the order once, and the order is not a plain zigzag down the two columns")
 	var walking_zoom59: float = scene.camera.zoom.x
-	var line59 := target_ink(scene, scene.pieces[scene.LINE_ORDER[2]], "#" + scene.LINE_ORDER[2])
+	var line59 := target_ink(scene, scene.pieces[scene.LINE_ORDER[2]], "#lines59")
 	for attempt in ["wrong", "esc", "win"]:
 		expect(line59.is_finite() and scene._click_rite(line59), "59 (%s): a water line can be clicked" % attempt)
 		arrive(scene)
 		expect(scene.mode == scene.Mode.LINES59 and scene._sequence_busy and not scene.avatar.keys, "59 (%s): a line opens the zoom" % attempt)
 		expect(not scene._hint_allowed(), "59 (%s): Hint is greyed out in the zoom" % attempt)
+		expect(scene.hud._text.contains(scene._hints.text("survival.59", "instructions")), "59 (%s): the entry line shows as the camera moves in" % attempt)
 		await seconds(scene.ZOOM59 + scene.FLASH + 0.2)
 		expect(not scene._sequence_busy and scene.camera.zoom.x > walking_zoom59 * 1.5, "59 (%s): the camera is in close, the lines wait" % attempt)
 		expect(scene._pick(scene.figures.spell59_tree.global_position + scene.figures.spell59_tree.get_rect().get_center()) == "",
 			"59 (%s): in the zoom, a click off the lines does nothing" % attempt)
+		expect(scene.LINE_ORDER.all(func(k): return target_ink(scene, scene.pieces[k], "#" + k).is_finite()),
+			"59 (%s): in the zoom each water line picks on its own" % attempt)
 		match attempt:
 			"wrong":
+				var heard59 := []
+				root.get_node("Audio").played.connect(func(id): heard59.append(id))
 				scene._line59(scene.LINE_ORDER[0])
 				scene._line59(scene.LINE_ORDER[2])
+				expect("survival.sizzle" in heard59, "59: a wrong line hisses like water on a hot plate")
 				expect(scene.mode == scene.Mode.WALK and scene.avatar.keys and not scene._solved.has(59), "59: a wrong line ends the game")
+				expect(scene.hud._text.contains(scene._hints.text("survival.59", "feedback", "wrong")), "59: a wrong line shows the failure line")
 				await seconds(scene.ZOOM59 + 0.2)
 				expect(is_equal_approx(scene.camera.zoom.x, walking_zoom59) and scene._zoom59.is_empty(), "59: the camera zooms back out")
 			"esc":

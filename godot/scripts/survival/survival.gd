@@ -39,7 +39,7 @@ const PLAYED_PIECES := ["spell43_head", "spell44_head", "spell48_head", "spell50
 const BREATH_HANDS := {"spell54_breath": "spell54_sail", "spell55_breath": "spell55_sail", "spell56_ankh": "spell56_sail",
 	"spell58_drinking": "spell58_sail", "spell60_breath": "spell60_sail", "spell61_breath": "spell61_sail", "spell62_breath": "spell62_sail"}
 const PARTED := ["spell45_mummy", "spell50_mound", "spell52_seated_man", "spell53_seated_man", "spell63_fire",
-	"spell47_caption_1038", "spell48_caption_1041", "spell45_caption_1033", "spell50_caption_1046", "spell52_caption_1049"]
+	"spell47_caption_1038", "spell48_caption_1041", "spell45_caption_1033", "spell50_caption_1046", "spell52_caption_1049", "spell59_caption_1071"]
 const DISSOLVE := preload("res://scripts/dangers/dissolve.gdshader")
 const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
 const FIGURE_SHADER := preload("res://scripts/figure.gdshader")
@@ -139,8 +139,6 @@ const GLOW_WAIT := 1.2           ## s a minigame's success glow shows before he 
 const ARENA_PAN := 0.4    ## s the view takes to centre on a minigame's vignette before it opens out (50)
 const FLASH := 0.9        ## s each water line of 59 stays red as the sequence shows it
 const FLASH_GAP := 0.3    ## s between one line and the next
-const BLINK59 := 2.0      ## s between the six lines' idle blinks, while 59 is unsolved
-const BLINK59_ON := 0.5   ## s each idle blink stays red
 const ZOOM59 := 0.6       ## s the camera takes to move in on the lines, or back out
 const ZOOM59_MARGIN := 60.0   ## screen px kept round the 59 caption when zoomed in
 const ZOOM59_CLOSER := 1.2    ## how much closer than the caption's fit the zoom comes
@@ -1049,9 +1047,8 @@ func _pick(point: Vector2) -> String:
 		if not _solved.has(57) and not upside and _descriptions.hit(figures.spell57_tree, point):
 			return "#water57"
 		if not _solved.has(59) and not _sequence_busy:
-			var line := _line_at(point)
-			if line != "":
-				return line
+			if _line_at(point) != "":
+				return "#lines59"     # the six water signs glow together, and a click on any of them begins the game
 			if _descriptions.hit(figures.spell59_tree, point):
 				return "#tree59"
 	if mode == Mode.LINES59:
@@ -1083,6 +1080,8 @@ func _parts(id: String) -> Array:
 		return [pieces.spell47_seat]
 	if id == "spell48_caption_1041":      # so are the oar and the feather, the signs for "voice" and "true"
 		return [pieces.spell48_oar, pieces.spell48_feather]
+	if id == "spell59_caption_1071":      # so are its six water signs
+		return LINE_ORDER.map(func(k): return pieces[k])
 	if id == "spell45_caption_1033":      # the sign for "not" is part of its caption
 		return [pieces.spell45_tm]
 	if id == "spell63_fire":          # the flame burns on the fire stand: they are one drawing of fire (63)
@@ -1140,6 +1139,8 @@ func _special_sprites(id: String) -> Array:
 			return [figures.spell57_tree]
 		"#tree59":     # the tree, and the goddess in it, play the lines' order
 			return [figures.spell59_tree]
+		"#lines59":
+			return LINE_ORDER.map(func(k): return pieces[k])
 		"#seat52":     # the chair and the man on it are one figure
 			return [pieces.spell52_chair, figures.spell52_seated_man]
 		"#seat53":
@@ -2088,12 +2089,15 @@ func _flash_line(key: String, seconds: float) -> void:
 	_lit59[key] = _clock59 + seconds
 
 
-## Each line is red while it flashes; while 59 is unsolved and he walks, all six also blink together now and then.
+## Each line is red while it flashes; while 59 is unsolved and he walks, all six pulse red together, as the 47 seat
+## and 50 knife signs (and Dangers' heka signs) do.
 func _paint59(delta: float) -> void:
 	_clock59 += delta
-	var blink := not _solved.has(59) and mode == Mode.WALK and not _sequence_busy and fmod(_clock59, BLINK59) < BLINK59_ON
+	var pulsing := not _solved.has(59) and mode == Mode.WALK and not _sequence_busy
+	var pulse := 0.5 + 0.5 * sin(_clock59 * 5.0) if pulsing else 0.0      # the same rate
 	for key in LINE_ORDER:
-		pieces[key].modulate = UI.inked(UI.RED) if blink or _clock59 < float(_lit59.get(key, -1.0)) else Color.WHITE
+		var lit := _clock59 < float(_lit59.get(key, -1.0))
+		pieces[key].modulate = UI.inked(UI.RED) if lit else Color.WHITE.lerp(UI.inked(UI.RED), pulse)
 
 
 ## The tree, while 59 is unsolved: its line, and the lines play their order (all six, each in turn, all six).
@@ -2137,6 +2141,7 @@ func _enter59() -> void:
 	_next = 0
 	_sequence_busy = true
 	_zoom59 = {"t": 0.0, "z": camera.zoom.x, "p": camera.position, "in": true}
+	hud.say_instructions("Scribe", _hints.text("survival.59", "instructions"), "minigame", func(): return mode == Mode.LINES59)
 	_entry59 += 1
 	var entry := _entry59
 	var t := create_tween()
@@ -2176,6 +2181,8 @@ func _line59(key: String) -> void:
 	_flash_line(key, 0.25)
 	if key != LINE_ORDER[_next]:
 		_leave59("failure")
+		hud.say("Scribe", _hints.text("survival.59", "feedback", "wrong"))
+		Sound.play("survival.sizzle")
 		return
 	_next += 1
 	if _next == LINE_ORDER.size():

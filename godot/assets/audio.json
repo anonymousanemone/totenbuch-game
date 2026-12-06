@@ -247,6 +247,12 @@
       ],
       "volume_db": -10.0
     },
+    "survival.sizzle": {
+      "files": [
+        "sfx/sizzle.wav"
+      ],
+      "volume_db": -10.0
+    },
     "survival.water": {
       "files": [
         "sfx/water.wav"

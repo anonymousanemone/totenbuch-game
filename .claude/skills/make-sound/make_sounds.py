@@ -408,7 +408,31 @@ def ending_wave():
     return fade_edges(normalise(out, 0.45), 0.08)
 
 
+def sizzle():
+    """Water on a hot plate (1.2 s): a bright hiss that bursts and dies away, crackling with pops, over a few bubbles."""
+    seconds = 1.2
+    hiss = shaped(band(noise(seconds, 101), 2500, 9000), 0.01, 3.2)
+    rng = random.Random(103)
+    out = [v * (0.7 + 0.3 * math.sin(2 * math.pi * 23 * i / RATE)) for i, v in enumerate(hiss)]
+    for _ in range(70):                                    # crackles, thick at first
+        at = seconds * rng.random() ** 2.2
+        pop = shaped(band(noise(0.012, rng.randint(0, 9999)), 1500, 8000), 0.0, 300)
+        g = rng.uniform(0.6, 1.4) * math.exp(-at * 2.5)
+        for j, v in enumerate(pop):
+            k = int(at * RATE) + j
+            if k < len(out):
+                out[k] += v * g
+    for _ in range(6):
+        at = rng.uniform(0.0, 0.4)
+        for j, v in enumerate(tone(rng.uniform(600, 1300), 0.06, 50, -0.8)):
+            k = int(at * RATE) + j
+            if k < len(out):
+                out[k] += v * 0.2
+    return fade_edges(normalise(out, 0.45), 0.05)
+
+
 NEW_SOUNDS = {
+    "sizzle.wav": sizzle,
     "ending_pour.wav": ending_pour,
     "ending_wave.wav": ending_wave,
     "unroll.wav": lambda: paper(0.9, 41),

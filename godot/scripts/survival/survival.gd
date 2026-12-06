@@ -865,15 +865,71 @@ func _place_arena() -> void:
 		arena_state.signs[i].scale = arena_state.scales[i] * p.k     # (the view is framed closer: the caption keeps its walking size)
 
 
-## The hint button says nothing while the ending plays, or in a minigame (the explore line is about walking).
+## The hint button says nothing while the ending plays, or in a minigame with no hints; in 50 it climbs the side knife's
+## ladder. Walking, it steps through the ladder of the
+## puzzle he is in (headlong, carrying sails, at the unclaimed dwelling, near a hidden sail), else gives the Find line of the
+## nearest unfinished puzzle, else of the first in scroll order that has one; with none (or before the gate), the explore line.
 func hint() -> void:
-	if _hint_allowed():
+	if not _hint_allowed():
+		return
+	if Scroll.viewing:
 		super.hint()
+		return
+	if mode == Mode.BLOCKS50:
+		hud.say("Hint", _hints.advance("survival.50", "side"), "minigame")
+		return
+	var line := ""
+	var near := 450.0 * _unit
+	var x: float = avatar.position.x
+	if upside and gate_used:
+		line = _hints.advance("survival.51", "upside")
+	elif not breaths.carried.is_empty():
+		line = _hints.advance("survival.sails", "give")
+	elif gate_used and not claimed and absf(x - pieces.spell47_seat.global_position.x) < near:
+		line = _hints.advance("survival.47", "claim")
+	else:
+		var tasks := _hint_tasks()
+		var chosen := {}
+		for task in tasks:
+			if chosen.is_empty() or absf(x - task.x) < absf(x - chosen.x):
+				chosen = task
+		if not chosen.is_empty() and absf(x - chosen.x) >= near:     # far from all: the first with a Find line
+			var found := tasks.filter(func(task): return _hints.find(task.id) != "")
+			chosen = found[0] if not found.is_empty() else {}
+		if chosen.is_empty():
+			line = _hints.hint_message(hint_key + ".explore")
+		elif chosen.id == "survival.sails":
+			line = _hints.advance("survival.sails", "find")
+		else:
+			line = _hints.find(chosen.id)
+	if line != "":
+		hud.say("Hint", line)
 
 
-## Hint is for walking about: greyed out in the ending and in each minigame, so it neither clicks nor speaks there.
+## The unfinished puzzles beyond the gate, in scroll order (right to left), each at its x; none before the gate is used.
+func _hint_tasks() -> Array:
+	if not gate_used:
+		return []
+	var tasks := []
+	if not claimed:
+		tasks.append({"id": "survival.47", "x": pieces.spell47_seat.global_position.x})
+	for n in [50, 52, 53, 57]:
+		if not _solved.has(n):
+			var at: Node2D = {50: pieces.spell50_sign, 52: pieces.spell52_altar, 53: pieces.spell53_offering_table,
+				57: figures.spell57_tree}[n]
+			tasks.append({"id": "survival.%d" % n, "x": at.global_position.x})
+	for key in BREATHS.LOCS:
+		if not breaths.taken.has(key):
+			tasks.append({"id": "survival.sails", "x": pieces[key].global_position.x})
+	tasks.sort_custom(func(a, b): return a.x > b.x)
+	return tasks
+
+
+## Hint is for walking about and for 50, the one minigame with hints: greyed out in the ending and in the other
+## minigames, so it neither clicks nor speaks there.
 func _hint_allowed() -> bool:
-	return not ending.active and mode in [Mode.WALK, Mode.SCENE, Mode.FLIP]
+	return not ending.active and (mode in [Mode.WALK, Mode.SCENE, Mode.FLIP]
+		or mode == Mode.BLOCKS50 and _hints.has_hints("survival.50", "side"))
 
 
 func _trace_can_explore() -> bool:

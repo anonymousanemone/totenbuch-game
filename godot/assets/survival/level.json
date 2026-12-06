@@ -1,6 +1,6 @@
 {
  "source": "art/survival43-63.mdp",
- "sha256": "69d58146a6cb5c38ca4acce8055d74f8cf5ce1a93a8798f48fd6e327c31b1ecf",
+ "sha256": "ea22e5da949c6e1216c012983d7e6a6b3112fad0191afbd4d9dd8ee506059d6b",
  "width": 9094,
  "height": 1500,
  "ground": 534,
@@ -1084,5 +1084,30 @@
   "w": 8481,
   "h": 340,
   "source_layer": 1180
+ },
+ "gap_stoppers": {
+  "x": 1824,
+  "y": 526,
+  "w": 3240,
+  "h": 20,
+  "runs": [
+   [
+    1824,
+    2169
+   ],
+   [
+    2436,
+    2794
+   ],
+   [
+    3847,
+    4124
+   ],
+   [
+    4787,
+    5064
+   ]
+  ],
+  "source_layer": 1187
  }
 }

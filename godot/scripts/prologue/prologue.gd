@@ -152,6 +152,7 @@ var _drag := {}               ## the press in progress: kind, id, moved, p0, ori
 var _opened := {}             ## puzzles taken up (Hint then gives their ladder)
 var _balance = BALANCE.new()
 var _minigame := false        ## the balance is on: the camera holds, and the keys are the balance's
+var _hint_off := false        ## the Hint button is greyed out for the balance, which has no hints
 var _balance_phase := ""      ## "enter" while the line goes out and he walks round behind the left mummiform, then "play"
 var _pivots := {}             ## the two mummiforms' registry IDs -> the node they rock about (at their feet)
 var _outlines := {}           ## texture -> its filled outlines (the fall's collisions)
@@ -525,6 +526,7 @@ func _process(delta: float) -> void:
 	avatar.z_index = $Foreground.z_index + 1 if in_row() and not (_changing and not _finishing) else 0
 	for id in CARRIED:
 		_pieces[id].worn_z_index = avatar.z_index + 5   # what he carries stays in front of him
+	_sync_hint_button()
 	if _minigame:
 		_balance_update(delta)
 	elif not balance_done:
@@ -811,6 +813,14 @@ func _toggle_tutorial() -> void:
 		if not _minigame and not _changing and not _finishing and not _offering_active:
 			avatar.keys = true
 	_tutorial.start()
+
+
+## While the balance is on and has no hints, the Hint button is greyed out; it comes back on when the balance ends.
+func _sync_hint_button() -> void:
+	var off: bool = _minigame and not _hints.has_hints("prologue.balance", HINT_PHASES["prologue.balance"])
+	if off or _hint_off:
+		hud.set_hint_enabled(not off)
+	_hint_off = off
 
 
 ## Hint: the lesson he is nearest to (the one in his hand, or the balance while it is on). Find, where to look, comes

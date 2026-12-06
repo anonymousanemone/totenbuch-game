@@ -27,7 +27,21 @@
     "respawn": "He returns to his dwelling. His was-sceptres stand once more on the pylon."
    },
    "hints": {
-    "phases": {}
+    "find": {
+     "default": "Look for the pylon between the heron and the ba."
+    },
+    "phases": {
+     "claim": [
+      {
+       "level": "notice",
+       "text": "Look at the signs in the caption of the soul's dwelling."
+      },
+      {
+       "level": "act",
+       "text": "Click the red seat sign in the caption of the soul's dwelling."
+      }
+     ]
+    }
    }
   },
   "survival.50": {
@@ -37,7 +51,25 @@
     "lost": "The knife takes his head. A was-sceptre is lost."
    },
    "hints": {
-    "phases": {}
+    "find": {
+     "default": "Look for the execution block with its long blade."
+    },
+    "phases": {
+     "side": [
+      {
+       "level": "notice",
+       "text": "Watch the knife sign of the caption."
+      },
+      {
+       "level": "interpret",
+       "text": "When it flashes red, a knife flies in from the side."
+      },
+      {
+       "level": "act",
+       "text": "Hold [shift] to crouch when it flashes."
+      }
+     ]
+    }
    }
   },
   "survival.51": {
@@ -47,7 +79,18 @@
     "filth": "Headlong, he eats filth. A was-sceptre is lost."
    },
    "hints": {
-    "phases": {}
+    "phases": {
+     "upside": [
+      {
+       "level": "interpret",
+       "text": "You should not walk forth inverted."
+      },
+      {
+       "level": "act",
+       "text": "Press on him, drag upward past halfway and let go."
+      }
+     ]
+    }
    }
   },
   "survival.52": {
@@ -57,6 +100,9 @@
     "table_lost": "The offerings are fouled. You lose a was-sceptre."
    },
    "hints": {
+    "find": {
+     "default": "Look for an empty chair before an altar heaped with loaves."
+    },
     "phases": {}
    }
   },
@@ -67,6 +113,9 @@
     "table_lost": "The offerings are fouled. You lose a was-sceptre."
    },
    "hints": {
+    "find": {
+     "default": "Look for an empty chair before a bare offering table."
+    },
     "phases": {}
    }
   },
@@ -79,6 +128,9 @@
     "high": "He rises too high: the water falls past his hands to the ground."
    },
    "hints": {
+    "find": {
+     "default": "Look for the goddess in a tree holding out food and water."
+    },
     "phases": {}
    }
   },
@@ -94,7 +146,32 @@
     "filled": "You give air to this man."
    },
    "hints": {
-    "phases": {}
+    "phases": {
+     "find": [
+      {
+       "level": "notice",
+       "text": "Read the text columns closely."
+      },
+      {
+       "level": "interpret",
+       "text": "There seems to be sails within the text..."
+      },
+      {
+       "level": "act",
+       "text": "Click a sail sign in the text to take its sail."
+      }
+     ],
+     "give": [
+      {
+       "level": "interpret",
+       "text": "There are many figures with empty hands. You can fix that."
+      },
+      {
+       "level": "act",
+       "text": "Drag a sail he carries onto an empty raised hand."
+      }
+     ]
+    }
    }
   }
  }

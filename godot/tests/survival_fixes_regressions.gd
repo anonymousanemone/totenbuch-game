@@ -77,10 +77,14 @@ func _run() -> void:
 		w.lowered = 1.0
 		w._place_walls()
 		expect(not col5.visible and col4.visible == (sp == 52), "%d: the foreground column over a slid column is hidden, the others are not" % sp)
-		expect(w._paper[0].visible and w._ground[0].visible, "%d: each slid column keeps its papyrus and its ground rule below the ground" % sp)
+		expect(w._stops[0].visible and w._ink[0].position.y == w.GROUND_BOTTOM, "%d: a slid column rests under the double ground line, which the gap-stoppers carry across where it stood" % sp)
+		for i in w.walls.size():
+			var stretch: Array = w._stretch(w.walls[i])
+			expect(w._stops[i].position.x == stretch[0] and w._stops[i].region_rect.size.x == stretch[1] - stretch[0] and w._stops[i].region_rect.size.y == w.GROUND_BOTTOM - w.GROUND
+				and stretch[0] <= w.walls[i].x and stretch[1] >= w.walls[i].y - 6.0, "%d: the gap-stoppers' stretch under column %d covers it" % [sp, i])
 		if sp == 53:
-			expect(w._paper[0].position.y == w.RULE.y and w._paper[1].position.y == w.RULE.y and not col4.visible,
-				"53: a slid column beyond the lines is drawn from the caption rule down, and its foreground column is hidden")
+			expect(w._ink[1].position.y == w.GROUND_BOTTOM and w._stops[1].visible and not col4.visible,
+				"53: a slid column beyond the lines is under the double ground line too, and its foreground column is hidden")
 	w.lowered = 0.0
 	w.amount = 0.0
 	w._place_walls()
@@ -102,6 +106,19 @@ func _run() -> void:
 	for line in [scene.get_node("Figures/Line43_44"), scene.get_node("SpliceLines/Line49_50"), scene.get_node("SpliceLines/Line50_51")]:
 		expect(line.get_node("Lines").texture.get_image().get_pixel(2, 100).a > 0.5 and line.texture.get_image().get_pixel(2, 106).a == 0.0,
 			"%s is the frame's rules with the moveable line laid over them" % line.name)
+
+	# the gap-stoppers (their own layer in the .mdp) are the double ground line where each sliding column stood, and the strip holds none of it there
+	var stops: Dictionary = scene.level.gap_stoppers
+	var stops_image: Image = w._stops[0].texture.get_image()
+	expect(stops_image.get_size() == Vector2i(stops.w, stops.h) and stops.y == w.GROUND and stops.y + stops.h == w.GROUND_BOTTOM, "the gap-stoppers are the double ground line's rows")
+	var stopped := true
+	for wall: Vector2 in w.WALLS.values().reduce(func(all, v): return all + v, []):
+		var stretch: Array = w._stretch(wall)
+		var mid := int((wall.x + wall.y) / 2.0)
+		stopped = stopped and strip_image.get_pixel(mid, 528).a == 0.0 and stops_image.get_pixel(mid - int(stops.x), 2).a > 0.5 and stops_image.get_pixel(mid - int(stops.x), 16).a > 0.5 \
+			and stops_image.get_pixel(mid - int(stops.x), 9).a == 0.0 \
+			and strip_image.get_pixel(int(stretch[0]) + 2, 528).a > 0.5 and strip_image.get_pixel(int(stretch[1]) - 1, 528).a > 0.5     # and it meets the line either side
+	expect(stopped, "each column's stretch of the strip's double ground line is open and the gap-stoppers fill it, meeting the line on both sides")
 
 	# the seat sign, the oar and the feather are parts of their captions
 	for pair in [["spell47_seat", "spell47_caption_1038"], ["spell48_oar", "spell48_caption_1041"], ["spell48_feather", "spell48_caption_1041"]]:
@@ -302,6 +319,55 @@ func _run() -> void:
 
 	# the gate without a sceptre has its own death line
 	expect(scene._hints.message("survival.gate_died") != scene._hints.message("survival.died") and scene._hints.message("survival.gate_died") != "", "the gate's death line is its own")
+
+	# Hint: the explore line before the gate; the dwelling's ladder at the pylon; the nearest puzzle's Find; the
+	# ladders headlong and with sails in hand; the explore line once all is done
+	scene.reset()
+	await frames()
+	var h = scene._hints
+	var ladder := func(puzzle: String, phase: String, i: int) -> String:
+		return h.data.puzzles[puzzle].hints.phases[phase][i].text
+	scene.hint()
+	expect(scene.hud._text == h.hint_message("survival.explore"), "before the gate, Hint gives the explore line")
+	scene.gate_used = true
+	scene.claimed = false
+	scene.avatar.position.x = scene.pieces.spell47_seat.global_position.x
+	scene.hint()
+	expect(scene.hud._text.begins_with(ladder.call("survival.47", "claim", 0)), "at the unclaimed dwelling, Hint starts its ladder")
+	scene.hint()
+	expect(scene.hud._text.begins_with(ladder.call("survival.47", "claim", 1)), "a second press goes one rung on")
+	scene.claimed = true
+	scene.avatar.position.x = scene.pieces.spell53_offering_table.global_position.x
+	scene.hint()
+	expect(scene.hud._text == h.find("survival.53"), "walking, Hint finds the nearest unfinished puzzle")
+	scene.avatar.position.x = scene.pieces[scene.BREATHS.LOCS[0]].global_position.x
+	scene.hint()
+	expect(scene.hud._text.begins_with(ladder.call("survival.sails", "find", 0)), "at a hidden sail, Hint starts the sails' ladder")
+	scene.upside = true
+	scene.hint()
+	expect(scene.hud._text.begins_with(ladder.call("survival.51", "upside", 0)), "headlong, Hint starts the upside-down ladder")
+	scene.upside = false
+	scene.breaths.give_sail(scene.pieces[scene.BREATHS.LOCS[0]].texture, Vector2.INF, true)
+	scene.hint()
+	expect(scene.hud._text.begins_with(ladder.call("survival.sails", "give", 0)), "with a sail in hand, Hint starts the giving ladder")
+	scene.mode = scene.Mode.BLOCKS50
+	expect(scene._hint_allowed(), "in 50, which has hints, Hint can be pressed")
+	scene.hint()
+	expect(scene.hud._text.begins_with(ladder.call("survival.50", "side", 0)), "in 50, Hint starts the side knife's ladder")
+	for m in [scene.Mode.MUMMY, scene.Mode.TABLE, scene.Mode.WATER57]:
+		scene.mode = m
+		expect(not scene._hint_allowed(), "a minigame with no hints greys out Hint: mode %d" % m)
+	scene.mode = scene.Mode.WALK
+	scene.reset()
+	await frames()
+	scene.gate_used = true
+	scene.claimed = true
+	for n in [50, 52, 53, 57]:
+		scene._solved[n] = true
+	for key in scene.BREATHS.LOCS:
+		scene.breaths.taken[key] = true
+	scene.hint()
+	expect(scene.hud._text == h.hint_message("survival.explore"), "with every puzzle done, Hint gives the explore line")
 
 	print("SURVIVAL FIXES REGRESSIONS %s" % ("OK" if failures.is_empty() else "FAILED: %d" % failures.size()))
 	quit(0 if failures.is_empty() else 1)

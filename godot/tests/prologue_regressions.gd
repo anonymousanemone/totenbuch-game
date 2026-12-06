@@ -768,6 +768,7 @@ func balance_entry_and_idle(tag: String) -> void:
 		left_seen[snappedf(scene._pivot.rotation, 0.001)] = true
 		right_seen[snappedf(right_pivot.rotation, 0.001)] = true
 	expect(left_seen.size() > 5 and right_seen.size() > 5, tag + "(entry) until [enter] both mummiforms sway, neither frozen")
+	expect((scene.hud._hint_box.get_child(0) as TextureButton).disabled, tag + "(entry) the balance has no hints: Hint is greyed out")
 	scene.queue_free()
 	await frames(2)
 

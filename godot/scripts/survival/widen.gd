@@ -24,7 +24,8 @@
 ## The vignette opens out a little: halfway between the Procession (which doesn't) and Dangers (whose vignette fills the
 ## screen). The columns of vertical text beside a vignette (WALLS) slide down first, each whole with the rules
 ## that stand beside it: the part above the ground and the text below it together, until its top
-## rests under the ground rule, which runs on across where it stood. Then the lines spread. The left
+## rests under the double ground line, which the gap-stoppers (their own layer in the .mdp) carry across where the column stood.
+## Nothing else is put where the column was: the papyrus shows. Then the lines spread. The left
 ## line stays where it is for the vignettes in LEFT_STAYS (the dropped columns leave the room), and
 ## for 52, 53 and 57 the view first slides to centre on the opened vignette.
 extends RefCounted
@@ -36,7 +37,8 @@ const CAMERA_SLIDE := 0.4            ## s the view takes to centre on the vignet
 const DOUBLE := 20.0                 ## a double line's width (two 6 px lines, 8 px apart)
 const TOP := 50.0                    ## strip y under the top rules, where the pushed part begins ...
 const RULE := Vector2(180.0, 186.0)  ## ... the rule under the captions (carried across the gap) ...
-const GROUND := 526.0                ## ... and the ground rule, where it ends
+const GROUND := 526.0                ## ... and the double ground line's top, where it ends
+const GROUND_BOTTOM := 546.0         ## the double ground line's lower edge (the gap-stoppers' last row + 1): a slid column's top rests under it
 ## Each minigame's vignette: from the left edge of its left double line to the right edge of its
 ## right one (strip x).
 const CELLS := {
@@ -60,8 +62,7 @@ const RIGHT_EXTRA := {52: 20.0}      ## strip px the right double line of these 
 const WALL_TEXT := {2509.0: "spell57_vert", 3867.0: "spell54_vert", 4813.0: "spell52_vert"}
 const STILL_TEXT := ["spell58_vert"]
 const CENTRED := [52, 53, 57]        ## the view slides to centre on these once opened
-const GROUND_RULE := 6.0             ## the ground rule's height
-const OVERHANG := 1.0                ## strip px the papyrus under a slid column (and the ground rule over it) reaches past its right edge, so no hairline of its line shows
+const STOPPERS := "res://assets/survival/figures/gap_stoppers.png"
 const SCROLL_CAMERA := preload("res://scripts/scroll_camera.gd")
 const BAND_COVER := preload("res://scripts/band_cover.gd")
 const FRAME_SHOT := preload("res://scripts/frame_shot.gd")
@@ -81,10 +82,10 @@ var walls: Array = []                ## this vignette's columns (WALLS)
 var left_stays := false              ## its left double line stays (LEFT_STAYS)
 var right_extra := 0.0               ## how much further its right double line moves out (RIGHT_EXTRA)
 var lowered := 0.0                   ## 0 the columns as drawn, 1 slid down
-var _paper: Array[ColorRect] = []    ## papyrus over each column as drawn
 var _ink: Array[Sprite2D] = []       ## each whole column from the strip, sliding down
 var _lines: Array[Sprite2D] = []     ## and the rules standing beside it (the strip's moveable verticals), sliding with it
-var _ground: Array[Sprite2D] = []    ## the ground rule carried across where each stood (under the column)
+var _stops: Array[Sprite2D] = []     ## the gap-stoppers: the double ground line carried across where each column stood (under it)
+var _stoppers: Dictionary            ## their picture's place and the x range of each stretch (level.json `gap_stoppers`)
 var _text: Array[Sprite2D] = []      ## each sliding column's own text, over its papyrus
 var _text_home := {}                 ## piece key -> the column of text where it stands (the foreground, drawn as the strip had it)
 var _tween: Tween
@@ -103,20 +104,16 @@ func setup() -> void:
 	game.add_child(layer)
 	for key in WALL_TEXT.values() + STILL_TEXT:      # the columns of text where they stand (WallText in the scene): in the foreground, over the avatar as the columns are
 		_text_home[key] = game.get_node("WallText/Spell%s/%s" % [key.substr(5, 2), key])
+	_stoppers = game.level.gap_stoppers
 	for i in 2:      # a pair of columns at the most
-		var paper := ColorRect.new()
-		paper.material = game.get_node("Papyrus").material
-		paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		layer.add_child(paper)
-		_paper.append(paper)
 		for kind in 3:
 			var w := Sprite2D.new()
 			w.centered = false
 			w.region_enabled = true
 			w.region_filter_clip_enabled = true    # no hairline from the rules beside it
-			w.texture = game.get_node("Strip/MoveableVert").texture if kind == 2 else game.get_node("Strip").texture
+			w.texture = load(STOPPERS) if kind == 0 else game.get_node("Strip/MoveableVert").texture if kind == 2 else game.get_node("Strip").texture
 			layer.add_child(w)
-			[_ground, _ink, _lines][kind].append(w)
+			[_stops, _ink, _lines][kind].append(w)
 		var text := Sprite2D.new()      # over its papyrus and its rules
 		text.centered = false
 		text.region_enabled = true
@@ -379,22 +376,20 @@ func _place_walls() -> void:
 	var k := lowered
 	layer.visible = k > 0.0 and not frame.held      # (the picture of the frame holds them while the room is open)
 	var foot: float = game.get_node("Strip").texture.get_height()
-	var drop := (GROUND + GROUND_RULE - RULE.y) * k
+	var drop := (GROUND_BOTTOM - RULE.y) * k
 	var verticals: Sprite2D = game.get_node("Strip/MoveableVert")
 	var sliding := []
 	var covered := []       # the foreground columns whose text has slid away: nothing is left for them to hide
 	for i in 2:
 		var has := i < walls.size() and k > 0.0
 		_text[i].visible = has
-		_paper[i].visible = has
-		_ground[i].visible = has
+		_stops[i].visible = has
 		_ink[i].visible = has
 		_lines[i].visible = has
 		if not has:
 			continue
 		var wall: Vector2 = walls[i]
 		var w := wall.y - wall.x
-		var top := RULE.y
 		var key: String = WALL_TEXT[wall.x]
 		sliding.append(key)
 		covered.append(_column_at(wall.x))
@@ -402,20 +397,27 @@ func _place_walls() -> void:
 		_text[i].texture = _text_home[key].texture
 		_text[i].position = Vector2(item.x, item.y + drop)
 		_text[i].region_rect = Rect2(0.0, 0.0, item.w, maxf(foot - item.y - drop, 0.0))      # the strip's foot cuts it off below
-		_paper[i].position = Vector2(wall.x, top)
-		_paper[i].size = Vector2(w + OVERHANG, foot - top)
 		_ink[i].position = Vector2(wall.x, RULE.y + drop)
 		_ink[i].region_rect = Rect2(wall.x, RULE.y, w, foot - RULE.y - drop)
 		_lines[i].position = Vector2(wall.x, verticals.position.y + drop)
 		_lines[i].region_rect = Rect2(wall.x - verticals.position.x, 0.0, w, verticals.texture.get_height())
-		# the ground rule, copied from the plain stretch just beyond the column
-		_ground[i].position = Vector2(wall.x, GROUND)
-		_ground[i].region_rect = Rect2(wall.y + 4.0, GROUND, w + OVERHANG, GROUND_RULE)
-		_ground[i].modulate.a = k
+		# the double ground line across the stretch the column leaves (the gap-stoppers' picture, the stretch under this column)
+		var stretch := _stretch(wall)
+		_stops[i].position = Vector2(stretch[0], _stoppers.y)
+		_stops[i].region_rect = Rect2(stretch[0] - _stoppers.x, 0.0, stretch[1] - stretch[0], _stoppers.h)
+		_stops[i].modulate.a = k
 	for key in _text_home:
 		_text_home[key].visible = not key in sliding
 	for column in game.get_node("WallText").get_children():
 		column.visible = not column in covered
+
+
+## The x range (strip x) of the gap-stoppers' stretch that lies under the column `wall`.
+func _stretch(wall: Vector2) -> Array:
+	for run: Array in _stoppers.runs:
+		if run[0] < wall.y and run[1] > wall.x:
+			return run
+	return [wall.x, wall.y]
 
 
 ## The foreground column (the papyrus and ink that hide the avatar behind a column of text) that stands over strip x `x`.

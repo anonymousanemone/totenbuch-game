@@ -91,6 +91,7 @@ var _breath_total := 0.0
 var _breath_clue_given := false
 var current := {}        ## first unsolved encounter; spell 38 gates progress beyond it
 var fight := {}          ## state of the running fight, empty when walking
+var _hint_off := false   ## the Hint button is greyed out for a fight with no hints
 var rng := RandomNumberGenerator.new()
 
 var _time := 0.0
@@ -781,6 +782,7 @@ func _process(delta: float) -> void:
 		_flush_journal()
 	_follow_items()
 	column.visible = fight.is_empty()
+	_sync_hint_button()
 	_update_camera(delta)
 	TRACE.explore(delta, avatar.position, fight.is_empty() and not finished and _focused and not hud.is_blocking())
 	overlay.queue_redraw()
@@ -974,10 +976,7 @@ func hint() -> void:
 	if finished:
 		return
 	if not fight.is_empty() and not solved.has(fight.e.id):
-		var phase := "fight"
-		if fight.kind == "crocs" and fight.get("heka_on", false):
-			phase = "heka"
-		_say_hint(_hints.advance("dangers." + fight.e.id, phase))
+		_say_hint(_hints.advance("dangers." + fight.e.id, _fight_hint_phase()))
 		return
 	var nearby := here(FIGHTS + ["take"])
 	if not nearby.is_empty():
@@ -988,6 +987,19 @@ func hint() -> void:
 		if encounter.kind in FIGHTS + ["take"] and not solved.has(encounter.id):
 			_say_hint(_hints.find("dangers." + encounter.id))
 			return
+
+
+func _fight_hint_phase() -> String:
+	return "heka" if fight.kind == "crocs" and fight.get("heka_on", false) else "fight"
+
+
+## In a fight whose phase has no hints, the Hint button is greyed out; it comes back on when the fight ends.
+func _sync_hint_button() -> void:
+	var off: bool = not fight.is_empty() and not solved.has(fight.e.id) \
+		and not _hints.has_hints("dangers." + fight.e.id, _fight_hint_phase())
+	if off or _hint_off:
+		hud.set_hint_enabled(not off)
+	_hint_off = off
 
 
 ## A fight or take with no hint says nothing.

@@ -8,6 +8,7 @@ sprites keep their positions. Three avatar looks are also made: the 43, 48 and 5
     python .claude/skills/build-levels/extract_survival_pieces.py            # all pieces
     python .claude/skills/build-levels/extract_survival_pieces.py KEY ...    # only these pieces (and their figures), or figures
     python .claude/skills/build-levels/extract_survival_pieces.py frame      # only the strip, the moveable lines and the columns
+    python .claude/skills/build-levels/extract_survival_pieces.py gap_stoppers   # only the gap-stoppers (the double ground line)
 
 The .mdp is only read.
 """
@@ -106,9 +107,13 @@ NEW_FIGURES = {1129: ('spell53_caption_1129', 53)}
 # The frame's vertical double lines that can move away (the "moveable-vert" layer), drawn over the strip
 # as a sprite of their own, so a vignette that opens out can take a line whole.
 MOVEABLE_VERT = 1180
+# The double ground line drawn across each stretch the sliding columns leave (the "gap-stoppers" layer): it stays where it
+# is while a column slides down and stops the gap in the line (widen.gd). Saved as one picture, with the x range of each
+# stretch, and kept out of the strip.
+GAP_STOPPERS = 1187
 # Layers the strip leaves out besides the figures, captions, pieces and splits (the scan's clipping layers
 # are left out as well).
-NOT_FRAME = set()
+NOT_FRAME = {GAP_STOPPERS}
 # Ink to drop from a piece, as the column its ink may reach (strip x, exclusive): a stray speck far from
 # the stream would make the piece as wide as the speck's distance.
 CROP_RIGHT = {'spell63_stream2': 430}
@@ -192,6 +197,22 @@ def frame(layers, chunks, level):
     level['moveable_vert'] = dict(x=x0, y=y0, w=x1 - x0, h=y1 - y0, source_layer=MOVEABLE_VERT)
 
 
+def gap_stoppers(layer, chunks, level):
+    """The gap-stoppers layer saved as one picture (`gap_stoppers.png`), listed in level.json with the x range of each
+    separate stretch (strip x, as the SPLITS cut marks apart)."""
+    alpha = canvas_of(layer, SIZE[0], SIZE[1], chunks, True)     # in the guides' folder: as the frame's other lines, at their own opacity
+    x0, y0, x1, y1 = bbox(alpha)
+    cols = np.nonzero((alpha > 8).any(0))[0]
+    runs, start = [], cols[0]
+    for a, b in zip(cols, cols[1:]):
+        if b - a > SPLIT_GAP:
+            runs.append([int(start), int(a) + 1])
+            start = b
+    runs.append([int(start), int(cols[-1]) + 1])
+    save_ink(alpha[y0:y1, x0:x1], 'gap_stoppers')
+    level['gap_stoppers'] = dict(x=x0, y=y0, w=x1 - x0, h=y1 - y0, runs=runs, source_layer=GAP_STOPPERS)
+
+
 def main(keys):
     global SIZE
     digest = hashlib.sha256(SOURCE.read_bytes()).hexdigest()
@@ -271,6 +292,8 @@ def main(keys):
         Image.open(FIELD_STRIP).crop(ENDING_BAND).save(OUT / 'ending/water_band.png')
     if not keys or 'frame' in keys:
         frame(layers, chunks, level)
+    if not keys or 'gap_stoppers' in keys:
+        gap_stoppers(by_id[GAP_STOPPERS], chunks, level)
     level['sha256'] = digest
     (OUT / 'level.json').write_text(json.dumps(level, indent=1) + '\n')
     assert hashlib.sha256(SOURCE.read_bytes()).hexdigest() == digest

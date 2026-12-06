@@ -37,6 +37,11 @@ func _has_ladder(puzzle: String) -> bool:
 	return phases.values().any(func(lines: Array) -> bool: return not lines.is_empty())
 
 
+## Whether the phase has a ladder: a minigame whose phase has none greys out the Hint button.
+func has_hints(puzzle: String, phase: String) -> bool:
+	return not data.puzzles[puzzle].hints.get("phases", {}).get(phase, []).is_empty()
+
+
 func advance(puzzle: String, phase: String) -> String:
 	var entries: Array = data.puzzles[puzzle].hints.get("phases", {}).get(phase, [])
 	if entries.is_empty():

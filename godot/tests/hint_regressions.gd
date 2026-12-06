@@ -156,6 +156,18 @@ func _run() -> void:
 	d.hint()
 	expect(d.hud._text == phase_hint(reader, "dangers.e41", "fight", 0), "the sheaf fight hints at its controls")
 	d.leave_fight()
+	var plain = d.ENCOUNTERS.filter(func(e): return e.id == "e33")[0]
+	var button := d.hud._hint_box.get_child(0) as TextureButton
+	d.start_fight(plain)
+	d._sync_hint_button()
+	expect(button.disabled, "a fight with no hints greys out the Hint button")
+	d.leave_fight()
+	d._sync_hint_button()
+	expect(not button.disabled, "leaving it brings the Hint button back")
+	d.start_fight(encounter)
+	d._sync_hint_button()
+	expect(not button.disabled, "a fight with hints keeps the Hint button")
+	d.leave_fight()
 	d.avatar.position.x = d.span(encounter).x + 50.0
 	d.hint()
 	expect(d.hud._text == reader.find("dangers.e41", "nearby"), "walking in an unfinished vignette shows Find rather than fight instructions")

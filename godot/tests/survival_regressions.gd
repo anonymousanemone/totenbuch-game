@@ -83,9 +83,9 @@ func _run() -> void:
 				var found := false
 				for y in range(0, image.get_height(), 5):
 					for x in range(0, image.get_width(), 5):
-						# the figures that start a game (50, and the 57 tree as "#water57") pick as their entry until they are solved
+						# the figures that start a game (50, the 57 tree as "#water57", the 59 tree as "#tree59") pick as their entry until they are solved
 						var picked: String = scene._pick(sprite.to_global(Vector2(x, y)))
-						if image.get_pixel(x, y).a > 0.5 and (picked in [id, "#" + id] or (id == "spell57_tree" and picked == "#water57")):
+						if image.get_pixel(x, y).a > 0.5 and (picked in [id, "#" + id] or (id == "spell57_tree" and picked == "#water57") or (id == "spell59_tree" and picked == "#tree59")):
 							found = true
 							break
 					if found:

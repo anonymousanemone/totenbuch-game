@@ -135,7 +135,9 @@
    }
   },
   "survival.59": {
-   "feedback": {},
+   "feedback": {
+    "pattern": "A goddess hidden in the tree pours water: \"O this Nut's sycamore, give me the water which is in thee.\" The rhythm of water plays in order."
+   },
    "hints": {
     "phases": {}
    }

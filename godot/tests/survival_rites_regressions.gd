@@ -353,22 +353,55 @@ func _run() -> void:
 	expect(scene.avatar.position.x == 3195.0 and scene.avatar.facing == -1, "57: finishing returns him to the authored pose")
 	expect(scene.widen.amount == 0.0, "57: done, the vignette is back as drawn")
 
-	# 59: the lines in their order make the water flow
-	walk(scene, (scene.VIGNETTE_59.x + scene.VIGNETTE_59.y) / 2.0)
-	expect(scene._sequence_busy, "entering 59, the sequence plays")
+	# 59: the lines blink while unsolved; the tree plays their order; a line opens the zoom, where only the order wins
+	walk(scene, 1720.0)
+	expect(not scene._sequence_busy and scene.mode == scene.Mode.WALK, "walking into 59 plays nothing")
+	scene._clock59 = 0.0
+	scene._paint59(0.01)
+	var red: Color = UI.inked(UI.RED)
+	expect(scene.LINE_ORDER.all(func(k): return scene.pieces[k].modulate == red), "59 unsolved: the six lines blink red together")
+	scene._paint59(scene.BLINK59_ON)
+	expect(scene.LINE_ORDER.all(func(k): return scene.pieces[k].modulate == Color.WHITE), "between blinks the lines are plain")
+	var tree59 := target_ink(scene, scene.figures.spell59_tree, "#tree59")
+	expect(tree59.is_finite() and scene._click_rite(tree59), "59: the tree can be clicked")
+	arrive(scene)
+	expect(scene.avatar.position.x == 1798.0, "59: clicking the tree, he walks to his place by the chair")
+	expect(scene._sequence_busy and scene.hud._text.contains(scene._hints.text("survival.59", "feedback", "pattern")),
+		"59: the tree's line shows and the lines play their order")
+	expect(scene.mode == scene.Mode.WALK, "the order plays in the walking view")
 	await seconds((scene.LINE_ORDER.size() + 3) * (scene.FLASH + scene.FLASH_GAP))
-	expect(not scene._sequence_busy, "after the sequence the lines can be clicked")
+	expect(not scene._sequence_busy, "after the order the lines can be clicked")
 	var zigzag := true       # the first column's lines are 1-3, the second's 4-6: the order does not simply alternate between them
 	for i in range(1, scene.LINE_ORDER.size()):
 		zigzag = zigzag and (scene.LINE_ORDER[i] in ["spell59_mw1", "spell59_mw2", "spell59_mw3"]) != (scene.LINE_ORDER[i - 1] in ["spell59_mw1", "spell59_mw2", "spell59_mw3"])
 	var sorted_order: Array = scene.LINE_ORDER.duplicate()
 	sorted_order.sort()
 	expect(not zigzag and sorted_order.size() == 6 and sorted_order == ["spell59_mw1", "spell59_mw2", "spell59_mw3", "spell59_mw4", "spell59_mw5", "spell59_mw6"], "59: every line is in the order once, and the order is not a plain zigzag down the two columns")
-	scene._line59(scene.LINE_ORDER[1])
-	expect(scene._sequence_busy and scene._next == 0, "a wrong line replays the sequence")
-	await seconds((scene.LINE_ORDER.size() + 3) * (scene.FLASH + scene.FLASH_GAP))
-	for key in scene.LINE_ORDER:
-		scene._line59(key)
+	var walking_zoom59: float = scene.camera.zoom.x
+	var line59 := target_ink(scene, scene.pieces[scene.LINE_ORDER[2]], "#" + scene.LINE_ORDER[2])
+	for attempt in ["wrong", "esc", "win"]:
+		expect(line59.is_finite() and scene._click_rite(line59), "59 (%s): a water line can be clicked" % attempt)
+		arrive(scene)
+		expect(scene.mode == scene.Mode.LINES59 and scene._sequence_busy and not scene.avatar.keys, "59 (%s): a line opens the zoom" % attempt)
+		expect(not scene._hint_allowed(), "59 (%s): Hint is greyed out in the zoom" % attempt)
+		await seconds(scene.ZOOM59 + scene.FLASH + 0.2)
+		expect(not scene._sequence_busy and scene.camera.zoom.x > walking_zoom59 * 1.5, "59 (%s): the camera is in close, the lines wait" % attempt)
+		expect(scene._pick(scene.figures.spell59_tree.global_position + scene.figures.spell59_tree.get_rect().get_center()) == "",
+			"59 (%s): in the zoom, a click off the lines does nothing" % attempt)
+		match attempt:
+			"wrong":
+				scene._line59(scene.LINE_ORDER[0])
+				scene._line59(scene.LINE_ORDER[2])
+				expect(scene.mode == scene.Mode.WALK and scene.avatar.keys and not scene._solved.has(59), "59: a wrong line ends the game")
+				await seconds(scene.ZOOM59 + 0.2)
+				expect(is_equal_approx(scene.camera.zoom.x, walking_zoom59) and scene._zoom59.is_empty(), "59: the camera zooms back out")
+			"esc":
+				scene._unhandled_input(key_press(KEY_ESCAPE))
+				expect(scene.mode == scene.Mode.WALK and scene.avatar.keys, "59: [esc] leaves the zoom")
+				await seconds(scene.ZOOM59 + 0.2)
+			"win":
+				for key in scene.LINE_ORDER:
+					scene._line59(key)
 	await seconds(0.8)
 	expect(scene._solved.has(59) and scene.mode == scene.Mode.SCENE and scene.pieces.spell59_seated_man.visible and not scene.avatar.visible,
 		"in order, he becomes the seated man and the water flows")

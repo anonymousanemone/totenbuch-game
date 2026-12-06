@@ -397,45 +397,36 @@ func _run() -> void:
 		"spell 57 re-entry creates another attempt and records one action for the held lift")
 	level.hud._restart()
 	level.hud.dismiss_intro()
-	level.avatar.position.x = (level.VIGNETTE_59.x + level.VIGNETTE_59.y) / 2.0
-	var action_count := rows(path, "puzzle_action").size()
-	var click_count := rows(path, "click").size()
-	level._crossings(level.avatar.position.x)
-	expect(rows(path, "attempt_open").back().puzzle == "survival.59" and rows(path, "click").size() == click_count
-		and rows(path, "puzzle_action").size() == action_count, "spell 59 walk-in opens without recording player action")
-	var sequence_time: float = (level.LINE_ORDER.size() + 1) * (level.FLASH + level.FLASH_GAP) + level.FLASH
+	var ready_time: float = level.ZOOM59 + level.FLASH
+	level._enter59()
+	expect(rows(path, "attempt_open").back().puzzle == "survival.59", "spell 59: a water line opens an attempt")
 	Engine.time_scale = 8.0
-	await create_timer(sequence_time + 0.3).timeout
-	level._line59(level.LINE_ORDER[1])
-	await create_timer(sequence_time + 0.3).timeout
+	await create_timer(ready_time + 0.3).timeout
 	Engine.time_scale = 1.0
 	var water_lives := rows(path, "attempt_live").filter(func(row): return row.puzzle == "survival.59")
-	expect(water_lives.size() == 1, "spell 59 replay does not re-emit live")
+	expect(water_lives.size() == 1, "spell 59 goes live once the lines have flashed")
 	var first_59_id: int = water_lives.back().attempt_id
-	level.avatar.position.x = level.VIGNETTE_59.y + 1.0
-	level._crossings(level.avatar.position.x)
+	level._line59(level.LINE_ORDER[1])
 	var spell59_ends := rows(path, "attempt_end").filter(func(row): return row.puzzle == "survival.59")
 	expect(not spell59_ends.is_empty() and spell59_ends.back().attempt_id == first_59_id
-		and spell59_ends.back().outcome == "quit",
-		"walking out of spell 59 ends its live attempt as quit")
-	level.avatar.position.x = (level.VIGNETTE_59.x + level.VIGNETTE_59.y) / 2.0
-	level._crossings(level.avatar.position.x)
+		and spell59_ends.back().outcome == "failure",
+		"a wrong line ends spell 59's attempt as failure")
+	level._enter59()
 	Engine.time_scale = 8.0
-	await create_timer(sequence_time + 0.3).timeout
+	await create_timer(ready_time + 0.3).timeout
 	Engine.time_scale = 1.0
 	var second_59_id: int = rows(path, "attempt_live").filter(func(row): return row.puzzle == "survival.59").back().attempt_id
 	for line in level.LINE_ORDER:
 		level._line59(line)
 	spell59_ends = rows(path, "attempt_end").filter(func(row): return row.puzzle == "survival.59")
-	expect(not spell59_ends.is_empty() and spell59_ends.back().attempt_id == second_59_id
+	expect(not spell59_ends.is_empty() and spell59_ends.back().attempt_id == second_59_id and second_59_id != first_59_id
 		and spell59_ends.back().outcome == "win",
 		"solving spell 59 ends its live attempt as win")
 	level.hud._restart()
 	level.hud.dismiss_intro()
-	level.avatar.position.x = (level.VIGNETTE_59.x + level.VIGNETTE_59.y) / 2.0
-	level._crossings(level.avatar.position.x)
+	level._enter59()
 	Engine.time_scale = 8.0
-	await create_timer(sequence_time + 0.3).timeout
+	await create_timer(ready_time + 0.3).timeout
 	Engine.time_scale = 1.0
 	var last_visit := int(rows(path, "visit_open").back().visit_id)
 	TRACE.drag_start("exit_probe", Vector2(4.0, 5.0))

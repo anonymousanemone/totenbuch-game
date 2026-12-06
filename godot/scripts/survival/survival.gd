@@ -15,7 +15,6 @@ const LINE_44_45 := 8127.0       ## barred: the gate is the only way on
 const LINE_45_46 := 7832.0       ## after the mummy, there is no way back right
 const SPLICE_50_51 := 5708.5     ## he comes through it upside down
 const LINE_51_52 := 5450.5       ## headlong into 52, he eats filth
-const VIGNETTE_59 := Vector2(1593.0, 1849.0)
 const HALF := 75.0               ## about half the walking figure's width
 
 const FIG := "res://assets/survival/figures/"
@@ -140,8 +139,12 @@ const GLOW_WAIT := 1.2           ## s a minigame's success glow shows before he 
 const ARENA_PAN := 0.4    ## s the view takes to centre on a minigame's vignette before it opens out (50)
 const FLASH := 0.9        ## s each water line of 59 stays red as the sequence shows it
 const FLASH_GAP := 0.3    ## s between one line and the next
+const BLINK59 := 2.0      ## s between the six lines' idle blinks, while 59 is unsolved
+const BLINK59_ON := 0.5   ## s each idle blink stays red
+const ZOOM59 := 0.6       ## s the camera takes to move in on the lines, or back out
+const ZOOM59_MARGIN := 60.0   ## screen px kept round the six lines when zoomed in
 
-enum Mode { WALK, SCENE, FLIP, WATER57, TABLE, MUMMY, ENDING63, BLOCKS50 }
+enum Mode { WALK, SCENE, FLIP, WATER57, TABLE, MUMMY, ENDING63, BLOCKS50, LINES59 }
 
 var pieces := {}                 ## piece key -> saved Sprite2D
 var mode := Mode.WALK
@@ -167,7 +170,6 @@ var _dark_fade: Tween
 var _door_fade: Tween
 var _special_glows: Array[Sprite2D] = []
 var _was_x := 0.0
-var _in_59 := false
 var _flip_from := 0.0
 var _bend := 0.0
 var _bend_v := 0.0
@@ -427,6 +429,8 @@ func _restart() -> void:
 	if not _ready_done:
 		_setup_rites()
 	_run += 1
+	_lit59.clear()
+	_zoom59 = {}
 	if _win59:
 		_win59.kill()
 		_win59 = null
@@ -457,7 +461,6 @@ func _restart() -> void:
 	avatar.min_x = _gate_barrier()
 	avatar.max_x = max_x()
 	_was_x = avatar.position.x
-	_in_59 = false
 	_put_door(false)
 	_reset_mummy()
 	pieces.spell47_ba.visible = claimed
@@ -719,6 +722,9 @@ const OPEN_ROW := 186.0          ## the strip row under the rule under the capti
 ## In a minigame the view stays where it was when it began (minigame view, AGENTS.md): it no
 ## longer follows him or refits as the messages change the HUD's height.
 func _update_camera(delta: float) -> void:
+	if _ready_done and (mode == Mode.LINES59 or not _zoom59.is_empty()):
+		_camera59(delta)
+		return
 	if not _ready_done or not _in_minigame_view():
 		_camera_lock = {}
 		if _view_tween:
@@ -763,7 +769,7 @@ func _text_columns() -> Array:
 
 func _in_minigame_view() -> bool:
 	return not tables.g.is_empty() or not arena_state.is_empty() or _view_open > 0.0 \
-		or mode in [Mode.WATER57, Mode.MUMMY, Mode.BLOCKS50]
+		or mode in [Mode.WATER57, Mode.MUMMY, Mode.BLOCKS50, Mode.LINES59]
 
 
 # ---------------------------------------------------------------- 50: the vignette opened out
@@ -951,6 +957,7 @@ func _process(delta: float) -> void:
 		else:
 			_rock45(delta)
 	_move_drops(delta)
+	_paint59(delta)
 	hud.set_hint_enabled(_hint_allowed())
 	tables.process(delta)
 	if ending.ready_to_start():
@@ -996,12 +1003,6 @@ func _crossings(x: float) -> void:
 		_eat_filth()
 	if x < SPLICE_43_44 and not gate_used:
 		_show_door()
-	var in_59 := x > VIGNETTE_59.x and x < VIGNETTE_59.y
-	if in_59 and not _in_59 and not _solved.has(59):
-		_play_sequence()
-	elif not in_59 and _in_59:
-		TRACE.attempt_end("quit", {}, "survival.59")
-	_in_59 = in_59
 
 
 # ---------------------------------------------------------------- picking and input
@@ -1046,10 +1047,14 @@ func _pick(point: Vector2) -> String:
 			return "#spell50_mound"
 		if not _solved.has(57) and not upside and _descriptions.hit(figures.spell57_tree, point):
 			return "#water57"
-		if _in_59 and not _solved.has(59) and not _sequence_busy:
-			for key in LINE_ORDER:
-				if _descriptions.hit(pieces[key], point):
-					return "#" + key
+		if not _solved.has(59) and not _sequence_busy:
+			var line := _line_at(point)
+			if line != "":
+				return line
+			if _descriptions.hit(figures.spell59_tree, point):
+				return "#tree59"
+	if mode == Mode.LINES59:
+		return _line_at(point) if not _sequence_busy else ""
 	return _pick_figure(point)
 
 
@@ -1132,6 +1137,8 @@ func _special_sprites(id: String) -> Array:
 			return [sail.sprite] if sail else []
 		"#water57":     # the tree, and the goddess in it, begin the game
 			return [figures.spell57_tree]
+		"#tree59":     # the tree, and the goddess in it, play the lines' order
+			return [figures.spell59_tree]
 		"#seat52":     # the chair and the man on it are one figure
 			return [pieces.spell52_chair, figures.spell52_seated_man]
 		"#seat53":
@@ -1194,6 +1201,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		Mode.BLOCKS50:
 			blocks.input(event)
+			return
+		Mode.LINES59:
+			if MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.TAKE_PLACE):
+				_leave59("quit")
+				get_viewport().set_input_as_handled()
+			elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+				var line := _pick(get_global_mouse_position())
+				if line != "":
+					TRACE.click(line.trim_prefix("#"), "puzzle_affordance", true)
+					_line59(line.trim_prefix("#"))
 			return
 		Mode.SCENE:
 			return
@@ -1272,8 +1289,10 @@ func _use(id: String, point: Vector2) -> void:
 		"#seat52", "#seat53":
 			var sp := int(id.trim_prefix("#seat"))
 			walk_then(stand_marker(sp).global_position.x, tables.start.bind(sp))
+		"#tree59":
+			walk_then(stand_marker(59).global_position.x, _show_order59)
 		_:
-			_line59(id.trim_prefix("#"))
+			walk_then(stand_marker(59).global_position.x, _enter59)
 	_set_hover("")
 
 
@@ -2050,19 +2069,42 @@ func _stand_at(sp: int, then := Callable()) -> void:
 
 var _next := 0
 var _win59: Tween                ## 59's win: he fades into the seated man and back (stopped by a restart)
+var _clock59 := 0.0              ## s, the clock the lines' flashes and idle blink keep (scaled with the game)
+var _lit59 := {}                 ## water line key -> _clock59 until which it flashes red
+var _zoom59 := {}                ## the camera moving in on the lines or back out: {t, z, p, in}
+var _entry59 := 0                ## bumped each time the zoom is entered or left: an older entry's timers do nothing
+
+
+## The water line under `point`, as "#key", or "".
+func _line_at(point: Vector2) -> String:
+	for key in LINE_ORDER:
+		if _descriptions.hit(pieces[key], point):
+			return "#" + key
+	return ""
 
 
 func _flash_line(key: String, seconds: float) -> void:
-	pieces[key].modulate = UI.inked(UI.RED)
-	get_tree().create_timer(seconds).timeout.connect(func(): pieces[key].modulate = Color.WHITE)
+	_lit59[key] = _clock59 + seconds
 
 
-## Both water signs flash, then each line in its order, then both again.
-func _play_sequence(replay := false) -> void:
-	if not replay:
-		TRACE.attempt_open("survival.59")
+## Each line is red while it flashes; while 59 is unsolved and he walks, all six also blink together now and then.
+func _paint59(delta: float) -> void:
+	_clock59 += delta
+	var blink := not _solved.has(59) and mode == Mode.WALK and not _sequence_busy and fmod(_clock59, BLINK59) < BLINK59_ON
+	for key in LINE_ORDER:
+		pieces[key].modulate = UI.inked(UI.RED) if blink or _clock59 < float(_lit59.get(key, -1.0)) else Color.WHITE
+
+
+## The tree, while 59 is unsolved: its line, and the lines play their order (all six, each in turn, all six).
+func _show_order59() -> void:
+	if mode != Mode.WALK or _solved.has(59) or _sequence_busy:
+		return
+	hud.say(_descriptions.line("spell59_tree").speaker, _hints.text("survival.59", "feedback", "pattern"))
+	_play_sequence()
+
+
+func _play_sequence() -> void:
 	_sequence_busy = true
-	_next = 0
 	var run := _run
 	var t := create_tween()
 	t.tween_callback(func():
@@ -2078,21 +2120,104 @@ func _play_sequence(replay := false) -> void:
 	t.tween_interval(FLASH)
 	t.tween_callback(func():
 		if run == _run:
+			_sequence_busy = false)
+
+
+## A water line clicked: the camera moves in on the six lines, they flash once together, then wait for his clicks.
+func _enter59() -> void:
+	if mode != Mode.WALK or _solved.has(59) or _sequence_busy:
+		return
+	TRACE.attempt_open("survival.59")
+	_set_hover("")
+	_place_at_stand(59)
+	mode = Mode.LINES59
+	avatar.keys = false
+	avatar.stop()
+	_next = 0
+	_sequence_busy = true
+	_zoom59 = {"t": 0.0, "z": camera.zoom.x, "p": camera.position, "in": true}
+	_entry59 += 1
+	var entry := _entry59
+	var t := create_tween()
+	t.tween_interval(ZOOM59)
+	t.tween_callback(func():
+		if entry == _entry59:
+			for key in LINE_ORDER:
+				_flash_line(key, FLASH))
+	t.tween_interval(FLASH)
+	t.tween_callback(func():
+		if entry == _entry59:
 			_sequence_busy = false
-			if _in_59:
-				TRACE.attempt_live("survival.59"))
+			TRACE.attempt_live("survival.59"))
+
+
+## The camera moves back out and he walks again ([esc], or a wrong line).
+func _leave59(outcome: String) -> void:
+	if mode != Mode.LINES59:
+		return
+	TRACE.attempt_end(outcome, {}, "survival.59")
+	_entry59 += 1
+	_zoom_out59()
+	mode = Mode.WALK
+	avatar.keys = true
+	_next = 0
+	_sequence_busy = false
+	_set_hover("")
+
+
+func _zoom_out59() -> void:
+	_zoom59 = {"t": 0.0, "z": camera.zoom.x, "p": camera.position, "in": false}
 
 
 func _line59(key: String) -> void:
-	if _sequence_busy or _solved.has(59):
+	if mode != Mode.LINES59 or _sequence_busy:
 		return
 	_flash_line(key, 0.25)
 	if key != LINE_ORDER[_next]:
-		_play_sequence(true)
+		_leave59("failure")
 		return
 	_next += 1
 	if _next == LINE_ORDER.size():
+		_entry59 += 1
+		_zoom_out59()
 		_solve59()
+
+
+## The six lines framed between the HUD's bars: [zoom, camera position].
+func _lines59_view() -> Array:
+	var r := Rect2()
+	for i in LINE_ORDER.size():
+		var s: Sprite2D = pieces[LINE_ORDER[i]]
+		var box := s.get_global_transform() * s.get_rect()
+		r = box if i == 0 else r.merge(box)
+	var vp := get_viewport_rect().size
+	var top: float = hud.top_height()
+	var bottom: float = hud.bottom_height()
+	var z := minf((vp.y - top - bottom - 2.0 * ZOOM59_MARGIN) / r.size.y, (vp.x - 2.0 * ZOOM59_MARGIN) / r.size.x)
+	return [z, Vector2(r.get_center().x, r.get_center().y + (bottom - top) / 2.0 / z)]
+
+
+## In the zoom the camera holds on the lines; going in and coming out, it eases between that and the walking view.
+func _camera59(delta: float) -> void:
+	var z: float
+	var p: Vector2
+	if mode == Mode.LINES59:
+		var v := _lines59_view()
+		z = v[0]
+		p = v[1]
+	else:
+		super._update_camera(delta)
+		z = camera.zoom.x
+		p = camera.position
+	if not _zoom59.is_empty():
+		_zoom59.t += delta
+		var k := smoothstep(0.0, ZOOM59, _zoom59.t)
+		z = lerpf(_zoom59.z, z, k)
+		p = _zoom59.p.lerp(p, k)
+		if _zoom59.t >= ZOOM59 and not _zoom59.in:
+			_zoom59 = {}
+	camera.zoom = Vector2(z, z)
+	camera.position = p
 
 
 func _solve59() -> void:

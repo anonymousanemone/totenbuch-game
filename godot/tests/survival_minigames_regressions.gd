@@ -349,14 +349,15 @@ func _dodge(scene, tag: String) -> void:
 	expect(blocks.sides_to_come.size() == 2 and blocks.g.get("round", -1) == 0, tag + "50 dodge: the practice round sends no side knife")
 	expect(scene.hud._text == scene._hints.text("survival.50", "instructions"), tag + "50 dodge: the instruction is the game's own, never a practice line")
 	await frames()
-	var before: String = scene.hud._text
-	scene.hint()
-	expect((scene.hud._hint_box.get_child(0) as TextureButton).disabled and scene.hud._text == before,
-		tag + "50 dodge: in the game the Hint button is greyed out and the explore line is not shown")
 	# the counted rounds keep the same instruction, which teaches the crouch
 	blocks_until(scene, "shadow")
 	expect(scene.hud._text == scene._hints.text("survival.50", "instructions") and scene._hints.text("survival.50", "instructions").contains("[shift]"),
 		tag + "50 dodge: the counted rounds keep the one instruction, which teaches [shift]")
+	# 50 has hints: the Hint button can be pressed and gives the side knife's ladder, never the explore line
+	scene.hint()
+	expect(not (scene.hud._hint_box.get_child(0) as TextureButton).disabled
+		and scene.hud._text.begins_with(scene._hints.data.puzzles["survival.50"].hints.phases.side[0].text),
+		tag + "50 dodge: in the game Hint gives the side knife's ladder, not the explore line")
 
 	# a side knife's sign starts to flash SIGN_LEAD s before the falling knives are loosed, not before
 	expect(blocks.g.side == -1 and blocks.g.phase == "shadow" and blocks.g.timer > blocks.SIGN_LEAD and scene.pieces.spell50_sign.modulate == Color.WHITE,

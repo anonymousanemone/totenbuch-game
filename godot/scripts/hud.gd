@@ -22,10 +22,14 @@ const STRIP := 130.0          ## the scribe's strip, its band included
 const BOXED := false          ## the band also down the screen's sides and along its bottom, round the strip
 const EDGE := 12.0            ## that band, which has ink only on the strip's side
 const TAG_H := 32.0           ## the speaker's tag, centred on the band
-const JOURNAL_YELLOW := Color("d2ad46")   ## the band of yellow between the sheet's two inks
 const JOURNAL_ICON_H := 56.0              ## the icons in the row under the page, all this high
 const JOURNAL_ROW_H := 90.0
-const JOURNAL_TEXT_W := 336.0             ## the name and description column, at most
+const JOURNAL_TEXT_W := 336.0             ## the name and description column at 1280 wide (24 px of papyrus each side)
+const JOURNAL_SIDE := 120.0 / 1280.0      ## the sheet's margin each side, of the screen's width (120 px at 1280)
+const JOURNAL_GAP := 90.0 / 720.0         ## its margin under the title bar and at the bottom, of the screen's height (90 px at 720)
+const JOURNAL_PIC_H := 240.0              ## the figure on the page, at most this high
+const JOURNAL_GROUND := 30.0              ## the figure's foot above the rule over the row of icons
+const JOURNAL_SMALL_W := 900.0            ## under this width the entry's name is 24 px and its description 16 px
 const OVERLAY_W := 900.0      ## the intro and outro cards' text, at most this wide (at the dialogue size)
 const INTRO_GAP := 22.0       ## the intro card's double rule to its text (8 + 14, as in the pause box and Settings)
 const INTRO_BUTTON_GAP := 4   ## added to the 16 px the text label keeps below its last line: 20 px from the last line to the Play button
@@ -91,6 +95,7 @@ var _journal_name: Label          ## the chosen entry's name and description, le
 var _journal_text: Label
 var _journal_pic: TextureRect     ## its figure, right of the divider, standing on the groundline
 var _journal_textbox: Control
+var _journal_textscroll: ScrollContainer   ## the name and description, scrolled where the page is too short for them
 var _journal_picbox: Control
 var _journal_reel: HBoxContainer  ## the row of icons under the page
 var _journal_sel := ""            ## the chosen entry's id: the one last recorded or clicked
@@ -716,6 +721,7 @@ func _arrange_journal() -> void:
 
 
 func _scroll_journal_to_chosen() -> void:
+	await get_tree().process_frame      # the row's new size is sorted first
 	if _journal_entries.has(_journal_sel):
 		_journal_scroll.ensure_control_visible(_journal_entries[_journal_sel].node)
 
@@ -737,10 +743,11 @@ func _show_journal_entry() -> void:
 	_journal_text.text = UI.plain(e.text)
 	_journal_pic.texture = e.picture.texture
 	_fit_journal_pic()
+	_journal_textscroll.scroll_vertical = 0
 
 
 func _journal_icon_box(chosen: bool) -> StyleBoxFlat:
-	return UI.box(Color(0, 0, 0, 0), UI.TAG if chosen else Color(0, 0, 0, 0), 4, 4, 4)
+	return UI.box(Color(0, 0, 0, 0), UI.TAG if chosen else Color(0, 0, 0, 0), 4, 8, 8)   # 4 px of border, 4 of papyrus round the icon
 
 
 ## The figure as large as the page lets it be, in its own proportions, standing on the groundline.
@@ -1006,15 +1013,15 @@ func _build_journal_page() -> void:
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_journal_page.add_child(margin)
-	# ink, yellow, ink: the outer ink and the yellow band are one panel, the inner ink another, round the papyrus
+	# ink, gold, ink: the outer ink and the gold band are one panel, the inner ink another, round the papyrus
 	var outer := PanelContainer.new()
-	outer.add_theme_stylebox_override("panel", UI.box(JOURNAL_YELLOW, UI.INK, 4, 4, 4))
+	outer.add_theme_stylebox_override("panel", UI.box(UI.TAG_HINT, UI.INK, 4, 8, 8))   # 4 px of ink, then 4 px of gold
 	margin.add_child(outer)
 	_journal_sheet = outer
 	var inner := PanelContainer.new()
-	var paper := UI.box(UI.PAPYRUS, UI.INK, 4, 0, 0)
-	paper.content_margin_top = 12
-	paper.content_margin_bottom = 0
+	var paper := UI.box(UI.PAPYRUS, UI.INK, 4, 4, 0)
+	paper.content_margin_top = 28      # 24 px of papyrus over the heading
+	paper.content_margin_bottom = 4
 	inner.add_theme_stylebox_override("panel", paper)
 	outer.add_child(inner)
 	var v := VBoxContainer.new()
@@ -1023,6 +1030,7 @@ func _build_journal_page() -> void:
 	var head_margin := MarginContainer.new()
 	head_margin.add_theme_constant_override("margin_left", 24)
 	head_margin.add_theme_constant_override("margin_right", 24)
+	head_margin.add_theme_constant_override("margin_bottom", 4)
 	v.add_child(head_margin)
 	var head := HBoxContainer.new()
 	head_margin.add_child(head)
@@ -1048,7 +1056,13 @@ func _build_journal_page() -> void:
 	head.add_child(_journal_title)
 	head.add_child(spacer)
 	head.add_child(close)
-	v.add_child(_journal_rule(4, 4))      # the double rule: two lines of ink, a gap of papyrus between
+	var rule := _journal_rule(4, 4)       # the double rule: two lines of ink, a gap of papyrus between
+	v.add_child(rule)
+	var joint := ColorRect.new()          # the divider runs up through the rule's gap
+	joint.color = UI.INK
+	joint.size = Vector2(4, 4)
+	rule.get_child(0).add_child(joint)
+	joint.position.y = 4
 	# the page: text | divider | figure
 	var low := HBoxContainer.new()
 	low.add_theme_constant_override("separation", 0)
@@ -1057,13 +1071,19 @@ func _build_journal_page() -> void:
 	var text_margin := MarginContainer.new()
 	text_margin.add_theme_constant_override("margin_left", 24)
 	text_margin.add_theme_constant_override("margin_right", 24)
-	text_margin.add_theme_constant_override("margin_top", 8)
-	text_margin.custom_minimum_size.x = JOURNAL_TEXT_W
+	text_margin.add_theme_constant_override("margin_top", 16)   # the name's ink where the draft's 34 px line puts it
+	text_margin.custom_minimum_size.x = JOURNAL_TEXT_W + 48.0
 	low.add_child(text_margin)
 	_journal_textbox = text_margin
+	_journal_textscroll = ScrollContainer.new()
+	_journal_textscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_journal_textscroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_journal_textscroll.custom_minimum_size.y = 1
+	text_margin.add_child(_journal_textscroll)
 	var texts := VBoxContainer.new()
-	texts.add_theme_constant_override("separation", 4)
-	text_margin.add_child(texts)
+	texts.add_theme_constant_override("separation", 7)
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_journal_textscroll.add_child(texts)
 	_journal_empty = Label.new()
 	_journal_empty.text = _cfg.get("journal_hint", "")
 	_journal_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1082,6 +1102,7 @@ func _build_journal_page() -> void:
 	var divider := ColorRect.new()
 	divider.color = UI.INK
 	divider.custom_minimum_size.x = 4
+	divider.item_rect_changed.connect(func(): joint.position.x = divider.position.x)
 	low.add_child(divider)
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", 0)
@@ -1098,10 +1119,14 @@ func _build_journal_page() -> void:
 	_journal_pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_journal_pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(_journal_pic)
-	var ground := ColorRect.new()          # the groundline the figure stands on, out to the divider and the border
+	var foot := Control.new()             # the papyrus under the figure's foot
+	foot.custom_minimum_size.y = JOURNAL_GROUND
+	page.add_child(foot)
+	var ground := ColorRect.new()          # the groundline, 3 px, a little above the foot, out to the divider and the border
 	ground.color = UI.INK
-	ground.custom_minimum_size.y = 4
-	page.add_child(ground)
+	ground.position = Vector2(0, -5)
+	foot.add_child(ground)
+	foot.resized.connect(func(): ground.size = Vector2(foot.size.x, 3))
 	v.add_child(_journal_rule(4, 0))      # the single rule over the row of icons
 	_journal_scroll = ScrollContainer.new()
 	_journal_scroll.custom_minimum_size.y = JOURNAL_ROW_H
@@ -1281,21 +1306,31 @@ func _resize_hud() -> void:
 		layout.scroll.custom_minimum_size = Vector2(width, maxf(40.0, height))
 
 
-## The sheet fills the screen under the title bar, less a margin; the figure takes what is left of the page.
+## The sheet sits under the title bar, its margins a share of the screen (120 and 90 px at 1280 x 720); the text column
+## keeps its share of the page, the figure takes what is left. Under 900 px wide the entry's text is smaller.
 func _resize_journal(viewport: Vector2) -> void:
-	var side := clampf(viewport.x * 0.094, 12.0, 120.0)
-	var gap := clampf(viewport.y * 0.04, 8.0, 28.0)
+	var side := roundf(viewport.x * JOURNAL_SIDE)
+	var gap := roundf(viewport.y * JOURNAL_GAP)
 	var margin := _journal_page.get_node("Margin") as MarginContainer
 	for key in ["margin_left", "margin_right"]:
 		margin.add_theme_constant_override(key, int(side))
 	for key in ["margin_top", "margin_bottom"]:
 		margin.add_theme_constant_override(key, int(gap))
-	var sheet_w := viewport.x - 2.0 * side
-	_journal_textbox.custom_minimum_size.x = clampf(sheet_w * 0.28, 150.0, JOURNAL_TEXT_W)
-	# the height left after the head (52), the rules (16 + 4), the frame (8), the row of icons and the margins
-	var low_h := viewport.y - top_height() - 2.0 * gap - 52.0 - 16.0 - 4.0 - 8.0 - JOURNAL_ROW_H
-	_journal_pic_max = Vector2(maxf(40.0, sheet_w - _journal_textbox.custom_minimum_size.x - 52.0), clampf(low_h - 12.0, 48.0, 260.0))
+	var small := viewport.x < JOURNAL_SMALL_W
+	_journal_name.add_theme_font_size_override("font_size", 24 if small else UI.BIG)
+	_journal_name.add_theme_constant_override("line_spacing", 0 if small else 4)   # 34 px lines at 32 px
+	_journal_text.add_theme_font_size_override("font_size", UI.SMALL if small else 24)
+	_journal_text.add_theme_constant_override("line_spacing", 3)   # 26 px lines at 24 px, as the draft
+	_journal_empty.add_theme_font_size_override("font_size", UI.SMALL if small else 24)
+	var inner_w := viewport.x - 2.0 * side - 24.0          # inside the inner ink
+	var text_w := roundf(inner_w * (JOURNAL_TEXT_W + 48.0) / (1280.0 * (1.0 - 2.0 * JOURNAL_SIDE) - 24.0))
+	_journal_textbox.custom_minimum_size.x = text_w
+	# the page's height: the sheet less its frame (24), the head and double rule (70), the rules' gap to the page (6),
+	# the rule over the row of icons (4) and the row
+	var low_h := viewport.y - top_height() - 2.0 * gap - 24.0 - 70.0 - 6.0 - 4.0 - JOURNAL_ROW_H
+	_journal_pic_max = Vector2(maxf(40.0, inner_w - text_w - 4.0 - 48.0), clampf(low_h - JOURNAL_GROUND - 14.0, 24.0, JOURNAL_PIC_H))
 	_fit_journal_pic()
+	_scroll_journal_to_chosen.call_deferred()
 
 
 func _exit_tree() -> void:

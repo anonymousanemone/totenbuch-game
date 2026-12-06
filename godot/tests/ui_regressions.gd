@@ -568,6 +568,12 @@ func _test_journal_page() -> void:
 	expect(chosen.border_color == UI.TAG and other.border_color.a == 0.0, "the chosen icon is boxed in red")
 	expect(hud._journal_pic.get_global_rect().size.y <= hud._journal_pic_max.y + 1.0 and hud._journal_sheet.get_global_rect().encloses(hud._journal_pic.get_global_rect()),
 		"the figure stays inside the sheet")
+	var band: StyleBoxFlat = hud._journal_sheet.get_theme_stylebox("panel")
+	expect(band.bg_color == UI.TAG_HINT and band.border_color == UI.INK and band.content_margin_left >= band.border_width_left + 4,
+		"the sheet's border is ink, then a band of hint gold that the papyrus leaves showing")
+	if Vector2(root.size) == Vector2(1280, 720):
+		expect(hud._journal_sheet.get_global_rect() == Rect2(120, hud.top_height() + 90, 1040, 720 - hud.top_height() - 180),
+			"at 1280 x 720 the sheet sits 120 px in from the sides and 90 px under the title bar and above the bottom (journal draft B)")
 	hud._journal_back.pressed.emit()
 	expect(not hud._journal_page.visible and hud._strip.visible and not hud._journal_back.visible and hud._bar_buttons.all(func(b): return b.visible),
 		"the close sign closes the Journal and gives back the strip, restart and menu")

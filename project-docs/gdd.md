@@ -1,12 +1,13 @@
 # Totenbuch: Game Design Document
 
-**Status: Update (G2/G3).** Version 0.3, 2026-11-29 (0.2 was 2026-11-19; 0.3 locks the G3 scope in Section 7). Earlier: 0.1 was 2026-11-17; 0.2 corrected the level list, hints, audio and delivery against the repo and the decisions of 2026-11-18. Owner: Sophia (Design Lead, with Creative Director approval). Gate Approver: instructor.
+**Status: Update (G2/G3, Alpha and Beta record).** Version 0.4, 2026-12-06 (0.3 was 2026-11-29 and locked the G3 scope in Section 7; 0.2 was 2026-11-19). Earlier: 0.1 was 2026-11-17; 0.2 corrected the level list, hints, audio and delivery against the repo and the decisions of 2026-11-18. Owner: Sophia (Design Lead, with Creative Director approval). Gate Approver: instructor.
 
 ## Changes since G1 (2026-11-29)
 
 - **Confirmed.** The core loop runs end to end in Procession and Dangers: an external player (P01) played both on 2026-11-29. P01 read 8 descriptions before the first Procession action, which fits the hypothesis. P01 also pressed Hint 4 times in Standards and was coached in five places, so "solves without the hint" is not confirmed yet. [Initial Playtest Log](playtest-log.md)
 - **Changed.** 2026-11-18: the first playable is the existing Procession, with no new level, and release is a web export. 0.2 (2026-11-19) corrected the level list, hints, audio and delivery against the repo. 0.3 (2026-11-29) locks the G3 scope in Section 7: four levels, and the Weighing of the Heart's puzzles out.
-- **Made from the playtest (2026-11-29, committed in a599c9b, tests pass, not yet played by a second player).** A double-tap sprint (P01's request) and an easier Apep (E39): a slower final wave and a slightly larger hit area. Not changed yet: the Offerings placement marks and breads, and the head of the ass in E40.
+- **Made from the playtest (2026-11-29, committed in a599c9b, tests pass).** A double-tap sprint (P01's request) and an easier Apep (E39): a slower final wave and a slightly larger hit area. The head of the snake in E40 was made obvious (done 2026-12-04). The Offerings placement marks and four round breads were left as they are, an accepted minor defect (plan, Release decisions).
+- **Alpha and Beta (2026-12-04 and 2026-12-05).** The author declared Alpha complete on Dec 4 with Prologue, Procession, Dangers and Survival playable. On Dec 5 a second external player (Robin) played the alpha 1.0 web build from the Prologue to the Survival ending with no coaching on their own computer, and the three traces are in the [Playtest Log](playtest-log.md). The traces show no Hint presses in Prologue, Procession or Dangers. The findings became tasks and were closed the same day (plan, Milestone record). Mid-level saving and resuming, with Play, Continue and Play again on the map, was built (task done 2026-12-04). The Prologue lessons and Survival's Hint ladders are written.
 - **Game agent position: about the game.** The game-agent is a telemetry analyst. It reads the play trace after a session, and the game plays without it. Its result against the scripted baseline is in the [live evaluation](telemetry/2026-11-29-game-agent-sonnet-evaluation.md).
 
 Tags: **[Built]** exists in the repo, **[Proposed]** intended but not built, **[Open]** undecided, see Section 16. Nothing here is marked *verified* yet: the existing test suites (`python3 godot/tests/run_tests.py`) cover rule integrity, not whether players enjoy or understand the game.
@@ -51,7 +52,7 @@ The player walks the scroll (right to left) and clicks a figure or caption; the 
 | Esc | Leave a scene or minigame |
 | ← / → in a drag-and-drop minigame | Leave the minigame |
 | Enter / Space | Advance intro or outro |
-| Double-tap an arrow within 250 ms | Sprint at 1.75× while held. P01 asked for it because crossing Procession took long. Built 2026-11-29, not yet played by a second player **[Built]** |
+| Double-tap an arrow within 250 ms | Sprint at 1.75× while held. P01 asked for it because crossing Procession took long. Built 2026-11-29, a second player played the build on 2026-12-05 **[Built]** |
 
 Dialogue: 32 px, never paged, three lines at most (~180 characters), in the bottom strip. Ordinary messages fade after five seconds of active play; a dragged piece's description holds through the drag, then three seconds; instructions stay until the task changes. Minigame view fixes the camera until the minigame ends (`AGENTS.md`).
 
@@ -81,7 +82,7 @@ Three levels carry puzzles or minigames (Procession, Dangers, Survival); eight a
 
 **Scope for G2:** the first playable is the existing Procession (decided 2026-11-18); no new level is built for G2. 
 
-**Scope locked at G3** (decided 2026-11-29): the game is the tutorial (the Prologue, whose lessons are still to be built), Funeral Procession, Dangers on the Road and Survival and Sustenance. Puzzles and minigames are limited to these; no puzzles are added to other levels, and no new level is added. Survival still needs more playtest fixes and two more puzzles, which are the only new puzzles in scope. The other cards stay on the map as they are: built ones to walk and read, unbuilt ones skipped.
+**Scope locked at G3** (decided 2026-11-29): the game is the tutorial (the Prologue, with its lessons built), Funeral Procession, Dangers on the Road and Survival and Sustenance. Puzzles and minigames are limited to these; no puzzles are added to other levels, and no new level is added. Survival's playtest fixes and new puzzles are built and are the only new puzzles in scope. The other cards stay on the map as they are: built ones to walk and read, unbuilt ones skipped.
 
 ## 8. Dynamics, progression, balance
 
@@ -122,11 +123,11 @@ New artwork drawn from scratch; procedural levels; multiplayer.
 
 ## 15. Playtest plan (Initial)
 
-**Test question.** Do players look before acting? The planned protocol is one external player per build on a level they have not seen, with think-aloud and no coaching. The `playtest-agent` subagent runs cold-tester playtests on the web release and records a trace for each. Desktop trace logging captured the November 29 session.
+**Test question.** Do players look before acting? The protocol is one external player per build on a level they have not seen, with think-aloud and no coaching; the 2026-12-05 session followed it for the whole game. The `playtest-agent` subagent runs cold-tester playtests on the web release and records a trace for each. Desktop trace logging captured the November 29 session.
 
 **G2/G3 evidence.** The November 29 desktop session captured an external player in Procession and Dangers, including where they used hints and where the author took over. The log records the observed procedure and remaining questions. [Initial Playtest Log](playtest-log.md)
 
-**Findings and changes.** P01 asked for a sprint because crossing Procession took long. The author judged Apep (E39) too hard after 17 failed tries. Both changes are made on 2026-11-29 (a double-tap sprint, and a slower final wave with a slightly larger hit area) and pass their tests, but no second player has played them. In the Eater of the Ass fight (E40) the author had to tell P01 which end is the head and when to spear it, and P01 did not see the Offerings placement marks. Neither is changed yet. [Initial Playtest Log](playtest-log.md)
+**Findings and changes.** P01 asked for a sprint because crossing Procession took long. The author judged Apep (E39) too hard after 17 failed tries. Both changes were made on 2026-11-29 (a double-tap sprint, and a slower final wave with a slightly larger hit area) and pass their tests. A second player, Robin, fought Apep five times on 2026-12-05 and won the last attempt in 7.5 s. In the Eater of the Ass fight (E40) the author had to tell P01 which end is the head and when to spear it; the snake's head was then made obvious (done 2026-12-04). P01 did not see the Offerings placement marks; they were left as they are (accepted minor defect). [Initial Playtest Log](playtest-log.md)
 
 The October 15 and November 7 playtests each involved one player and focused on difficulty and pace. [Risk Register](risk.md)
 
@@ -134,7 +135,7 @@ The October 15 and November 7 playtests each involved one player and focused on 
 
 1. ~~Which level or rework is the G2 first playable?~~ **Decided 2026-11-18:** the existing Procession. No new level for G2.
 2. **Relatedness.** Does the game need anything that delivers it?
-3. **Delivery:** release is a web export (decided 2026-11-18). Open: the build playtesters run, and whether a second person can run it (plan task 17).
+3. **Delivery:** release is a web export (decided 2026-11-18). The build playtesters ran on 2026-12-05 was the itch.io web build, which a second person ran on their own computer (plan task 17).
 4. ~~Reuse terms for the Lepsius scan and Davis text.~~ **Resolved:** both are 19th-century publications (Lepsius 1842, Davis 1894), and the game uses scans of them. A scan does not renew copyright.
 5. ~~Audio: which sounds exist, and how to add them.~~ **Resolved 2026-11-29:** a background track and 36 sound effects are in (Section 10); the `make-sound` skill covers adding or changing them.
 6. ~~Weighing of the Heart: how earlier evidence is counted.~~ **Out of scope for G3** (Section 7); its puzzles stay in `archive/`.

@@ -1,6 +1,6 @@
 # Totenbuch Playtest Log
 
-**Status:** Initial (G2/G3).
+**Status:** Initial (G2/G3), with the December 5 session added.
 
 ## November 29, 2026 · Desktop playtest
 
@@ -26,7 +26,7 @@
   - **Offerings.** The table took 237.6 seconds, with 26 drops, 25 parks and 25 placements (lines 172–429). The table was complete at line 430, and the attempt was logged as a quit at line 431. The goose step then took two attempts. The first quit after 21.4 seconds with two floor drops and one shelf park (lines 434–452), and the second placed the goose in 10.3 seconds (lines 708–717). The trace does not show what P01 understood in between.
   - **Standards.** Four hints came before the win (lines 509–545). It is unknown whether P01 needed them.
   - **Dangers fights.** E32 took 11 failures before the win, E35 took 6, and E39 took 17 without a win. The trace does not show whether the obstacle was understanding the cue or executing the move. The author made E39 easier without waiting for that answer, so the next playtest checks the result and not the cause.
-- **Change and verification.** Hold the second press of a same-arrow double tap to sprint through the scroll. For Apep (E39), the author lowered the final wave speed in the easier fight and the hit area grew by 2 plate px across. The Offerings placement marks and breads and the E40 ass’s head remain open. The [Tech Lead to QA handoff](../agent-team/handoffs/2026-11-29-tech-to-qa-playtest.md) lists the tests. `script_regressions` (sprint input and the target edge), `walk_regressions` and the Dangers autotest passed on 2026-11-29. Neither change has been played by a person yet. The second external playtest, without coaching, is pending.
+- **Change and verification.** Hold the second press of a same-arrow double tap to sprint through the scroll. For Apep (E39), the author lowered the final wave speed in the easier fight and the hit area grew by 2 plate px across. The E40 snake's head was made obvious (done 2026-12-04); the Offerings placement marks and breads were left as they are (accepted minor defect). The [Tech Lead to QA handoff](../agent-team/handoffs/2026-11-29-tech-to-qa-playtest.md) lists the tests. `script_regressions` (sprint input and the target edge), `walk_regressions` and the Dangers autotest passed on 2026-11-29. Neither change has been played by a person yet. The second external playtest, without coaching, is pending.
 
 The [tracker entry](https://app.notion.com/p/42867ab14ecf81508fd8cf2fe9fe746a) records the takeover. The [raw trace](telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl) lives in the local checkout and is Git-ignored.
 
@@ -66,3 +66,5 @@ The `game-agent` (Claude Sonnet 5.5) analyzed the recorded session after play. T
   - Survival: the Hint ladders are empty.
   - Prologue: a click skips the sprint tutorial.
 - **Trace analysis.** The [game-agent report](telemetry/2026-12-05-robin-alpha-1.0-game-agent-report.md) and the [scripted summary](telemetry/2026-12-05-robin-alpha-1.0-summary.txt) read the three files as one session.
+- **Outcomes recorded 2026-12-06.** The palm frond is recovered by `offering_table.gd` and the Prologue sprint tutorial no longer ends on a click (both in the tracker, 2026-12-05). Survival's Hint ladders are written (`87a15d8`); the Hint button greys out in minigames with no hints. The Eater of the Ass instruction line now reads "Spear the snake when its head is fully raised and don't strike the donkey" (`7c03e8a`). The Apep stab-count and nudge tasks were closed. The [game-agent run](telemetry/2026-12-05-robin-alpha-1.0-cli-game-agent-report.md) cost USD 0.640 in 230 s.
+- **Helper moment.** The author's notes record three spoken hints at Survival 59, given as if the Hint button had been pressed because that puzzle had no hint phases. The session is otherwise uncoached.

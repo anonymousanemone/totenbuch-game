@@ -1,6 +1,6 @@
 # Totenbuch: Configuration Document
 
-**Status: Update (G2/G3).** Version 0.2, 2026-11-29. Owner: Sophia (Tech Lead, with Creative Director approval). Gate Approver: instructor.
+**Status: Update (G2/G3, Alpha and Beta record).** Version 0.3, 2026-12-06 (0.2 was 2026-11-29). Owner: Sophia (Tech Lead, with Creative Director approval). Gate Approver: instructor.
 
 ## Changes since G1 (2026-11-29)
 
@@ -9,6 +9,7 @@
 - **export-agent.** Added for review builds (web and desktop).
 - **CI.** `.github/workflows/` now holds the course `final.yml`, the by-hand `export.yml` (runs the 26 suites, then exports) and `tests.yml` (`Game tests`), which runs the suites on every pull request and push to `main`. `tests.yml` was pushed 2026-11-29. Its first run, on GitHub's hosted runner, did not start because of a billing block, so it now uses the course runner like `final.yml`. The limit per suite in `godot/tests/run_tests.py` is now 180 seconds. All checks pass: `Game tests` (all 26 suites) and `Final` both passed on the push of 2026-11-30.
 - **Handoff.** The 2026-11-22 Tech Lead to QA note carries the student decision.
+- **Alpha and Beta record (2026-12-04 to 2026-12-06).** The game-agent ran on Robin's three traces (USD 0.640, 230 s, within the USD 0.75 cap; one number unvalidated by `tools/check_report.py`). `Game tests` passed on `56e1bec`. `Final` failed at its generated-files check and `python -m team render` regenerated `agent-team/team.json` and `agent-team/board.html` for the two 2026-12-05 handoffs. Web builds go out through itch.io and the web export; the second-machine run is in the plan's Milestone record.
 
 Describes how production work is delegated to agents and where their configuration lives. Tags: **[Exists]** the artifact is in the repo, **[Planned]** not yet written, **[Open]**. The about-the-game agent has a live evaluation record in §4.
 
@@ -23,7 +24,7 @@ Describes how production work is delegated to agents and where their configurati
 | Memory | `~/.claude/projects/.../memory/` (private to the author; not part of the archive) |
 | Test command | `python3 godot/tests/run_tests.py` (all suites); single level: `godot --headless --path godot -- --level=dangers --autotest` |
 | Human override | Author approves every commit and push; agents never rebuild `godot/assets/` or write to `art/` without an explicit request (`AGENTS.md`) |
-| Spending / timeouts | `game-agent`: USD 0.50 per run, no retries. A time limit is **[Open]**. Other agent sessions **[Open]** |
+| Spending / timeouts | `game-agent`: USD 0.75 per run since 2026-12-05, no retries, no time limit. Other agent sessions **[Open]** |
 | Logging | `project-docs/decision-log.md` (one entry per session, `.claude/skills/log-decisions/SKILL.md`), git history, `TODO.md`, the Notion Totenbuch Tasks, Weekly PPP and Risk Register databases |
 
 ## 2. Role coverage map
@@ -102,6 +103,6 @@ Position: About the game. The telemetry analyst reviews desktop playtest traces 
 ## 6. Open questions
 
 1. Is a production-skill plugin enough for the extension artifact?
-2. Model and spending limits per agent session. Set for the `game-agent` (Sonnet, USD 0.50 per run); open for the others.
+2. Model and spending limits per agent session. Set for the `game-agent` (Sonnet, USD 0.75 per run since 2026-12-05); open for the others.
 3. CI: `Game tests` runs `run_tests.py` on the course runner and passes. Is 180 seconds per suite the right limit?
 4. Which new role skills (QA report, release check) are worth writing versus using the coding agent directly? Producer and BI are the student's.

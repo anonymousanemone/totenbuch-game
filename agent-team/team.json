@@ -528,6 +528,22 @@
    "kind": "",
    "routed": false,
    "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-05-tech-to-qa-alpha-small-fixes.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-05-tech-to-qa-survival-widen-stoppers.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
   }
  ],
  "others": [

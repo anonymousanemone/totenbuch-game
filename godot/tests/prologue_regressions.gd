@@ -68,6 +68,7 @@ func rows_fit(scene, dimensions: Vector2i) -> bool:
 
 
 func _run() -> void:
+	Engine.time_scale = 2.0
 	root.get_node("Scroll").tutorial = false   # the lessons are tested on their own; `tutorial` below turns it on
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	root.content_scale_size = Vector2i.ZERO

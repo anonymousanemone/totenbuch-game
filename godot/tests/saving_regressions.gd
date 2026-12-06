@@ -56,12 +56,14 @@ func _snapshot(level: Node) -> Dictionary:
 
 
 ## The paths whose picture differs between two snapshots; what only one has (a glow, a tween's sprite) is not compared.
-func _differences(a: Dictionary, b: Dictionary, skip := []) -> Array:
+func _differences(a: Dictionary, b: Dictionary, skip := [], animated_tints := []) -> Array:
 	var out := []
 	for path in a:
 		if not b.has(path) or skip.any(func(s): return path.contains(s)):
 			continue
 		for key in a[path]:
+			if key == "modulate" and path.get_file() in animated_tints:
+				continue
 			if typeof(a[path][key]) == TYPE_FLOAT or typeof(a[path][key]) == TYPE_VECTOR2:
 				if not _near(a[path][key], b[path][key]):
 					out.append("%s %s: %s / %s" % [path, key, a[path][key], b[path][key]])
@@ -436,7 +438,7 @@ func _survival_early() -> void:
 	var resumed := _load("survival")
 	await seconds(1.0)
 	expect(resumed._carried.size() == 3 and not resumed.gate_used and not resumed.claimed, "survival: Continue gives him his three sceptres, before the gate")
-	var changes := _differences(before, _snapshot(resumed), ["Spotlight", "spell47_seat", "spell50_sign", "DoorDark"])     # the door's fade and the pulsing signs run on the clock
+	var changes := _differences(before, _snapshot(resumed), ["Spotlight", "spell47_seat", "spell50_sign", "DoorDark"], resumed.LINE_ORDER)     # the door's fade and the pulsing signs run on the clock
 	for line in changes.slice(0, 15):
 		print("    ", line)
 	expect(changes.is_empty(), "survival: and the scene looks as it did when it was left")

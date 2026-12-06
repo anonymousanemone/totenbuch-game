@@ -49,6 +49,18 @@ def top(counter, count=3):
     return ", ".join(f"{name} x{n}" for name, n in counter.most_common(count))
 
 
+def input_gap(body):
+    """Median ms between inputs aimed at the puzzle (controls and clicks on puzzle targets), or None."""
+    times = [row["elapsed_ms"] for row in body
+             if row["event"] == "puzzle_action" or (row["event"] == "click" and row.get("puzzle_action"))]
+    steps = [after - before for before, after in zip(times, times[1:])]
+    return median(steps) if steps else None
+
+
+def gap_text(gap):
+    return "-" if gap is None else seconds(gap)
+
+
 def attempt_lines(path, rows, all_spans):
     lines = []
     for span in all_spans:
@@ -63,6 +75,7 @@ def attempt_lines(path, rows, all_spans):
             f"  Attempt {span['id']} {span['level']}/{span['puzzle']} {end['outcome'] if end else 'unfinished'} "
             f"{seconds(end['duration_ms']) if end else '-'} | waited {waited} before live | "
             f"{aimed} puzzle clicks, {len(clicks) - aimed} other clicks | controls: {top(controls, 4) or 'none'} | "
+            f"median gap between puzzle inputs {gap_text(input_gap(body))} | "
             f"drags: {top(drags, 4) or 'none'} | {path}:{rows[span['first']]['seq']}-{rows[span['last']]['seq']}")
     return lines
 
@@ -84,6 +97,9 @@ def trend_lines(path, rows, all_spans):
             first = median(span["end"]["duration_ms"] for span in group[:half])
             last = median(span["end"]["duration_ms"] for span in group[half:])
             text += f", median duration {seconds(first)} then {seconds(last)}"
+            gaps = [[input_gap(rows[span["first"]: span["last"] + 1]) for span in part] for part in (group[:half], group[half:])]
+            early, late = (median(g for g in part if g is not None) if any(g is not None for g in part) else None for part in gaps)
+            text += f", median gap between inputs {gap_text(early)} then {gap_text(late)}"
         lines.append(f"{text} | {path}:{group[0]['end']['seq']},{group[-1]['end']['seq']}")
     return lines
 
@@ -143,10 +159,16 @@ def reading_lines(path, rows, all_spans):
         before = rows[start: span["first"]]
         described = [row["entry"] for row in before if row["event"] == "description"]
         journal = sum(row["event"] == "journal" and row.get("open") for row in before)
+        token = span["puzzle"].split(".")[-1]
+        named = [(index, row["entry"]) for index, row in enumerate(rows) if row["event"] == "description" and token in row["entry"]]
+        early = [f"{entry} (seq {rows[index]['seq']})" for index, entry in named if index < span["first"]]
+        late = [f"{entry} (seq {rows[index]['seq']})" for index, entry in named if index > span["first"]]
+        own = ("none anywhere in the trace" if not named else
+               f"before: {', '.join(early[:4]) or 'none'}; after: {', '.join(late[:4]) or 'none'}")
         lines.append(
             f"  {span['level']}/{span['puzzle']} first attempt {span['id']}: {len(described)} descriptions "
-            f"({len(set(described))} distinct), {journal} journal opens before it | "
-            f"{path}:{rows[start]['seq']}-{rows[span['first']]['seq']}")
+            f"({len(set(described))} distinct), {journal} journal opens since the last attempt or visit start | "
+            f"descriptions with '{token}' in the entry name, {own} | {path}:{rows[start]['seq']}-{rows[span['first']]['seq']}")
     return lines
 
 
@@ -160,7 +182,7 @@ def report(path, rows, args):
     out += burst_lines(path, rows, all_spans, args.burst_gap, args.burst_min, args.top) or ["  none"]
     out.append(f"Idle gaps of {args.gap} s or more between events (position samples ignored, longest first)")
     out += gap_lines(path, rows, all_spans, args.gap, args.top) or ["  none"]
-    out.append("Reading before the first attempt at each puzzle (since the last attempt, visit start or level finish)")
+    out.append("Reading before the first attempt at each puzzle (entries are matched by the puzzle id's last part, so a caption named differently is missed)")
     out += reading_lines(path, rows, all_spans) or ["  none"]
     return out
 

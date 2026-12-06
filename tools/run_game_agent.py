@@ -13,8 +13,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 QUESTIONS = (
-    "Follow the report structure in your definition. Explain why things may have happened, what the player may "
-    "have felt, and what each moment may say about the game, with ranked hypotheses and the evidence for and "
+    "Follow the report structure in your definition. Explain why things may have happened, whether the player "
+    "was frustrated, and what each moment may say about the game, with ranked hypotheses and the evidence for and "
     "against each. Cover the four standing questions: (1) where do the instructions, hints and feedback seem "
     "adequate, and where might the player need more guidance; (2) where does the player stall, hesitate or "
     "backtrack, and which of those could be ordinary exploration; (3) what kind of player is this in this session; "
@@ -41,7 +41,7 @@ def main():
     parser.add_argument("--name", help="file name stem (default: the first trace's name)")
     parser.add_argument("--author-attempt", action="append", default=[], metavar="RUN:ATTEMPT")
     parser.add_argument("--timeout", type=int, default=None, help="seconds (default: no limit)")
-    parser.add_argument("--budget", default="0.75", help="USD cap per run (default 0.75)")
+    parser.add_argument("--budget", default="1.00", help="USD cap per run (default 1.00)")
     args = parser.parse_args()
     traces = [trace.resolve().relative_to(ROOT) for trace in args.traces]
     run_id = args.name or traces[0].stem

@@ -1,6 +1,6 @@
 # Totenbuch Playtest Log
 
-**Status:** Initial (G2/G3), with the December 5 session added.
+**Status:** Update, with the December 5 external web playtest and its follow-up fixes.
 
 ## November 29, 2026 · Desktop playtest
 
@@ -54,7 +54,7 @@ The `game-agent` (Claude Sonnet 5.5) analyzed the recorded session after play. T
 - **Participant and consent.** External player with code `robin`. The author asked for consent verbally and the player agreed. The player confirmed it by clicking "record playtrace" in the game and emailed the trace files to the author.
 - **Prior exposure.** Not recorded.
 - **Build and configuration.** The alpha 1.0 web build from itch.io, at commit `592746abf4138607cb10d825ca151620d95ec9f9` of the course repository (it is not in this checkout), clean tree, Godot 4.7.2, no development arguments. Trace format 1. The player used their own browser on their own computer, which also meets the Beta check that the export runs on a second machine.
-- **Procedure.** A silent playtest with no coaching. The player played the whole game in one session. The page was reloaded between levels, so the session is recorded as three trace files. Each one resumes from saved progress and ends with Download trace:
+- **Procedure.** The player played the whole game in one silent session, with three spoken hints at Survival 59 as noted below. The page was reloaded between levels, so the session is recorded as three trace files. Each one resumes from saved progress and ends with Download trace:
   - `c5c0bf6e42d715724e9bd6a2`, started 16:34:05 UTC, 37.0 min: Prologue and Procession (Procession restarted once, line 818).
   - `d02901109ef3c4f0096a16d7`, started 17:11:17 UTC, 40.8 min: Dangers.
   - `dc4734b4c0ecc65c10b23937`, started 17:52:13 UTC, 19.5 min: Survival, to its ending.
@@ -67,4 +67,5 @@ The `game-agent` (Claude Sonnet 5.5) analyzed the recorded session after play. T
   - Prologue: a click skips the sprint tutorial.
 - **Trace analysis.** The [game-agent report](telemetry/2026-12-05-robin-alpha-1.0-game-agent-report.md) and the [scripted summary](telemetry/2026-12-05-robin-alpha-1.0-summary.txt) read the three files as one session.
 - **Outcomes recorded 2026-12-06.** The palm frond is recovered by `offering_table.gd` and the Prologue sprint tutorial no longer ends on a click (both in the tracker, 2026-12-05). Survival's Hint ladders are written (`87a15d8`); the Hint button greys out in minigames with no hints. The Eater of the Ass instruction line now reads "Spear the snake when its head is fully raised and don't strike the donkey" (`7c03e8a`). The Apep stab-count and nudge tasks were closed. The [game-agent run](telemetry/2026-12-05-robin-alpha-1.0-cli-game-agent-report.md) cost USD 0.640 in 230 s.
+- **Survival 59 follow-up.** The six water lines now blink while unsolved. Clicking the tree plays their order, and clicking a water line opens a close view for entering the sequence. Clicks off the lines are ignored in that view, and a wrong line returns the player to walking (`3dce6c4`, `2a09ca3`).
 - **Helper moment.** The author's notes record three spoken hints at Survival 59, given as if the Hint button had been pressed because that puzzle had no hint phases. The session is otherwise uncoached.

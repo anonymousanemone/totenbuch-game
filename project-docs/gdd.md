@@ -7,8 +7,8 @@
 - **Confirmed.** The core loop runs end to end in Procession and Dangers: an external player (P01) played both on 2026-11-29. P01 read 8 descriptions before the first Procession action, which fits the hypothesis. P01 also pressed Hint 4 times in Standards and was coached in five places, so "solves without the hint" is not confirmed yet. [Initial Playtest Log](playtest-log.md)
 - **Changed.** 2026-11-18: the first playable is the existing Procession, with no new level, and release is a web export. 0.2 (2026-11-19) corrected the level list, hints, audio and delivery against the repo. 0.3 (2026-11-29) locks the G3 scope in Section 7: four levels, and the Weighing of the Heart's puzzles out.
 - **Made from the playtest (2026-11-29, committed in a599c9b, tests pass).** A double-tap sprint (P01's request) and an easier Apep (E39): a slower final wave and a slightly larger hit area. The head of the snake in E40 was made obvious (done 2026-12-04). The Offerings placement marks and four round breads were left as they are, an accepted minor defect (plan, Release decisions).
-- **Alpha and Beta (2026-12-04 and 2026-12-05).** The author declared Alpha complete on Dec 4 with Prologue, Procession, Dangers and Survival playable. On Dec 5 a second external player (Robin) played the alpha 1.0 web build from the Prologue to the Survival ending with no coaching on their own computer, and the three traces are in the [Playtest Log](playtest-log.md). The traces show no Hint presses in Prologue, Procession or Dangers. The findings became tasks and were closed the same day (plan, Milestone record). Mid-level saving and resuming, with Play, Continue and Play again on the map, was built (task done 2026-12-04). The Prologue lessons and Survival's Hint ladders are written.
-- **Game agent position: about the game.** The game-agent is a telemetry analyst. It reads the play trace after a session, and the game plays without it. Its result against the scripted baseline is in the [live evaluation](telemetry/2026-11-29-game-agent-sonnet-evaluation.md).
+- **Alpha and Beta (2026-12-04 and 2026-12-05).** The author declared Alpha complete on Dec 4 with Prologue, Procession, Dangers and Survival playable. On Dec 5 a second external player (Robin) played the alpha 1.0 web build from the Prologue to the Survival ending on their own computer. The traces show no Hint presses in Prologue, Procession or Dangers, and the author recorded three spoken hints at Survival 59. The [Playtest Log](playtest-log.md) links the traces and records the fixes. Mid-level saving and resuming, with Play, Continue and Play again on the map, was built (task done 2026-12-04). The Prologue lessons and Survival's Hint ladders are written.
+- **Game agent position: about the game.** The game-agent is a telemetry analyst. It reads the play trace after a session, and the game plays without it. The [Configuration Document](configuration.md#4-game-agent) records the live evaluations and scripted baseline.
 
 Tags: **[Built]** exists in the repo, **[Proposed]** intended but not built, **[Open]** undecided, see Section 16. Nothing here is marked *verified* yet: the existing test suites (`python3 godot/tests/run_tests.py`) cover rule integrity, not whether players enjoy or understand the game.
 
@@ -62,13 +62,13 @@ Eighteen level cards on the map, in six acts and a prologue (`Scroll.SCENES`, `g
 
 | Act | Card (spells) | State |
 |---|---|---|
-| Prologue | Guarding the Body (151–154) | **[Built]** to walk: five stages, each done at its left wall. Lessons not built |
+| Prologue | Guarding the Body (151–154) | **[Built]** tutorial with lessons and a balance minigame |
 | I | Funeral Procession (1–15) | **[Built]** puzzles: eight rites (haul, standards, offering table, goose, water, bulls, opening of the mouth, offering stand) |
 | I | Night Journey (17) | **[Built]** to walk and read |
 | I | The Councils (18) | not built |
 | I | Mouth and Heart (21–30) | **[Built]** to walk and read |
 | II | Dangers on the Road (31–42) | **[Built]** fights for 31–41; 42 is text only |
-| II | Survival and Sustenance (43–63) | **[Built]** puzzles and minigames |
+| II | Survival and Sustenance (43–63) | **[Built]** puzzles and minigames, ending with the water sequence |
 | III | Coming Forth by Day (64–75), Transformations (76–88), Ba and Tomb (89–92), Thoth and the Boats (93–109) | not built |
 | IV | Field of Offerings (110) | **[Built]** to walk and read |
 | IV | Souls of the Towns (112–124) | not built |
@@ -78,7 +78,7 @@ Eighteen level cards on the map, in six acts and a prologue (`Scroll.SCENES`, `g
 | VI | Thoth Opens the Sky (161) | **[Built]** to walk; the door opens as you come to it |
 | VI | Weighing of the Heart (125) | **[Built]** to walk and read; its puzzles are in `archive/` |
 
-Three levels carry puzzles or minigames (Procession, Dangers, Survival); eight are walk-and-read or walk-only. No other level gets puzzles; the seven cows (148) and the amulets (155–160) are not on the map. The strange creatures (162–165) are off the map. What each built level plays: `.claude/skills/suggest-games/levels.md`. Catalogue of ideas: `ideas.md`.
+Four levels carry lessons, puzzles or minigames (Prologue, Procession, Dangers, Survival). The browser exports show Acts I–II and the Prologue. The review build opens all four playable levels from the start, and the itch.io build unlocks them in order. The seven cows (148), the amulets (155–160) and the strange creatures (162–165) are off the map. What each built level plays: `.claude/skills/suggest-games/levels.md`. Catalogue of ideas: `ideas.md`.
 
 **Scope for G2:** the first playable is the existing Procession (decided 2026-11-18); no new level is built for G2. 
 
@@ -123,7 +123,7 @@ New artwork drawn from scratch; procedural levels; multiplayer.
 
 ## 15. Playtest plan (Initial)
 
-**Test question.** Do players look before acting? The protocol is one external player per build on a level they have not seen, with think-aloud and no coaching; the 2026-12-05 session followed it for the whole game. The `playtest-agent` subagent runs cold-tester playtests on the web release and records a trace for each. Desktop trace logging captured the November 29 session.
+**Test question.** Do players look before acting? The protocol calls for an external player on a level they have not seen, with think-aloud and no coaching. The [Playtest Log](playtest-log.md) records how each session was run. The `playtest-agent` subagent runs cold-tester playtests on the web release and records a trace for each. Desktop trace logging captured the November 29 session.
 
 **G2/G3 evidence.** The November 29 desktop session captured an external player in Procession and Dangers, including where they used hints and where the author took over. The log records the observed procedure and remaining questions. [Initial Playtest Log](playtest-log.md)
 

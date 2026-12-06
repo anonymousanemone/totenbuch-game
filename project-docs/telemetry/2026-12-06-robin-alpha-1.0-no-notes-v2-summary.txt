@@ -1,0 +1,192 @@
+Run c5c0bf6e42d715724e9bd6a2 | build 592746abf4138607cb10d825ca151620d95ec9f9 (clean) | review consent and observer notes | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:1
+  Terminal: download | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:1403
+  Attempt 1 [player or unassigned] prologue/prologue.swap win 34318 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:32
+  Attempt 2 [player or unassigned] prologue/prologue.signs win 36655 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:66
+  Attempt 3 [player or unassigned] prologue/prologue.mummy win 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:72
+  Attempt 4 [player or unassigned] prologue/prologue.jar win 10834 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:82
+  Attempt 5 [player or unassigned] prologue/prologue.balance fail 9091 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:92
+  Attempt 6 [player or unassigned] prologue/prologue.balance win 12408 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:103
+  Attempt 7 [player or unassigned] prologue/prologue.bowl win 4266 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:131
+  Attempt 8 [player or unassigned] prologue/prologue.flip win 3335 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:149
+  Attempt 9 [player or unassigned] prologue/prologue.beards win 14326 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:193
+  Attempt 10 [player or unassigned] procession/procession.haul win 14049 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:262
+  Attempt 11 [player or unassigned] procession/procession.standards quit 78525 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:349
+  Attempt 12 [player or unassigned] procession/procession.bulls quit 27445 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:369
+  Attempt 13 [player or unassigned] procession/procession.bulls win 9518 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:387
+  Attempt 14 [player or unassigned] procession/procession.offerings quit 5925 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:399
+  Attempt 15 [player or unassigned] procession/procession.offerings quit 57291 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:482
+  Attempt 16 [player or unassigned] procession/procession.offerings quit 11149 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:498
+  Attempt 17 [player or unassigned] procession/procession.offerings quit 5967 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:508
+  Attempt 18 [player or unassigned] procession/procession.offerings quit 256291 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:813
+  Attempt 19 [player or unassigned] procession/procession.haul win 12542 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:841
+  Attempt 20 [player or unassigned] procession/procession.standards quit 675 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:845
+  Attempt 21 [player or unassigned] procession/procession.offerings win 245290 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:1100
+  Attempt 22 [player or unassigned] procession/procession.standards quit 39191 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:1137
+  Attempt 23 [player or unassigned] procession/procession.bulls win 3390 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:1162
+  Attempt 24 [player or unassigned] procession/procession.standards quit 20742 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:1208
+  Attempt 25 [player or unassigned] procession/procession.standards win 20627 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:1250
+  Attempt 26 [player or unassigned] procession/procession.opening_mouth win 12044 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:1284
+  Attempt 27 [player or unassigned] procession/procession.water win 16712 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:1326
+  Puzzle totals by recorded attempt duration (includes time spent playing):
+    [player or unassigned] procession/procession.offerings: 6 attempts (5 quit, 1 win), 581913 ms total, 256291 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:399,482,498,508,813,1100
+    [player or unassigned] procession/procession.standards: 5 attempts (4 quit, 1 win), 159760 ms total, 78525 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:349,845,1137,1208,1250
+    [player or unassigned] procession/procession.bulls: 3 attempts (1 quit, 2 win), 40353 ms total, 27445 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:369,387,1162
+    [player or unassigned] prologue/prologue.signs: 1 attempts (1 win), 36655 ms total, 36655 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:66
+    [player or unassigned] prologue/prologue.swap: 1 attempts (1 win), 34318 ms total, 34318 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:32
+    [player or unassigned] procession/procession.haul: 2 attempts (2 win), 26591 ms total, 14049 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:262,841
+    [player or unassigned] prologue/prologue.balance: 2 attempts (1 fail, 1 win), 21499 ms total, 12408 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:92,103
+    [player or unassigned] procession/procession.water: 1 attempts (1 win), 16712 ms total, 16712 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:1326
+    [player or unassigned] prologue/prologue.beards: 1 attempts (1 win), 14326 ms total, 14326 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:193
+    [player or unassigned] procession/procession.opening_mouth: 1 attempts (1 win), 12044 ms total, 12044 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:1284
+    [player or unassigned] prologue/prologue.jar: 1 attempts (1 win), 10834 ms total, 10834 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:82
+    [player or unassigned] prologue/prologue.bowl: 1 attempts (1 win), 4266 ms total, 4266 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:131
+    [player or unassigned] prologue/prologue.flip: 1 attempts (1 win), 3335 ms total, 3335 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:149
+    [player or unassigned] prologue/prologue.mummy: 1 attempts (1 win), 0 ms total, 0 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:72
+  Visit 1 prologue (play): finished | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:3,194
+    Descriptions before first action: 13 | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:6,14,16,25,35,37,43,53,55,57,59,63,69,73
+    hint_request: 0 | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:3-195
+    hint_delivery: 0 | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:3-195
+  Visit 2 procession (play): ended without finish | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:196,819
+    Descriptions before first action: 21 | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:199,201,203,205,207,210,212,214,216,218,220,222,224,226,228,231,233,235,238,241,243,244
+    hint_request: 0 | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:196-819
+    hint_delivery: 0 | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:196-819
+  Visit 3 procession (play): finished | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:822,1393
+    Descriptions before first action: 0 | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:824
+    hint_request: 0 | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:822-1394
+    hint_delivery: 0 | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:822-1394
+  Visit 4 dangers (play): ended without finish | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:1395,1401
+    hint_request: 0 | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:1395-1401
+    hint_delivery: 0 | project-docs/telemetry/playtraces/robin-totenbuch-trace-c5c0bf6e42d715724e9bd6a2.jsonl:1395-1401
+  Limits: durations alone do not establish stalls. Thrust inputs do not establish wave hits.
+Run d02901109ef3c4f0096a16d7 | build 592746abf4138607cb10d825ca151620d95ec9f9 (clean) | review consent and observer notes | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1
+  Terminal: download | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1732
+  Attempt 1 [player or unassigned] dangers/e31 win 33889 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:56
+  Attempt 2 [player or unassigned] dangers/e32 failure 8774 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:98
+  Attempt 3 [player or unassigned] dangers/e33 failure 12643 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:117
+  Attempt 4 [player or unassigned] dangers/e33 failure 12330 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:128
+  Attempt 5 [player or unassigned] dangers/e33 failure 16507 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:143
+  Attempt 6 [player or unassigned] dangers/e33 win 23791 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:154
+  Attempt 7 [player or unassigned] dangers/e32 failure 7683 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:184
+  Attempt 8 [player or unassigned] dangers/e32 failure 12444 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:226
+  Attempt 9 [player or unassigned] dangers/e35 failure 18416 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:262
+  Attempt 10 [player or unassigned] dangers/e35 failure 26857 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:297
+  Attempt 11 [player or unassigned] dangers/e36 win 7223 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:322
+  Attempt 12 [player or unassigned] dangers/e37 failure 12009 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:339
+  Attempt 13 [player or unassigned] dangers/e37 failure 11924 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:349
+  Attempt 14 [player or unassigned] dangers/e37 failure 18425 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:361
+  Attempt 15 [player or unassigned] dangers/e37 failure 12824 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:372
+  Attempt 16 [player or unassigned] dangers/e37 failure 11732 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:382
+  Attempt 17 [player or unassigned] dangers/e37 failure 18624 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:395
+  Attempt 18 [player or unassigned] dangers/e32 failure 15872 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:438
+  Attempt 19 [player or unassigned] dangers/e32 failure 7392 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:461
+  Attempt 20 [player or unassigned] dangers/e32 failure 8708 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:478
+  Attempt 21 [player or unassigned] dangers/e32 failure 10400 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:505
+  Attempt 22 [player or unassigned] dangers/e32 win 21150 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:556
+  Attempt 23 [player or unassigned] dangers/e35 failure 26983 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:599
+  Attempt 24 [player or unassigned] dangers/e35 failure 26625 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:641
+  Attempt 25 [player or unassigned] dangers/e35 win 36475 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:693
+  Attempt 26 [player or unassigned] dangers/e37 failure 12748 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:703
+  Attempt 27 [player or unassigned] dangers/e37 failure 12441 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:715
+  Attempt 28 [player or unassigned] dangers/e37 failure 11714 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:727
+  Attempt 29 [player or unassigned] dangers/e37 failure 11325 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:738
+  Attempt 30 [player or unassigned] dangers/e37 failure 13198 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:752
+  Attempt 31 [player or unassigned] dangers/e37 failure 15006 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:766
+  Attempt 32 [player or unassigned] dangers/e37 failure 19232 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:781
+  Attempt 33 [player or unassigned] dangers/e37 failure 18423 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:793
+  Attempt 34 [player or unassigned] dangers/e37 failure 11238 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:805
+  Attempt 35 [player or unassigned] dangers/e37 failure 15323 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:817
+  Attempt 36 [player or unassigned] dangers/e37 failure 12259 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:827
+  Attempt 37 [player or unassigned] dangers/e37 failure 14957 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:837
+  Attempt 38 [player or unassigned] dangers/e37 failure 19031 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:851
+  Attempt 39 [player or unassigned] dangers/e37 failure 15825 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:863
+  Attempt 40 [player or unassigned] dangers/e37 failure 12232 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:874
+  Attempt 41 [player or unassigned] dangers/e37 failure 11590 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:886
+  Attempt 42 [player or unassigned] dangers/e37 failure 14759 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:896
+  Attempt 43 [player or unassigned] dangers/e37 failure 14278 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:907
+  Attempt 44 [player or unassigned] dangers/e37 failure 14632 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:923
+  Attempt 45 [player or unassigned] dangers/e37 failure 22098 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:937
+  Attempt 46 [player or unassigned] dangers/e37 failure 15357 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:949
+  Attempt 47 [player or unassigned] dangers/e37 failure 21274 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:962
+  Attempt 48 [player or unassigned] dangers/e37 failure 14601 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:974
+  Attempt 49 [player or unassigned] dangers/e37 failure 16158 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:986
+  Attempt 50 [player or unassigned] dangers/e37 failure 16271 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1001
+  Attempt 51 [player or unassigned] dangers/e37 win 19699 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1012
+  Attempt 52 [player or unassigned] dangers/e39 quit 320980 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1450
+  Attempt 53 [player or unassigned] dangers/e39 failure 12127 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1465
+  Attempt 54 [player or unassigned] dangers/e39 failure 118778 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1509
+  Attempt 55 [player or unassigned] dangers/e39 failure 62711 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1544
+  Attempt 56 [player or unassigned] dangers/e40 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1549
+  Attempt 57 [player or unassigned] dangers/e41 failure 30426 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1582
+  Attempt 58 [player or unassigned] dangers/e41 win 24488 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1609
+  Attempt 59 [player or unassigned] dangers/e40 failure 5731 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1634
+  Attempt 60 [player or unassigned] dangers/e40 failure 4141 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1646
+  Attempt 61 [player or unassigned] dangers/e40 failure 11700 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1671
+  Attempt 62 [player or unassigned] dangers/e40 win 13949 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1700
+  Attempt 63 [player or unassigned] dangers/e39 win 7543 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1708
+  Attempt 64 [player or unassigned] survival/survival.45 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1725
+  Puzzle totals by recorded attempt duration (includes time spent playing):
+    [player or unassigned] dangers/e39: 5 attempts (3 failure, 1 quit, 1 win), 522139 ms total, 320980 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1450,1465,1509,1544,1708
+    [player or unassigned] dangers/e37: 32 attempts (31 failure, 1 win), 481207 ms total, 22098 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:339,349,361,372,382,395,703,715,727,738,752,766,781,793,805,817,827,837,851,863,874,886,896,907,923,937,949,962,974,986,1001,1012
+    [player or unassigned] dangers/e35: 5 attempts (4 failure, 1 win), 135356 ms total, 36475 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:262,297,599,641,693
+    [player or unassigned] dangers/e32: 8 attempts (7 failure, 1 win), 92423 ms total, 21150 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:98,184,226,438,461,478,505,556
+    [player or unassigned] dangers/e33: 4 attempts (3 failure, 1 win), 65271 ms total, 23791 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:117,128,143,154
+    [player or unassigned] dangers/e41: 2 attempts (1 failure, 1 win), 54914 ms total, 30426 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1582,1609
+    [player or unassigned] dangers/e40: 5 attempts (1 canceled, 3 failure, 1 win), 35521 ms total, 13949 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1549,1634,1646,1671,1700
+    [player or unassigned] dangers/e31: 1 attempts (1 win), 33889 ms total, 33889 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:56
+    [player or unassigned] dangers/e36: 1 attempts (1 win), 7223 ms total, 7223 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:322
+    [player or unassigned] survival/survival.45: 1 attempts (1 canceled), 0 ms total, 0 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1725
+  Visit 1 dangers (play): finished | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:3,1709
+    Descriptions before first action: 1 | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:10,12
+    hint_request: 0 | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:3-1710
+    hint_delivery: 0 | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:3-1710
+  Visit 2 survival (play): ended without finish | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1711,1730
+    Descriptions before first action: 5 | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1714,1716,1718,1720,1722,1723
+    hint_request: 0 | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1711-1730
+    hint_delivery: 0 | project-docs/telemetry/playtraces/robin-totenbuch-trace-d02901109ef3c4f0096a16d7.jsonl:1711-1730
+  Limits: durations alone do not establish stalls. Thrust inputs do not establish wave hits.
+Run dc4734b4c0ecc65c10b23937 | build 592746abf4138607cb10d825ca151620d95ec9f9 (clean) | review consent and observer notes | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:1
+  Terminal: download | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:849
+  Attempt 1 [player or unassigned] survival/survival.45 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:74
+  Attempt 2 [player or unassigned] survival/survival.45 win 13349 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:182
+  Attempt 3 [player or unassigned] survival/survival.50 failure 26442 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:238
+  Attempt 4 [player or unassigned] survival/survival.50 win 42899 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:279
+  Attempt 5 [player or unassigned] survival/survival.52 win 10023 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:291
+  Attempt 6 [player or unassigned] survival/survival.53 win 17316 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:319
+  Attempt 7 [player or unassigned] survival/survival.57 win 40915 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:412
+  Attempt 8 [player or unassigned] survival/survival.59 quit 3933 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:439
+  Attempt 9 [player or unassigned] survival/survival.59 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:453
+  Attempt 10 [player or unassigned] survival/survival.59 quit 2174 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:468
+  Attempt 11 [player or unassigned] survival/survival.59 quit 7316 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:501
+  Attempt 12 [player or unassigned] survival/survival.59 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:508
+  Attempt 13 [player or unassigned] survival/survival.59 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:531
+  Attempt 14 [player or unassigned] survival/survival.59 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:543
+  Attempt 15 [player or unassigned] survival/survival.59 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:546
+  Attempt 16 [player or unassigned] survival/survival.59 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:555
+  Attempt 17 [player or unassigned] survival/survival.59 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:564
+  Attempt 18 [player or unassigned] survival/survival.59 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:572
+  Attempt 19 [player or unassigned] survival/survival.59 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:605
+  Attempt 20 [player or unassigned] survival/survival.59 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:611
+  Attempt 21 [player or unassigned] survival/survival.59 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:614
+  Attempt 22 [player or unassigned] survival/survival.59 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:617
+  Attempt 23 [player or unassigned] survival/survival.59 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:621
+  Attempt 24 [player or unassigned] survival/survival.59 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:667
+  Attempt 25 [player or unassigned] survival/survival.59 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:677
+  Attempt 26 [player or unassigned] survival/survival.59 quit 28625 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:795
+  Attempt 27 [player or unassigned] survival/survival.59 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:811
+  Attempt 28 [player or unassigned] survival/survival.59 canceled 0 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:815
+  Attempt 29 [player or unassigned] survival/survival.59 win 40361 ms | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:838
+  Puzzle totals by recorded attempt duration (includes time spent playing):
+    [player or unassigned] survival/survival.59: 22 attempts (17 canceled, 4 quit, 1 win), 82409 ms total, 40361 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:439,453,468,501,508,531,543,546,555,564,572,605,611,614,617,621,667,677,795,811,815,838
+    [player or unassigned] survival/survival.50: 2 attempts (1 failure, 1 win), 69341 ms total, 42899 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:238,279
+    [player or unassigned] survival/survival.57: 1 attempts (1 win), 40915 ms total, 40915 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:412
+    [player or unassigned] survival/survival.53: 1 attempts (1 win), 17316 ms total, 17316 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:319
+    [player or unassigned] survival/survival.45: 2 attempts (1 canceled, 1 win), 13349 ms total, 13349 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:74,182
+    [player or unassigned] survival/survival.52: 1 attempts (1 win), 10023 ms total, 10023 ms longest | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:291
+  Visit 1 survival (play): finished | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:3,846
+    Descriptions before first action: 31 | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,46,48,50,52,55,57,59,61,63,65,67,69,71,72
+    hint_request: 3 | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:632,660,663
+    hint_delivery: 3 | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:633,661,664
+    Hint delivered for , phase  | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:633
+    Hint delivered for , phase  | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:661
+    Hint delivered for , phase  | project-docs/telemetry/playtraces/robin-totenbuch-trace-dc4734b4c0ecc65c10b23937.jsonl:664
+  Limits: durations alone do not establish stalls. Thrust inputs do not establish wave hits.

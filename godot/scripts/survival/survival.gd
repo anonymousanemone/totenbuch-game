@@ -39,7 +39,8 @@ const PLAYED_PIECES := ["spell43_head", "spell44_head", "spell48_head", "spell50
 const BREATH_HANDS := {"spell54_breath": "spell54_sail", "spell55_breath": "spell55_sail", "spell56_ankh": "spell56_sail",
 	"spell58_drinking": "spell58_sail", "spell60_breath": "spell60_sail", "spell61_breath": "spell61_sail", "spell62_breath": "spell62_sail"}
 const PARTED := ["spell45_mummy", "spell50_mound", "spell52_seated_man", "spell53_seated_man", "spell63_fire",
-	"spell47_caption_1038", "spell48_caption_1041", "spell45_caption_1033", "spell50_caption_1046", "spell52_caption_1049", "spell59_caption_1071"]
+	"spell47_caption_1038", "spell48_caption_1041", "spell45_caption_1033", "spell50_caption_1046", "spell52_caption_1049", "spell59_caption_1071",
+	"spell58_caption_1069", "spell57_caption_1070", "spell54_caption_1059"]
 const DISSOLVE := preload("res://scripts/dangers/dissolve.gdshader")
 const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
 const FIGURE_SHADER := preload("res://scripts/figure.gdshader")
@@ -309,6 +310,7 @@ func _setup_rites() -> void:
 	_head_at = pieces.spell45_mummy_head.position
 	tables.setup()
 	widen.setup()
+	pieces.breath_loc2.z_index = $WallText.z_index + 1      # drawn in 57's column: over its papyrus, so that it glows there
 	arena = VIGNETTE_FRAME.new(self, $Strip.texture, $Papyrus.material)
 	move_child(arena.node, $Figures.get_index())
 	ending.setup()
@@ -392,6 +394,7 @@ func load_state(state: Dictionary) -> void:
 		STREAM.set_share(pieces.spell59_stream, 1.0)
 	for key in state.taken:
 		breaths.taken[key] = true
+	breaths.show_taken()
 	for key in state.filled:
 		breaths.filled[key] = true
 		pieces[key].visible = true
@@ -1082,6 +1085,8 @@ func _parts(id: String) -> Array:
 		return [pieces.spell48_oar, pieces.spell48_feather]
 	if id == "spell59_caption_1071":      # so are its six water signs
 		return LINE_ORDER.map(func(k): return pieces[k])
+	if id in ["spell58_caption_1069", "spell57_caption_1070", "spell54_caption_1059"]:      # so is the sail sign in it
+		return BREATHS.LOCS.filter(func(k): return BREATHS.HOSTS[k].ends_with(id)).map(func(k): return pieces[k])
 	if id == "spell45_caption_1033":      # the sign for "not" is part of its caption
 		return [pieces.spell45_tm]
 	if id == "spell63_fire":          # the flame burns on the fire stand: they are one drawing of fire (63)
@@ -1149,8 +1154,8 @@ func _special_sprites(id: String) -> Array:
 			return [figures.spell50_mound, pieces.spell50_knife]
 		"#flip":
 			return []
-		"#claim":     # the seat sign glows with the whole caption it is part of
-			return [figures.spell47_caption_1038, pieces.spell47_seat]
+		"#claim":     # part for whole, as the knife sign: while it claims, the seat sign glows alone
+			return [pieces.spell47_seat]
 		"#spell45_tm":     # so does the sign for "not", while he steadies the mummy
 			return [figures.spell45_caption_1033, pieces.spell45_tm]
 		"#imprints":

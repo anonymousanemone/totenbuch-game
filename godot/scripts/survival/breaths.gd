@@ -23,6 +23,10 @@ const ON_PYLON := Vector2(7340.0, 262.0)   ## 47: where the first sail lies on t
 const PYLON_STEP := 26.0                ## ... and the next, along it
 const FLIGHT := 0.5                     ## s a sail takes from the sign where he found it to his hands
 const FLIGHT_Z := 7                     ## drawn over the text column (z 6) on the way
+## The text each sign is drawn in (its caption, or 57's column): once its sail is taken the sign is cut out of it,
+## and the sign's own drawing is left as a faint imprint.
+const HOSTS := {"breath_loc1": "Figures/Spell58/spell58_caption_1069", "breath_loc2": "WallText/Spell57/spell57_vert",
+	"breath_loc3": "Figures/Spell57/spell57_caption_1070", "breath_loc4": "Figures/Spell54/spell54_caption_1059"}
 
 var game
 var taken := {}                  ## spot key -> true once its sail is found
@@ -33,6 +37,8 @@ var flying: Array[MoveableObject] = []   ## found sails on their way to him: not
 var _held: MoveableObject
 var _turn := 0.0                 ## how far over he was when the stack was last laid out (0 upright, 1 upside down)
 var _facing_right := false       ## which way he faced when the stack was last laid out
+var _whole := {}                 ## host sprite -> its own texture, with every sign drawn
+var _offset := {}                ## sign key -> where the sign lies in its host's texture (px)
 
 
 func _init(level) -> void:
@@ -52,6 +58,7 @@ func reset() -> void:
 	flying.clear()
 	_held = null
 	taken.clear()
+	show_taken()
 	filled.clear()
 	for key in HANDS:
 		game.pieces[key].visible = false
@@ -71,6 +78,7 @@ func take(key: String) -> void:
 	if taken.has(key):
 		return
 	taken[key] = true
+	show_taken()
 	give_sail(game.pieces[key].texture, game.pieces[key].global_position)
 
 
@@ -236,10 +244,42 @@ func all_filled() -> bool:
 	return HANDS.all(func(k): return filled.has(k))
 
 
+## A sign whose sail is taken has vanished from its text, leaving a faint imprint (as a spent sceptre's on the pylon);
+## the others are drawn whole.
+func show_taken() -> void:
+	if _whole.is_empty():      # first, with every sign where the scene draws it
+		for key in LOCS:
+			var host: Sprite2D = game.get_node(HOSTS[key])
+			_whole[host] = host.texture
+			_offset[key] = Vector2i((game.pieces[key].global_position - host.global_position).round())
+	for key in LOCS:
+		game.pieces[key].modulate = UI.inked(UI.FAINT_INK) if taken.has(key) else Color.WHITE
+	for host: Sprite2D in _whole:
+		var gone := LOCS.filter(func(k): return taken.has(k) and game.get_node(HOSTS[k]) == host)
+		if gone.is_empty():
+			host.texture = _whole[host]
+			continue
+		var image: Image = _whole[host].get_image()
+		image.convert(Image.FORMAT_RGBA8)
+		for key in gone:
+			var sign: Image = game.pieces[key].texture.get_image()
+			sign.convert(Image.FORMAT_RGBA8)
+			for y in sign.get_height():
+				for x in sign.get_width():
+					var a := sign.get_pixel(x, y).a
+					var at: Vector2i = _offset[key] + Vector2i(x, y)
+					if a > 0.0 and at.x >= 0 and at.y >= 0 and at.x < image.get_width() and at.y < image.get_height():
+						var c := image.get_pixel(at.x, at.y)
+						c.a *= 1.0 - a
+						image.set_pixel(at.x, at.y, c)
+		host.texture = ImageTexture.create_from_image(image)
+
+
 ## Debug: every sail he has not yet found or given is in his hands now (seven in all, none left at the signs).
 func give_all() -> void:
 	for key in LOCS:
 		taken[key] = true
+	show_taken()
 	for i in HANDS.size() - carried.size() - filled.size() - flying.size():
 		give_sail(game.pieces[LOCS[0]].texture)
 

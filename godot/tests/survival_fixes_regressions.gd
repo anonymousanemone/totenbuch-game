@@ -155,8 +155,8 @@ func _run() -> void:
 	scene.gate_used = true
 	scene.claimed = false
 	var seat_at := ink_point(scene.pieces.spell47_seat)
-	expect(scene._pick(seat_at) == "#claim" and scene._special_sprites("#claim").has(scene.figures.spell47_caption_1038),
-		"while a claim waits, the seat sign still claims, and it glows with the whole caption")
+	expect(scene._pick(seat_at) == "#claim" and scene._special_sprites("#claim") == [scene.pieces.spell47_seat],
+		"while a claim waits, the seat sign still claims, and it glows alone (part for whole, as the knife sign)")
 	scene.claimed = true
 	expect(scene._pick(seat_at) == "spell47_caption_1038", "once the dwelling is claimed, the seat sign reads its caption")
 	scene.claimed = false

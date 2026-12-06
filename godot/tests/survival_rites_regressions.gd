@@ -687,6 +687,15 @@ func _run() -> void:
 		return Vector2.ZERO
 	var spot: Vector2 = ink_of.call(scene.pieces.breath_loc1)
 	expect(scene._pick(spot) == "#breath_loc1", "a hidden sail's spot can be clicked")
+	expect(scene._special_sprites("#breath_loc1") == [scene.pieces.breath_loc1], "part for whole: a sail sign glows alone")
+	for key in ["breath_loc1", "breath_loc3", "breath_loc4"]:
+		var caption: String = b.HOSTS[key].get_file()
+		expect(caption in scene.PARTED and scene._parts(caption) == [scene.pieces[key]], "%s glows with its whole caption %s" % [key, caption])
+	expect(scene.pieces.breath_loc2.z_index > scene.get_node("WallText").z_index, "the sail sign in 57's column is drawn over its papyrus, so that its glow shows")
+	var host1: Sprite2D = scene.get_node(b.HOSTS.breath_loc1)
+	var whole1: Texture2D = host1.texture
+	var in_host1 := Vector2i(host1.to_local(spot))
+	expect(whole1.get_image().get_pixelv(in_host1).a > 0.5 and scene.pieces.breath_loc1.modulate == Color.WHITE, "before it is taken, the sign is drawn whole in its caption")
 	scene.gate_used = true
 	scene.avatar.min_x = scene.min_x()
 	var centre_of := func(s: Sprite2D) -> float: return s.global_position.x + s.texture.get_width() / 2.0
@@ -700,6 +709,9 @@ func _run() -> void:
 	var flier: MoveableObject = b.flying[0] if b.flying.size() == 1 else null
 	expect(flier != null and b.carried.is_empty() and flier.sprite.global_position.is_equal_approx(scene.pieces.breath_loc1.global_position)
 		and flier.sprite.texture == scene.pieces.breath_loc1.texture and scene.pieces.breath_loc1.visible, "his sail first appears at the sign, which stays drawn")
+	expect(scene.pieces.breath_loc1.modulate == UI.inked(UI.FAINT_INK) and host1.texture != whole1 and host1.texture.get_image().get_pixelv(in_host1).a < 0.05,
+		"taken, the sign vanishes from its caption and leaves a faint imprint")
+	expect(scene._pick(spot) == host1.name and scene._parts(host1.name).has(scene.pieces.breath_loc1), "the imprint is read, and glows, with its caption")
 	expect(b.carried_at(flier.sprite.global_position + Vector2(20.0, 20.0)) == null and b.loc_at(spot) == "", "a sail in flight cannot be dragged, and the sign gives nothing a second time")
 	await seconds(b.FLIGHT / 2.0)
 	expect(flier.sprite.global_position.x != scene.pieces.breath_loc1.global_position.x or flier.sprite.global_position.y != scene.pieces.breath_loc1.global_position.y, "the sail moves towards him")
@@ -804,6 +816,7 @@ func _run() -> void:
 	scene.reset()
 	await frames()
 	expect(b.carried.is_empty() and b.taken.is_empty() and not hand.visible, "starting over, the sails are hidden again")
+	expect(host1.texture == whole1 and scene.pieces.breath_loc1.modulate == Color.WHITE, "starting over, the signs are drawn whole again")
 	scene.gate_used = true
 	scene.avatar.min_x = scene.min_x()
 	var loc3_texture: Texture2D = scene.pieces.breath_loc3.texture

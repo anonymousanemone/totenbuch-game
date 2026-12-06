@@ -51,7 +51,7 @@ func _no_debug_defaults() -> void:
 		"debug: unlock-all and the T menu are added only in a debug build")
 
 
-## The two lists in assets: their keys are real scenes, and the missing-file case.
+## The list in assets: its keys are real scenes, and the missing-file case.
 func _files(scroll) -> Array:
 	var keys: Array = scroll.SCENES.map(func(e): return e.key)
 	scroll.load_levels(scroll.LEVELS)
@@ -59,9 +59,6 @@ func _files(scroll) -> Array:
 	expect(scroll.has_list and not scroll.finish_screen, "the normal list is read and asks for no finish screen")
 	expect(normal.all(func(k): return k in keys), "every key on the normal list is a scene of the scroll")
 	expect(normal == ["prologue", "procession", "dangers", "survival"], "the normal game plays the prologue, Procession, Dangers and Survival")
-	scroll.load_levels(scroll.LEVELS_REVIEW)
-	expect(scroll.playable == ["prologue", "procession", "dangers", "survival"] and scroll.finish_screen and scroll.record,
-		"the review list plays all four levels and asks for a finish screen and recording")
 	scroll.load_levels("res://assets/no_such_list.json")
 	expect(not scroll.has_list and scroll.playable.is_empty() and not scroll.finish_screen, "a missing file means no list")
 	scroll.apply_levels({"finish_screen": true})
@@ -106,7 +103,7 @@ func _normal_rules(scroll, normal: Array) -> void:
 
 
 func _review_rules(scroll) -> void:
-	scroll.load_levels(scroll.LEVELS_REVIEW)
+	scroll.load_levels(scroll.LEVELS, true)
 	scroll.restored.assign([])
 	var listed: Array = scroll.playable.duplicate()
 	for entry in scroll.SCENES:
@@ -168,7 +165,7 @@ func _map(scroll, normal: Array) -> void:
 	scroll.unlock_all = false
 	menu.free()
 
-	scroll.load_levels(scroll.LEVELS_REVIEW)
+	scroll.load_levels(scroll.LEVELS, true)
 	scroll.restored.assign([])
 	menu = load("res://scenes/menu.tscn").instantiate()
 	root.add_child(menu)
@@ -201,8 +198,8 @@ func _map(scroll, normal: Array) -> void:
 
 func _release_map(scroll) -> void:
 	scroll.release_acts_only = true
-	for list in [scroll.LEVELS, scroll.LEVELS_REVIEW]:
-		scroll.load_levels(list)
+	for start_open in [false, true]:
+		scroll.load_levels(scroll.LEVELS, start_open)
 		scroll.restored.assign(["gates"])
 		var menu = load("res://scenes/menu.tscn").instantiate()
 		root.add_child(menu)
@@ -210,6 +207,10 @@ func _release_map(scroll) -> void:
 		var map: Control = menu._map
 		var keys: Array = map.cards.map(func(card): return card.get_meta("key"))
 		expect(keys == ["prologue", "procession", "cosmos", "councils", "mouth", "dangers", "survival"], "release map ends at Act II")
+		for key in scroll.playable:
+			menu._choose(key)
+			expect(map.chosen_go.disabled == (not start_open and key != "prologue"),
+				"release map access for %s with open_all=%s" % [key, start_open])
 		var acts: HBoxContainer = map.get_node("Levels/Acts")
 		var shown := acts.get_children().filter(func(node): return node.visible)
 		expect(shown.map(func(node): return str(node.name)) == ["PadRight", "CapRight", "Prologue", "Gap1", "ActI", "Gap2", "ActII", "CapLeft", "PadLeft"],

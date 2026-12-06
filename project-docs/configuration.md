@@ -71,7 +71,7 @@ The active production agents are Tech Lead and QA. Their role files live in `age
 | BI | Student | `playtest-log.md`; the game-agent reads the traces (§4) | none | n/a | n/a | n/a |
 | Publishing & Release | Student | `.claude/agents/export-agent.md` builds the zip; the student publishes it | none | n/a | n/a | n/a |
 
-Two further agents are not team roles: the `game-agent` (§4) and the `export-agent`. The export-agent (sonnet, `.claude/agents/export-agent.md`, version `5d3de5a`) may change only `godot/export_presets.cfg`, `godot/assets/levels_review.json`, `tools/export_review_web.py` and `.github/workflows/export.yml`. It never publishes, commits or downloads without asking, and it must not claim a platform it did not run (the macOS and Windows presets are untested). It has no run limit set.
+Two further agents are not team roles: the `game-agent` (§4) and the `export-agent`. The export-agent (sonnet, `.claude/agents/export-agent.md`, version `5d3de5a`) may change only `godot/export_presets.cfg`, `godot/assets/levels.json`, `tools/export_review_web.py` and `.github/workflows/export.yml`. It never publishes, commits or downloads without asking, and it must not claim a platform it did not run (the macOS and Windows presets are untested). It has no run limit set.
 
 ## 4. Game agent
 

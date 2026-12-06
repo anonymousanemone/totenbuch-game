@@ -51,10 +51,13 @@ func _run() -> void:
 func _flags(scroll) -> void:
 	scroll.load_levels(scroll.LEVELS)
 	expect(not scroll.record and not scroll.finish_screen, "the normal game has no Record session button and no finish screen")
-	scroll.load_levels(scroll.LEVELS_REVIEW)
-	expect(scroll.record and scroll.finish_screen, "the review list asks for both")
+	scroll.release_acts_only = true
+	for start_open in [false, true]:
+		scroll.load_levels(scroll.LEVELS, start_open)
+		expect(scroll.record and scroll.finish_screen, "release has recording and a finish screen with open_all=%s" % start_open)
 	scroll.apply_levels({"record": true, "finish_screen": true})
 	expect(not scroll.record and not scroll.finish_screen, "without a playable list neither is asked for")
+	scroll.release_acts_only = false
 
 
 func _session() -> void:
@@ -87,7 +90,8 @@ func _menu(scroll) -> void:
 	expect(menu._record == null and buttons.get_child_count() == 4, "no Record session button when the list does not ask for it")
 	expect(menu._finish != null and not menu._finish.visible and menu._title.visible, "the finish page exists and is hidden")
 	menu.free()
-	scroll.load_levels(scroll.LEVELS_REVIEW)
+	scroll.release_acts_only = true
+	scroll.load_levels(scroll.LEVELS)
 	menu = load("res://scenes/menu.tscn").instantiate()
 	menu.trace_directory = DIRECTORY
 	root.add_child(menu)
@@ -132,10 +136,12 @@ func _menu(scroll) -> void:
 		expect(Rect2(Vector2.ZERO, Vector2(dimensions)).encloses(content.get_global_rect()), "the finish page fits %dx%d" % [dimensions.x, dimensions.y])
 	root.size = Vector2i(1280, 720)
 	menu.free()
+	scroll.release_acts_only = false
 
 
 func _finish_flow(scroll) -> void:
-	scroll.load_levels(scroll.LEVELS_REVIEW)
+	scroll.release_acts_only = true
+	scroll.load_levels(scroll.LEVELS, true)
 	scroll.restored.assign(["procession"])
 	scroll.show_finish = false
 	scroll.finish("dangers")
@@ -154,5 +160,6 @@ func _finish_flow(scroll) -> void:
 	scroll.finish("survival")
 	await scene_changed
 	await frames()
-	expect(not current_scene._finish.visible and current_scene._title.visible, "in the normal game the last level returns to the title page")
+	expect(current_scene._finish.visible, "the sequential release ends on the same finish page")
 	current_scene.free()
+	scroll.release_acts_only = false

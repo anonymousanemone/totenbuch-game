@@ -1,10 +1,8 @@
-"""Export the review build as a zip: a release export with the `review` feature, plus a README.
+"""Export a stamped browser release or a desktop review build as a zip.
 
-Targets: `web` (served from a local web server), `macos` or `windows` (a download to run). Presets are in
-godot/export_presets.cfg and need the Godot export templates. The export lands in a folder outside the
-repository and never touches art/ or any asset. The playable levels, the Record session button and the
-finish screen come from godot/assets/levels_review.json, not from this script.
-Usage: python3 tools/export_review_web.py [--target web|macos|windows] [--godot PATH] [--out DIR]
+The `web` and `itch` targets use the same preset and ZIP layout. The `web` target opens every
+playable level from the start. Both ZIPs can be served locally or uploaded to itch.io.
+Usage: python3 tools/export_review_web.py [--target web|itch|macos|windows] [--godot PATH] [--out DIR]
 """
 
 import argparse
@@ -18,22 +16,22 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {
-    "web": {"preset": "Web (review)", "file": "index.html", "zip": "Totenbuch-review-web.zip"},
-    "macos": {"preset": "macOS (review)", "file": "Totenbuch.zip", "zip": "Totenbuch-review-macos.zip"},
-    "windows": {"preset": "Windows (review)", "file": "Totenbuch.exe", "zip": "Totenbuch-review-windows.zip"},
+    "web": {"preset": "Web (release)", "file": "index.html"},
+    "macos": {"preset": "macOS (review)", "file": "Totenbuch.zip"},
+    "windows": {"preset": "Windows (review)", "file": "Totenbuch.exe"},
 }
 README = {
-    "web": """Totenbuch: review build
+    "web": """Totenbuch: browser build
 
-1. Extract the whole folder.
+1. Extract the ZIP into a folder.
 2. On a Mac, double-click Play-on-Mac.command. It starts a local server and opens the game in your browser.
    (If macOS refuses, right-click the file, choose Open, and confirm. Python 3 must be installed.)
    Elsewhere, in a terminal inside the folder run:  python3 play_web.py
 3. Keep the terminal window open while you play. Opening index.html directly will not work.
 
 The map ends at Act II. Select View on a walk-only scene to explore it.
-To record a session, press Record session on the title page before you play. When you finish, or at any
-time from the title page, press Download trace; your browser saves a file named totenbuch-trace-<id>.jsonl.
+To record a session, press Record session on the title page before you play. Press Download trace on the
+title page or Download playtrace on the finish screen. Your browser saves a file named totenbuch-trace-<id>.jsonl.
 Send that file back. It holds clicks, drags, puzzle attempts and times, and nothing else. Closing the tab
 before you download loses the recording.
 Build: {commit} ({tree})
@@ -83,37 +81,57 @@ def refuse_debug_flags():
 
 
 def build_stamp():
-    """The full commit and whether godot/ has uncommitted changes."""
+    """The full commit and whether the game or exporter has uncommitted changes."""
     try:
-        dirty = bool(git("status", "--porcelain", "--untracked-files=all", "--", "godot/"))
+        dirty = bool(git("status", "--porcelain", "--untracked-files=all", "--",
+                         "godot/", str(Path(__file__).resolve()), str(LAUNCHER)))
         return git("rev-parse", "HEAD"), "dirty" if dirty else "clean"
     except (OSError, subprocess.SubprocessError):
         return "unknown", "unknown"
 
 
-def stamp_web(index, commit, tree):
+def stamp_web(index, commit, tree, open_all):
     """Pass the build to the game as user arguments, which the trace header reads."""
     page = index.read_text()
     marker = '"args":[]'
     if marker not in page:
         raise SystemExit("index.html has no empty args list to stamp; the web template changed.")
     arguments = ["--", f"--playtest-commit={commit}", f"--playtest-tree={tree}"]
+    if open_all:
+        arguments.append("--playtest-open-all")
     index.write_text(page.replace(marker, '"args":' + json.dumps(arguments), 1))
 
 
-def main():
+def check_web_package(site, files):
+    contents = (site / "index.pck").read_bytes()
+    leaked = [name for name in (b"res://tests/", b"res://zz_") if name in contents]
+    if leaked:
+        raise SystemExit(f"The build holds files that must stay out: {leaked}")
+    sizes = {path: path.stat().st_size for path in files}
+    if len(files) > 1000 or sum(sizes.values()) > 500e6:
+        raise SystemExit("The web build exceeds the itch.io limit of 1,000 files or 500 MB extracted.")
+    for path, size in sizes.items():
+        relative = path.relative_to(site)
+        if size > 200e6 or len(str(relative)) > 240:
+            raise SystemExit(f"{relative} exceeds the itch.io limit of 200 MB or 240 path characters.")
+
+
+def main(default_target="web"):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", choices=TARGETS, default="web")
+    parser.add_argument("--target", choices=(*TARGETS, "itch"), default=default_target)
     parser.add_argument("--godot", help="Path to the Godot executable")
     parser.add_argument("--out", help="Folder for the export and zip (default: a new temporary folder)")
     args = parser.parse_args()
-    target = TARGETS[args.target]
+    is_itch = args.target == "itch"
+    platform = "web" if is_itch else args.target
+    target = TARGETS[platform]
+    build_name = "itch-web" if is_itch else f"review-{platform}"
     godot = args.godot or shutil.which("godot") or "/Applications/Godot.app/Contents/MacOS/Godot"
     out = Path(args.out) if args.out else Path(tempfile.mkdtemp(prefix="totenbuch-review-"))
     if ROOT in out.resolve().parents or out.resolve() == ROOT:
         parser.error("the export folder must be outside the repository")
     refuse_debug_flags()
-    site = out / f"totenbuch-review-{args.target}"
+    site = out / f"totenbuch-{build_name}"
     if site.exists():
         parser.error(f"{site} already exists; choose another --out")
     site.mkdir(parents=True)
@@ -124,19 +142,21 @@ def main():
     if result.returncode != 0 or not (site / target["file"]).exists():
         raise SystemExit("The export failed; see the output above.")
     commit, tree = build_stamp()
-    if args.target == "web":
-        stamp_web(site / "index.html", commit, tree)
-    if args.target == "web":
+    if platform == "web":
+        stamp_web(site / "index.html", commit, tree, open_all=not is_itch)
         shutil.copy(LAUNCHER, site / "play_web.py")
         command = site / "Play-on-Mac.command"
         command.write_text(MAC_COMMAND)
         command.chmod(0o755)
-    (site / "README.txt").write_text(README[args.target].format(commit=commit[:8], tree=tree))
-    archive = out / target["zip"]
+    (site / "README.txt").write_text(README[platform].format(commit=commit[:8], tree=tree))
+    files = sorted(path for path in site.rglob("*") if path.is_file())
+    if platform == "web":
+        check_web_package(site, files)
+    archive = out / f"Totenbuch-{build_name}.zip"
+    archive_root = Path() if platform == "web" else Path(site.name)
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zipped:
-        for path in sorted(site.rglob("*")):
-            if path.is_file():
-                zipped.write(path, Path(site.name) / path.relative_to(site))
+        for path in files:
+            zipped.write(path, archive_root / path.relative_to(site))
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     print(f"Exported {site}\nZip {archive} ({archive.stat().st_size / 1e6:.1f} MB)\nSHA-256 {digest}\nBuild {commit[:8]} ({tree})")
 

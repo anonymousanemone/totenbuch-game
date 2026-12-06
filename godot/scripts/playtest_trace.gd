@@ -3,7 +3,7 @@
 extends Node
 
 const POSITION_INTERVAL := 10.0
-const OPTIONS := ["--playtest-trace", "--playtest-run-id", "--playtest-commit", "--playtest-tree"]
+const OPTIONS := ["--playtest-trace", "--playtest-run-id", "--playtest-commit", "--playtest-tree", "--playtest-open-all"]
 static var _file: FileAccess
 static var _run_id := ""
 static var _sequence := 0

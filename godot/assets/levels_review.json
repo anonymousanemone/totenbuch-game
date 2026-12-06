@@ -1,6 +1,0 @@
-{
-	"playable": ["prologue", "procession", "dangers", "survival"],
-	"finish_screen": true,
-	"record": true,
-	"open_all": true
-}

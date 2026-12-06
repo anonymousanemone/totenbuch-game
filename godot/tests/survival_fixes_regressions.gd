@@ -368,6 +368,21 @@ func _run() -> void:
 		scene.breaths.taken[key] = true
 	scene.hint()
 	expect(scene.hud._text == h.hint_message("survival.explore"), "with every puzzle done, Hint gives the explore line")
+	# the sails: the last one given says the sails' success line
+	scene.reset()
+	await frames()
+	scene.breaths.give_sail(scene.pieces[scene.BREATHS.LOCS[0]].texture)
+	expect(scene.hud._text == h.text("survival.sails", "feedback", "found"), "a sail found says so")
+	var hands: Array = scene.BREATHS.HANDS
+	for key in hands.slice(0, hands.size() - 1):
+		scene.breaths.filled[key] = true
+	var sail = scene.breaths.carried[0]
+	var last: Sprite2D = scene.pieces[hands[hands.size() - 1]]
+	var from: Vector2 = sail.sprite.to_global(sail.sprite.get_rect().get_center())
+	scene.breaths.start_drag(sail, from)
+	scene.breaths.drag(last.to_global(last.get_rect().get_center()))
+	scene.breaths.drop()
+	expect(scene.hud._text == h.text("survival.sails", "success"), "the last sail given says the sails' success line")
 
 	print("SURVIVAL FIXES REGRESSIONS %s" % ("OK" if failures.is_empty() else "FAILED: %d" % failures.size()))
 	quit(0 if failures.is_empty() else 1)

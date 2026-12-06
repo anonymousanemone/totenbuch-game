@@ -13,8 +13,6 @@ const SAVE := "user://scroll.cfg"
 const PARTIAL := "user://partial_%s.json"
 const MENU := "res://scenes/menu.tscn"
 const LEVELS := "res://assets/levels.json"
-## An export carrying the custom feature `review` uses this list instead.
-const LEVELS_REVIEW := "res://assets/levels_review.json"
 
 const ACTS := {
 	"Prologue": "Prologue",
@@ -83,7 +81,9 @@ var open_pause := Callable()      ## the HUD of the level on screen sets it: an 
 func _ready() -> void:
 	if OS.is_debug_build():
 		add_child(DebugMenu.new())
-	load_levels(LEVELS_REVIEW if OS.has_feature("review") else LEVELS)
+	var start_open := OS.has_feature("review") or (OS.has_feature("web") \
+		and "--playtest-open-all" in OS.get_cmdline_user_args())
+	load_levels(LEVELS, start_open)
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE) == OK:
 		restored.assign(cfg.get_value("progress", "restored", []))
@@ -102,11 +102,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## The playable list: `{"playable": [keys], "finish_screen": bool, "record": bool, "open_all": bool}`. No file means no list.
-func load_levels(path: String) -> void:
+func load_levels(path: String, start_open := false) -> void:
 	var data = null
 	if FileAccess.file_exists(path):
 		data = JSON.parse_string(FileAccess.get_file_as_string(path))
 	apply_levels(data if data is Dictionary else {})
+	open_all = has_list and (open_all or start_open)
 
 
 func apply_levels(data: Dictionary) -> void:
@@ -114,8 +115,8 @@ func apply_levels(data: Dictionary) -> void:
 	has_list = data.get("playable") is Array
 	if has_list:
 		playable.assign(data.playable)
-	finish_screen = has_list and data.get("finish_screen", false) == true
-	record = has_list and data.get("record", false) == true
+	finish_screen = has_list and data.get("finish_screen", release_acts_only) == true
+	record = has_list and data.get("record", release_acts_only) == true
 	open_all = has_list and data.get("open_all", false) == true
 
 

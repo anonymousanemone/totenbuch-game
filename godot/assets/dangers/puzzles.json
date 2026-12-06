@@ -213,7 +213,7 @@
 	  }
 	},
 	"dangers.e40": {
-	  "instructions": "Three strikes; don't spear the donkey. Press [space] to attack and [←] [→] to step. Press [esc] to exit and [enter] to begin.",
+	  "instructions": "Spear the snake when its head is fully raised and don't strike the donkey. Press [space] to attack and [←] [→] to step. Press [esc] to exit and [enter] to begin.",
 	  "success": "The snake falls from the donkey's back.",
 	  "feedback": {
 		"life_score": "The Eater of the Ass speared %d times.",

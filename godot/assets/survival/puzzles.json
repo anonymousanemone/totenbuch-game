@@ -141,6 +141,7 @@
    }
   },
   "survival.sails": {
+   "success": "All seven breath bearers hold their sails. He has air in the Netherworld.",
    "feedback": {
     "found": "You acquire a sail of breath.",
     "filled": "You give air to this man."

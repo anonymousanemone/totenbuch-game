@@ -209,7 +209,8 @@ func drop(point := Vector2.INF) -> void:
 	carried.erase(obj)
 	filled[hand] = true
 	Sound.play("survival.sail_return")
-	game.hud.say("Scribe", game._hints.text("survival.sails", "feedback", "filled"))
+	game.hud.say("Scribe", game._hints.text("survival.sails", "success" if filled.size() == HANDS.size() else "feedback",
+		"default" if filled.size() == HANDS.size() else "filled"))
 	piece.visible = true
 	piece.modulate.a = 0.0
 	var t: Tween = piece.create_tween()

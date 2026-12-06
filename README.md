@@ -45,6 +45,12 @@ Offerings (to walk and read, without puzzles for now), Gates, the Fourteen Mound
 and the Weighing of the Heart (the last three also to walk and read, cut by `.claude/skills/build-levels/build_walk.py`).
 The puzzles of the Weighing of the Heart are in `archive/` (see its README).
 
+### Export the browser game
+
+Run `python3 tools/export_review_web.py --target web` for review or `python3 tools/export_review_web.py --target itch` for sequential play. The existing `python3 tools/export_itch.py` command also selects sequential play.
+
+Both ZIPs have `index.html` at the root for itch.io. To play locally, extract the ZIP into a folder and run the included `play_web.py` with Python 3. Both builds offer playtrace recording and stamp the commit and tree status into the game's trace header. Review opens all four playable levels from the start. Sequential play unlocks each level in order.
+
 ## Levels
 
 What each level plays, rule by rule, is in
@@ -258,7 +264,7 @@ browser as a cold first-time player. Its only tools are the browser pane and wri
 cannot read code, JSON or design documents. It records a playtrace through the game's own Record session.
 
 1. Export the review web build: `python3 tools/playtest_agent_web.py export`. It goes to
-   `$TMPDIR/totenbuch-playtest-web/`, outside the repository, and plays the levels in `levels_review.json`.
+   `$TMPDIR/totenbuch-playtest-web/`, outside the repository, and opens all playable levels in `godot/assets/levels.json`.
    A dirty tree goes into the build and its trace header says so.
 2. Start the agent, giving it only a player (Reader, Skimmer, Clicker, Wrong-first, Returner) and, if wanted,
    which card on the map to play, e.g. "Reader; play The Funeral Procession". Never pass ids, file contents,

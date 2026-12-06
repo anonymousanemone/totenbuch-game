@@ -67,6 +67,12 @@ func _run() -> void:
 	expect(scene._look == "43", "he starts as the 43 worshipper")
 	expect(scene._gauge != null and not scene._gauge.visible, "45: the steadiness bar is not there while he walks")
 
+	# 43: the sceptres are hit in a box round the three, a little wider than their thin strokes
+	var tip: Sprite2D = scene._sceptres[2].sprite
+	var held_rect: Rect2 = tip.get_global_transform() * tip.get_rect()
+	var beside := Vector2(held_rect.end.x + scene.SCEPTRE_REACH / 2.0, held_rect.get_center().y)
+	expect(not scene._sceptres[2].contains_point(beside) and scene._pick(beside) == "#sceptres", "a click just beside the sceptres' ink picks them")
+	expect(scene._pick(beside + Vector2(scene.SCEPTRE_REACH * 2.0, 0.0)) != "#sceptres", "further off, it does not")
 	# 43: the sceptres go onto his back
 	scene._use("#sceptres", Vector2.ZERO)
 	scene.avatar._process(100.0)

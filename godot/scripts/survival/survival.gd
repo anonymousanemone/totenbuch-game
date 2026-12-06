@@ -65,6 +65,7 @@ const CAPTION := [50.0, 180.0]
 ## pose per sceptre: as laid out on a copy of the 43 avatar in the editor.
 const SCEPTRE_POSES := [Vector2(25.0, -295.0), Vector2(37.0, -295.0), Vector2(47.0, -294.0)]
 const SCEPTRE_TILT := 0.0
+const SCEPTRE_REACH := 8.0      ## the sceptres are hit anywhere in the box round the three, grown this much (px): their strokes are thin
 
 ## Where each sceptre left behind stands in the pylon (strip px, as laid out in
 ## the editor); he comes back between them
@@ -1016,9 +1017,8 @@ func _pick(point: Vector2) -> String:
 	if mode == Mode.WALK:
 		if upside and avatar.upturn < 0.0 and _avatar_rect().has_point(point):
 			return "#flip"
-		for obj in _sceptres:
-			if obj.sprite.visible and obj.contains_point(point):
-				return "#sceptres"
+		if _sceptre_box(_sceptres.map(func(o): return o.sprite)).has_point(point):
+			return "#sceptres"
 		if breaths.carried_at(point):
 			return "#sail"
 		if not gate_used and $Figures/Spell44/DoorDark.visible and $Figures/Spell44/DoorDark.modulate.a >= DOOR_CLICKABLE:
@@ -1029,7 +1029,7 @@ func _pick(point: Vector2) -> String:
 			return "#claim"
 		if breaths.pylon_at(point):
 			return "#imprints"
-		if _imprints.any(func(s): return s.visible and _descriptions.hit(s, point)):
+		if _sceptre_box(_imprints).has_point(point):
 			return "#pylon_sceptres"
 		var loc: String = breaths.loc_at(point)
 		if loc != "":
@@ -1057,6 +1057,16 @@ func _pick(point: Vector2) -> String:
 	if mode == Mode.LINES59:
 		return _line_at(point) if not _sequence_busy else ""
 	return _pick_figure(point)
+
+
+## The box round the visible sceptres among `sprites`, grown by SCEPTRE_REACH (empty if none is visible).
+func _sceptre_box(sprites: Array) -> Rect2:
+	var box := Rect2()
+	for s: Sprite2D in sprites:
+		if s.is_visible_in_tree():
+			var r: Rect2 = s.get_global_transform() * s.get_rect()
+			box = r if box.size == Vector2.ZERO else box.merge(r)
+	return box.grow(SCEPTRE_REACH) if box.size != Vector2.ZERO else Rect2()
 
 
 ## A figure under the pointer. A drawing cut out of a figure so that it can move (the mummy's body and

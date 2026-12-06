@@ -49,7 +49,7 @@ The puzzles of the Weighing of the Heart are in `archive/` (see its README).
 
 Run `python3 tools/export_review_web.py --target web` for review or `python3 tools/export_review_web.py --target itch` for sequential play. The existing `python3 tools/export_itch.py` command also selects sequential play.
 
-Both ZIPs have `index.html` at the root for itch.io. To play locally, extract the ZIP into a folder and run the included `play_web.py` with Python 3. Both builds offer playtrace recording and stamp the commit and tree status into the game's trace header. Review opens all four playable levels from the start. Sequential play unlocks each level in order.
+Both ZIPs have `index.html` at the root for itch.io. To play locally, extract the ZIP into a folder. With Python 3 installed, double-click `Play-on-Mac.command` or run `sh play.sh`, then open the address printed in the terminal. Both builds offer playtrace recording and stamp the commit and tree status into the game's trace header. Review opens all four playable levels from the start. Sequential play unlocks each level in order.
 
 ## Levels
 

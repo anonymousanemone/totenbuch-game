@@ -24,10 +24,9 @@ README = {
     "web": """Totenbuch: browser build
 
 1. Extract the ZIP into a folder.
-2. On a Mac, double-click Play-on-Mac.command. It starts a local server and opens the game in your browser.
-   (If macOS refuses, right-click the file, choose Open, and confirm. Python 3 must be installed.)
-   Elsewhere, in a terminal inside the folder run:  python3 play_web.py
-3. Keep the terminal window open while you play. Opening index.html directly will not work.
+2. With Python 3 installed, double-click Play-on-Mac.command on a Mac, or run sh play.sh in a terminal
+   inside the folder. If macOS asks for confirmation, right-click Play-on-Mac.command and choose Open.
+3. Open the address printed in the terminal in your browser. Keep the terminal open while you play.
 
 The map ends at Act II. Select View on a walk-only scene to explore it.
 To record a session, press Record session on the title page before you play. Press Download trace on the
@@ -60,11 +59,11 @@ Build: {commit} ({tree})
 }
 
 
-LAUNCHER = ROOT / "tools/review_web_launcher.py"
+LAUNCHER = ROOT / "tools/play.sh"
 MAC_COMMAND = """#!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-exec python3 -B play_web.py
+exec sh play.sh
 """
 
 
@@ -144,7 +143,9 @@ def main(default_target="web"):
     commit, tree = build_stamp()
     if platform == "web":
         stamp_web(site / "index.html", commit, tree, open_all=not is_itch)
-        shutil.copy(LAUNCHER, site / "play_web.py")
+        launcher = site / "play.sh"
+        shutil.copyfile(LAUNCHER, launcher)
+        launcher.chmod(0o755)
         command = site / "Play-on-Mac.command"
         command.write_text(MAC_COMMAND)
         command.chmod(0o755)

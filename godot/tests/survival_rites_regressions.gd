@@ -362,6 +362,11 @@ func _run() -> void:
 	expect(scene.LINE_ORDER.all(func(k): return scene.pieces[k].modulate == red), "59 unsolved: the six lines blink red together")
 	scene._paint59(scene.BLINK59_ON)
 	expect(scene.LINE_ORDER.all(func(k): return scene.pieces[k].modulate == Color.WHITE), "between blinks the lines are plain")
+	expect(scene.LINE_ORDER.all(func(k): return target_ink(scene, scene.pieces[k], "#" + k).is_finite()), "59: before the tree, each water line can be picked")
+	scene._set_hover("#" + scene.LINE_ORDER[0])
+	expect(scene._special_sprites("#" + scene.LINE_ORDER[0]) == [scene.pieces[scene.LINE_ORDER[0]]] and scene._special_glows.size() == 1,
+		"59: a water line glows on its own under the pointer, part for whole")
+	scene._set_hover("")
 	var tree59 := target_ink(scene, scene.figures.spell59_tree, "#tree59")
 	expect(tree59.is_finite() and scene._click_rite(tree59), "59: the tree can be clicked")
 	arrive(scene)

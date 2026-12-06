@@ -142,7 +142,8 @@ const FLASH_GAP := 0.3    ## s between one line and the next
 const BLINK59 := 2.0      ## s between the six lines' idle blinks, while 59 is unsolved
 const BLINK59_ON := 0.5   ## s each idle blink stays red
 const ZOOM59 := 0.6       ## s the camera takes to move in on the lines, or back out
-const ZOOM59_MARGIN := 60.0   ## screen px kept round the six lines when zoomed in
+const ZOOM59_MARGIN := 60.0   ## screen px kept round the 59 caption when zoomed in
+const ZOOM59_CLOSER := 1.2    ## how much closer than the caption's fit the zoom comes
 
 enum Mode { WALK, SCENE, FLIP, WATER57, TABLE, MUMMY, ENDING63, BLOCKS50, LINES59 }
 
@@ -2123,7 +2124,7 @@ func _play_sequence() -> void:
 			_sequence_busy = false)
 
 
-## A water line clicked: the camera moves in on the six lines, they flash once together, then wait for his clicks.
+## A water line clicked: the camera moves in on the 59 caption, the six lines flash once together, then wait for his clicks.
 func _enter59() -> void:
 	if mode != Mode.WALK or _solved.has(59) or _sequence_busy:
 		return
@@ -2183,17 +2184,17 @@ func _line59(key: String) -> void:
 		_solve59()
 
 
-## The six lines framed between the HUD's bars: [zoom, camera position].
+## The whole 59 caption, with its six lines, framed between the HUD's bars: [zoom, camera position].
 func _lines59_view() -> Array:
-	var r := Rect2()
-	for i in LINE_ORDER.size():
-		var s: Sprite2D = pieces[LINE_ORDER[i]]
-		var box := s.get_global_transform() * s.get_rect()
-		r = box if i == 0 else r.merge(box)
+	var caption: Sprite2D = figures.spell59_caption_1071
+	var r := caption.get_global_transform() * caption.get_rect()
+	for key in LINE_ORDER:
+		var s: Sprite2D = pieces[key]
+		r = r.merge(s.get_global_transform() * s.get_rect())
 	var vp := get_viewport_rect().size
 	var top: float = hud.top_height()
 	var bottom: float = hud.bottom_height()
-	var z := minf((vp.y - top - bottom - 2.0 * ZOOM59_MARGIN) / r.size.y, (vp.x - 2.0 * ZOOM59_MARGIN) / r.size.x)
+	var z := minf((vp.y - top - bottom - 2.0 * ZOOM59_MARGIN) / r.size.y, (vp.x - 2.0 * ZOOM59_MARGIN) / r.size.x) * ZOOM59_CLOSER
 	return [z, Vector2(r.get_center().x, r.get_center().y + (bottom - top) / 2.0 / z)]
 
 

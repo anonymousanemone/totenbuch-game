@@ -721,6 +721,8 @@ func _arrange_journal() -> void:
 
 
 func _scroll_journal_to_chosen() -> void:
+	if not is_inside_tree():
+		return
 	await get_tree().process_frame      # the row's new size is sorted first
 	if _journal_entries.has(_journal_sel):
 		_journal_scroll.ensure_control_visible(_journal_entries[_journal_sel].node)

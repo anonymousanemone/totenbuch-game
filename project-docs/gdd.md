@@ -1,16 +1,20 @@
 # Totenbuch: Game Design Document
 
-**Status: Update (G2/G3, Alpha and Beta record).** Version 0.4, 2026-12-06 (0.3 was 2026-11-29 and locked the G3 scope in Section 7; 0.2 was 2026-11-19). Earlier: 0.1 was 2026-11-17; 0.2 corrected the level list, hints, audio and delivery against the repo and the decisions of 2026-11-18. Owner: Sophia (Design Lead, with Creative Director approval). Gate Approver: instructor.
+**Status: G4 update, Beta complete.** Version 0.5, updated 2026-12-06 (previous version 0.4). Owner: Sophia (Design Lead, with Creative Director approval). Gate Approver: instructor.
+
+## Changes since G2/G3 (2026-12-06)
+
+- **Release scope locked Dec 6.** Minimal Journal, Prologue, Procession, Survival, and the existing Acts I–II walk-only levels. The author accepted rough Journal visuals and uneven sound quality. Player-facing text and audio can still be changed and tuned. See §7 and the [Project Plan](plan.md#release-scope-locked-dec-6). [Beta task](https://app.notion.com/p/42867ab14ecf81788e68d870ba935d1b)
+- **Play and progression.** The Prologue teaches sprinting and includes the balance game. The map offers Play, Continue, and Play again, with mid-level progress restored on Continue. Survival ends with the water sequence after the last minigame. Spell 59 opens a close view for entering the six-line sequence, and clicking its tree plays the order.
+- **Journal and hints.** The Journal shows a selected figure and its entry above a horizontal icon strip, with a gold border band (`e297d97`). Survival has authored Find lines and puzzle-step hints. The Hint button greys out in a minigame when the current step has no hint.
+- **Playtest and fixes.** Robin ran the Dec 5 Alpha web build on a second computer and reached the Survival ending, with three spoken hints at Spell 59. Follow-up fixes included the Prologue sprint tutorial, Offerings recovery and interchangeable lower round breads, and the water-line interaction. [Playtest Log](playtest-log.md#december-5-2026--web-playtest-of-alpha-10)
 
 ## Changes since G1 (2026-11-29)
 
 - **Confirmed.** The core loop runs end to end in Procession and Dangers: an external player (P01) played both on 2026-11-29. P01 read 8 descriptions before the first Procession action, which fits the hypothesis. P01 also pressed Hint 4 times in Standards and was coached in five places, so "solves without the hint" is not confirmed yet. [Initial Playtest Log](playtest-log.md)
-- **Changed.** 2026-11-18: the first playable is the existing Procession, with no new level, and release is a web export. 0.2 (2026-11-19) corrected the level list, hints, audio and delivery against the repo. 0.3 (2026-11-29) locks the G3 scope in Section 7: four levels, and the Weighing of the Heart's puzzles out.
-- **Made from the playtest (2026-11-29, committed in a599c9b, tests pass).** A double-tap sprint (P01's request) and an easier Apep (E39): a slower final wave and a slightly larger hit area. The head of the snake in E40 was made obvious (done 2026-12-04). The Offerings placement marks and four round breads were left as they are, an accepted minor defect (plan, Release decisions).
-- **Alpha and Beta (2026-12-04 and 2026-12-05).** The author declared Alpha complete on Dec 4 with Prologue, Procession, Dangers and Survival playable. On Dec 5 a second external player (Robin) played the alpha 1.0 web build from the Prologue to the Survival ending on their own computer. The traces show no Hint presses in Prologue, Procession or Dangers, and the author recorded three spoken hints at Survival 59. The [Playtest Log](playtest-log.md) links the traces and records the fixes. Mid-level saving and resuming, with Play, Continue and Play again on the map, was built (task done 2026-12-04). The Prologue lessons and Survival's Hint ladders are written.
-- **Game agent position: about the game.** The game-agent is a telemetry analyst. It reads the play trace after a session, and the game plays without it. The [Configuration Document](configuration.md#4-game-agent) records the live evaluations and scripted baseline.
-
-Tags: **[Built]** exists in the repo, **[Proposed]** intended but not built, **[Open]** undecided, see Section 16. Nothing here is marked *verified* yet: the existing test suites (`python3 godot/tests/run_tests.py`) cover rule integrity, not whether players enjoy or understand the game.
+- **Changed.** 2026-11-18: the first playable is the existing Procession, with no new level, and release is a web export. 0.2 (2026-11-19) corrected the level list, hints, audio and delivery against the repo. The November 29 G3 baseline covered four playable levels and left the Weighing of the Heart puzzles out (Section 7).
+- **Made from the playtest (2026-11-29, committed in a599c9b, tests pass).** A double-tap sprint (P01's request) and an easier Apep (E39): a slower final wave and a slightly larger hit area. The head of the snake in E40 was made obvious (done 2026-12-04). The Offerings bread-placement issue was later fixed (`eb4c8c5`, brought into this checkout in `3d24eac`).
+Tags: **[Built]** exists in the repo, **[Proposed]** intended but not built, **[Open]** undecided, see Section 16. Regression suites check rules and interactions. Section 15 records what the external players understood and where they needed help.
 
 ## 1. The X
 
@@ -25,13 +29,13 @@ Our game is a point-and-click walk along Lepsius's *Todtenbuch* papyrus (1842), 
 
 ## 3. Genre, platform, tools
 
-- Genre: point-and-click puzzle / exploration, with short skill minigames (rhythm, fighting, catching). **[Built]**
-- Platform: desktop, Godot 4.7+ (GDScript), 1280 × 720 viewport. **[Built]** Release: web export (decided 2026-11-18). Build for playtesters: the desktop debug build for P01; a CI-built web zip is the pre-release `g2-g3-prototype`.
+- Genre: point-and-click puzzle and exploration with short skill minigames, including rhythm, balance, and catching. The earlier Alpha build also included fights in Dangers. **[Built]**
+- Platform: desktop browser, with a 1280 × 720 design viewport. The project uses Godot 4.7+ and GDScript. P01 played a desktop debug build and Robin played the Alpha web build on itch.io. Review and itch.io use the shared browser packager. [Export instructions](../README.md#export-the-browser-game)
 - Source art: Lepsius plate scans, 300 dpi, spliced and cut, never redrawn (`.claude/skills/splice-plates`, `.claude/skills/make-artwork`). UI art matches the Old Fax pixel font.
 
 ## 4. Core loop **[Built]**
 
-The player walks the scroll (right to left) and clicks a figure or caption; the game glows it, records it in the journal and shows a description or translation; the player notices what is wrong or what a figure asks for and acts (drag a piece, time a pull, fight, match); the scene reacts and shows progress in the picture; the next scene opens.
+The player walks the scroll (right to left) and clicks a figure or caption; it glows and shows a description or translation. Journal entries record selected figures and clues. The player spots what is wrong or what a figure asks for, then acts by moving a piece, timing a pull, or matching a pattern. The picture shows the result and completion opens the next playable level.
 
 ## 5. Pillars
 
@@ -47,8 +51,8 @@ The player walks the scroll (right to left) and clicks a figure or caption; the 
 | Click figure or caption | Glow, journal entry, description or translation |
 | Press-drag-release | Move a piece; only valid placements stay, others return (`moveable_object.gd`) |
 | Space / Shift / click | Beat actions (haul, pull) |
-| `j` | Journal |
-| Hint | Repeatable; each press gives the next authored hint for the puzzle's current step (up to notice, interpret, act), or says where to go **[Built]**. A selector to choose the level (Hint 1, 2, 3) is drafted in `mockups/hint-level-selector.html`, not built **[Proposed]** |
+| Journal button | Open the collected entries. Select an icon to read the entry. Esc closes the page. |
+| Hint | Each press advances the authored hints for the current step or gives a line about where to go. The button greys out in a minigame without a hint for the current state. **[Built]** |
 | Esc | Leave a scene or minigame |
 | ← / → in a drag-and-drop minigame | Leave the minigame |
 | Enter / Space | Advance intro or outro |
@@ -68,7 +72,7 @@ Eighteen level cards on the map, in six acts and a prologue (`Scroll.SCENES`, `g
 | I | The Councils (18) | not built |
 | I | Mouth and Heart (21–30) | **[Built]** to walk and read |
 | II | Dangers on the Road (31–42) | **[Built]** fights for 31–41; 42 is text only |
-| II | Survival and Sustenance (43–63) | **[Built]** puzzles and minigames, ending with the water sequence |
+| II | Survival and Sustenance (43–63) | **[Built]** puzzles and minigames. At Spell 59, the player watches the tree play the order or clicks a water sign to enter the six-line sequence. The level ends at Spell 63 with a rising wave after the last minigame is won. |
 | III | Coming Forth by Day (64–75), Transformations (76–88), Ba and Tomb (89–92), Thoth and the Boats (93–109) | not built |
 | IV | Field of Offerings (110) | **[Built]** to walk and read |
 | IV | Souls of the Towns (112–124) | not built |
@@ -78,27 +82,29 @@ Eighteen level cards on the map, in six acts and a prologue (`Scroll.SCENES`, `g
 | VI | Thoth Opens the Sky (161) | **[Built]** to walk; the door opens as you come to it |
 | VI | Weighing of the Heart (125) | **[Built]** to walk and read; its puzzles are in `archive/` |
 
-Four levels carry lessons, puzzles or minigames (Prologue, Procession, Dangers, Survival). The browser exports show Acts I–II and the Prologue. The review build opens all four playable levels from the start, and the itch.io build unlocks them in order. The seven cows (148), the amulets (155–160) and the strange creatures (162–165) are off the map. What each built level plays: `.claude/skills/suggest-games/levels.md`. Catalogue of ideas: `ideas.md`.
+In the existing builds, four levels carry lessons, puzzles or minigames (Prologue, Procession, Dangers, Survival). The browser exports show Acts I–II and the Prologue. The review build opens all four playable levels from the start, and the itch.io build unlocks them in order. The seven cows (148), the amulets (155–160) and the strange creatures (162–165) are off the map. What each built level plays: `.claude/skills/suggest-games/levels.md`. Catalogue of ideas: `ideas.md`.
 
-**Scope for G2:** the first playable is the existing Procession (decided 2026-11-18); no new level is built for G2. 
+**G2 first playable (Nov 18).** Funeral Procession used the existing level.
 
-**Scope locked at G3** (decided 2026-11-29): the game is the tutorial (the Prologue, with its lessons built), Funeral Procession, Dangers on the Road and Survival and Sustenance. Puzzles and minigames are limited to these; no puzzles are added to other levels, and no new level is added. Survival's playtest fixes and new puzzles are built and are the only new puzzles in scope. The other cards stay on the map as they are: built ones to walk and read, unbuilt ones skipped.
+**G3 production baseline (Nov 29).** The build focused on Prologue, Funeral Procession, Dangers on the Road, and Survival and Sustenance. Survival was the only level with new puzzles planned for that baseline.
+
+**Beta release scope** (locked by the author on 2026-12-06): the minimal Journal, Prologue, Procession, Survival, and the existing Acts I–II walk-only levels (Night Journey and Mouth and Heart). Dangers fights are outside the release scope. The checked-in playable list still includes Dangers, so the Gold export needs to be checked against the scope lock. New minigames, major game changes, and refactors are excluded. Player-facing text and audio can still be changed and tuned. The author accepted the rough Journal visuals and uneven sound quality and declared Beta complete. [Project Plan](plan.md#release-scope-locked-dec-6)
 
 ## 8. Dynamics, progression, balance
 
 - Levels open in scroll order on the map: the next unfinished built level, plus every restored one; cards not yet made are skipped. A made level is built (played) only if it is on the playable list in `godot/assets/levels.json` (the prologue, Procession, Dangers, Survival); every other made level is view-only: grayed out, always viewable, never restored, and progress never goes to it. The review export opens all four playable levels from the start. Both browser releases use the same playable list, trace recording and finish screen. Viewing a level (View mode) is read-only. Debug builds open every made level. **[Built]**
 - Difficulty targets are set per level on a skill/creativity ratio, approved in `ideas.md`: Procession 25/75, Dangers 80/20, Survival 50/50, Ba/Thoth/boats 20/80, Gates 90/10 (its naming game is not built). The Prologue, Night Journey and Field of Offerings have none yet. **[Proposed]** The ratios are design intent only; they are not stored in the game data (`TODO.md`). Tuning constants live in code (`BEAT`, `WINDOW`, `PULLS`). **[Built]**
-- Hints: an authored ladder per puzzle step (notice, interpret, act; most steps have one or two levels) and a line saying where to go. **[Built]** Choosing the level is in Section 6.
+- Saved progress distinguishes completed levels from an unfinished run. Play starts a level, Continue restores an unfinished run, and Play again restarts a completed level. View lets players revisit completed scenes without replaying their puzzles. **[Built]**
 
 ## 9. Win, failure, scoring
 
-- A level is won when its puzzles are restored; the figures and strip show it (no counter, except beetle pips in 36 and the Journal's per-spell counts when the ankh is carried in Dangers). **[Built]**
-- Failure is soft: wrong placements return; fights and rhythm have retry. **[Built]**
+- Restoring a level’s puzzles completes it. The figures and dialogue strip show progress. The Dangers build also shows beetle pips and per-spell Journal counts while the player carries the ankh. **[Built]**
+- Invalid placements return to their valid state. Minigames that can be lost allow another attempt. **[Built]**
 - No score. Counting evidence at the Weighing (125) is out of scope for G3.
 
 ## 10. Feedback and aesthetics
 
-Papyrus palette, Old Fax font, glow on clickable things, faint green success flash, reactive figures. Journal notes say what is wrong, never how to fix it. **[Built]** Audio: a background track (`bgm/seikilos.ogg`) and 40 sound effects (steps, taps, success, hints, and sounds for Procession, Dangers, Survival, the doors and the Prologue), played through `godot/assets/audio.json` and the Audio autoload; BGM and Sound volume settings (0–10) in Settings. Sources and licences: `godot/assets/audio/LICENSES.md`.
+The papyrus palette and Old Fax font frame the scroll. Hover glows identify figures and interactive parts, and a faint green flash marks success. The minimal Journal shows a figure and its text with a horizontal icon strip. It records selected observations and clues, such as the lector’s order. **[Built]** Audio: a background track (`bgm/seikilos.ogg`) and 47 configured sound cues (steps, taps, success, hints, and sounds for Procession, Dangers, Survival, the doors and the Prologue), played through `godot/assets/audio.json` and the Audio autoload; BGM and Sound volume settings (0–10) in Settings. Sources and licences: `godot/assets/audio/LICENSES.md`.
 
 **Background music: the Seikilos Epitaph.** **[Built]** The BGM is Seikilos Epitaph music. The Epitaph is a short song, melody and Greek lyrics in ancient Greek notation, carved on a tombstone pillar found at Tralles (in today's Turkey) in 1883 and dated to the 1st or 2nd century CE, the Roman period. It is generally counted as the oldest surviving complete musical composition. Its text, "While you live, shine", is about the shortness of life and the passing of time, which suits a game about death and the afterlife. It is Greek and Roman, not Egyptian, so it frames the scroll as a later world's view of the dead rather than claiming to be Egyptian music. The track in the game was generated with ChatGPT, over several rounds of modification requests (the requests themselves are not kept).
 
@@ -115,19 +121,21 @@ Reload mid-level, Esc during a minigame, dragging a locked piece, window resize 
 
 ## 13. Systems and boundaries
 
-Data (`registry.json`, `puzzles.json`, `messages.json`) holds all shown text; scripts decide when it appears; scenes hold the art. Tests may compare text only against the JSON. No network access in the release build. **[Built]**
+The game stores descriptions, puzzle instructions, hints, and feedback in `registry.json`, `puzzles.json`, and `messages.json`. Scripts select when to show them and scenes hold the art. Text assertions compare with the data or with text supplied by the test. Browser playtrace recording is opt-in and downloads JSONL locally. The game-agent analyses saved traces after play. **[Built]**
 
 ## 14. Not in scope
 
 New artwork drawn from scratch; procedural levels; multiplayer.
 
-## 15. Playtest plan (Initial)
+## 15. Playtest plan and evidence
 
 **Test question.** Do players look before acting? The protocol calls for an external player on a level they have not seen, with think-aloud and no coaching. The [Playtest Log](playtest-log.md) records how each session was run. The `playtest-agent` subagent runs cold-tester playtests on the web release and records a trace for each. Desktop trace logging captured the November 29 session.
 
+**Alpha web playtest (Dec 5).** Robin completed all four Alpha levels on their own computer. The trace records zero Hint-button presses in Prologue, Procession, and Dangers. The observer supplied three spoken hints at Survival 59, whose interaction was then revised. This is one session and leaves independent completion of the revised Spell 59 unverified. [Playtest Log](playtest-log.md#december-5-2026--web-playtest-of-alpha-10)
+
 **G2/G3 evidence.** The November 29 desktop session captured an external player in Procession and Dangers, including where they used hints and where the author took over. The log records the observed procedure and remaining questions. [Initial Playtest Log](playtest-log.md)
 
-**Findings and changes.** P01 asked for a sprint because crossing Procession took long. The author judged Apep (E39) too hard after 17 failed tries. Both changes were made on 2026-11-29 (a double-tap sprint, and a slower final wave with a slightly larger hit area) and pass their tests. A second player, Robin, fought Apep five times on 2026-12-05 and won the last attempt in 7.5 s. In the Eater of the Ass fight (E40) the author had to tell P01 which end is the head and when to spear it; the snake's head was then made obvious (done 2026-12-04). P01 did not see the Offerings placement marks; they were left as they are (accepted minor defect). [Initial Playtest Log](playtest-log.md)
+**Findings and changes.** P01 asked for a sprint because crossing Procession took long. The author judged Apep (E39) too hard after 17 failed tries. Both changes were made on 2026-11-29 (a double-tap sprint, and a slower final wave with a slightly larger hit area) and pass their tests. A second player, Robin, fought Apep five times on 2026-12-05 and won the last attempt in 7.5 s. In the Eater of the Ass fight (E40) the author had to tell P01 which end is the head and when to spear it; the snake's head was then made obvious (done 2026-12-04). P01 did not see the Offerings placement marks. The lower round breads were later made interchangeable across the four valid slots (`eb4c8c5`). [Initial Playtest Log](playtest-log.md)
 
 The October 15 and November 7 playtests each involved one player and focused on difficulty and pace. [Risk Register](risk.md)
 
@@ -137,5 +145,5 @@ The October 15 and November 7 playtests each involved one player and focused on 
 2. **Relatedness.** Does the game need anything that delivers it?
 3. **Delivery:** release is a web export (decided 2026-11-18). The build playtesters ran on 2026-12-05 was the itch.io web build, which a second person ran on their own computer (plan task 17).
 4. ~~Reuse terms for the Lepsius scan and Davis text.~~ **Resolved:** both are 19th-century publications (Lepsius 1842, Davis 1894), and the game uses scans of them. A scan does not renew copyright.
-5. ~~Audio: which sounds exist, and how to add them.~~ **Resolved 2026-11-29:** a background track and 36 sound effects are in (Section 10); the `make-sound` skill covers adding or changing them.
+5. ~~Audio: how sounds are added.~~ **Resolved.** Section 10 describes the current audio. The `make-sound` skill covers adding and tuning it.
 6. ~~Weighing of the Heart: how earlier evidence is counted.~~ **Out of scope for G3** (Section 7); its puzzles stay in `archive/`.

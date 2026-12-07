@@ -41,6 +41,10 @@ The BGM is the Seikilos in `art/` (`seikilos_procession_110bpm.ogg`, copied to `
 - New `.wav` or `.ogg` files need one import so Godot writes their `.import` files: `godot --headless --import` in `godot/`. Commit the `.import` files, as the menu PNGs do.
 - Loops: the `.ogg` BGM loops from its end to its start, so end it where it can join. Listen to the join.
 
+## The catalogue
+
+`project-docs/sound-catalogue.md` lists every id with what sets it off, its file (a play button in the docs viewer: `python3 project-docs/serve.py --open`) and roughly what it sounds like. When an id or file is added, changed or removed in `audio.json`, update its row in the same change. Its "sounds like" lines come from the synthesis recipes, not from listening, so correct one when the author says it is wrong.
+
 ## Adding a sound to the game
 
 1. Pick an ID: bare for a shared sound (`ui.click`), `<level>.<thing>` for one level's (`dangers.thrust`).

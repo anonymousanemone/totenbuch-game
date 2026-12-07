@@ -10,6 +10,7 @@ Levels of the Book of the Dead as a point-and-click game, built from Lepsius's
 - G2/G3 agent team evidence. [Coverage map](agent-team/coverage-map.md) and the routed [Tech Lead to QA handoff](agent-team/handoffs/2026-11-22-tech-to-qa.md), with the student decision.
 - G2/G3 external player evidence. [Initial Playtest Log](project-docs/playtest-log.md)
 - G2/G3 about-the-game agent evidence. The record links the exact prompt, the game-agent's report, and the deterministic baseline. [Live agent evaluation](project-docs/telemetry/2026-11-29-game-agent-sonnet-evaluation.md)
+- Reading the docs with sound and colour patches: `python3 project-docs/serve.py --open` (or double-click `project-docs/start-docs-viewer.command`) starts a local read-only viewer for the Markdown files. It lists the files in `project-docs/` and opens any other repository file or folder by typing its path; the [sound catalogue](project-docs/sound-catalogue.md) plays every effect in it. Opening `project-docs/index.html` straight from disk only shows how to start the server.
 - The tracker: the [Totenbuch Tasks](https://app.notion.com/p/41b67ab14ecf81048c25c441f4064b1d) database in Notion.
 
 ## Your agent team

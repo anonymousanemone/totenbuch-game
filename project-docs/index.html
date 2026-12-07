@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Totenbuch docs</title>
+<style>
+  :root { --bg:#fff; --fg:#1f2328; --muted:#656d76; --line:#d0d7de; --soft:#f6f8fa; --link:#0969da; --accent:#8a4b1f; --banner:#fff8c5; --bannerline:#d4a72c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --line:#30363d; --soft:#161b22; --link:#58a6ff; --accent:#e0a96d; --banner:#3a2f0b; --bannerline:#9e7c1c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  a { color:var(--link); }
+  #banner { background:var(--banner); border-bottom:2px solid var(--bannerline); padding:14px 20px; }
+  #banner h2 { margin:0 0 6px; font-size:17px; }
+  #banner code, .cmd { background:rgba(127,127,127,.18); padding:2px 6px; border-radius:4px; font:13px ui-monospace, Menlo, monospace; user-select:all; }
+  #banner button { margin-left:6px; }
+  #bar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; padding:8px 16px; background:var(--soft); border-bottom:1px solid var(--line); }
+  #bar select, #bar input[type=text], #bar button { font:inherit; font-size:13px; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); }
+  #bar select { max-width:340px; }
+  #bar label { font-size:13px; color:var(--muted); display:flex; gap:4px; align-items:center; }
+  #bar button { cursor:pointer; }
+  #status { font-size:12px; color:var(--muted); margin-left:auto; }
+  #status.bad { color:#cf222e; font-weight:600; }
+  #layout { display:flex; align-items:flex-start; }
+  main { flex:1; min-width:0; max-width:980px; padding:20px 32px 80px; }
+  .meta { color:var(--muted); font-size:12px; margin-bottom:12px; }
+  main h1, main h2 { border-bottom:1px solid var(--line); padding-bottom:.25em; }
+  main h1 { font-size:1.9em; } main h2 { font-size:1.45em; } main h3 { font-size:1.2em; }
+  main h1, main h2, main h3, main h4 { margin:1.4em 0 .6em; line-height:1.25; scroll-margin-top:60px; }
+  main table { border-collapse:collapse; display:block; overflow:auto; max-width:100%; margin:12px 0; }
+  main th, main td { border:1px solid var(--line); padding:5px 11px; vertical-align:top; }
+  main th { background:var(--soft); }
+  main tr:nth-child(2n) td { background:color-mix(in srgb, var(--soft) 55%, transparent); }
+  main code { background:rgba(127,127,127,.16); padding:.15em .4em; border-radius:5px; font:.88em ui-monospace, Menlo, monospace; }
+  main pre { background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:12px 14px; overflow:auto; }
+  main pre code { background:none; padding:0; }
+  main blockquote { margin:10px 0; padding:0 1em; color:var(--muted); border-left:4px solid var(--line); }
+  main hr { border:0; border-top:1px solid var(--line); margin:20px 0; }
+  main img { max-width:100%; }
+  main ul, main ol { padding-left:1.8em; }
+  main li > p { margin:.3em 0; }
+  main li.task { list-style:none; margin-left:-1.4em; }
+  /* colour patches */
+  .sw { display:inline-flex; gap:2px; vertical-align:-2px; margin-right:4px; }
+  .sw-box { display:inline-block; width:14px; height:14px; border:1px solid rgba(0,0,0,.45); border-radius:2px; position:relative; overflow:hidden;
+    background-image:conic-gradient(#bbb 25%, #fff 0 50%, #bbb 0 75%, #fff 0); background-size:8px 8px; }
+  .sw-box b { position:absolute; inset:0; }
+  .sw-big { width:18px; height:18px; }
+  /* sound clips */
+  .clip { display:inline-flex; align-items:center; gap:6px; font:inherit; font-size:.92em; padding:1px 9px 1px 4px; margin:1px 2px; cursor:pointer;
+    border:1px solid var(--line); border-radius:999px; background:var(--soft); color:var(--link); }
+  .clip:hover { border-color:var(--link); }
+  .clip .ic { width:20px; height:20px; border-radius:50%; background:var(--link); color:var(--bg); display:inline-flex; align-items:center; justify-content:center; font-size:10px; }
+  .clip.playing { border-color:var(--accent); } .clip.playing .ic { background:var(--accent); }
+  .clip.gone { opacity:.55; text-decoration:line-through; }
+  #home h2 { border:0; margin-top:1.2em; } #home ul { columns:2; } #home li { margin:2px 0; }
+  .note { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+
+<div id="banner" hidden>
+  <h2>This page needs its small local server.</h2>
+  <p style="margin:4px 0">Browsers cannot start programs from a web page, so the server has to be started separately. Either:</p>
+  <ul style="margin:4px 0">
+    <li>double-click <code>start-docs-viewer.command</code> in this folder (it opens the viewer by itself), or</li>
+    <li>run this in a terminal: <code id="cmd"></code> <button id="copy" type="button">Copy command</button></li>
+  </ul>
+  <p style="margin:6px 0 0"><span id="probe">Looking for a running server…</span></p>
+</div>
+
+<div id="bar">
+  <strong>Docs</strong>
+  <select id="file" title="Markdown files in the repository"></select>
+  <input type="text" id="filter" placeholder="filter files" size="12">
+  <input type="text" id="path" list="paths" placeholder="open a file or folder, e.g. README.md" size="26">
+  <datalist id="paths"></datalist>
+  <button id="choose" type="button" title="Render a Markdown file from anywhere on your computer">Choose a file…</button>
+  <input type="file" id="picker" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
+  <label><input type="checkbox" id="live" checked> live</label>
+  <label>volume <input type="range" id="vol" min="0" max="1" step="0.05" value="0.7"></label>
+  <button id="stop" type="button">■ stop sound</button>
+  <span id="status"></span>
+</div>
+
+<div id="layout">
+  <main id="doc"></main>
+</div>
+
+<script>
+'use strict';
+const PORT = 8766;
+const $ = id => document.getElementById(id);
+const AUDIO = /\.(wav|ogg|mp3|m4a)$/i;
+const state = { files: [], dir: 'project-docs', palette: {}, path: '', mtime: null, text: '', local: false };
+
+// ------------------------------------------------------------------ opened straight from disk
+if (location.protocol === 'file:') {
+  const here = decodeURIComponent(location.pathname).replace(/\/[^/]*$/, '');
+  $('cmd').textContent = 'python3 "' + here + '/serve.py" --open';
+  $('banner').hidden = false;
+  $('bar').hidden = true;
+  $('copy').onclick = async () => {
+    const text = $('cmd').textContent;
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($('cmd')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); }
+    $('copy').textContent = 'Copied';
+    setTimeout(() => $('copy').textContent = 'Copy command', 1500);
+  };
+  const probe = () => fetch('http://127.0.0.1:' + PORT + '/api/ping').then(r => r.json()).then(j => {
+    if (j.app === 'totenbuch-docs') {
+      $('probe').innerHTML = 'The server is running. <a href="http://127.0.0.1:' + PORT + '/">Open the viewer</a>';
+    } else throw 0;
+  }).catch(() => { $('probe').textContent = 'No server found on port ' + PORT + ' yet. This notice checks again every few seconds.'; });
+  probe(); setInterval(probe, 3000);
+  $('doc').innerHTML = '<p class="note">Once the server is running, this page becomes the viewer.</p>';
+} else {
+  start();
+}
+
+// ------------------------------------------------------------------ Markdown
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const slugOf = t => t.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s/g, '-');
+const plainOf = t => t.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[`*_~]/g, '');
+
+function resolvePath(href, dir) {
+  const parts = href.startsWith('/') ? [] : dir.split('/').filter(Boolean);
+  try {
+    for (const seg of href.replace(/^\//, '').split('/')) {
+      if (seg === '' || seg === '.') continue;
+      if (seg === '..') { if (!parts.length) return null; parts.pop(); } else parts.push(decodeURIComponent(seg));
+    }
+  } catch (e) { return null; }
+  return parts.join('/');
+}
+const fileUrl = p => '/files/' + p.split('/').map(encodeURIComponent).join('/');
+
+function swatch(css, label, big) {
+  return '<span class="sw" title="' + esc(label) + '"><i class="sw-box' + (big ? ' sw-big' : '') + '"><b style="background:' + esc(css) + '"></b></i></span>';
+}
+function hexCss(h) { return /^#[0-9a-fA-F]{3,8}$/.test(h) ? h : null; }
+
+function clip(src, label, title) {
+  return '<button type="button" class="clip" data-src="' + esc(src) + '" title="' + esc(title) + '"><span class="ic">▶</span><span>' + label + '</span></button>';
+}
+
+function codeSpan(code) {
+  const text = esc(code.trim());
+  if (/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(code.trim())) return swatch(code.trim(), code.trim()) + '<code>' + text + '</code>';
+  const m = code.trim().match(/^(?:UI\.)?([A-Z][A-Z0-9_]*)$/);
+  if (m && state.palette[m[1]]) {
+    const c = state.palette[m[1]];
+    const css = c.alpha < 1 ? 'rgba(' + [1, 3, 5].map(i => parseInt(c.hex.substr(i, 2), 16)).join(',') + ',' + c.alpha + ')' : c.hex;
+    return swatch(css, m[1] + ' ' + c.hex + (c.alpha < 1 ? ' at ' + Math.round(c.alpha * 100) + '%' : '') + (c.note ? ' · ' + c.note : '')) + '<code>' + text + '</code>';
+  }
+  return '<code>' + text + '</code>';
+}
+
+function linkHtml(href, labelHtml, title, ctx) {
+  if (/^[a-z][a-z0-9+.-]*:/i.test(href)) {
+    if (!/^(https?|mailto):/i.test(href)) return labelHtml;
+    return '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + labelHtml + '</a>';
+  }
+  if (href.startsWith('#')) return '<a href="#" data-anchor="' + esc(decodeURIComponent(href.slice(1))) + '">' + labelHtml + '</a>';
+  const [rawPath, frag] = href.split('#');
+  const p = ctx.dir === null ? null : resolvePath(rawPath, ctx.dir);
+  if (p === null) return labelHtml;
+  if (AUDIO.test(p)) return clip(fileUrl(p), labelHtml, p);
+  if (/\.(md|markdown)$/i.test(p)) {
+    return '<a href="#path=' + encodeURIComponent(p) + (frag ? '&a=' + encodeURIComponent(frag) : '') + '" data-md="' + esc(p) + '">' + labelHtml + '</a>';
+  }
+  return '<a href="' + fileUrl(p) + '" target="_blank" rel="noopener">' + labelHtml + '</a>';
+}
+
+function imageHtml(alt, src, title, ctx) {
+  const stub = src.match(/placehold\.co\/(\d+)x(\d+)\/([0-9a-fA-F]{3,8})/);
+  if (stub) return swatch('#' + stub[3], '#' + stub[3]);
+  if (hexCss(alt) && /placehold|placeholder/i.test(src)) return swatch(alt, alt);
+  if (/^https?:/i.test(src)) return '<img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="lazy" referrerpolicy="no-referrer">';
+  const p = ctx.dir === null ? null : resolvePath(src.split('#')[0], ctx.dir);
+  if (p === null) return esc(alt);
+  if (AUDIO.test(p)) return clip(fileUrl(p), esc(alt || p.split('/').pop()), p);
+  return '<img src="' + fileUrl(p) + '" alt="' + esc(alt) + '"' + (title ? ' title="' + esc(title) + '"' : '') + ' loading="lazy">';
+}
+
+function inline(text, ctx) {
+  const store = [];
+  const hold = html => { store.push(html); return '\u0000' + (store.length - 1) + '\u0000'; };
+  const fmt = s => {      // text between markers: escaped, with emphasis
+    s = esc(s);
+    s = s.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, '<strong>$1</strong>')
+         .replace(/(^|[^\w])__(?=\S)([\s\S]*?\S)__(?!\w)/g, '$1<strong>$2</strong>')
+         .replace(/~~(?=\S)([\s\S]*?\S)~~/g, '<del>$1</del>')
+         .replace(/\*(?=\S)([^*]*?\S)\*/g, '<em>$1</em>')
+         .replace(/(^|[^\w])_(?=\S)([^_]*?\S)_(?!\w)/g, '$1<em>$2</em>');
+    return s;
+  };
+  text = text.replace(/( {2,}|\\)\n/g, () => hold('<br>'));
+  text = text.replace(/\\([\\`*_{}\[\]()#+\-.!|~<>])/g, (_, c) => hold(esc(c)));
+  text = text.replace(/(`+)([\s\S]*?[^`])\1(?!`)/g, (_, _t, code) => hold(codeSpan(code.replace(/\n/g, ' '))));
+  text = text.replace(/!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"([^"]*)")?\s*\)/g, (_, alt, src, title) => hold(imageHtml(alt, src, title, ctx)));
+  text = text.replace(/\[((?:[^\[\]]|\[[^\]]*\])*)\]\(\s*<?([^)\s>]+)>?(?:\s+"([^"]*)")?\s*\)/g,
+    (_, label, href, title) => hold(linkHtml(href, fmt(label), title, ctx)));
+  text = text.replace(/<(https?:\/\/[^>\s]+)>/g, (_, u) => hold(linkHtml(u, esc(u), '', ctx)));
+  text = text.replace(/(^|[\s(])(https?:\/\/[^\s<>)]*[^\s<>).,;:!?])/g, (_, lead, u) => lead + hold(linkHtml(u, esc(u), '', ctx)));
+  text = fmt(text);
+  text = text.replace(/(^|[^\w&#\/.-])(#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8}))(?![\w-])/g, (_, lead, hex) => lead + swatch(hex, hex) + hex);
+  while (/\u0000\d+\u0000/.test(text)) text = text.replace(/\u0000(\d+)\u0000/g, (_, n) => store[+n]);
+  return text;
+}
+
+const FENCE = /^\s{0,3}(`{3,}|~{3,})\s*([^\s`]*)[^`]*$/;
+const HEAD = /^\s{0,3}(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/;
+const HR = /^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/;
+const QUOTE = /^\s{0,3}>\s?/;
+const ITEM = /^(\s*)([-*+]|\d{1,9}[.)])(\s+)(.*)$/;
+const SEP = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
+const blank = l => /^\s*$/.test(l);
+const indentOf = l => l.match(/^ */)[0].length;
+
+function splitRow(line) {
+  let s = line.trim();
+  if (s.startsWith('|')) s = s.slice(1);
+  if (s.endsWith('|') && !s.endsWith('\\|')) s = s.slice(0, -1);
+  const cells = []; let cur = ''; let code = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '\\' && s[i + 1] === '|') { cur += '|'; i++; continue; }
+    if (c === '`') code = !code;
+    if (c === '|' && !code) { cells.push(cur.trim()); cur = ''; } else cur += c;
+  }
+  cells.push(cur.trim());
+  return cells;
+}
+
+function startsBlock(lines, i) {
+  const l = lines[i];
+  return FENCE.test(l) || HEAD.test(l) || HR.test(l) || QUOTE.test(l) || ITEM.test(l) ||
+    (l.includes('|') && i + 1 < lines.length && lines[i + 1].includes('|') && SEP.test(lines[i + 1]) && lines[i + 1].includes('-'));
+}
+
+function renderBlocks(lines, ctx, tight) {
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (blank(line)) { i++; continue; }
+    let m;
+    if ((m = line.match(FENCE))) {
+      const mark = m[1], lang = m[2], pad = indentOf(line), body = [];
+      i++;
+      while (i < lines.length && !(new RegExp('^\\s{0,3}' + mark[0] + '{' + mark.length + ',}\\s*$')).test(lines[i])) { body.push(lines[i].slice(Math.min(pad, indentOf(lines[i])))); i++; }
+      i++;
+      out.push('<pre><code' + (lang ? ' class="lang-' + esc(lang) + '"' : '') + '>' + esc(body.join('\n')) + '</code></pre>');
+      continue;
+    }
+    if ((m = line.match(HEAD))) {
+      const level = m[1].length, id = uniqueId(slugOf(plainOf(m[2])), ctx);
+      ctx.headings.push({ level, id, text: plainOf(m[2]) });
+      out.push('<h' + level + ' id="' + esc(id) + '">' + inline(m[2], ctx) + '</h' + level + '>');
+      i++; continue;
+    }
+    if (HR.test(line) && !ITEM.test(line)) { out.push('<hr>'); i++; continue; }
+    if (line.includes('|') && i + 1 < lines.length && lines[i + 1].includes('|') && SEP.test(lines[i + 1]) && lines[i + 1].includes('-')) {
+      const head = splitRow(line), align = splitRow(lines[i + 1]).map(c => c.startsWith(':') && c.endsWith(':') ? 'center' : c.endsWith(':') ? 'right' : c.startsWith(':') ? 'left' : '');
+      i += 2;
+      const rows = [];
+      while (i < lines.length && !blank(lines[i]) && lines[i].includes('|')) { rows.push(splitRow(lines[i])); i++; }
+      const cell = (tag, c, k) => '<' + tag + (align[k] ? ' style="text-align:' + align[k] + '"' : '') + '>' + inline(c, ctx) + '</' + tag + '>';
+      out.push('<table><thead><tr>' + head.map((c, k) => cell('th', c, k)).join('') + '</tr></thead><tbody>' +
+        rows.map(r => '<tr>' + head.map((_, k) => cell('td', r[k] || '', k)).join('') + '</tr>').join('') + '</tbody></table>');
+      continue;
+    }
+    if (QUOTE.test(line)) {
+      const inner = [];
+      while (i < lines.length && !blank(lines[i]) && (QUOTE.test(lines[i]) || !startsBlock(lines, i))) { inner.push(lines[i].replace(QUOTE, '')); i++; }
+      out.push('<blockquote>' + renderBlocks(inner, ctx, false) + '</blockquote>');
+      continue;
+    }
+    if ((m = line.match(ITEM))) {
+      const base = m[1].length, ordered = /\d/.test(m[2]);
+      const items = []; let cur = null;
+      while (i < lines.length) {
+        const l = lines[i];
+        if (blank(l)) {
+          let j = i; while (j < lines.length && blank(lines[j])) j++;
+          if (j >= lines.length) { i = j; break; }
+          const nm = lines[j].match(ITEM), ind = indentOf(lines[j]);
+          if (ind > base || (nm && ind === base && /\d/.test(nm[2]) === ordered)) { if (cur) cur.lines.push(''); i = j; continue; }
+          break;
+        }
+        const nm = l.match(ITEM), ind = indentOf(l);
+        if (nm && ind <= base + 1 && ind >= base - 0) {
+          if (/\d/.test(nm[2]) !== ordered) break;
+          cur = { lines: [nm[4]], pad: ind + nm[2].length + nm[3].length, number: parseInt(nm[2], 10) };
+          items.push(cur); i++; continue;
+        }
+        if (ind > base && cur) { cur.lines.push(l.slice(Math.min(ind, cur.pad))); i++; continue; }
+        if (cur && cur.lines[cur.lines.length - 1] !== '' && !startsBlock(lines, i)) { cur.lines.push(l.trim()); i++; continue; }
+        break;
+      }
+      const tag = ordered ? 'ol' : 'ul';
+      const start = ordered && items[0].number !== 1 ? ' start="' + items[0].number + '"' : '';
+      out.push('<' + tag + start + '>' + items.map(it => {
+        let first = it.lines[0], task = '';
+        const t = first.match(/^\[([ xX])\]\s+(.*)$/);
+        if (t) { task = '<input type="checkbox" disabled' + (t[1] !== ' ' ? ' checked' : '') + '> '; first = t[2]; }
+        const body = [first, ...it.lines.slice(1)];
+        const loose = body.some((l, k) => l === '' && k < body.length - 1 && body.slice(k + 1).some(x => !ITEM.test(x) && !/^\s/.test(x)));
+        return '<li' + (t ? ' class="task"' : '') + '>' + task + renderBlocks(body, ctx, !loose) + '</li>';
+      }).join('') + '</' + tag + '>');
+      continue;
+    }
+    const para = [line]; i++;
+    while (i < lines.length && !blank(lines[i]) && !startsBlock(lines, i)) { para.push(lines[i]); i++; }
+    const html = inline(para.join('\n'), ctx);
+    out.push(tight ? html : '<p>' + html + '</p>');
+  }
+  return out.join(tight && out.length > 1 ? '\n' : '');
+}
+
+function uniqueId(id, ctx) {
+  const n = ctx.ids[id] = (ctx.ids[id] ?? -1) + 1;
+  return n ? id + '-' + n : id;
+}
+
+function renderMarkdown(src, dir) {
+  const ctx = { dir, headings: [], ids: {} };
+  const lines = src.replace(/\r\n?/g, '\n').replace(/^\t+/gm, t => '    '.repeat(t.length)).split('\n');
+  if (lines[0] && lines[0].startsWith('---') && lines.indexOf('---', 1) > 0) lines.splice(0, lines.indexOf('---', 1) + 1);   // front matter
+  const html = renderBlocks(lines.filter(l => !/^\s*<!--.*-->\s*$/.test(l)), ctx, false);
+  return { html, headings: ctx.headings };
+}
+
+// ------------------------------------------------------------------ sound
+const player = new Audio();
+let playing = null;
+function stopSound() { player.pause(); if (playing) { playing.classList.remove('playing'); playing.firstChild.textContent = '▶'; playing = null; } }
+player.addEventListener('ended', stopSound);
+player.addEventListener('error', () => { if (playing) { playing.classList.add('gone'); playing.title = 'This file did not play'; } stopSound(); });
+function toggleClip(button) {
+  const same = playing === button;
+  stopSound();
+  if (same) return;
+  player.src = button.dataset.src;
+  player.volume = parseFloat($('vol').value);
+  playing = button;
+  button.classList.add('playing'); button.firstChild.textContent = '■';
+  player.play().catch(() => { stopSound(); });
+}
+
+// ------------------------------------------------------------------ the viewer
+function setStatus(text, bad) { $('status').textContent = text; $('status').className = bad ? 'bad' : ''; }
+
+async function api(path) {
+  const r = await fetch(path, { cache: 'no-store' });
+  if (!r.ok) throw new Error(r.status + ' ' + path);
+  return r;
+}
+
+function showDoc(text, path, local) {
+  stopSound();
+  state.text = text; state.path = path; state.local = !!local;
+  const dir = local ? 'project-docs' : path.split('/').slice(0, -1).join('/');
+  const { html, headings } = renderMarkdown(text, dir);
+  const meta = local ? 'Chosen from disk: ' + path + ' (relative links resolve from project-docs/)' : path;
+  $('doc').innerHTML = '<div class="meta">' + esc(meta) + '</div>' + html;
+  document.title = (headings[0] ? headings[0].text + ' · ' : '') + 'Totenbuch docs';
+  if (!local) $('file').value = path;
+}
+
+async function openPath(path, frag, keepScroll) {
+  try {
+    const text = await (await api(fileUrl(path))).text();
+    const y = keepScroll ? scrollY : 0;
+    showDoc(text, path, false);
+    state.mtime = (await (await api('/api/mtime?path=' + encodeURIComponent(path))).json()).mtime;
+    setStatus('');
+    if (frag) goTo(frag); else scrollTo(0, y);
+  } catch (e) {
+    $('doc').innerHTML = '<p>Could not open <code>' + esc(path) + '</code>. Only Markdown and media files inside the repository can be opened.</p>';
+    setStatus('not found', true);
+  }
+}
+
+function goTo(id) {
+  const el = document.getElementById(id) || document.getElementById(decodeURIComponent(id));
+  if (el) el.scrollIntoView();
+}
+
+function home() {
+  state.path = '';
+  const groups = {};
+  for (const f of state.files) (groups[f.group] ||= []).push(f);
+  $('doc').innerHTML = '<div id="home"><h1>Totenbuch docs</h1><p class="note">Pick a document above, or from this list. Links to sounds play here, and colour codes show a patch. Files are read from the repository and refreshed as you save them.</p>' +
+    Object.entries(groups).map(([g, fs]) => '<h2>' + esc(g) + '</h2><ul>' + fs.map(f => '<li><a href="#path=' + encodeURIComponent(f.path) + '" data-md="' + esc(f.path) + '">' + esc(f.path.slice(g === '(repository root)' ? 0 : g.length + 1)) + '</a></li>').join('') + '</ul>').join('') + '</div>';
+  document.title = 'Totenbuch docs';
+}
+
+function fromHash() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const path = params.get('path');
+  if (path) openPath(path, params.get('a'), false); else home();
+}
+
+function fillSelect() {
+  const needle = $('filter').value.trim().toLowerCase();
+  const sel = $('file');
+  sel.innerHTML = '<option value="">Choose a document…</option>';
+  const groups = {};
+  for (const f of state.files) if (!needle || f.path.toLowerCase().includes(needle)) (groups[f.group] ||= []).push(f);
+  for (const [g, fs] of Object.entries(groups)) {
+    const og = document.createElement('optgroup'); og.label = g;
+    for (const f of fs) { const o = document.createElement('option'); o.value = f.path; o.textContent = f.path.slice(g === '(repository root)' ? 0 : g.length + 1); og.appendChild(o); }
+    sel.appendChild(og);
+  }
+  if (state.path) sel.value = state.path;
+}
+
+// The list shows one folder, and not its subfolders; any other folder is chosen by typing it in the path box.
+async function loadDir(dir) {
+  const listing = await (await api('/api/files?dir=' + encodeURIComponent(dir))).json();
+  state.files = listing.files; state.dir = listing.dir;
+  $('paths').innerHTML = state.files.map(f => '<option value="' + esc(f.path) + '">').join('');
+  fillSelect();
+  return listing.files.length;
+}
+
+async function start() {
+  $('stop').onclick = stopSound;
+  $('vol').value = localStorage.getItem('docs.volume') ?? '0.7';
+  $('vol').oninput = () => { localStorage.setItem('docs.volume', $('vol').value); player.volume = parseFloat($('vol').value); };
+  try {
+    state.palette = await (await api('/api/palette')).json();
+    await loadDir('project-docs');
+  } catch (e) { setStatus('server not reachable', true); return; }
+  $('file').onchange = () => { if ($('file').value) location.hash = 'path=' + encodeURIComponent($('file').value); };
+  $('filter').oninput = fillSelect;
+  $('path').onkeydown = async e => {
+    if (e.key !== 'Enter' || !$('path').value.trim()) return;
+    const typed = $('path').value.trim().replace(/^\/+/, '');
+    if (/\.[a-z0-9]+$/i.test(typed)) { location.hash = 'path=' + encodeURIComponent(typed); return; }
+    const dir = typed.replace(/\/+$/, '');
+    try { const n = await loadDir(dir); setStatus(n ? n + ' files in ' + dir + '/' : 'no Markdown files directly in ' + dir + '/', !n); } catch (err) { setStatus('folder not found', true); }
+  };
+  $('choose').onclick = () => $('picker').click();
+  $('picker').onchange = async () => {
+    const f = $('picker').files[0];
+    if (!f) return;
+    showDoc(await f.text(), f.name, true);
+    $('file').value = ''; history.replaceState(null, '', location.pathname); scrollTo(0, 0);
+    $('picker').value = '';
+  };
+  addEventListener('hashchange', fromHash);
+  document.addEventListener('click', e => {
+    const clipBtn = e.target.closest('.clip');
+    if (clipBtn) { toggleClip(clipBtn); return; }
+    const a = e.target.closest('a[data-anchor]');
+    if (a) { e.preventDefault(); goTo(a.dataset.anchor); return; }
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') stopSound(); });
+  setInterval(async () => {
+    if (!$('live').checked || document.hidden || !state.path || state.local) return;
+    try {
+      const m = (await (await api('/api/mtime?path=' + encodeURIComponent(state.path))).json()).mtime;
+      if (m !== null && state.mtime !== null && m !== state.mtime) { await openPath(state.path, null, true); setStatus('reloaded ' + new Date().toLocaleTimeString()); }
+      else if (setStatus.bad) setStatus('');
+    } catch (e) { setStatus('server stopped', true); }
+  }, 1500);
+  fromHash();
+}
+</script>
+</body>
+</html>

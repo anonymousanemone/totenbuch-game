@@ -1,6 +1,13 @@
 # Totenbuch: Configuration Document
 
-**Status: Update (G2/G3, Alpha and Beta record).** Version 0.3, 2026-12-06 (0.2 was 2026-11-29). Owner: Sophia (Tech Lead, with Creative Director approval). Gate Approver: instructor.
+**Status: G4 update, Beta complete.** Version 0.4, updated 2026-12-06 (previous version 0.3). Owner: Sophia (Tech Lead, with Creative Director approval). Gate Approver: instructor.
+
+## Changes since G2/G3 (2026-12-06)
+
+- **Release scope and exports.** Beta was declared complete and scope locked Dec 6. Review and itch.io share a browser packager, local launchers, and trace/build stamps. Review opens the configured playable levels from the start. Itch.io unlocks them in order. The checkout still lists Dangers as playable. Verify the Gold package against the [release scope](plan.md#release-scope-locked-dec-6). [Export instructions](../README.md#export-the-browser-game)
+- **Tracing.** The Dec 5 Alpha playtest used JSONL format 1. The recorder now emits format 2, with interpreted actions where instrumented, attempt results and reasons, shown messages, Hint availability, and click positions. Both browser builds stamp commit and tree status. [Trace instructions](../README.md#read-a-trace)
+- **Verification.** On the project repo, [Game tests](https://github.com/anonymousanemone/totenbuch-game/actions/runs/47748095610) and [Final](https://github.com/anonymousanemone/totenbuch-game/actions/runs/47748095710) passed on `8eec85d`. On the classroom repo, [Final](https://github.com/columbia-university-ai-games/final-anonymousanemone/actions/runs/47678290210) passed and [Game tests](https://github.com/columbia-university-ai-games/final-anonymousanemone/actions/runs/47678290207) failed in the playtrace suite on `7f92897`. The candidate for G4 remains to be tagged and verified. [Gold status](plan.md#gold-status)
+- **Evaluation.** The game-agent now ranks hypotheses, checks attempt-by-attempt evidence using `trace_moments.py`, and can report uncertainty. The per-run cap is USD 1.00 as of Dec 6. Section 4 records the observer-notes comparison and the failed P01 rerun.
 
 ## Changes since G1 (2026-11-29)
 
@@ -8,24 +15,25 @@
 - **export-agent.** Added for review builds (web and desktop).
 - **CI.** `.github/workflows/` now holds the course `final.yml`, the by-hand `export.yml` (runs the 26 suites, then exports) and `tests.yml` (`Game tests`), which runs the suites on every pull request and push to `main`. `tests.yml` was pushed 2026-11-29. Its first run, on GitHub's hosted runner, did not start because of a billing block, so it now uses the course runner like `final.yml`. The limit per suite in `godot/tests/run_tests.py` is now 180 seconds. All checks pass: `Game tests` (all 26 suites) and `Final` both passed on the push of 2026-11-30.
 - **Handoff.** The 2026-11-22 Tech Lead to QA note carries the student decision.
-- **Alpha and Beta record (2026-12-04 to 2026-12-06).** The game-agent ran on Robin's three traces (USD 0.640, 230 s, within the USD 0.75 cap; one number unvalidated by `tools/check_report.py`). `Game tests` passed on `56e1bec`. `Final` failed at its generated-files check and `python -m team render` regenerated `agent-team/team.json` and `agent-team/board.html` for the two 2026-12-05 handoffs. Web builds go out through itch.io and the web export; the second-machine run is in the plan's Milestone record.
-- **Browser packaging.** The review and itch.io exports share the browser packager. Both include local launchers and stamp the commit and tree status into the trace header. The review build opens all four playable levels from the start, while the itch.io build unlocks them in order. [Export and run instructions](../README.md#export-the-browser-game)
-
 Describes how production work is delegated to agents and where their configuration lives. Tags: **[Exists]** the artifact is in the repo, **[Planned]** not yet written, **[Open]**. The about-the-game agent has a live evaluation record in §4.
 
 ## 1. Shared settings
 
 | Item | Value |
 |---|---|
-| Coding agent | Claude Code (desktop app), model chosen per session **[Open]**: record model/version in each task |
-| Repository | `github.com/anonymousanemone/totenbuch-game`, branch `main`; CI in `.github/workflows/` (`final.yml`, `export.yml` by hand, `tests.yml` on pull requests and pushes) |
+| Coding agent | Claude Code or Codex for development. The game-agent runner uses the Claude CLI. Record the model/version with evaluation evidence. |
+| Repository | Project `anonymousanemone/totenbuch-game` and course submission `columbia-university-ai-games/final-anonymousanemone`. CI uses `final.yml`, manual `export.yml`, and `tests.yml` on pull requests and pushes to `main`. |
 | Project instructions | `CLAUDE.md` → `AGENTS.md` (asset-rebuild rules, tests, movable objects, minigame view) |
 | Project skills | `.claude/skills/<name>/SKILL.md` (moved from `skills/`, 2026-11-17; no symlinks) |
 | Memory | `~/.claude/projects/.../memory/` (private to the author; not part of the archive) |
-| Test command | `python3 godot/tests/run_tests.py` (all suites); single level: `godot --headless --path godot -- --level=dangers --autotest` |
+| Test command | `python3 godot/tests/run_tests.py` (34 suites and a trace-launch check, 180 s per suite). CI uses Godot 4.7.2. Procession autotest: `godot --headless --path godot -- --level=procession --autotest`. |
 | Human override | Author approves every commit and push; agents never rebuild `godot/assets/` or write to `art/` without an explicit request (`AGENTS.md`) |
 | Spending / timeouts | `game-agent`: USD 1.00 per run since 2026-12-06 (USD 0.75 from 2026-12-05), no retries, no time limit. Other agent sessions **[Open]** |
 | Logging | `project-docs/decision-log.md` (one entry per session, `.claude/skills/log-decisions/SKILL.md`), git history, `TODO.md`, the Notion Totenbuch Tasks, Weekly PPP and Risk Register databases |
+
+### Browser release configuration
+
+Both targets use `Web (release)` in `godot/export_presets.cfg` and read the playable list from `godot/assets/levels.json`. Browser exports show the Prologue and Acts I–II. Run `python3 tools/export_review_web.py --target web` for open-level review or use `--target itch` for sequential play. To run a downloaded ZIP locally, extract it, run `Play-on-Mac.command` or `sh play.sh` with Python 3 installed, and open the printed address. Record the target, commit and tree status, package checksum, CI results, and second-machine check for the tagged Gold candidate. [Export instructions](../README.md#export-the-browser-game)
 
 ## 2. Role coverage map
 
@@ -64,15 +72,15 @@ The active production agents are Tech Lead and QA. Their role files live in `age
 | Role | Covered by | Prompt or skill | Model | Failure modes | Timeout / retry | Version |
 |---|---|---|---|---|---|---|
 | Design Lead | Student | `suggest-games`, `levels.md`, `ideas.md` | none | n/a | n/a | n/a |
-| Tech Lead | Agent | `.claude/agents/team-tech.md`, `agent-team/roles/tech.md`, `small-fixes`, `check-features`, `build-levels` | haiku | Copies shared code instead of reusing it; rebuilds assets unasked; adds Notion rows mid-task. The smallest model, so the student reviews every diff | None set; no retries | `f80b5ed` |
+| Tech Lead | Agent | `.claude/agents/team-tech.md`, `agent-team/roles/tech.md`, `small-fixes`, `check-features`, `build-levels` | haiku | Copies shared code instead of reusing it; rebuilds assets unasked; adds Notion rows mid-task. The smallest model, so the student reviews every diff | None set; no retries | `847f1af` |
 | Art Lead | Student | `splice-plates`, `build-levels`, `make-artwork`, `draft-ui` | none | n/a | n/a | n/a |
-| QA | Agent | `.claude/agents/team-qa.md`, `agent-team/roles/qa.md`, `check-features`, `playtest-agent` | session default | Accepts a rule change by default; pins wording in a test; reports a failure it did not reproduce | None set; no retries | `efd792e` |
+| QA | Agent | `.claude/agents/team-qa.md`, `agent-team/roles/qa.md`, `check-features`, `playtest-agent` | session default | Accepts a rule change by default; pins wording in a test; reports a failure it did not reproduce | None set; no retries | `a8ce071` |
 | Producer | Student | `plan.md`, Notion Totenbuch Tasks, Weekly PPP and Risk Register (`write-notion`) | none | n/a | n/a | n/a |
 | Narrative and Audio | Student | `write-game-text`, `write-hints-instructions`, `cite-references`, `make-sound` | none | n/a (a subagent was tried; the text needs tighter control) | n/a | n/a |
 | BI | Student | `playtest-log.md`; the game-agent reads the traces (§4) | none | n/a | n/a | n/a |
 | Publishing & Release | Student | `.claude/agents/export-agent.md` builds the zip; the student publishes it | none | n/a | n/a | n/a |
 
-Two further agents are not team roles: the `game-agent` (§4) and the `export-agent`. The export-agent (sonnet, `.claude/agents/export-agent.md`, version `5d3de5a`) may change only `godot/export_presets.cfg`, `godot/assets/levels.json`, `tools/export_review_web.py` and `.github/workflows/export.yml`. It never publishes, commits or downloads without asking, and it must not claim a platform it did not run (the macOS and Windows presets are untested). It has no run limit set.
+Two further agents are not team roles: the `game-agent` (§4) and the `export-agent`. The export-agent (sonnet, `.claude/agents/export-agent.md`, version `7c03e8a`) may change only `godot/export_presets.cfg`, `godot/assets/levels.json`, `tools/export_review_web.py` and `.github/workflows/export.yml`. It never publishes, commits or downloads without asking, and it must not claim a platform it did not run (the macOS and Windows presets are untested). It has no run limit set.
 
 ## 4. Game agent
 
@@ -82,9 +90,9 @@ Position: About the game. The telemetry analyst reviews playtest traces after pl
 |---|---|
 | Artifact | **[Exists]** `.claude/agents/game-agent.md` |
 | Purpose | Explain a playtest from the release build's play-event traces: where players stall, quit or ignore a mechanic, why it may have happened, whether the player was frustrated, and what it may say about the game, as ranked hypotheses with evidence for and against; the student checks it against the Playtest Log and observer notes |
-| World state vs. agent view | The game holds frames, text and full state. The agent sees only logged events: level, visit, puzzle and attempt ids, times, outcomes, hint requests, position samples and run labels. No frames, no text bodies, no player identity |
+| World state vs. agent view | The game holds frames, text and full state. The agent sees recorded events and any supplied observer notes. Format 2 adds bounded display-text snippets, control and click positions, Hint availability, and some puzzle results. The trace contains no rendered frames. |
 | Context | Named desktop or browser JSONL traces, `tools/trace_summary.py` output, per-level puzzle data, `project-docs/playtest-log.md` and supplied observer notes |
-| Tools / permissions | Read, search, write its report; shell only for `tools/trace_summary.py` and `tools/trace_moments.py` (instruction, not enforced) |
+| Tools / permissions | Read traces, JSON game data and supplied notes, search, and write the report. The prompt limits shell use to the read-only `trace_summary.py` and `trace_moments.py` tools. |
 | Prohibited | Editing code, JSON, tests, assets, traces, the Playtest Log or Notion; other shell commands; committing |
 | Memory | None between reports |
 | Model / settings | Claude Code subagent, `model: sonnet`. The live trial ran it as `claude-sonnet-5-5` with default settings, one run per batch. |
@@ -96,15 +104,25 @@ Position: About the game. The telemetry analyst reviews playtest traces after pl
 | Human override | The student chooses which traces go in, approves every report, and decides what changes |
 | Timeout / spending | No latency limit since 2026-12-05 (the author accepts longer runs; the Sonnet trial used 146 s of API time). Cost budget: USD 1.00 per run since 2026-12-06 (raised from USD 0.75 after the revised agent reached it), no retries (the first trial had a USD 0.25 cap, cost USD 0.294 and was stopped). `tools/run_game_agent.py` enforces the cap. |
 
-On Dec 6 the Sonnet 5.5 game-agent reran the three web traces without observer notes. The [first report](telemetry/2026-12-06-robin-alpha-1.0-no-notes-game-agent-report.md) cost USD 0.723. The next CLI call errored without reporting cost. With the revised prompt, the no-notes run completed in 213 s at USD 0.720 and passed validation. The run supplied with observer notes reached the USD 0.75 cap in 218 s, with a reported cost of USD 0.756 and a report retained for comparison. One trace finding was that the winning E37 attempt had the longest median gap across all inputs, 3.5 s. Both runs used the same player's traces. [Evaluation record](decision-log.md#2026-12-06--survival-widen-sliding-papyrus-rules-and-sail)
+### Live evaluation updates
+
+| Run | Outcome |
+|---|---|
+| Robin, Dec 5, Alpha web traces | USD 0.640 in 230 s under the USD 0.75 cap. Validator flagged one false match. [Report](telemetry/2026-12-05-robin-alpha-1.0-cli-game-agent-report.md) |
+| Robin, Dec 6, earlier no-notes runs | First report cost USD 0.723. The next CLI call errored without recording a cost. [First report](telemetry/2026-12-06-robin-alpha-1.0-no-notes-game-agent-report.md) |
+| Robin v3, Dec 6, no notes | USD 0.720 in 213 s. Passed validation. [Report](telemetry/2026-12-06-robin-alpha-1.0-v3-no-notes-game-agent-report.md) |
+| Robin v3, Dec 6, with observer notes | USD 0.756 in 218 s, stopped at the old USD 0.75 cap. The experiment retained the report for comparison. [Report](telemetry/2026-12-06-robin-alpha-1.0-v3-with-notes-game-agent-report.md) |
+| P01 v3, Dec 6, with observer notes | CLI errored with no cost record. A report was written, with seven validator flags left unresolved. [Report](telemetry/2026-12-06-p01-v3-with-notes-game-agent-report.md) |
+
+The Robin comparisons reuse the same three traces. The author’s notes helped the agent identify the lost Offering frond and interpret the mis-aimed Spell 59 clicks. The trace also showed that the winning E37 attempt had the longest median input gap across 32 attempts (3.5 s). Neither report found the logged Apep assist. Keep trace facts, observer observations, and interpretation attributable in the report. [Evaluation task](https://app.notion.com/p/42867ab14ecf810bad9dda0fbf144e10)
 
 ## 5. Executable extension artifact (syllabus requirement)
 
-**[Open]** Candidate: a project plugin bundling the existing skills (`build-levels`, `suggest-games`, `cite-references`, `splice-plates`, `make-artwork`) with a manifest. Confirm the syllabus's required manifest fields before G2.
+**[Exists]** The Godot [Palette preview editor plugin](../godot/addons/palette_preview/plugin.cfg) previews the project palette in the open scene and is enabled in `godot/project.godot`. **[Open]** The course acceptance record for the extension requirement, including any required manifest fields, remains unconfirmed in this document.
 
 ## 6. Open questions
 
-1. Is a production-skill plugin enough for the extension artifact?
+1. Confirm which extension artifact and manifest the course accepts.
 2. Model and spending limits per agent session. Set for the `game-agent` (Sonnet, USD 1.00 per run since 2026-12-06); open for the others.
-3. CI: `Game tests` runs `run_tests.py` on the course runner and passes. Is 180 seconds per suite the right limit?
+3. Verify the tagged Gold build in the classroom repository and record its package, test evidence, and second-machine run.
 4. Which new role skills (QA report, release check) are worth writing versus using the coding agent directly? Producer and BI are the student's.

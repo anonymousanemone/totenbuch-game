@@ -3,6 +3,8 @@
 extends Node
 
 const POSITION_INTERVAL := 10.0
+const MESSAGE_CHARS := 160           ## a shown line is recorded up to this many characters
+const DESCRIPTION_ECHO_MS := 100     ## a line said this soon after a `description` row is that description
 const OPTIONS := ["--playtest-trace", "--playtest-run-id", "--playtest-commit", "--playtest-tree", "--playtest-open-all"]
 static var _file: FileAccess
 static var _run_id := ""
@@ -21,6 +23,8 @@ static var _scene: WeakRef
 static var _exploration_seconds := 0.0
 static var _debug_menu_visible := false
 static var _drag := {}
+static var _hint_enabled = null     ## the Hint button as last recorded: true, false, or null before the first row
+static var _description_at := -1000000
 
 
 static func enabled(is_debug: bool, args: PackedStringArray, is_script_launch: bool) -> bool:
@@ -135,9 +139,11 @@ static func start(path: String, run_id: String, details := {}) -> bool:
 	_scene = null
 	_exploration_seconds = 0.0
 	_drag.clear()
+	_hint_enabled = null
+	_description_at = -1000000
 	var header := details.duplicate()
 	header.merge({
-		"format_version": 1,
+		"format_version": 2,
 		"engine_version": Engine.get_version_info().string,
 		"run_id": run_id,
 		"started_utc": Time.get_datetime_string_from_system(true) + "Z",
@@ -213,7 +219,24 @@ static func close_visit(reason: String) -> void:
 static func click(target: String, target_class: String, puzzle_action := false) -> void:
 	Sound.play("ui.click")    # every click that is not only a walk is recorded here, so it taps
 	_exploration_seconds = 0.0
-	event("click", {"target": target, "class": target_class, "puzzle_action": puzzle_action})
+	if not _attempt.is_empty():
+		_attempt.clicks += 1
+	var row := {"target": target, "class": target_class, "puzzle_action": puzzle_action}
+	row.merge(_pointer())
+	event("click", row)
+
+
+## Where the pointer is: `screen` in window pixels and, with a scene open, `at` on the scroll (as drags give
+## their ends), whole numbers.
+static func _pointer() -> Dictionary:
+	var root = (Engine.get_main_loop() as SceneTree).root
+	var where: Vector2 = root.get_mouse_position()
+	var found := {"screen": {"x": roundi(where.x), "y": roundi(where.y)}}
+	var scene = _scene.get_ref() if _scene != null else null
+	if scene is Node2D and scene.is_inside_tree():
+		var local: Vector2 = scene.get_local_mouse_position()
+		found["at"] = {"x": roundi(local.x), "y": roundi(local.y)}
+	return found
 
 
 static func reset_exploration() -> void:
@@ -262,10 +285,46 @@ static func _position(point: Vector2) -> Dictionary:
 
 
 static func action(target: String, control: String) -> void:
+	if not _attempt.is_empty():
+		_attempt.actions += 1
 	event("puzzle_action", {"target": target, "control": control})
 
 
+## What the game made of an input, once it is known: a creature struck, the bearer bitten, a pull on or off
+## the beat. `what` is a short word; `fields` carries its detail.
+static func result(target: String, what: String, fields := {}) -> void:
+	var row := fields.duplicate()
+	row.merge({"target": target, "result": what}, true)
+	event("puzzle_result", row)
+
+
+## A line the player is shown in the message box (instructions, feedback, hints, speech). Descriptions are
+## already `description` rows, so a line said right after one is left out.
+static func message(who: String, category: String, text: String) -> void:
+	if _file == null or text == "" or Time.get_ticks_msec() - _description_at <= DESCRIPTION_ECHO_MS:
+		return
+	if not _attempt.is_empty():
+		_attempt.messages += 1
+	event("message", {"who": who, "category": category, "chars": text.length(), "text": text.left(MESSAGE_CHARS)})
+
+
+## The Hint button was pressed (it can be pressed only while enabled); `puzzle` is the open attempt, if any.
+static func hint_request() -> void:
+	if not _attempt.is_empty():
+		_attempt.hints += 1
+	event("hint_request", {"puzzle_action": true, "puzzle": current_attempt()})
+
+
+## The Hint button went enabled or greyed out; a row only when that changes.
+static func hint_button(enabled: bool) -> void:
+	if _file == null or _hint_enabled == enabled:
+		return
+	_hint_enabled = enabled
+	event("hint_button", {"enabled": enabled, "puzzle": current_attempt()})
+
+
 static func description(id: String) -> void:
+	_description_at = Time.get_ticks_msec()
 	event("description", {"entry": id})
 
 
@@ -282,7 +341,8 @@ static func attempt_open(puzzle: String) -> void:
 		return
 	attempt_end("quit")
 	_next_attempt += 1
-	_attempt = {"puzzle": puzzle, "attempt_id": _next_attempt, "live_at": -1}
+	_attempt = {"puzzle": puzzle, "attempt_id": _next_attempt, "live_at": -1,
+		"actions": 0, "clicks": 0, "hints": 0, "messages": 0}
 	event("attempt_open", {"puzzle": puzzle, "attempt_id": _next_attempt})
 
 
@@ -314,15 +374,22 @@ static func attempt_end(outcome: String, fields := {}, puzzle := "") -> void:
 		return
 	var live_at: int = _attempt.live_at
 	var ticks := Time.get_ticks_msec()
-	var result := fields.duplicate()
-	result.merge({
+	var row := fields.duplicate()
+	var shown: String = outcome if live_at >= 0 else "canceled"
+	if not row.has("reason"):
+		row.reason = {"win": "solved", "failure": "lost", "quit": "left", "canceled": "left_before_start"}.get(shown, shown)
+	row.merge({
 		"puzzle": _attempt.puzzle,
 		"attempt_id": _attempt.attempt_id,
-		"outcome": outcome if live_at >= 0 else "canceled",
+		"outcome": shown,
 		"duration_ms": ticks - live_at if live_at >= 0 else 0,
+		"actions": _attempt.actions,
+		"clicks": _attempt.clicks,
+		"hints": _attempt.hints,
+		"messages": _attempt.messages,
 	}, true)
 	_attempt.clear()
-	event("attempt_end", result, ticks)
+	event("attempt_end", row, ticks)
 
 
 func _notification(what: int) -> void:

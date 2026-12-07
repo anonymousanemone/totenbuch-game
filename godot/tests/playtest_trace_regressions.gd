@@ -66,6 +66,8 @@ func _run() -> void:
 	var live := rows(path, "attempt_live")
 	expect(live.size() == 1 and ends[1].duration_ms == ends[1].elapsed_ms - live[0].elapsed_ms,
 		"live is emitted once and duration matches the row timestamps")
+	expect(ends[0].reason == "left_before_start" and ends[1].reason == "lost",
+		"an attempt end says why: left before it began, or lost")
 
 	change_scene_to_file("res://scenes/dangers.tscn")
 	await scene_changed
@@ -81,6 +83,8 @@ func _run() -> void:
 	var first_click: Dictionary = rows(path, "click").back()
 	expect(first_click.class == "puzzle_affordance" and rows(path, "description").is_empty(),
 		"creature click is recorded before the approach")
+	expect(first_click.has("screen") and first_click.has("at") and first_click.screen.has("x"),
+		"a click records the pointer in the window and on the scroll")
 	level.avatar._process(100.0)
 	level.avatar._process(0.1)
 	expect(level.fight.get("e", {}).get("id", "") == "e31" and level.fight.get("waiting", false),
@@ -104,6 +108,13 @@ func _run() -> void:
 	var requests := rows(path, "hint_request")
 	expect(requests.size() == 2 and help.size() == 2 and requests[0].seq < help[0].seq
 		and help[0].step != help[1].step, "HUD Hint logs request and distinct authored steps in order")
+	expect(requests[0].puzzle == "e31", "a Hint request names the attempt it came in")
+	level._creature_struck()
+	level._damage_shake()
+	var results := rows(path, "puzzle_result")
+	expect(results[-2].target == "e31" and results[-2].result == "hit" and results[-1].result == "hurt",
+		"the creature struck and the bearer bitten are recorded as results")
+	expect(not rows(path, "message").is_empty(), "lines the HUD shows are recorded")
 	level.hud._restart()
 	var visits := rows(path, "visit_open")
 	ends = rows(path, "attempt_end")
@@ -361,6 +372,13 @@ func _run() -> void:
 	var table_ends := rows(path, "attempt_end").filter(func(row): return row.puzzle == "survival.52")
 	expect(table_ends.size() == 3 and table_ends[1].outcome == "failure" and table_ends[2].outcome == "quit"
 		and table_ends[1].attempt_id != table_ends[2].attempt_id, "entering the table again starts a fresh live attempt")
+	TRACE.description("fixture_entry")
+	TRACE.message("Scribe", "default", "the description's own line")
+	expect(not rows(path, "message").any(func(row): return row.text == "the description's own line"),
+		"a line said right after a description is not a message row")
+	await create_timer(0.2, true, false, true).timeout    # real time, whatever the engine's time scale
+	TRACE.message("Scribe", "default", "a later line")
+	expect(rows(path, "message").any(func(row): return row.text == "a later line"), "a line said later is")
 	level.hud._restart()
 	level.hud.dismiss_intro()
 	level._take_sceptres()
@@ -454,6 +472,7 @@ func _run() -> void:
 		and rows(failing, "attempt_live").size() == 1 and current_scene.hud._text != "",
 		"post-header failure leaves the attempt and run incomplete while HUD still works")
 	DirAccess.remove_absolute(failing)
+	await _fields_fixture()
 	await _alpha_controls(id)
 	print("PLAYTEST TRACE REGRESSIONS OK" if failures == 0 else "PLAYTEST TRACE REGRESSIONS FAILED")
 	quit(0 if failures == 0 else 1)
@@ -468,6 +487,56 @@ func _walk_round(scene) -> void:
 		scene.avatar._process(0.1)
 	await process_frame
 	await process_frame
+
+## Counts, reasons, shown lines, Hint button changes and results, on a trace of their own.
+func _fields_fixture() -> void:
+	var counts_id := "suite_" + Crypto.new().generate_random_bytes(8).hex_encode()
+	var path := "user://playtrace/%s.jsonl" % counts_id
+	TRACE.start(path, counts_id)
+	TRACE.open_visit("fixture", false)
+	TRACE.attempt_open("empty")
+	TRACE.attempt_live("empty")
+	TRACE.attempt_end("failure")
+	var ends := rows(path, "attempt_end")
+	expect(ends.all(func(row): return row.actions == 0 and row.clicks == 0 and row.hints == 0 and row.messages == 0),
+		"every attempt end carries its action, click, hint and message counts")
+	TRACE.attempt_open("counted")
+	TRACE.attempt_live("counted")
+	TRACE.action("counted", "press")
+	TRACE.click("counted_spot", "puzzle_affordance", true)
+	TRACE.message("Scribe", "minigame", "Try again.")
+	TRACE.hint_request()
+	TRACE.attempt_end("win", {}, "counted")
+	var counted: Dictionary = rows(path, "attempt_end").back()
+	expect(counted.reason == "solved" and counted.actions == 1 and counted.clicks == 1 and counted.hints == 1
+		and counted.messages == 1, "the counts and the default reason follow what happened in the attempt")
+	TRACE.attempt_open("kept_reason")
+	TRACE.attempt_live("kept_reason")
+	TRACE.attempt_end("quit", {"reason": "left_after_table_complete"}, "kept_reason")
+	expect(rows(path, "attempt_end").back().reason == "left_after_table_complete", "a reason a puzzle gives is kept")
+	var before_message := rows(path, "message").size()
+	TRACE.message("Scribe", "default", "")
+	expect(rows(path, "message").size() == before_message, "an empty line is not a message row")
+	TRACE.message("Scribe", "default", "x".repeat(300))
+	var long_row: Dictionary = rows(path, "message").back()
+	expect(long_row.chars == 300 and long_row.text.length() == TRACE.MESSAGE_CHARS and long_row.who == "Scribe",
+		"a long line is cut to its first characters and keeps its length")
+	var buttons_before := rows(path, "hint_button").size()
+	TRACE.hint_button(false)
+	TRACE.hint_button(false)
+	TRACE.hint_button(true)
+	TRACE.hint_button(true)
+	var buttons := rows(path, "hint_button")
+	expect(buttons.size() == buttons_before + 2 and buttons.back().enabled and not buttons[buttons.size() - 2].enabled,
+		"the Hint button is recorded when it changes, not each time it is set")
+	TRACE.result("fixture_target", "hit", {"n": 2})
+	var outcome: Dictionary = rows(path, "puzzle_result").back()
+	expect(outcome.target == "fixture_target" and outcome.result == "hit" and outcome.n == 2, "a puzzle result names its target and result")
+	TRACE.close_visit("fixture")
+	TRACE._file.close()
+	TRACE._file = null
+	DirAccess.remove_absolute(path)
+
 
 
 ## The alpha's controls: interleaved Prologue lessons, the balance and the Dangers fights waiting for [enter], held

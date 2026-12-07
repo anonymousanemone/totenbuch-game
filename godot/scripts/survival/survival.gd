@@ -2176,7 +2176,7 @@ func _enter59() -> void:
 func _leave59(outcome: String) -> void:
 	if mode != Mode.LINES59:
 		return
-	TRACE.attempt_end(outcome, {}, "survival.59")
+	TRACE.attempt_end(outcome, {"reason": "wrong_line"} if outcome == "failure" else {}, "survival.59")
 	_entry59 += 1
 	_zoom_out59()
 	mode = Mode.WALK

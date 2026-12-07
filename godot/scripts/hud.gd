@@ -301,6 +301,7 @@ func is_focused() -> bool:
 
 ## The Hint button can be pressed, or is greyed out and does nothing (during the tutorial steps that are not about it).
 func set_hint_enabled(enabled: bool) -> void:
+	TRACE.hint_button(enabled)
 	(_hint_box.get_child(0) as TextureButton).disabled = not enabled
 	_hint_box.modulate = Color.WHITE if enabled else Color(1.0, 1.0, 1.0, 0.45)
 
@@ -457,6 +458,7 @@ func _show_line(who: String, text: String, category: String) -> void:
 		_flash.kill()
 		_say.remove_theme_color_override("default_color")
 	_text = UI.plain(text)
+	TRACE.message(who, category, _text)
 	_tag_label.text = who
 	_tag.visible = who != ""
 	_say.text = _keys(_text)   # always at the dialogue size (two font pixels to a screen pixel), never paged
@@ -870,7 +872,7 @@ func _build_pause() -> void:
 func _hint() -> void:
 	TRACE.click("hint", "hud")
 	Sound.play("hint")
-	TRACE.event("hint_request", {"puzzle_action": true})
+	TRACE.hint_request()
 	hint_pressed.emit()
 
 

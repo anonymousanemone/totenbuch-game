@@ -1922,6 +1922,7 @@ func _bite(key: String) -> void:
 
 
 func _damage_shake() -> void:
+	TRACE.result(fight.get("e", {}).get("id", ""), "hurt")
 	Sound.play("dangers.bitten")
 	var t := _fight_tween()
 	for i in 6:
@@ -1947,6 +1948,7 @@ func actor_rect(n: String) -> Rect2:
 ## The spear lands on a creature: its own noise (snakes squeal, beetles crunch, crocodiles bark, Apep roars).
 ## The bearer's bite is `_damage_shake` (a digital blip).
 func _creature_struck() -> void:
+	TRACE.result(fight.get("e", {}).get("id", ""), "hit")
 	match fight.get("kind", ""):
 		"crocs":
 			Sound.play("dangers.struck.croc")

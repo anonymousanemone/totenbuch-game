@@ -308,6 +308,7 @@ func _closed(won: bool) -> void:
 func _pull(k: int) -> void:
 	_pulled = k
 	good += 1
+	TRACE.result("procession.haul", "pull", {"good_pulls": good})
 	target = maxf(0.0, target - BACK / PULLS)
 	_heave = 1.0
 	_pull_sound.play()
@@ -319,6 +320,7 @@ func _pull(k: int) -> void:
 
 
 func _slip(when: String) -> void:
+	TRACE.result("procession.haul", "slip", {"timing": when})
 	target = minf(BACK, target + SLIP)
 	_slack = 1.0
 	_faulted = true

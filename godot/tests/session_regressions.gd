@@ -69,7 +69,7 @@ func _session() -> void:
 	expect(path.begins_with(DIRECTORY) and path.ends_with(".jsonl") and FileAccess.file_exists(path), "Download trace saves a .jsonl file: " + path)
 	expect(not TRACE.recording() and TRACE.download(DIRECTORY) == "", "downloading ends the session")
 	var rows := _rows(path)
-	expect(rows[0].event == "header" and rows[0].format_version == 1 and rows[0].has("commit") and rows[0].has("tree") and rows[0].has("launch"),
+	expect(rows[0].event == "header" and rows[0].format_version == 2 and rows[0].has("commit") and rows[0].has("tree") and rows[0].has("launch"),
 		"the first line is the header with the build and how it was launched")
 	expect(rows.any(func(r): return r.event == "click" and r.target == "probe"), "what happened in between is recorded")
 	expect(rows[-1].event == "terminal" and rows[-1].reason == "download", "the last line is the terminal event")

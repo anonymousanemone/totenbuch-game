@@ -1079,7 +1079,7 @@ func leave_table() -> void:
 		return
 	if offerings.holding() != "":
 		offerings.put_back()
-	TRACE.attempt_end("quit", {}, "procession.offerings")
+	TRACE.attempt_end("quit", {"reason": "left_after_table_complete" if offerings.complete() else "left"}, "procession.offerings")
 	_drag_from = Vector2.INF
 	in_table = false
 	_set_hover({})

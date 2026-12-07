@@ -19,8 +19,8 @@ def read_trace(path):
             if not isinstance(row, dict) or row.get("seq") != number:
                 raise ValueError(f"{path}:{number}: invalid event sequence")
             rows.append(row)
-    if not rows or rows[0].get("event") != "header" or rows[0].get("format_version") != 1:
-        raise ValueError(f"{path}: expected a version 1 trace header")
+    if not rows or rows[0].get("event") != "header" or rows[0].get("format_version") not in (1, 2):
+        raise ValueError(f"{path}: expected a version 1 or 2 trace header")
     if not rows[0].get("run_id"):
         raise ValueError(f"{path}: missing run ID")
     return rows

@@ -343,7 +343,15 @@ notes themselves out of the trace.
    every ten active seconds without a logged click, including repeated
    positions. Drag records identify the piece, level-local pointer positions,
    destination and result. Cross-check both with timed observation notes.
-6. For G4, pair a triaged issue with a fresh verification run. For G5, compare
+6. Format 2 traces (from the commit that adds them) also hold: `message` (each line the message box showed:
+   `who`, `category`, `chars`, and the first 160 characters; a description's own line is its `description` row
+   instead), `puzzle_result` (what the game made of an input: a creature `hit`, the bearer `hurt`, a hauling `pull`
+   or `slip`), `hint_button` (the Hint button went enabled or greyed out, with the open `puzzle`), and a `puzzle`
+   on each `hint_request`. `click` rows carry `screen` (window pixels) and, in a level, `at` (scroll position).
+   Every `attempt_end` has a `reason` (`solved`, `lost`, `left`, `left_before_start`, or the puzzle's own, such as
+   `wrong_line`) and the counts `actions`, `clicks`, `hints` and `messages` for that attempt. Format 1 traces lack
+   all of these. Walk-only clicks and window focus are still not recorded.
+7. For G4, pair a triaged issue with a fresh verification run. For G5, compare
    the results across builds and retain the run IDs behind each finding.
 
 #### Run the game-agent

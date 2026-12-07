@@ -524,7 +524,7 @@ func add_journal_entry(label: String, note: String, tex: Texture2D, id := "", sp
 	if _journal_entries.has(id):
 		var old: Dictionary = _journal_entries[id]
 		if old.name != label or old.text != note or not _same_picture(old.picture.texture, tex):
-			_journal_recorded()
+			_journal_recorded(false)
 		old.name = label
 		old.picture.texture = tex
 		old.text = note
@@ -536,7 +536,7 @@ func add_journal_entry(label: String, note: String, tex: Texture2D, id := "", sp
 		if _journal_sel == id:
 			_show_journal_entry()
 		return
-	_journal_recorded()
+	_journal_recorded(true)
 	var cell := MarginContainer.new()
 	cell.add_theme_constant_override("margin_left", 16)
 	cell.add_theme_constant_override("margin_right", 16)
@@ -631,11 +631,15 @@ static func _same_picture(a: Texture2D, b: Texture2D) -> bool:
 	return false
 
 
-## Something was written into the Journal: the writing sound, and the button flashes green.
-func _journal_recorded() -> void:
+## Something was written into the Journal: the writing sound (a new figure's a little more noticeable than an update's),
+## and the button flashes green.
+func _journal_recorded(fresh: bool) -> void:
 	if _journal_quiet:
 		return
-	Sound.play("journal.entry")
+	if fresh:
+		Sound.play("journal.entry")
+	else:
+		Sound.play("journal.update")
 	flash_journal()
 
 

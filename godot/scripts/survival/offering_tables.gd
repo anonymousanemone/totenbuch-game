@@ -472,6 +472,7 @@ func _die(sp: int) -> void:
 	var t: Tween = game.create_tween()
 	t.tween_property(r.head, "position:y", r.head.position.y + 60.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.parallel().tween_property(r.head, "rotation", -1.4, 0.5)
+	t.tween_callback(func(): Sound.play("survival.head_drop"))
 	t.tween_callback(func():
 		for i in 10:
 			g.timer = 0.0

@@ -154,6 +154,8 @@ var _balance = BALANCE.new()
 var _minigame := false        ## the balance is on: the camera holds, and the keys are the balance's
 var _hint_off := false        ## the Hint button is greyed out for the balance, which has no hints
 var _balance_phase := ""      ## "enter" while the line goes out and he walks round behind the left mummiform, then "play"
+var _creak_swings := 0          ## rock swings of the turn whose mummiform has creaked (the balance's idle time starts it again)
+var _creak_idle := 0.0          ## the balance's idle time last frame: a press sends it back to 0
 var _pivots := {}             ## the two mummiforms' registry IDs -> the node they rock about (at their feet)
 var _outlines := {}           ## texture -> its filled outlines (the fall's collisions)
 var _feet := {}               ## mummiform and side -> the corner it tips about
@@ -519,6 +521,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	MINIGAME_VIEW.track(self, _minigame)
 	_camera_hold = maxf(0.0, _camera_hold - delta)
 	_update_jar_tutorial(delta)
 	_update_crown_flash()
@@ -1203,6 +1206,7 @@ func _drop_swap(p: Vector2, d: Dictionary) -> void:
 	else:
 		var from: Vector2 = figures[d.id].global_position
 		piece.cancel_hold()
+		Sound.play("object.refused")
 		TRACE.drag_finish(d.id, p, "", "restored")
 		_slide(figures[d.id], from)
 		_say("Scribe", PUZZLES.text("prologue.swap", "feedback", "wrong_drop"))
@@ -1295,6 +1299,7 @@ func _drop_carry(p: Vector2, d: Dictionary) -> void:
 			_solve_beards()
 	else:
 		piece.cancel_hold()
+		Sound.play("object.refused")
 		TRACE.drag_finish(d.id, p, "", "restored")
 		var line := PUZZLES.message("prologue.bowl_wrong_drop") if d.id == BOWL else PUZZLES.text(puzzle, "feedback", "wrong_drop")
 		_say("Scribe", line)
@@ -1413,6 +1418,7 @@ func _drop_sign(p: Vector2, d: Dictionary) -> void:
 	else:
 		var from: Vector2 = figures[id].global_position
 		_pieces[id].cancel_hold()
+		Sound.play("object.refused")
 		TRACE.drag_finish(id, p, "", "restored")
 		_slide(figures[id], from)
 		_say("Scribe", PUZZLES.text(SIGNS_ENTRY, "feedback", "wrong_drop"))
@@ -1718,6 +1724,7 @@ func _balance_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
 		if not _balance_wait and _balance_phase == "play":
 			TRACE.action("prologue.balance", "press")
+			Sound.play("beat")
 			_balance.press()
 		get_viewport().set_input_as_handled()
 	elif MINIGAME_VIEW.is_exit(event, MINIGAME_VIEW.Kind.TAKE_PLACE):
@@ -1736,8 +1743,21 @@ func _balance_update(delta: float) -> void:
 		for id in _pivots:
 			if _pivots[id] != _resting_pivot():
 				_pivots[id].rotation = deg_to_rad(_balance.rock(0 if id == LEANING else 1))
+		_creak_each_swing()
 	if _balance.outcome != "" and _balance_phase != "falling":
 		_balance_end()
+
+
+## While nothing is pressed the turn's mummiform rocks harder: it creaks once for each full swing of that rock.
+func _creak_each_swing() -> void:
+	var idle: float = _balance.idle_time
+	if idle < _creak_idle:
+		_creak_swings = 0
+	_creak_idle = idle
+	var swings := int(idle / BALANCE.PERIOD)
+	if swings > _creak_swings:
+		_creak_swings = swings
+		Sound.play("prologue.balance.creak")
 
 
 ## Both rock before the game, the right one half a rock behind the left.
@@ -1790,17 +1810,23 @@ func _fall_over(pivot: Node2D, side: float, then := Callable()) -> void:
 	if _fall != null:
 		_fall.kill()
 	_falling = pivot
+	Sound.play("prologue.balance.tip")
 	var id: String = _pivots.find_key(pivot)
 	var from := absf(pivot.rotation)
 	var rest := _lands_at(id, side, from)
+	var hits := rest < PI / 2.0 - 0.001      # stopped by something on the way down, not by the ground
 	var span := minf(deg_to_rad(TIP_EASE), rest - from)
 	var fall_time := FALL_TIME * sqrt(maxf(rest, deg_to_rad(FALLEN)) / deg_to_rad(FALLEN))
 	var bounce := maxf(rest - 0.04, from)
 	_fall = create_tween()
 	_fall.tween_method(_tip.bind(id, side, from, span), from, rest, fall_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	_fall.tween_callback(func(): Sound.play("fail"))      # the thud, as it lands
+	_fall.tween_callback(func():      # the thud, as it lands, and a knock if it struck the shrine, the other mummiform, him or the frame
+		Sound.play("fail")
+		if hits:
+			Sound.play("prologue.balance.hit"))
 	_fall.tween_method(_tip.bind(id, side, from, span), rest, bounce, 0.08)
 	_fall.tween_method(_tip.bind(id, side, from, span), bounce, rest, 0.08)
+	_fall.tween_callback(func(): Sound.play("prologue.balance.settle"))
 	if then.is_valid():
 		_fall.tween_interval(FALL_BEAT)
 		_fall.tween_callback(then)

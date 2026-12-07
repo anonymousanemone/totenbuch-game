@@ -474,6 +474,267 @@ NEW_SOUNDS = {
 SOUNDS.update(NEW_SOUNDS)
 
 
+# ---------------------------------------------------------------- the catalogue's WIP rows (2026-12-07)
+
+def at(out, part, seconds, gain=1.0):
+    """Add `part` into `out` (grown as needed) from `seconds` on."""
+    start = int(RATE * seconds)
+    if len(out) < start + len(part):
+        out.extend([0.0] * (start + len(part) - len(out)))
+    for i, v in enumerate(part):
+        out[start + i] += v * gain
+    return out
+
+
+def squeak(freq, seconds, bend, seed, wobble=0.0):
+    """One chipmunk syllable: a bright buzzy voice that bends (`bend`: end pitch as a fraction of start),
+    rising a little first as a voice does, with an optional shake."""
+    rng = random.Random(seed)
+    n = int(RATE * seconds)
+    lift = rng.uniform(0.04, 0.12)
+    out, phase = [], 0.0
+    for i in range(n):
+        k = i / n
+        t = i / RATE
+        f = freq * (1 + lift * math.sin(math.pi * min(1.0, k * 2))) * (1 + (bend - 1) * k)
+        f *= 1 + wobble * math.sin(2 * math.pi * 11 * t)
+        phase += 2 * math.pi * f / RATE
+        v = math.sin(phase) + 0.55 * math.sin(2 * phase) + 0.3 * math.sin(3 * phase) + 0.15 * math.sin(4 * phase)
+        out.append(v * math.sin(math.pi * k) ** 0.5)
+    return out
+
+
+def babble(syllables, seed, wobble=0.0):
+    """Unintelligible chipmunk speech: (start s, length s, pitch Hz, bend) per syllable, with the gaps
+    between them as the starts and stops."""
+    out = []
+    for i, (start, length, freq, bend) in enumerate(syllables):
+        at(out, squeak(freq, length, bend, seed + i, wobble), start)
+    return fade_edges(normalise(band(out, 250, 5500), 0.45), 0.004)
+
+
+def driver_count():
+    """The ox-driver's count-in 'Ready... and... Heave!': three bursts in the gruffest squeak, the last long and falling."""
+    return babble([(0.0, 0.09, 430, 1.1), (0.1, 0.11, 400, 0.9),       # rea-dy
+                   (0.36, 0.1, 410, 1.0),                               # and
+                   (0.62, 0.34, 470, 0.55)], 301)                        # heave
+
+
+def lector_standards():
+    """The plumed lector: one slowish phrase, then silence so the sign tones carry the order."""
+    return babble([(0.0, 0.12, 470, 1.05), (0.14, 0.1, 500, 0.95), (0.27, 0.16, 480, 1.1),
+                   (0.5, 0.11, 460, 0.95), (0.63, 0.24, 490, 0.75)], 311)
+
+
+def lector_offerings():
+    """The offering-table lector: three or four calm squeaks, the last lifting as he points."""
+    return babble([(0.0, 0.1, 520, 1.0), (0.12, 0.09, 540, 0.95), (0.25, 0.1, 510, 1.0),
+                   (0.4, 0.2, 520, 1.35)], 321)
+
+
+def goose_cry():
+    """The goose-bearer crying: the highest, shakiest squeaks climbing as if asking, a break, a falling whimper, a sniffle."""
+    out = babble([(0.0, 0.1, 640, 1.05), (0.13, 0.1, 680, 1.05), (0.26, 0.12, 730, 1.1),
+                  (0.42, 0.16, 790, 1.15),                                       # ...what do I do?
+                  (0.72, 0.36, 820, 0.6)], 331, wobble=0.045)                    # the whimper
+    sniff = swell(band(noise(0.14, 337), 2500, 7000), 0.75, 1.2)
+    return fade_edges(normalise(at(out, [v * 0.35 for v in sniff], 1.08), 0.45), 0.004)
+
+
+SIGN_PITCHES = (392.0, 440.0, 523.25, 587.33, 659.26, 783.99, 880.0, 1046.5)   # G pentatonic, rising
+WATER_PITCHES = (523.25, 587.33, 659.26, 783.99, 880.0, 1046.5)                 # C pentatonic, rising
+
+
+def sign_tone(freq):
+    """One soft, clear tone for a standard's sign (0.4 s): a sine with a touch of octave, gently struck."""
+    body = mix(tone(freq, 0.45, 6.5), [v * 0.18 for v in tone(freq * 2, 0.45, 11)])
+    return fade_edges(normalise(shaped(body, 0.012, 0.0), 0.42), 0.04)
+
+
+def water_note(freq):
+    """A pitched water drop for Survival 59's lines (0.45 s): a bubble 'bloop' that settles on its note."""
+    out, phase = [], 0.0
+    for i in range(int(RATE * 0.45)):
+        t = i / RATE
+        f = freq * (1 - 0.35 * math.exp(-t * 40))                      # the drop's quick upward bend
+        phase += 2 * math.pi * f / RATE
+        out.append(math.sin(phase) * math.exp(-t * 7) * (1 - 0.25 * math.sin(2 * math.pi * 6 * t)))
+    plink = shaped(band(noise(0.04, int(freq)), 1500, 6000), 0.0, 120)
+    return fade_edges(normalise(mix(out, [v * 0.25 for v in plink]), 0.42), 0.004)
+
+
+def bump():
+    """He walks into a wall or barrier (0.18 s): a dull, muffled body bump, softer than the loss thud."""
+    body = tone(115, 0.18, 26, 0.3)
+    scuff = shaped(lowpass(noise(0.18, 401), 600), 0.0, 45)
+    return fade_edges(normalise(mix(body, [v * 0.6 for v in scuff]), 0.45), 0.003)
+
+
+def refused():
+    """A dropped piece is refused and slides back (0.32 s): a short swish falling away, then a light tick as it lands."""
+    swish = swell(band(noise(0.26, 411), 700, 3500), 0.25, 1.4)
+    fall = [v * 0.25 for v in tone(520, 0.26, 6, 0.45)]
+    return fade_edges(normalise(at(mix(swish, fall), clack(640.0), 0.24, 0.45), 0.42), 0.004)
+
+
+def disabled():
+    """A deactivated button is clicked (0.12 s): a dead, muted double tap, lower than the click and with no ring."""
+    def dull(freq, seed):
+        return mix(tone(freq, 0.06, 90, 0.2), [v * 0.3 for v in shaped(lowpass(noise(0.06, seed), 1200), 0.0, 150)])
+    out = at(dull(240, 421), dull(210, 423), 0.06, 0.8)
+    return fade_edges(normalise(lowpass(out, 1800), 0.4), 0.003)
+
+
+def write_new():
+    """A new figure written into the Journal (0.95 s): the pen's scratches, then a small clear bell, so it stands out from an update."""
+    pen = write()
+    ping = bell_note(1318.5, 0.7, [(1.0, 1.0, 5.0), (2.0, 0.25, 8.0), (2.76, 0.12, 11.0)])
+    return fade_edges(normalise(at(list(pen), ping, 0.42, 0.22), 0.45), 0.02)
+
+
+def view_open():
+    """Minigame view opens (0.6 s): an airy swell rising in brightness as the frame slides out, with a soft low pluck under it."""
+    n = int(RATE * 0.6)
+    air = band(noise(0.6, 431), 300, 5000)
+    out = []
+    y = 0.0
+    for i in range(n):
+        k = i / n
+        cut = 400 + 3600 * k                                           # the noise brightens as it opens
+        a = 1.0 - math.exp(-2.0 * math.pi * cut / RATE)
+        y += a * (air[i] - y)
+        out.append(y * math.sin(math.pi * min(1.0, k * 1.3)) ** 1.2)
+    pluck_low = [v * 0.35 for v in pluck(196.0, 0.6, 433)]
+    return fade_edges(normalise(mix(out, pluck_low), 0.4), 0.02)
+
+
+def view_close():
+    """Minigame view closes (0.6 s): the mirror of the open, dimming as the frame slides back."""
+    return fade_edges(normalise(list(reversed(view_open())), 0.4), 0.02)
+
+
+def beat():
+    """A shared beat (0.2 s): a soft frame-drum knock, for each [space] in the Prologue balance."""
+    skin = tone(140, 0.2, 18, 0.35)
+    slap = shaped(band(noise(0.2, 441), 300, 2500), 0.0, 70)
+    return fade_edges(normalise(mix(skin, [v * 0.45 for v in slap]), 0.45), 0.003)
+
+
+def creak_faint():
+    """A mummiform rocking harder (0.5 s): a short, faint wooden creak."""
+    n = int(RATE * 0.5)
+    out, phase = [], 0.0
+    for i in range(n):
+        t = i / RATE
+        phase += 2 * math.pi * (180 + 60 * math.sin(2 * math.pi * 2.0 * t)) / RATE
+        grain = 0.6 + 0.4 * math.sin(2 * math.pi * 47 * t)               # the stick-slip of wood
+        out.append((math.sin(phase) + 0.5 * math.sin(2.03 * phase)) * grain * math.sin(math.pi * t / 0.5) ** 1.2)
+    return fade_edges(normalise(band(out, 120, 2500), 0.3), 0.03)
+
+
+def tip():
+    """A mummiform tips over its corner (0.55 s): a creak as it leans, turning into a falling swish."""
+    lean = creak_faint()[: int(RATE * 0.3)]
+    swish = whoosh(0.35, 400, 2500, 451, 0.7)
+    return fade_edges(normalise(at(list(lean), swish, 0.2, 0.9), 0.45), 0.01)
+
+
+def settle():
+    """A fallen mummiform lies still (0.45 s): a small rattle that dies away and a puff of dust."""
+    rattle = mix(clack(300.0), delayed(clack(340.0), 0.07, 0.45), delayed(clack(320.0), 0.13, 0.2))
+    dust = swell(band(noise(0.45, 461), 1200, 5000), 0.2, 1.6)
+    return fade_edges(normalise(mix(rattle, [v * 0.35 for v in dust]), 0.4), 0.01)
+
+
+def head_drop():
+    """A head falls off (0.55 s): one heavy dull thud, with a small second bump as it settles."""
+    big = thud(78.0, 0.55, 8)
+    small = thud(105.0, 0.2, 25)
+    return fade_edges(normalise(at(list(big), small, 0.16, 0.3), 0.5), 0.004)
+
+
+def buzz():
+    """The shadows growing on the blocks (1.5 s, Survival 50's SHADOW): a very light buzz that swells with the red."""
+    n = int(RATE * 1.5)
+    out, phase = [], 0.0
+    for i in range(n):
+        t = i / RATE
+        phase += 2 * math.pi * 110 / RATE
+        v = sum(math.sin(h * phase) / h for h in range(1, 9))                    # a soft sawtooth hum
+        out.append(v * (0.15 + 0.85 * (t / 1.5) ** 1.5) * (0.85 + 0.15 * math.sin(2 * math.pi * 8 * t)))
+    return fade_edges(normalise(band(out, 150, 2200), 0.3), 0.05)
+
+
+def knives():
+    """The knives drop on the blocks (0.45 s, KNIFE_FALL): a whoosh falling in pitch, ending in a thin blade ring."""
+    n = int(RATE * 0.45)
+    air = band(noise(0.45, 471), 600, 7000)
+    out, y = [], 0.0
+    for i in range(n):
+        k = i / n
+        a = 1.0 - math.exp(-2.0 * math.pi * (5000 - 3800 * k) / RATE)
+        y += a * (air[i] - y)
+        out.append(y * math.sin(math.pi * min(1.0, k * 1.15)) ** 1.3)
+    return fade_edges(normalise(mix(out, [v * 0.12 for v in tone(2400, 0.45, 5, 0.3)]), 0.45), 0.01)
+
+
+def crouch():
+    """He crouches (0.25 s, tentative): a quick cloth rustle going down."""
+    return fade_edges(normalise(mix(swell(lowpass(noise(0.25, 481), 1000), 0.3, 1.3),
+                                    [v * 0.4 for v in swell(band(noise(0.25, 483), 1500, 5000), 0.25, 1.5)]), 0.35), 0.01)
+
+
+def warn():
+    """A side knife is coming (0.35 s, tentative): two quick high metal tings."""
+    ting = bell_note(1760.0, 0.25, [(1.0, 1.0, 14.0), (2.76, 0.3, 22.0)])
+    return fade_edges(normalise(at(list(ting), ting, 0.11, 0.8), 0.35), 0.005)
+
+
+def zip_():
+    """The side knife crosses the screen (1.0 s, tentative): a fast whistling zip that rises and falls past him."""
+    n = int(RATE * 1.0)
+    out, phase = [], 0.0
+    air = band(noise(1.0, 491), 1500, 8000)
+    for i in range(n):
+        k = i / n
+        f = 1500 + 900 * math.exp(-((k - 0.5) / 0.15) ** 2)                   # higher as it passes
+        phase += 2 * math.pi * f / RATE
+        env = math.exp(-((k - 0.5) / 0.2) ** 2)
+        out.append((0.35 * math.sin(phase) + air[i]) * env)
+    return fade_edges(normalise(out, 0.4), 0.02)
+
+
+WIP_SOUNDS = {
+    "bump.wav": bump,
+    "refused.wav": refused,
+    "disabled.wav": disabled,
+    "write_new.wav": write_new,
+    "view_open.wav": view_open,
+    "view_close.wav": view_close,
+    "beat.wav": beat,
+    "creak_faint.wav": creak_faint,
+    "tip.wav": tip,
+    "knock.wav": lambda: clack(230.0),
+    "settle.wav": settle,
+    "driver_count.wav": driver_count,
+    "driver_call.wav": lambda: babble([(0.0, 0.1, 440, 0.8)], 305),
+    "lector_standards.wav": lector_standards,
+    "lector_offerings.wav": lector_offerings,
+    "goose_cry.wav": goose_cry,
+    "head_drop.wav": head_drop,
+    "buzz.wav": buzz,
+    "knives.wav": knives,
+    "crouch.wav": crouch,
+    "warn.wav": warn,
+    "zip.wav": zip_,
+}
+for _i, _f in enumerate(SIGN_PITCHES):
+    WIP_SOUNDS["sign_%d.wav" % (_i + 1)] = lambda f=_f: sign_tone(f)
+for _i, _f in enumerate(WATER_PITCHES):
+    WIP_SOUNDS["water_note_%d.wav" % (_i + 1)] = lambda f=_f: water_note(f)
+SOUNDS.update(WIP_SOUNDS)
+
+
 
 def main(argv):
     force = "--force" in argv

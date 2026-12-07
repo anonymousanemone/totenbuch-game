@@ -118,6 +118,14 @@ func _run() -> void:
 	trace.click("hint", "hud")
 	button.pressed.emit()
 	expect(_count("ui.click") == 1, "a button that is also recorded taps once")
+	Audio._last_msec.clear()
+	heard.clear()
+	button.disabled = true
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	button.gui_input.emit(press)
+	expect(_count("ui.disabled") == 1 and _count("ui.click") == 0, "a deactivated button gives its dead tap and no click")
 	button.queue_free()
 
 	# In a level: walking rustles, ground clicks do not tap, success rings, the BGM plays through a pause.
@@ -154,6 +162,29 @@ func _run() -> void:
 	scene.avatar._process(0.1)
 	expect(_count("walk.step") == 0, "a hidden avatar walks silently")
 	scene.avatar.visible = true
+	scene.avatar.position.x = scene.min_x() + 300.0
+	heard.clear()
+	scene.walk_then(scene.avatar.position.x - 100.0)
+	for i in 10:
+		scene.avatar._process(0.1)
+	expect(not scene.avatar.is_walking() and _count("wall.bump") == 0, "a click short of the wall walks there without a bump")
+	Audio._last_msec.clear()
+	heard.clear()
+	scene.walk_then(scene.min_x() - 500.0)
+	for i in 40:
+		scene.avatar._process(0.1)
+	expect(not scene.avatar.is_walking() and _count("wall.bump") == 1, "a click past the wall walks him into it and bumps once")
+	Audio._last_msec.clear()
+	heard.clear()
+	scene.walk_then(scene.min_x() - 500.0)
+	scene.avatar._process(0.1)
+	expect(_count("wall.bump") == 1, "a click past the wall while he stands at it bumps at once")
+	Audio._last_msec.clear()
+	heard.clear()
+	Input.action_press("ui_left")
+	scene.avatar._process(0.1)
+	Input.action_release("ui_left")
+	expect(_count("wall.bump") == 1, "pushing into the wall with the keys bumps")
 	heard.clear()
 	scene.hud.flash_success()
 	expect(_count("success") == 1, "every success rings through the HUD")
@@ -184,6 +215,9 @@ func _run() -> void:
 	expect(_count("journal.entry") == 1, "a figure newly written in the journal scratches")
 	level_scene.record("lion_tomorrow")
 	expect(_count("journal.entry") == 1, "a figure already in the journal does not scratch again")
+	heard.clear()
+	level_scene.hud.add_journal_entry("A name for this test", "Text for this test.", null, level_scene.hud._journal_entries.keys()[0])
+	expect(_count("journal.update") == 1 and _count("journal.entry") == 0, "an entry that changes plays the update sound, not the new-figure one")
 	heard.clear()
 	var piece := MoveableObject.new()
 	root.add_child(piece)

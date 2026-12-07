@@ -399,7 +399,7 @@ func walk_then(x: float, then := Callable()) -> void:
 		if tx - x > 120.0 * unit:
 			_blocked()
 		elif then.is_valid():
-			then.call())
+			then.call(), x)
 
 
 func _on_bumped() -> void:
@@ -773,6 +773,7 @@ func _targets() -> Array:
 
 
 func _process(delta: float) -> void:
+	MINIGAME_VIEW.track(self, not fight.is_empty())
 	_time += delta
 	if not finished and fight.is_empty():
 		_check_position()

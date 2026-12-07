@@ -161,6 +161,13 @@ func _player(bus: String) -> AudioStreamPlayer:
 func _on_node_added(node: Node) -> void:
 	if node is BaseButton:
 		node.pressed.connect(play.bind("ui.click"))
+		node.gui_input.connect(_on_button_input.bind(node))
+
+
+## A deactivated button does not press, so a click on it makes no tap; it gives its own dead sound instead.
+func _on_button_input(event: InputEvent, button: BaseButton) -> void:
+	if button.disabled and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		play("ui.disabled")
 
 
 func _bgm_file() -> String:

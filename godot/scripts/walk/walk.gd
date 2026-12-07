@@ -135,7 +135,7 @@ func stand_x(r: Rect2) -> float:
 
 
 func walk_then(x: float, then := Callable()) -> void:
-	avatar.walk_to(clampf(x, min_x(), max_x()), then)
+	avatar.walk_to(clampf(x, min_x(), max_x()), then, x)
 
 
 ## The nodes (each with a `Papyrus` rect) that hide the avatar behind a column of text and block picking there.

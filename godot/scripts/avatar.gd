@@ -27,6 +27,7 @@ var upturn := 1.0:          ## the figure's vertical scale, about its middle: -1
 		upturn = value
 
 var _target = null          ## float or null
+var _into_wall := false     ## the walk was asked past a wall: it ends in a bump
 var _on_arrive := Callable()
 var _walk_time := 0.0
 var _step := -1             ## which footfall the walk is on, for the rustle
@@ -65,9 +66,11 @@ func carrying_transform() -> Transform2D:
 	return on_you
 
 
-func walk_to(x: float, on_arrive := Callable()) -> void:
+## `asked`: where the click was, before any clamping; past a wall, he bumps it on arrival.
+func walk_to(x: float, on_arrive := Callable(), asked := NAN) -> void:
 	_target = clampf(x, min_x, max_x)
 	_on_arrive = on_arrive
+	_into_wall = not is_nan(asked) and (asked < min_x - 0.5 or asked > max_x + 0.5)
 
 
 ## Where to stand to deal with what spans `r` (in x): its nearer edge, or, already in front of it,
@@ -78,11 +81,18 @@ func reach(r: Rect2) -> float:
 
 func stop() -> void:
 	_target = null
+	_into_wall = false
 	_on_arrive = Callable()
 
 
 func is_walking() -> bool:
 	return _target != null
+
+
+## He pushes into a wall, a barrier or the scroll's end with the keys, or a click walks him into one: the wall's sound (its cooldown holds a long push to one bump).
+func _bump() -> void:
+	if is_visible_in_tree():
+		Sound.play("wall.bump")
 
 
 func _reset_sprint() -> void:
@@ -130,12 +140,17 @@ func _process(delta: float) -> void:
 		moving = true
 		if axis < 0.0 and position.x <= min_x + 0.5:
 			bumped.emit()
+		if (axis < 0.0 and position.x <= min_x + 0.5) or (axis > 0.0 and position.x >= max_x - 0.5):
+			_bump()
 	elif _target != null:
 		var d: float = _target - position.x
 		if absf(d) < 4.0:
 			position.x = _target
 			var cb := _on_arrive
+			var walled := _into_wall
 			stop()
+			if walled:
+				_bump()
 			if cb.is_valid():
 				cb.call()
 		else:

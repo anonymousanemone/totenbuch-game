@@ -1036,6 +1036,17 @@ func _run() -> void:
 	# the other ways to lose a sceptre (a table, filth) happen with him on screen: it crumbles in place on his back,
 	# and nothing else changes
 	scene._take_sceptres()
+	var heard_filth := []
+	var listen_filth := func(id): heard_filth.append(id)
+	root.get_node("Audio").played.connect(listen_filth)
+	scene.upside = true
+	scene._eat_filth()
+	await seconds(0.7)
+	root.get_node("Audio").played.disconnect(listen_filth)
+	expect("survival.head_drop" not in heard_filth, "filth eaten with a sceptre left pops no head and plays no head thud")
+	scene.reset()
+	await frames()
+	scene._take_sceptres()
 	var lost: MoveableObject = scene._lose_sceptre()
 	expect(lost == scene._sceptres[2] and scene._carried.size() == 2 and lost.state == MoveableObject.State.WORN and lost.sprite.material.shader == scene.DISSOLVE, "a sceptre lost elsewhere still crumbles in place on his back")
 	expect(scene._carried.all(func(o): return o.sprite.material == o._carry_material and o.sprite.modulate == Color.WHITE), "the sceptres he keeps are not touched")
@@ -1055,6 +1066,9 @@ func _run() -> void:
 	scene.avatar._process(0.0)
 	var feet: Vector2 = scene.avatar.position
 	var pre_loose: Array = scene.get_children().filter(func(n): return n is Sprite2D and n.z_index == 4)
+	var heard_pop := []
+	var listen_pop := func(id): heard_pop.append(id)
+	root.get_node("Audio").played.connect(listen_pop)
 	scene._eat_filth()
 	var loose2: Array = scene.get_children().filter(func(n): return n is Sprite2D and n.z_index == 4 and not n in pre_loose)
 	expect(scene.mode == scene.Mode.SCENE and loose2.size() == 2 and loose2.all(func(p): return p.flip_v), "dying upside down, his body and head are loose and still upside down")
@@ -1072,6 +1086,8 @@ func _run() -> void:
 	var head_x0: float = head2.global_position.x
 	await seconds(0.7)
 	expect(is_equal_approx(body2.global_position.y, body_start + scene.DEATH_DROP) and body2.flip_v, "the head pops off and the body drops a little further, still upside down")
+	root.get_node("Audio").played.disconnect(listen_pop)
+	expect(heard_pop.count("survival.head_drop") == 1, "dying upside down, the head that pops off thuds once")
 	expect(absf(head2.global_position.x - head_x0) > 20.0 and head2.rotation != 0.0 and absf(head2.global_position.y + head2.texture.get_height() / 2.0 - feet.y) < 20.0, "the head falls away from the body, along the ground")
 	await seconds(5.0)
 	expect(scene.mode == scene.Mode.WALK and scene.avatar.upturn == 1.0 and scene.avatar.visible and scene.get_children().filter(func(n): return n is Sprite2D and n.z_index == 4).is_empty(), "back at the start he is upright and nothing is left over")

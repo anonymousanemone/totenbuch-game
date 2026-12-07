@@ -1,0 +1,97 @@
+Run faec2d6d-b8ba-48a3-a4ba-f3981d1c633e | build 96d688390d0acb19c1a85974f182e63a43cb7fcf (dirty) | review consent and observer notes | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1
+  Terminal: window_close | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1584
+  Attempt 1 [player or unassigned] procession/procession.haul win 19545 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:44
+  Attempt 2 [player or unassigned] procession/procession.standards quit 8071 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:50
+  Attempt 3 [player or unassigned] procession/procession.bulls quit 32893 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:97
+  Attempt 4 [player or unassigned] procession/procession.bulls win 31517 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:167
+  Attempt 5 [player or unassigned] procession/procession.offerings quit 237571 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:431
+  Attempt 6 [player or unassigned] procession/procession.offerings quit 21433 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:452
+  Attempt 7 [player or unassigned] procession/procession.standards win 103855 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:545
+  Attempt 8 [player or unassigned] procession/procession.water win 49052 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:654
+  Attempt 9 [player or unassigned] procession/procession.opening_mouth win 24420 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:684
+  Attempt 10 [player or unassigned] procession/procession.offerings win 10259 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:717
+  Attempt 11 [player or unassigned] dangers/e31 win 37816 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:815
+  Attempt 12 [player or unassigned] dangers/e32 failure 8747 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:826
+  Attempt 13 [player or unassigned] dangers/e32 failure 7967 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:837
+  Attempt 14 [player or unassigned] dangers/e32 failure 9769 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:850
+  Attempt 15 [player or unassigned] dangers/e32 failure 9204 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:864
+  Attempt 16 [player or unassigned] dangers/e32 failure 9635 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:877
+  Attempt 17 [player or unassigned] dangers/e32 failure 5867 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:886
+  Attempt 18 [player or unassigned] dangers/e32 failure 8085 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:895
+  Attempt 19 [player or unassigned] dangers/e32 failure 16766 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:918
+  Attempt 20 [player or unassigned] dangers/e32 failure 16417 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:935
+  Attempt 21 [player or unassigned] dangers/e32 failure 10735 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:943
+  Attempt 22 [player or unassigned] dangers/e32 failure 13234 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:961
+  Attempt 23 [player or unassigned] dangers/e32 win 21633 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:984
+  Attempt 24 [player or unassigned] dangers/e33 failure 13304 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:998
+  Attempt 25 [player or unassigned] dangers/e35 failure 16568 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1010
+  Attempt 26 [player or unassigned] dangers/e33 win 23819 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1023
+  Attempt 27 [player or unassigned] dangers/e35 failure 19333 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1036
+  Attempt 28 [player or unassigned] dangers/e35 failure 27836 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1045
+  Attempt 29 [player or unassigned] dangers/e35 failure 15182 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1053
+  Attempt 30 [player or unassigned] dangers/e35 failure 33967 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1062
+  Attempt 31 [player or unassigned] dangers/e35 failure 25255 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1072
+  Attempt 32 [player or unassigned] dangers/e35 win 43401 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1089
+  Attempt 33 [player or unassigned] dangers/e36 win 10786 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1103
+  Attempt 34 [player or unassigned] dangers/e37 failure 8046 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1113
+  Attempt 35 [player or unassigned] dangers/e37 failure 14700 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1128
+  Attempt 36 [player or unassigned] dangers/e37 failure 7565 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1135
+  Attempt 37 [player or unassigned] dangers/e37 failure 11403 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1143
+  Attempt 38 [player or unassigned] dangers/e37 win 20354 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1152
+  Attempt 39 [player or unassigned] dangers/e39 failure 11751 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1181
+  Attempt 40 [player or unassigned] dangers/e39 failure 13305 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1194
+  Attempt 41 [player or unassigned] dangers/e39 failure 8154 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1203
+  Attempt 42 [player or unassigned] dangers/e39 failure 9983 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1219
+  Attempt 43 [player or unassigned] dangers/e39 failure 13122 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1237
+  Attempt 44 [player or unassigned] dangers/e39 failure 28751 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1259
+  Attempt 45 [player or unassigned] dangers/e39 failure 56453 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1298
+  Attempt 46 [player or unassigned] dangers/e39 failure 25188 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1322
+  Attempt 47 [player or unassigned] dangers/e39 failure 8339 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1329
+  Attempt 48 [player or unassigned] dangers/e39 failure 13082 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1344
+  Attempt 49 [player or unassigned] dangers/e39 failure 19953 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1359
+  Attempt 50 [player or unassigned] dangers/e39 failure 22486 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1386
+  Attempt 51 [player or unassigned] dangers/e39 failure 29436 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1411
+  Attempt 52 [player or unassigned] dangers/e40 failure 12616 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1417
+  Attempt 53 [player or unassigned] dangers/e40 failure 16152 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1426
+  Attempt 54 [player or unassigned] dangers/e40 win 14486 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1435
+  Attempt 55 [player or unassigned] dangers/e41 failure 21909 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1459
+  Attempt 56 [player or unassigned] dangers/e41 win 21386 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1474
+  Attempt 57 [player or unassigned] dangers/e39 failure 9986 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1485
+  Attempt 58 [player or unassigned] dangers/e39 failure 11969 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1498
+  Attempt 59 [player or unassigned] dangers/e39 failure 26099 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1524
+  Attempt 60 [player or unassigned] dangers/e39 failure 40236 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1547
+  Attempt 61 [author takeover] dangers/e39 failure 22567 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1566
+  Attempt 62 [author takeover] dangers/e39 win 7388 ms | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1579
+  Puzzle totals by recorded attempt duration (includes time spent playing):
+    [player or unassigned] dangers/e39: 17 attempts (17 failure), 348293 ms total, 56453 ms longest | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1181,1194,1203,1219,1237,1259,1298,1322,1329,1344,1359,1386,1411,1485,1498,1524,1547
+    [player or unassigned] procession/procession.offerings: 3 attempts (2 quit, 1 win), 269263 ms total, 237571 ms longest | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:431,452,717
+    [player or unassigned] dangers/e35: 7 attempts (6 failure, 1 win), 181542 ms total, 43401 ms longest | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1010,1036,1045,1053,1062,1072,1089
+    [player or unassigned] dangers/e32: 12 attempts (11 failure, 1 win), 138059 ms total, 21633 ms longest | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:826,837,850,864,877,886,895,918,935,943,961,984
+    [player or unassigned] procession/procession.standards: 2 attempts (1 quit, 1 win), 111926 ms total, 103855 ms longest | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:50,545
+    [player or unassigned] procession/procession.bulls: 2 attempts (1 quit, 1 win), 64410 ms total, 32893 ms longest | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:97,167
+    [player or unassigned] dangers/e37: 5 attempts (4 failure, 1 win), 62068 ms total, 20354 ms longest | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1113,1128,1135,1143,1152
+    [player or unassigned] procession/procession.water: 1 attempts (1 win), 49052 ms total, 49052 ms longest | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:654
+    [player or unassigned] dangers/e41: 2 attempts (1 failure, 1 win), 43295 ms total, 21909 ms longest | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1459,1474
+    [player or unassigned] dangers/e40: 3 attempts (2 failure, 1 win), 43254 ms total, 16152 ms longest | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1417,1426,1435
+    [player or unassigned] dangers/e31: 1 attempts (1 win), 37816 ms total, 37816 ms longest | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:815
+    [player or unassigned] dangers/e33: 2 attempts (1 failure, 1 win), 37123 ms total, 23819 ms longest | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:998,1023
+    [author takeover] dangers/e39: 2 attempts (1 failure, 1 win), 29955 ms total, 22567 ms longest | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1566,1579
+    [player or unassigned] procession/procession.opening_mouth: 1 attempts (1 win), 24420 ms total, 24420 ms longest | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:684
+    [player or unassigned] procession/procession.haul: 1 attempts (1 win), 19545 ms total, 19545 ms longest | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:44
+    [player or unassigned] dangers/e36: 1 attempts (1 win), 10786 ms total, 10786 ms longest | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1103
+  Visit 1 procession (play): finished | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:5,793
+    Descriptions before first action: 8 | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:9,11,14,17,19,21,23,25,26
+    hint_request: 4 | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:509,512,527,534
+    hint_delivery: 4 | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:510,513,528,535
+    Hint delivered for procession.standards, phase sort | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:510
+    Hint delivered for procession.standards, phase sort | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:513
+    Hint delivered for procession.standards, phase sort | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:528
+    Hint delivered for procession.standards, phase sort | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:535
+  Visit 2 dangers (play): finished | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:795,1580
+    Descriptions before first action: 1 | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:799,800
+    hint_request: 0 | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:795-1581
+    hint_delivery: 0 | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:795-1581
+  Visit 3 survival (play): ended without finish | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1582,1583
+    hint_request: 0 | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1582-1583
+    hint_delivery: 0 | project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl:1582-1583
+  Limits: durations alone do not establish stalls. Thrust inputs do not establish wave hits.

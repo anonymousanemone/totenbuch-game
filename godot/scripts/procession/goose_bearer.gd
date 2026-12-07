@@ -10,6 +10,7 @@ extends Node2D
 const INK := UI.INK
 const EYE := Vector2(77, 22)              ## his eye, in his drawing (goose_bearer.png) px
 const TEAR_EVERY := Vector2(0.5, 1.1)     ## s between bursts of tears, at random between these
+const CRY_EVERY := Vector2(4.0, 7.0)      ## s between his cries (the sound is 1.2 s long), at random between these: a guess, "now and then"
 const TEARS := Vector2i(1, 2)             ## drops to each side in a burst
 const TEAR_OUT := Vector2(40.0, 90.0)     ## strip px/s a drop flies out sideways ...
 const TEAR_UP := Vector2(60.0, 110.0)     ## ... and up
@@ -24,6 +25,7 @@ const JOY := [Vector2(1.04, 0.93), Vector2(1.07, 0.88), Vector2(0.96, 1.07), Vec
 const JOY_STEP := 0.07
 
 var crying := false           ## his arms are empty: tears and sobs
+var _cry_next := 0.0          ## s until his next cry (its sound, with the tears)
 var squash: Tween             ## the sob or the joy playing now
 var rng := RandomNumberGenerator.new()
 var _man: Sprite2D
@@ -45,11 +47,16 @@ func _process(delta: float) -> void:
 	if now != crying:
 		crying = now
 		_next = rng.randf_range(0.1, TEAR_EVERY.x)
+		_cry_next = rng.randf_range(0.5, CRY_EVERY.x)
 	if crying:
 		_next -= delta
 		if _next <= 0.0:
 			_burst()
 			_next = rng.randf_range(TEAR_EVERY.x, TEAR_EVERY.y)
+		_cry_next -= delta
+		if _cry_next <= 0.0:
+			Sound.play("procession.goose.cry")
+			_cry_next = rng.randf_range(CRY_EVERY.x, CRY_EVERY.y)
 	for d in _drops:
 		d.vel.y += GRAVITY * delta
 		d.pos += d.vel * delta

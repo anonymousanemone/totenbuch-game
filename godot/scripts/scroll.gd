@@ -17,7 +17,7 @@ const LEVELS := "res://assets/levels.json"
 const ACTS := {
 	"Prologue": "Prologue",
 	"I": "Act I — Burial and going forth", "II": "Act II — Survival",
-	"III": "Act III — Food, breath and transformations", "IV": "Act IV — The Field of Reeds",
+	"III": "Act III — Coming Forth by Day", "IV": "Act IV — The Field of Reeds",
 	"V": "Act V — Gates and guardians", "VI": "Act VI — The Weighing of the Heart",
 }
 ## In playing order: Lepsius's spell order, except the prologue (151–154, played first) and the

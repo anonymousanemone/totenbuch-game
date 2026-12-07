@@ -69,6 +69,10 @@ const HAUL_AHEAD := 200.0     ## plate px of the road ahead of the ox the camera
 ## Only the jar priest starts the purifying-water minigame; nearby figures are inspected.
 const WATER_FIGURES := ["priest_with_jar"]
 
+const SIGN_SOUNDS := ["procession.standards.sign.1", "procession.standards.sign.2", "procession.standards.sign.3",
+	"procession.standards.sign.4", "procession.standards.sign.5", "procession.standards.sign.6",
+	"procession.standards.sign.7", "procession.standards.sign.8"]   ## one tone per sign, in the recital's order (jackal first)
+
 ## The plumed lector's recital: one sign at a time over his sheet, each fading in, held,
 ## and fading as the next comes.
 const RECITE_STEP := 1.1     ## s from one sign to the next
@@ -524,6 +528,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			TRACE.click("mouth_words_home", "puzzle_affordance", true)
 			mouth.place_words()
 		else:
+			Sound.play("object.refused")
 			mouth.put_back()
 		return
 	if event is InputEventMouseMotion:
@@ -960,7 +965,7 @@ func walk_then(x: float, then := Callable()) -> void:
 	avatar.max_x = max_x()
 	avatar.walk_to(clampf(x, avatar.min_x, avatar.max_x), func():
 		if then.is_valid():
-			then.call())
+			then.call(), x)
 
 
 # ---------------------------------------------------------------- the three bulls
@@ -1244,6 +1249,7 @@ func _act_bearer() -> void:
 			say_game("Goose-bearer", PUZZLES.text("procession.goose", "feedback", "success_swapped"))
 			goose_bearer.joy(offerings.objects.goose.sprite)
 		"wrong":
+			Sound.play("object.refused")
 			offerings.reject_held()
 		"empty":
 			say_game("Scribe", PUZZLES.text("procession.goose", "feedback", "instructions_empty"))
@@ -1379,6 +1385,7 @@ func _drop_standard(p: Vector2) -> void:
 	var piece := held
 	var id := _pole_at(p)
 	if id == "" or id == held_from:
+		Sound.play("object.refused")
 		put_back(true)
 		TRACE.drag_finish(piece, p, id, "restored")
 	else:
@@ -1459,8 +1466,11 @@ func _drop_stand_piece(point: Vector2) -> void:
 	var piece: String = ending.held
 	if ending.place_rect().has_point(point):
 		var result: String = ending.set_down()
+		if result == "unsupported":
+			Sound.play("object.refused")
 		TRACE.drag_finish(piece, point, "offering_stand", result)
 	else:
+		Sound.play("object.refused")
 		ending.unhold()
 		TRACE.drag_finish(piece, point, "avatar", "restored")
 
@@ -1647,6 +1657,7 @@ func record(h: Dictionary) -> void:
 		TRACE.description(h.id)
 		say_game(h.label, _descriptions.text(h.id) + " " + PUZZLES.text("procession.standards", "feedback", "speaking"))
 		avatar.facing = 1
+		Sound.play("procession.standards.lector")
 		recite(_recited)   # once every sign is spoken, the order goes into the journal
 		return
 	if h == _table and solved.t3:
@@ -1655,6 +1666,7 @@ func record(h: Dictionary) -> void:
 	if h == _reader and not solved.t3:  # he shows, in front of him, an offering that can go on now
 		_add_journal(h)
 		say_game("Lector priest", PUZZLES.text("procession.offerings", "feedback", "speaking"))
+		Sound.play("procession.offerings.lector")
 		offerings.speak()
 		return
 	if h.id == "offering_stand" and _stand_unused():   # asks the question while the adze has not yet carved the mouth
@@ -1899,6 +1911,7 @@ func _update_standards_stuck(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	MINIGAME_VIEW.track(self, bulls.active or in_table or water.active or in_standards or haul.active or mouth.active)
 	avatar.min_x = min_x()
 	avatar.max_x = max_x()
 	if haul.held():     # you hold the rope where the hauler is drawn, leaning on the beat
@@ -2076,6 +2089,8 @@ func recite(then := Callable()) -> void:
 		glyph.position = Vector2(r.centre - size.x / 2.0, r.bottom - RECITE_RAISE - size.y)   # over the top of his sheet
 		glyph.modulate = Color(UI.inked(UI.RED), 0.0)
 		_recital.add_child(glyph)
+		var tone: String = SIGN_SOUNDS[signs.find(piece)]
+		_recital_tween.tween_callback(func(): Sound.play(tone))
 		_recital_tween.tween_property(glyph, "modulate:a", 1.0, RECITE_FADE_IN)
 		_recital_tween.tween_interval(RECITE_STEP - RECITE_FADE_IN - RECITE_FADE_OUT)
 		_recital_tween.tween_property(glyph, "modulate:a", 0.0, RECITE_FADE_OUT)

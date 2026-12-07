@@ -283,6 +283,9 @@ func _run() -> void:
 	# the water of 59: he becomes the seated man, the water flows, the scene glows, he is back, and the sail flies to him
 	scene.reset()
 	await frames()
+	var heard_win59 := []
+	var listen_win59 := func(id): heard_win59.append(id)
+	root.get_node("Audio").played.connect(listen_win59)
 	scene._solve59()
 	await seconds(0.3)
 	expect(scene.mode == scene.Mode.SCENE, "59: while the water flows he is not walking")
@@ -292,6 +295,8 @@ func _run() -> void:
 	await seconds(scene.GLOW_WAIT + 0.3)
 	expect(scene.mode == scene.Mode.WALK and scene.avatar.visible, "59: he comes back by himself")
 	expect(scene.breaths.flying.size() + scene.breaths.carried.size() == 1, "59: the sail is handed to him")
+	root.get_node("Audio").played.disconnect(listen_win59)
+	expect(not heard_win59.any(func(id): return id.begins_with("survival.59.note")), "59: winning plays no water notes, as no line flashes")
 
 	# the sign for "not" is a part of its caption, and flashes red for a click that follows another
 	scene.gate_used = true

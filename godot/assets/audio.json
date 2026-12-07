@@ -60,9 +60,9 @@
     },
     "journal.entry": {
       "files": [
-        "sfx/write.wav"
+        "sfx/write_new.wav"
       ],
-      "volume_db": -14.0
+      "volume_db": -12.0
     },
     "object.pickup": {
       "files": [
@@ -306,6 +306,231 @@
         "sfx/water.wav"
       ],
       "volume_db": -12.0
+    },
+    "wall.bump": {
+      "files": [
+        "sfx/bump.wav"
+      ],
+      "volume_db": -10.0,
+      "pitch_jitter": 0.05,
+      "cooldown": 0.3
+    },
+    "object.refused": {
+      "files": [
+        "sfx/refused.wav"
+      ],
+      "volume_db": -11.0,
+      "pitch_jitter": 0.05
+    },
+    "ui.disabled": {
+      "files": [
+        "sfx/disabled.wav"
+      ],
+      "volume_db": -10.0,
+      "pitch_jitter": 0.05,
+      "cooldown": 0.1
+    },
+    "journal.update": {
+      "files": [
+        "sfx/write.wav"
+      ],
+      "volume_db": -14.0
+    },
+    "minigame.open": {
+      "files": [
+        "sfx/view_open.wav"
+      ],
+      "volume_db": -14.0
+    },
+    "minigame.close": {
+      "files": [
+        "sfx/view_close.wav"
+      ],
+      "volume_db": -14.0
+    },
+    "beat": {
+      "files": [
+        "sfx/beat.wav"
+      ],
+      "volume_db": -10.0,
+      "pitch_jitter": 0.05
+    },
+    "prologue.balance.creak": {
+      "files": [
+        "sfx/creak_faint.wav"
+      ],
+      "volume_db": -16.0,
+      "pitch_jitter": 0.05
+    },
+    "prologue.balance.tip": {
+      "files": [
+        "sfx/tip.wav"
+      ],
+      "volume_db": -10.0
+    },
+    "prologue.balance.hit": {
+      "files": [
+        "sfx/knock.wav"
+      ],
+      "volume_db": -10.0,
+      "pitch_jitter": 0.05
+    },
+    "prologue.balance.settle": {
+      "files": [
+        "sfx/settle.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "procession.haul.count": {
+      "files": [
+        "sfx/driver_count.wav"
+      ],
+      "volume_db": -10.0
+    },
+    "procession.haul.call": {
+      "files": [
+        "sfx/driver_call.wav"
+      ],
+      "volume_db": -11.0,
+      "pitch_jitter": 0.05
+    },
+    "procession.standards.lector": {
+      "files": [
+        "sfx/lector_standards.wav"
+      ],
+      "volume_db": -11.0
+    },
+    "procession.standards.sign.1": {
+      "files": [
+        "sfx/sign_1.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "procession.standards.sign.2": {
+      "files": [
+        "sfx/sign_2.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "procession.standards.sign.3": {
+      "files": [
+        "sfx/sign_3.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "procession.standards.sign.4": {
+      "files": [
+        "sfx/sign_4.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "procession.standards.sign.5": {
+      "files": [
+        "sfx/sign_5.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "procession.standards.sign.6": {
+      "files": [
+        "sfx/sign_6.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "procession.standards.sign.7": {
+      "files": [
+        "sfx/sign_7.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "procession.standards.sign.8": {
+      "files": [
+        "sfx/sign_8.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "procession.offerings.lector": {
+      "files": [
+        "sfx/lector_offerings.wav"
+      ],
+      "volume_db": -11.0
+    },
+    "procession.goose.cry": {
+      "files": [
+        "sfx/goose_cry.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "survival.head_drop": {
+      "files": [
+        "sfx/head_drop.wav"
+      ],
+      "volume_db": -8.0
+    },
+    "survival.50.buzz": {
+      "files": [
+        "sfx/buzz.wav"
+      ],
+      "volume_db": -16.0
+    },
+    "survival.50.knives": {
+      "files": [
+        "sfx/knives.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "survival.50.crouch": {
+      "files": [
+        "sfx/crouch.wav"
+      ],
+      "volume_db": -14.0
+    },
+    "survival.50.warn": {
+      "files": [
+        "sfx/warn.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "survival.50.zip": {
+      "files": [
+        "sfx/zip.wav"
+      ],
+      "volume_db": -12.0
+    },
+    "survival.59.note.1": {
+      "files": [
+        "sfx/water_note_1.wav"
+      ],
+      "volume_db": -10.0
+    },
+    "survival.59.note.2": {
+      "files": [
+        "sfx/water_note_2.wav"
+      ],
+      "volume_db": -10.0
+    },
+    "survival.59.note.3": {
+      "files": [
+        "sfx/water_note_3.wav"
+      ],
+      "volume_db": -10.0
+    },
+    "survival.59.note.4": {
+      "files": [
+        "sfx/water_note_4.wav"
+      ],
+      "volume_db": -10.0
+    },
+    "survival.59.note.5": {
+      "files": [
+        "sfx/water_note_5.wav"
+      ],
+      "volume_db": -10.0
+    },
+    "survival.59.note.6": {
+      "files": [
+        "sfx/water_note_6.wav"
+      ],
+      "volume_db": -10.0
     }
   }
 }

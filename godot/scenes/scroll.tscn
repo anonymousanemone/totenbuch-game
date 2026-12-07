@@ -1932,7 +1932,7 @@ autowrap_mode = 3
 theme_override_constants/line_spacing = 2
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "Act III — Food, breath and transformations"
+text = "Act III — Coming Forth by Day"
 metadata/font_size = 24
 metadata/palette = { "theme_override_colors/font_color": "TAG" }
 

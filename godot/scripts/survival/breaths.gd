@@ -207,6 +207,7 @@ func drop(point := Vector2.INF) -> void:
 		point = obj.sprite.global_position
 	if hand == "":
 		TRACE.drag_finish(obj.id, point, "avatar", "restored")
+		Sound.play("object.refused")
 		obj.cancel_hold()
 		return
 	var piece: Sprite2D = game.pieces[hand]

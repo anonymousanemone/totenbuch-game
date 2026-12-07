@@ -1,6 +1,6 @@
 # Game-agent reruns and cost recovery, 2026-12-07
 
-Three CLI runs of the `game-agent` (outer `claude-haiku-5-5`, subagent `claude-sonnet-5-5`, `--max-budget-usd 1.00`), plus recovered costs for the two Dec 6 runs that errored without one. P02 is the Dec 5 web playtester (the traces are still named `robin-totenbuch-trace-*`).
+Four CLI runs of the `game-agent` (outer `claude-haiku-5-5`, subagent `claude-sonnet-5-5`, `--max-budget-usd 1.00`), plus recovered costs for the two Dec 6 runs that errored without one. P02 is the Dec 5 web playtester (the traces are still named `robin-totenbuch-trace-*`).
 
 ## Runs
 
@@ -11,6 +11,7 @@ Three CLI runs of the `game-agent` (outer `claude-haiku-5-5`, subagent `claude-s
 | [P02 v2, Dec 7, rerun](2026-12-07-p02-alpha-1.0-v2-no-notes-rerun-game-agent-report.md) | v2 `0d7a527` (worktree) | no | USD 1.023 | 317 s | errored after the report was saved | 3 flags, all false matches |
 | [P01 v3, Dec 7, with notes](2026-12-07-p01-v3-with-notes-rerun-game-agent-report.md) | v3 `12fbc87` | yes | USD 1.038 | 328 s | errored after the report was saved | 7 flags, all false matches |
 | [P01 v3, Dec 7, no notes](2026-12-07-p01-v3-no-notes-game-agent-report.md) | v3 `12fbc87` | no | USD 1.040 | 310 s | errored after the report was saved | 6 flags, all false matches |
+| [P01 v1, Dec 7, no notes](2026-12-07-p01-v1-no-notes-game-agent-report.md) | v1 `51719a8` (worktree) | no | USD 0.744 | 385 s | success | 5 flags, all false matches |
 
 Each Dec 7 run keeps its prompt, scripted summary, empty `run.json` and `stderr.txt` under `2026-12-07-<run>-*`. With notes, the prompt pasted the eight live-observer bullets from the Nov 29 Playtest Log entry and told the agent not to read the log itself.
 
@@ -42,7 +43,7 @@ The old report is [Nov 29, Sonnet, live](2026-11-29-faec2d6d-b8ba-48a3-a4ba-f398
   - A ranked issue table with what would separate causes.
   - Eight questions for the next playtest.
 - **Old report's gaps, closed.** The old report said it had not read attempts 12–60 and guessed the hint ladder repeated. The new one reads every attempt through `trace_moments.py` and checks the hint text in `puzzles.json`.
-- **Trade-off.** The new report is about twice as long and costs about USD 1.04. The old one was run interactively and has no cost record.
+- **Trade-off.** The new report is about twice as long and costs about USD 1.04. The old one cost USD 0.294 (a Haiku outer session and the Sonnet subagent) under a USD 0.25 cap, and was stopped after the report was written; its Write was denied, so the text was recovered from the run record ([evaluation](2026-11-29-game-agent-sonnet-evaluation.md)).
 
 ## P01 with notes against without notes (both Dec 7, v3)
 
@@ -57,6 +58,14 @@ The old report is [Nov 29, Sonnet, live](2026-11-29-faec2d6d-b8ba-48a3-a4ba-f398
   - It found two logging gaps: the `ankh38`/`sail38` click burst, and the unlogged [shift] (heka) modifier in E32.
 - **Cost:** the same (USD 1.038 and 1.040). The notes changed what the agent could attribute, not what it found in the trace.
 
+## Dec 6 validator flags, checked
+
+Every flag on the Dec 5 and Dec 6 reports is a false match of the same three kinds: Dec 5 v1 (1), Dec 6 v1 no notes (1), Dec 6 v2 (2), Dec 6 v3 with notes (2), Dec 6 P01 v3 with notes (7). Examples: "0 wins" read as an attempt count, "5 quits at offerings" after `e37`, "59 took 29 attempts" after `e39`.
+
+## P01 v1 without notes (Dec 7)
+
+Run from a checkout of `51719a8` with the later runs' question text; its shell was limited to `trace_summary.py`, as the v1 definition says. It found Apep as the top issue (17 failures), that the first dodge came about 58 s into E39, that Hint was never used in Dangers, and that the Offerings `quit` came 4 s after the table was complete. It noted the restored save, `unlock_all` and the dirty tree. Against v3 without notes (USD 1.040) it cost USD 0.744 and was shorter (2,806 words against 3,783); it did not raise the replay question or the two logging gaps.
+
 ## P02 v2 rerun
 
 The rerun reached the same ranking as the Dec 6 v2 report:
@@ -66,4 +75,4 @@ The rerun reached the same ranking as the Dec 6 v2 report:
 4. Standards
 5. Survival 59's caption clicks
 
-Like every earlier P02 report, it did not find the logged Apep assist (`automatic_assist`, `dangers.life_clue`, file 2 T:1131).
+It quoted the `life_clue` text from `puzzles.json` but did not find the logged Apep assist (`automatic_assist`, `dangers.life_clue`, file 2 T:1131). Only the interactive Dec 5 report found it; the Dec 6 v3 report with notes says no life clue was seen, which the trace contradicts.

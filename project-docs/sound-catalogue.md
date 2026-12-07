@@ -31,7 +31,7 @@ Sounds that play in every level, or in any level that has the feature.
 | `level.complete` | The level's closing text (outro) appears. | [complete.wav](../godot/assets/audio/sfx/complete.wav) | A rising four-note plucked arpeggio, then a high bell on top: a small fanfare. | 2.1 s |
 | `journal.open` | The Journal opens. | [paper.wav](../godot/assets/audio/sfx/paper.wav) | A short paper rustle. | 0.35 s |
 | `journal.close` | The Journal closes. | [paper.wav](../godot/assets/audio/sfx/paper.wav) | The same rustle, a little quieter. | 0.35 s |
-| `journal.entry` | Something is written into the Journal (its button flashes green). | [write.wav](../godot/assets/audio/sfx/write.wav) | A reed pen on papyrus: three quick dry scratches and a small flick. | 0.57 s |
+| `journal.entry` | A new figure is written into the Journal (its button flashes green). An updated entry plays `journal.update`. | [write_new.wav](../godot/assets/audio/sfx/write_new.wav) | The pen's scratches, then a small clear bell, so it stands out from an update. | 1.12 s |
 | `object.pickup` | A movable object is picked up or starts being dragged. | [pickup.wav](../godot/assets/audio/sfx/pickup.wav) | A short airy "fup": a puff of noise over a quick rising tone. | 0.18 s |
 | `object.drop` | A held object is put down or released. | [drop.wav](../godot/assets/audio/sfx/drop.wav) | A light low knock, like setting something on a table. | 0.22 s |
 
@@ -39,7 +39,7 @@ Sounds that play in every level, or in any level that has the feature.
 
 | Id | What sets it off | File | Sounds like | Length |
 |---|---|---|---|---|
-| WIP | He hits a wall or barrier: a gate or barred line that is not open yet, a vignette left too soon, the end of a vignette, a row of blocks, or the wall behind him, or [←] pressed at the left limit of the scroll. One sound for every wall hit |  |  |  |
+| `wall.bump` | He hits a wall or barrier: a gate or barred line that is not open yet, a vignette left too soon, the end of a vignette, a row of blocks, or the wall behind him, or [←] pressed at the left limit of the scroll. One sound for every wall hit, whether a key or a click walks him into it | [bump.wav](../godot/assets/audio/sfx/bump.wav) | A dull, muffled body bump, softer than the loss thud. | 0.18 s |
 
 ### The pointer
 
@@ -63,7 +63,7 @@ Sounds that play in every level, or in any level that has the feature.
 |  | A held piece is carried over a valid target (nothing lights it today) |  |  |  |
 |  | A held piece is carried over a place it cannot go |  |  |  |
 |  | A held piece is let go: it lands where it is accepted |  |  |  |
-| WIP | A held piece is let go somewhere it is not accepted: it slides back to where it was taken from: the shared refused-drop sound (every level's refused drop) |  |  |  |
+| `object.refused` | A held piece is let go somewhere it is not accepted: it slides back to where it was taken from: the shared refused-drop sound (every level's refused drop) | [refused.wav](../godot/assets/audio/sfx/refused.wav) | A short swish falling away, then a light tick as it lands. | 0.36 s |
 |  | A piece is attached to him by a world click (a carriable object): it settles on his body |  |  |  |
 |  | A piece on his body is clicked: it only reads its description |  |  |  |
 |  | A piece is locked in place: it can no longer be picked up |  |  |  |
@@ -95,14 +95,14 @@ Sounds that play in every level, or in any level that has the feature.
 
 | Id | What sets it off | File | Sounds like | Length |
 |---|---|---|---|---|
-| WIP | A deactivated button is clicked and nothing happens (the greyed Hint button, the Journal button during an intro, an outro or a forced step). One shared sound for every deactivated button |  |  |  |
+| `ui.disabled` | A deactivated button is clicked and nothing happens (the greyed Hint button, the Journal button during an intro, an outro or a forced step). One shared sound for every deactivated button | [disabled.wav](../godot/assets/audio/sfx/disabled.wav) | A dead, muted double tap, lower than the click and with no ring. | 0.12 s |
 
 ### The Journal
 
 | Id | What sets it off | File | Sounds like | Length |
 |---|---|---|---|---|
-| WIP | A new figure is written into the Journal (the button flashes green): a slightly more noticeable sound than an updated entry; every level's Journal write shares it |  |  |  |
-| WIP | An existing entry is updated (name, text or picture changed): the current writing-in-the-Journal sound |  |  |  |
+| `journal.entry` | A new figure is written into the Journal (the button flashes green): a slightly more noticeable sound than an updated entry; every level's Journal write shares it | [write_new.wav](../godot/assets/audio/sfx/write_new.wav) | The pen's scratches, then a small clear bell, so it stands out from an update. | 1.12 s |
+| `journal.update` | An existing entry is updated (name, text or picture changed): the current writing-in-the-Journal sound | [write.wav](../godot/assets/audio/sfx/write.wav) | A reed pen on papyrus: three quick dry scratches and a small flick. | 0.57 s |
 |  | The Journal button's count rises by one |  |  |  |
 |  | The Journal button is pressed: the page opens over the scene (the usual click plays with it, no further sound) |  |  |  |
 |  | The Journal button is pressed again: the page closes (the usual click plays with it, no further sound) |  |  |  |
@@ -174,7 +174,7 @@ Sounds that play in every level, or in any level that has the feature.
 
 | Id | What sets it off | File | Sounds like | Length |
 |---|---|---|---|---|
-| WIP | A minigame is entered: the camera moves, once, to its framing and the frame lines slide out (one shared open sound, every minigame) |  |  |  |
+| `minigame.open` | A minigame is entered: the camera moves, once, to its framing and the frame lines slide out (one shared open sound, every minigame) | [view_open.wav](../godot/assets/audio/sfx/view_open.wav) | An airy swell rising in brightness as the frame slides out, with a soft low pluck under it. | 0.6 s |
 |  | The vignette's frame lines slide out toward the edges of the screen |  |  |  |
 |  | The vignette's frame lines slide out and lengthen to the lowered ground |  |  |  |
 |  | The text and everything outside the vignette are pushed out of the way or fade |  |  |  |
@@ -182,7 +182,7 @@ Sounds that play in every level, or in any level that has the feature.
 |  | [enter] is pressed to begin (the game starts) |  |  |  |
 |  | [esc] is pressed: the game is left |  |  |  |
 |  | [←] or [→] is pressed in a drag-and-drop game: the game is left |  |  |  |
-| WIP | The game is left and the view closes back to walking (one shared close sound, the mirror of the open sound) |  |  |  |
+| `minigame.close` | The game is left and the view closes back to walking (one shared close sound, the mirror of the open sound) | [view_close.wav](../godot/assets/audio/sfx/view_close.wav) | The mirror of the open, dimming as the frame slides back. | 0.6 s |
 |  | The game is lost: the view closes and he stands in the scroll again |  |  |  |
 |  | A new attempt starts after a loss (waits for [enter] again) |  |  |  |
 
@@ -234,7 +234,7 @@ Also uses `success` (a sign placed), `fail` (a sign hits the balance) and `minig
 |  | A mummiform is pressed and held |  |  |  |
 |  | A mummiform is dropped on the other one: they swap places |  |  |  |
 |  | The two mummiforms glide to their swapped places |  |  |  |
-| WIP | A mummiform is dropped elsewhere: it slides back (shared refused-drop sound) |  |  |  |
+| `object.refused` | A mummiform is dropped elsewhere: it slides back (shared refused-drop sound) | [refused.wav](../godot/assets/audio/sfx/refused.wav) | A short swish falling away, then a light tick as it lands. | 0.36 s |
 
 ### 151c: the mummy and the four signs (prologue.mummy, prologue.signs)
 
@@ -245,7 +245,7 @@ Also uses `success` (a sign placed), `fail` (a sign hits the balance) and `minig
 |  | The Scribe names the sign picked up ("the sign of Nephthys") |  |  |  |
 |  | The faint imprint of the sign shows where it goes (a crown on her head, a seal under her hands) |  |  |  |
 |  | A sign is dropped on its own imprint: it is put back and locked |  |  |  |
-| WIP | A sign is dropped on the wrong imprint or elsewhere: it slides back (shared refused-drop sound) |  |  |  |
+| `object.refused` | A sign is dropped on the wrong imprint or elsewhere: it slides back (shared refused-drop sound) | [refused.wav](../godot/assets/audio/sfx/refused.wav) | A short swish falling away, then a light tick as it lands. | 0.36 s |
 |  | The crown pulses red the whole time he is in 151c until it is clicked or picked up |  |  |  |
 |  | A hidden sign's imprint remains faint in the caption after the sign is taken |  |  |  |
 
@@ -262,17 +262,17 @@ Also uses `success` (a sign placed), `fail` (a sign hits the balance) and `minig
 |  | [enter] is pressed: the line starts to sweep |  |  |  |
 |  | The line sweeps along the bar (continuous) |  |  |  |
 |  | The line reaches the end of the bar and turns back |  |  |  |
-| WIP | [space] pressed in the balance, every press whether good or bad: the haul's existing beat sound, shared (the Procession haul is unchanged) |  |  |  |
+| `beat` | [space] pressed in the balance, every press whether good or bad: a frame-drum knock made for this balance only (the Procession haul is unchanged, no beat) | [beat.wav](../godot/assets/audio/sfx/beat.wav) | A soft frame-drum knock. | 0.2 s |
 |  | The good press lowers that mummiform's rocking (it steadies) |  |  |  |
 |  | The turn passes to the other mummiform |  |  |  |
 |  | The coloured part jumps to a new place for the next round |  |  |  |
 |  | The coloured part gets smaller (large, medium, small) |  |  |  |
-| WIP | The mummiform whose turn it is rocks harder while nothing is pressed (a faint creak) |  |  |  |
+| `prologue.balance.creak` | The mummiform whose turn it is rocks harder while nothing is pressed (a faint creak) | [creak_faint.wav](../godot/assets/audio/sfx/creak_faint.wav) | A short, faint wooden creak. | 0.5 s |
 |  | The one waiting rocks at a share of that |  |  |  |
 |  | Five seconds pass without a press: the mummiform whose turn it is loses its balance |  |  |  |
-| WIP | A mummiform tips over about its corner |  |  |  |
-| WIP | It hits something on the way down (the shrine, the other mummiform, him, the frame) |  |  |  |
-| WIP | It lies on the ground still a beat before standing up |  |  |  |
+| `prologue.balance.tip` | A mummiform tips over about its corner | [tip.wav](../godot/assets/audio/sfx/tip.wav) | A creak as it leans, turning into a falling swish. | 0.55 s |
+| `prologue.balance.hit` | It hits something on the way down (the shrine, the other mummiform, him, the frame) | [knock.wav](../godot/assets/audio/sfx/knock.wav) | A short wooden clack: a low tone with a tick of noise. | 0.12 s |
+| `prologue.balance.settle` | It lies on the ground still a beat before standing up | [settle.wav](../godot/assets/audio/sfx/settle.wav) | A small rattle that dies away and a puff of dust. | 0.45 s |
 |  | The fallen mummiform stands up again and rocks as before |  |  |  |
 |  | A mummiform is clicked again to try again |  |  |  |
 |  | All six presses are good: both mummiforms stand upright and steady |  |  |  |
@@ -285,7 +285,7 @@ Also uses `success` (a sign placed), `fail` (a sign hits the balance) and `minig
 |  | The second beard is clicked and taken |  |  |  |
 |  | He carries both beards on his body (each at its own pose) |  |  |  |
 |  | A beard is dropped on its own mummy's head: it fastens on |  |  |  |
-| WIP | A beard is dropped on the wrong head or elsewhere: it goes back into his hand (shared refused-drop sound) |  |  |  |
+| `object.refused` | A beard is dropped on the wrong head or elsewhere: it goes back into his hand (shared refused-drop sound) | [refused.wav](../godot/assets/audio/sfx/refused.wav) | A short swish falling away, then a light tick as it lands. | 0.36 s |
 |  | A mummy without its beard stands still and reads "something looks off" |  |  |  |
 |  | A bearded mummy stops wobbling (if it did) |  |  |  |
 
@@ -296,7 +296,7 @@ Also uses `success` (a sign placed), `fail` (a sign hits the balance) and `minig
 |  | The bowl is clicked and taken |  |  |  |
 |  | A woman without her jar is clicked: the tutorial's jar step starts |  |  |  |
 |  | The jar is dropped in her hands: it is put back |  |  |  |
-| WIP | The jar is dropped elsewhere: it goes back into his hand (shared refused-drop sound) |  |  |  |
+| `object.refused` | The jar is dropped elsewhere: it goes back into his hand (shared refused-drop sound) | [refused.wav](../godot/assets/audio/sfx/refused.wav) | A short swish falling away, then a light tick as it lands. | 0.36 s |
 |  | The bowl is dropped in her other hand |  |  |  |
 |  | The water starts to run from the jar to the seated man's hand |  |  |  |
 |  | The stream runs (continuous) |  |  |  |
@@ -345,7 +345,7 @@ The wrong standard held plays `fail`; the haul and the water pouring play `minig
 |  | The vignette opens out over the start of plate I |  |  |  |
 |  | The train stands back from where it is drawn |  |  |  |
 |  | The empty rope shudders now and then before it is taken up |  |  |  |
-| WIP | The driver hollers the count-in "Ready... and... Heave!", then calls on every beat |  | Chipmunk babble, no words, in a lowish squeak (about 420 Hz, the gruffest voice): three short bursts for the count-in, the third the longest and falling (the 'Heave'), then one quick squeak on each beat. It starts and stops. | about 1 s, then 0.1 s a beat |
+| `procession.haul.count`, `procession.haul.call` | The driver hollers the count-in "Ready... and... Heave!", then calls on every beat | [driver_count.wav](../godot/assets/audio/sfx/driver_count.wav), [driver_call.wav](../godot/assets/audio/sfx/driver_call.wav) | Chipmunk babble, no words, in a lowish squeak (about 420 Hz, the gruffest voice): three short bursts for the count-in, the third the longest and falling (the 'Heave'), then one quick squeak on each beat. It starts and stops. | about 1 s, then 0.1 s a beat |
 |  | The whip flicks on the count-in |  |  |  |
 |  | The whip is drawn back and falls on every beat |  |  |  |
 |  | [space] pressed on the beat: a pull |  |  |  |
@@ -371,14 +371,14 @@ The wrong standard held plays `fail`; the haul and the water pouring play `minig
 |---|---|---|---|---|
 |  | The camera holds on the eight bearers |  |  |  |
 |  | A bearer speaks |  |  |  |
-| WIP | The plumed lector is clicked: he says the standards go in this order (once, then the signs follow) |  | Chipmunk babble in a slightly lower, slower squeak (about 480 Hz): one short phrase, then it stops so the sign tones carry the recital. | about 0.9 s |
-| WIP | A sign appears over the lector's sheet and fades in, is held, and fades as the next comes (jackal first): one soft tone per sign, no babble while he gives them |  | One soft, clear tone per sign, each at its own pitch, so the order can be heard as a short tune. | about 0.4 s a sign |
+| `procession.standards.lector` | The plumed lector is clicked: he says the standards go in this order (once, then the signs follow) | [lector_standards.wav](../godot/assets/audio/sfx/lector_standards.wav) | Chipmunk babble in a slightly lower, slower squeak (about 480 Hz): one short phrase, then it stops so the sign tones carry the recital. | about 0.9 s |
+| `procession.standards.sign.1` to `.8` (one per sign, in recital order) | A sign appears over the lector's sheet and fades in, is held, and fades as the next comes (jackal first): one soft tone per sign, no babble while he gives them | [sign_1.wav](../godot/assets/audio/sfx/sign_1.wav), [sign_2.wav](../godot/assets/audio/sfx/sign_2.wav), [sign_3.wav](../godot/assets/audio/sfx/sign_3.wav), [sign_4.wav](../godot/assets/audio/sfx/sign_4.wav), [sign_5.wav](../godot/assets/audio/sfx/sign_5.wav), [sign_6.wav](../godot/assets/audio/sfx/sign_6.wav), [sign_7.wav](../godot/assets/audio/sfx/sign_7.wav), [sign_8.wav](../godot/assets/audio/sfx/sign_8.wav) | One soft, clear tone per sign, each at its own pitch, so the order can be heard as a short tune. | about 0.4 s a sign |
 |  | The recital line: "You record the order in your journal" |  |  |  |
 |  | A standard is pressed: it is taken up |  |  |  |
 |  | A standard is let go over its own pole: it is set there |  |  |  |
 |  | A standard is let go over another pole: it swaps with the one there |  |  |  |
 |  | The swapped standard goes to the first pole |  |  |  |
-| WIP | A standard is let go anywhere else: it goes back to where it was (shared refused-drop sound) |  |  |  |
+| `object.refused` | A standard is let go anywhere else: it goes back to where it was (shared refused-drop sound) | [refused.wav](../godot/assets/audio/sfx/refused.wav) | A short swish falling away, then a light tick as it lands. | 0.36 s |
 |  | An empty pole is pressed: "take a standard from another bearer first" |  |  |  |
 |  | A pole with a wrong standard is clicked and read |  |  |  |
 |  | [esc] pressed: he leaves the game and what he holds goes back |  |  |  |
@@ -402,7 +402,7 @@ The wrong standard held plays `fail`; the haul and the water pouring play `minig
 |  | Two pieces knock together |  |  |  |
 |  | A piece is let go on the goose-bearer: it goes back to him |  |  |  |
 |  | The palm frond starts lying on the upper shelf and is picked up last |  |  |  |
-| WIP | The lector speaks: he shows the next piece to place |  | Chipmunk babble in a calm, mid squeak (about 520 Hz): a short phrase of three or four squeaks, the last one lifting as he points at the piece. | about 0.6 s |
+| `procession.offerings.lector` | The lector speaks: he shows the next piece to place | [lector_offerings.wav](../godot/assets/audio/sfx/lector_offerings.wav) | Chipmunk babble in a calm, mid squeak (about 520 Hz): a short phrase of three or four squeaks, the last one lifting as he points at the piece. | about 0.6 s |
 |  | A placed piece is clicked: it reads its description |  |  |  |
 |  | A placed piece cannot be pulled out again |  |  |  |
 |  | The offerings line: "The offering table is whole again" |  |  |  |
@@ -414,7 +414,7 @@ The wrong standard held plays `fail`; the haul and the water pouring play `minig
 | Id | What sets it off | File | Sounds like | Length |
 |---|---|---|---|---|
 |  | The drops fall |  |  |  |
-| WIP | He cries now and then, his tears flying from his eye (a slight squash): "I lost my goose, what do I do?" |  | Chipmunk babble in the highest, shakiest voice (about 700 Hz, a wobble on every squeak): a slow run of squeaks that climbs as if asking, breaks, and ends in a falling whimper with a little sniffle. | about 1.2 s |
+| `procession.goose.cry` | He cries now and then, his tears flying from his eye (a slight squash): "I lost my goose, what do I do?" | [goose_cry.wav](../godot/assets/audio/sfx/goose_cry.wav) | Chipmunk babble in the highest, shakiest voice (about 700 Hz, a wobble on every squeak): a slow run of squeaks that climbs as if asking, breaks, and ends in a falling whimper with a little sniffle. | about 1.2 s |
 |  | The bearer is clicked: he hands over the loaf |  |  |  |
 |  | His arms are empty: "he stares forlornly at his empty hands" |  |  |  |
 |  | The loaf is taken |  |  |  |
@@ -423,7 +423,7 @@ The wrong standard held plays `fail`; the haul and the water pouring play `minig
 |  | He takes his goose |  |  |  |
 |  | The loaf falls from his arms (when swapped for the goose) |  |  |  |
 |  | He squashes and stretches for joy |  |  |  |
-| WIP | Something else is let go in his arms: "This doesn't belong in his arms" (shared refused-drop sound) |  |  |  |
+| `object.refused` | Something else is let go in his arms: "This doesn't belong in his arms" (shared refused-drop sound) | [refused.wav](../godot/assets/audio/sfx/refused.wav) | A short swish falling away, then a light tick as it lands. | 0.36 s |
 
 ### Pouring the water (procession.water)
 
@@ -464,7 +464,7 @@ The wrong standard held plays `fail`; the haul and the water pouring play `minig
 |  | The plumes are pressed |  |  |  |
 |  | The plumes follow the pointer |  |  |  |
 |  | The plumes are let go on the bull at the block's head: they settle there |  |  |  |
-| WIP | The plumes are let go anywhere else: they go back (shared refused-drop sound) |  |  |  |
+| `object.refused` | The plumes are let go anywhere else: they go back (shared refused-drop sound) | [refused.wav](../godot/assets/audio/sfx/refused.wav) | A short swish falling away, then a light tick as it lands. | 0.36 s |
 |  | The plumed ox lowers his head to the calf (both are right) |  |  |  |
 |  | Walking off or [esc]: he leaves the bulls |  |  |  |
 
@@ -481,7 +481,7 @@ The wrong standard held plays `fail`; the haul and the water pouring play `minig
 |  | The words follow the pointer |  |  |  |
 |  | The words are carried over the imprint over Ra |  |  |  |
 |  | The words are let go at the imprint: they are set there |  |  |  |
-| WIP | The words are let go elsewhere: they go back above the mummy (shared refused-drop sound) |  |  |  |
+| `object.refused` | The words are let go elsewhere: they go back above the mummy (shared refused-drop sound) | [refused.wav](../godot/assets/audio/sfx/refused.wav) | A short swish falling away, then a light tick as it lands. | 0.36 s |
 |  | [esc] pressed: he steps away, the adze goes back on the stand |  |  |  |
 
 ### The offering stand before Ra (procession.offering_stand)
@@ -496,8 +496,8 @@ The wrong standard held plays `fail`; the haul and the water pouring play `minig
 |  | The sun disc rides with the sledge |  |  |  |
 |  | Ra points out the stand's foundation as the piece passes over him |  |  |  |
 |  | The piece is let go on its place: it goes on |  |  |  |
-| WIP | The piece is let go on its place before what it rests on: "nothing to rest on yet" (shared refused-drop sound) |  |  |  |
-| WIP | The piece is let go elsewhere: it goes back onto him (shared refused-drop sound) |  |  |  |
+| `object.refused` | The piece is let go on its place before what it rests on: "nothing to rest on yet" (shared refused-drop sound) | [refused.wav](../godot/assets/audio/sfx/refused.wav) | A short swish falling away, then a light tick as it lands. | 0.36 s |
+| `object.refused` | The piece is let go elsewhere: it goes back onto him (shared refused-drop sound) | [refused.wav](../godot/assets/audio/sfx/refused.wav) | A short swish falling away, then a light tick as it lands. | 0.36 s |
 |  | The stand is up, then the sun disc, then the lotus |  |  |  |
 
 ### Kneeling and the ending
@@ -660,7 +660,7 @@ Also plays `minigame.begin` (45, 50, 52, 53, 57) and `fail` (50, 52, 53 lost).
 |  | [space] tapped: the tm sign flashes red |  |  |  |
 |  | [space] tapped: a little comes off the swing |  |  |  |
 |  | A tap is too slow: the swing grows past the fall point |  |  |  |
-| WIP | The mummy falls forward and its head comes off: one thud (the head-drop sound, shared by every head that falls in Survival) |  |  |  |
+| `survival.head_drop` | The mummy falls forward and its head comes off: one thud (the head-drop sound, shared by every head that falls in Survival) | [head_drop.wav](../godot/assets/audio/sfx/head_drop.wav) | One heavy dull thud, with a small second bump as it settles. | 0.55 s |
 |  | The mummy stands in Anubis's hands again |  |  |  |
 |  | He is back before the black door as the worshipper |  |  |  |
 |  | Going in again costs a sceptre: one of the sceptres on his back crumbles |  |  |  |
@@ -672,7 +672,7 @@ Also plays `minigame.begin` (45, 50, 52, 53, 57) and `fail` (50, 52, 53 lost).
 
 | Id | What sets it off | File | Sounds like | Length |
 |---|---|---|---|---|
-| WIP | He dies: his head falls (the shared head-drop thud) |  |  |  |
+| `survival.head_drop` | He dies: his head falls (the shared head-drop thud) | [head_drop.wav](../godot/assets/audio/sfx/head_drop.wav) | One heavy dull thud, with a small second bump as it settles. | 0.55 s |
 |  | The body reddens and crumbles |  |  |  |
 |  | He is back at the start of the level |  |  |  |
 |  | The seat sign flashes red while the dwelling is unclaimed |  |  |  |
@@ -693,28 +693,28 @@ Also plays `minigame.begin` (45, 50, 52, 53, 57) and `fail` (50, 52, 53 lost).
 |  | The five blocks stand in a row |  |  |  |
 |  | [enter] pressed: the practice wave begins |  |  |  |
 |  | A light red shadow gathers at the base of each block but one |  |  |  |
-| WIP | The shadows grow (SHADOW seconds): a very light buzz while the red gets more opaque |  |  |  |
-| WIP | The knives drop on the doomed blocks, past his feet: a whooshing sound |  |  |  |
+| `survival.50.buzz` | The shadows grow (SHADOW seconds): a very light buzz while the red gets more opaque | [buzz.wav](../godot/assets/audio/sfx/buzz.wav) | A very light buzz that swells with the red. | 1.5 s |
+| `survival.50.knives` | The knives drop on the doomed blocks, past his feet: a whooshing sound | [knives.wav](../godot/assets/audio/sfx/knives.wav) | A whoosh falling in pitch, ending in a thin blade ring. | 0.45 s |
 |  | A knife lands on a block he is not on |  |  |  |
 |  | A knife lands on his block |  |  |  |
 |  | A knife on his block in the practice wave: he reddens but loses no flesh sign |  |  |  |
 |  | A knife on his block in a counted wave: a flesh sign is lost |  |  |  |
 |  | [←] pressed: he steps one block to the left |  |  |  |
 |  | [→] pressed: he steps one block to the right |  |  |  |
-| WIP (tentative) | [shift] pressed: he crouches (frame by frame going down) |  |  |  |
+| `survival.50.crouch` (tentative) | [shift] pressed: he crouches (frame by frame going down) | [crouch.wav](../godot/assets/audio/sfx/crouch.wav) | A quick cloth rustle going down. | 0.25 s |
 |  | [shift] held: he stays crouched |  |  |  |
 |  | [shift] let go: he rises (frame by frame) |  |  |  |
 |  | [←] or [→] pressed while crouched: he cannot step |  |  |  |
 |  | The practice wave ends and the ten counted waves begin |  |  |  |
 |  | A wave is passed with no hit |  |  |  |
 |  | The wave counter advances |  |  |  |
-| WIP (tentative) | After the falling knives, a side knife is coming: the caption sign flashes red |  |  |  |
-| WIP (tentative) | The side knife crosses the whole screen at head height from the left (a zip) |  |  |  |
-| WIP (tentative) | The side knife crosses from the right (the same zip) |  |  |  |
+| `survival.50.warn` (tentative) | After the falling knives, a side knife is coming: the caption sign flashes red | [warn.wav](../godot/assets/audio/sfx/warn.wav) | Two quick high metal tings. | 0.36 s |
+| `survival.50.zip` (tentative) | The side knife crosses the whole screen at head height from the left (a zip) | [zip.wav](../godot/assets/audio/sfx/zip.wav) | A fast whistling zip that rises and falls past him. | 1.0 s |
+| `survival.50.zip` (tentative) | The side knife crosses from the right (the same zip) | [zip.wav](../godot/assets/audio/sfx/zip.wav) | A fast whistling zip that rises and falls past him. | 1.0 s |
 |  | The side knife passes over his head because he is crouched |  |  |  |
 |  | The side knife hits him because he is standing |  |  |  |
 |  | The next round waits until the side knife has left the screen |  |  |  |
-| WIP | The last flesh sign is lost: the knife cuts his head off where he stands (the shared head-drop thud) |  |  |  |
+| `survival.head_drop` | The last flesh sign is lost: the knife cuts his head off where he stands (the shared head-drop thud) | [head_drop.wav](../godot/assets/audio/sfx/head_drop.wav) | One heavy dull thud, with a small second bump as it settles. | 0.55 s |
 |  | A was-sceptre is lost (it crumbles on his back) |  |  |  |
 |  | He is whole again and stands at his block |  |  |  |
 |  | No sceptre left: he dies |  |  |  |
@@ -735,7 +735,7 @@ Also plays `minigame.begin` (45, 50, 52, 53, 57) and `fail` (50, 52, 53 lost).
 |  | His carried sails are turned over with him but drawn upright |  |  |  |
 |  | His head, at the ground end, is what meets the ground |  |  |  |
 |  | He walks over filth upside down: he eats filth |  |  |  |
-| WIP | The head pops off along the ground (the shared head-drop thud) |  |  |  |
+| `survival.head_drop` | He dies upside down (eating filth with no sceptre left): the head pops off along the ground (the shared head-drop thud). Eating filth with a sceptre left pops no head and plays no thud | [head_drop.wav](../godot/assets/audio/sfx/head_drop.wav) | One heavy dull thud, with a small second bump as it settles. | 0.55 s |
 |  | The body drops a little further |  |  |  |
 |  | A was-sceptre is lost |  |  |  |
 |  | He is right side up again, his feet on the ground |  |  |  |
@@ -791,13 +791,13 @@ Also plays `minigame.begin` (45, 50, 52, 53, 57) and `fail` (50, 52, 53 lost).
 | Id | What sets it off | File | Sounds like | Length |
 |---|---|---|---|---|
 |  | The six water lines pulse red together while 59 is unsolved and he walks |  |  |  |
-| WIP | The tree is clicked: its order plays (all six, each in turn, all six) |  |  |  |
+| `survival.59.note.1` to `.6` | The tree is clicked: its order plays (all six, each in turn, all six) | [water_note_1.wav](../godot/assets/audio/sfx/water_note_1.wav), [water_note_2.wav](../godot/assets/audio/sfx/water_note_2.wav), [water_note_3.wav](../godot/assets/audio/sfx/water_note_3.wav), [water_note_4.wav](../godot/assets/audio/sfx/water_note_4.wav), [water_note_5.wav](../godot/assets/audio/sfx/water_note_5.wav), [water_note_6.wav](../godot/assets/audio/sfx/water_note_6.wav) | A pitched water drop: a bubble 'bloop' that settles on its note. | 0.45 s |
 |  | The six lines flash once together |  |  |  |
 |  | The lines wait for his clicks |  |  |  |
-| WIP | A water line is clicked: it flashes, and sounds its own pitch (six pitched water notes, one per line) |  |  |  |
+| `survival.59.note.1` to `.6` | A water line is clicked: it flashes, and sounds its own pitch (six pitched water notes, one per line) | [water_note_1.wav](../godot/assets/audio/sfx/water_note_1.wav), [water_note_2.wav](../godot/assets/audio/sfx/water_note_2.wav), [water_note_3.wav](../godot/assets/audio/sfx/water_note_3.wav), [water_note_4.wav](../godot/assets/audio/sfx/water_note_4.wav), [water_note_5.wav](../godot/assets/audio/sfx/water_note_5.wav), [water_note_6.wav](../godot/assets/audio/sfx/water_note_6.wav) | A pitched water drop: a bubble 'bloop' that settles on its note. | 0.45 s |
 |  | The right line in the right place: the next is waited for |  |  |  |
-| WIP | Each correct line (first to sixth): its own pitch, rising |  |  |  |
-| WIP | The rhythm of water plays in order |  |  |  |
+| `survival.59.note.1` to `.6` | Each correct line (first to sixth): its own pitch, rising | [water_note_1.wav](../godot/assets/audio/sfx/water_note_1.wav), [water_note_2.wav](../godot/assets/audio/sfx/water_note_2.wav), [water_note_3.wav](../godot/assets/audio/sfx/water_note_3.wav), [water_note_4.wav](../godot/assets/audio/sfx/water_note_4.wav), [water_note_5.wav](../godot/assets/audio/sfx/water_note_5.wav), [water_note_6.wav](../godot/assets/audio/sfx/water_note_6.wav) | A pitched water drop: a bubble 'bloop' that settles on its note. | 0.45 s |
+|  | The rhythm of water plays in order (no sound: nothing on screen plays it) |  |  |  |
 |  | He stands beside the chair |  |  |  |
 |  | The water's reward, a sail, flies to him from the seated man's hands |  |  |  |
 
@@ -811,7 +811,7 @@ Also plays `minigame.begin` (45, 50, 52, 53, 57) and `fail` (50, 52, 53 lost).
 |  | Each further sail is stacked higher |  |  |  |
 |  | The sign is cut out of the text and a faint imprint is left |  |  |  |
 |  | The sail is let go on an empty raised hand: it fills it as drawn |  |  |  |
-| WIP | A sail is let go elsewhere: it goes back to him (shared refused-drop sound) |  |  |  |
+| `object.refused` | A sail is let go elsewhere: it goes back to him (shared refused-drop sound) | [refused.wav](../godot/assets/audio/sfx/refused.wav) | A short swish falling away, then a light tick as it lands. | 0.36 s |
 |  | He dies carrying sails with the dwelling claimed: they lie on the pylon |  |  |  |
 |  | The sails on the pylon are taken back |  |  |  |
 

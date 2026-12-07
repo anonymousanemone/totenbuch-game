@@ -223,6 +223,10 @@ func _process(delta: float) -> void:
 			var k := floori(clock / BEAT)
 			_beat_sound.play()
 			if k == 0:
+				Sound.play("procession.haul.count")     # the count-in, "Ready... and... Heave!"
+			else:
+				Sound.play("procession.haul.call")      # then one call on every beat
+			if k == 0:
 				_say("Ox-driver", PUZZLES.text("procession.haul", "feedback", "ready"))
 			elif k == 1:
 				_say("Ox-driver", PUZZLES.text("procession.haul", "feedback", "and"))

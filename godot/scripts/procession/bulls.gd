@@ -205,6 +205,8 @@ func release(p: Vector2) -> void:
 			var canceled := p == Vector2.INF
 			TRACE.drag_finish(plumes_object.id, get_global_mouse_position() if canceled else p,
 				"" if canceled else "plumed_ox" if on else "sacrifice", "placed" if on else "restored", canceled)
+			if not on and not canceled:
+				Sound.play("object.refused")
 			_set_plumes_on(on)
 			if on:
 				_once("crowned", "Scribe", PUZZLES.text("procession.bulls", "feedback", "plumes_restored"))

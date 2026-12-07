@@ -405,6 +405,7 @@ func _new_round() -> void:
 	g.phase = "shadow"
 	var warning := PRACTICE_SHADOW if g.practice else SHADOW
 	g.timer = warning
+	Sound.play("survival.50.buzz")
 	if _shade:
 		_shade.kill()
 	_unshade()
@@ -417,6 +418,7 @@ func _new_round() -> void:
 ## The knives drop on the doomed blocks; the round is decided as they pass his feet.
 func _knives_fall() -> void:
 	g.phase = "knives"
+	Sound.play("survival.50.knives")
 	g.fall = _fall_until(_feet())
 	g.timer = g.fall
 	g.strike = _fall_until(_head_top() - _knives[0].texture.get_height())
@@ -464,6 +466,7 @@ func _resolve() -> void:
 	if g.side != 0:
 		g.phase = "warn"
 		g.timer = SIDE_WARN
+		Sound.play("survival.50.warn")
 	else:
 		g.phase = "rest"
 		g.timer = ROUND_REST
@@ -491,6 +494,7 @@ func _launch_side() -> void:
 	_side.position = Vector2(g.from, _side_y())
 	_side.visible = true
 	TRACE.action(PUZZLE, "side_knife_from_left" if g.side < 0 else "side_knife_from_right")
+	Sound.play("survival.50.zip")
 
 
 ## The middle of the side knife's picture: its lowest ink passes SIDE_CLEAR px over the top of him fully crouched.
@@ -561,6 +565,7 @@ func _crouching(delta: float) -> void:
 	var held: bool = Input.is_key_pressed(KEY_SHIFT) or g.get("force_crouch", false)
 	if held and g.crouch == 0.0:
 		TRACE.action(PUZZLE, "crouch")
+		Sound.play("survival.50.crouch")
 	g.crouch = move_toward(g.crouch, 1.0 if held else 0.0, delta / CROUCH_TIME)
 	_pose(roundi(g.crouch * (_crouch.size() - 1)))
 
@@ -653,6 +658,7 @@ func _cut(top: Vector2, facing: int) -> void:
 	var t: Tween = game.create_tween()
 	t.tween_method(func(p: float): head.position = Vector2(from.x + facing * ROLL * p, lerpf(from.y, ground, p * p)), 0.0, 1.0, 0.5)
 	t.parallel().tween_property(head, "rotation", 1.6 * -facing, 0.5)
+	t.tween_callback(func(): Sound.play("survival.head_drop"))      # the head lands
 	t.tween_callback(func(): game._crumble(body))
 	t.tween_interval(0.4)
 	t.tween_callback(func(): game._crumble(head))

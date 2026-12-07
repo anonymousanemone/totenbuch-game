@@ -136,6 +136,8 @@ const DROP_EVERY := 0.05         ## s between drops off the stream when his hand
 const DROP_FALL := 900.0         ## px/s² they fall at
 
 # 59: the water lines
+const NOTE_IDS := ["survival.59.note.1", "survival.59.note.2", "survival.59.note.3", "survival.59.note.4",
+	"survival.59.note.5", "survival.59.note.6"]   ## each water line's own pitch: the i-th line in LINE_ORDER sounds the i-th
 const LINE_ORDER := ["spell59_mw2", "spell59_mw5", "spell59_mw6", "spell59_mw1", "spell59_mw3", "spell59_mw4"]  ## the order they flash and must be clicked: fixed, not a regular zigzag down the two columns
 const GLOW_WAIT := 1.2           ## s a minigame's success glow shows before he comes back (the glow takes UI.SUCCESS_IN to come up)
 const ARENA_PAN := 0.4    ## s the view takes to centre on a minigame's vignette before it opens out (50)
@@ -523,6 +525,7 @@ func _die(head_look: String, body_at: Vector2, facing: int, message := "survival
 	else:
 		t.tween_property(head, "position:y", body_at.y - head.texture.get_height() / 2.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.parallel().tween_property(head, "rotation", 1.6 * -facing, 0.5)
+	t.tween_callback(func(): Sound.play("survival.head_drop"))      # the head lands
 	t.tween_interval(0.4)
 	t.tween_callback(func():
 		for part in parts:
@@ -947,6 +950,8 @@ func _trace_can_explore() -> bool:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	if _ready_done:
+		MINIGAME_VIEW.track(self, _in_minigame_view())
 	if not _ready_done:
 		return
 	var x: float = avatar.position.x
@@ -1654,6 +1659,7 @@ func _after_fall45(run: int) -> void:
 ## and rolls to rest, turning as far as it travels. (The path is worked out once, in small steps, then played.)
 func _knock_off_head(wall: float) -> void:
 	var head: Sprite2D = pieces.spell45_mummy_head
+	Sound.play("survival.head_drop")
 	var size := head.texture.get_size()
 	var from: Vector2 = head.global_transform * (size / 2.0)
 	var turn_from := head.global_rotation
@@ -2104,6 +2110,19 @@ func _flash_line(key: String, seconds: float) -> void:
 	_lit59[key] = _clock59 + seconds
 
 
+## A line's own note (its place in the order it must be clicked in), rung as the line is clicked or shown.
+func _note59(key: String) -> void:
+	var i := LINE_ORDER.find(key)
+	if i >= 0:
+		Sound.play(NOTE_IDS[i])
+
+
+## One step of the order's sequence: the line flashes and rings its note.
+func _ring_line59(key: String) -> void:
+	_flash_line(key, FLASH)
+	_note59(key)
+
+
 ## Each line is red while it flashes; while 59 is unsolved and he walks, all six pulse red together, as the 47 seat
 ## and 50 knife signs (and Dangers' heka signs) do.
 func _paint59(delta: float) -> void:
@@ -2132,7 +2151,7 @@ func _play_sequence() -> void:
 			_flash_line(key, FLASH))
 	t.tween_interval(FLASH + FLASH_GAP)
 	for key in LINE_ORDER:
-		t.tween_callback(_flash_line.bind(key, FLASH))
+		t.tween_callback(_ring_line59.bind(key))
 		t.tween_interval(FLASH + FLASH_GAP)
 	t.tween_callback(func():
 		for key in LINE_ORDER:
@@ -2194,6 +2213,7 @@ func _line59(key: String) -> void:
 	if mode != Mode.LINES59 or _sequence_busy:
 		return
 	_flash_line(key, 0.25)
+	_note59(key)
 	if key != LINE_ORDER[_next]:
 		_leave59("failure")
 		hud.say("Scribe", _hints.text("survival.59", "feedback", "wrong"))

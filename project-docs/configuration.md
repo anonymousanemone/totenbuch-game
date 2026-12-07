@@ -4,10 +4,10 @@
 
 ## Changes since G2/G3 (2026-12-06)
 
-- **Release scope and exports.** Beta was declared complete and scope locked Dec 6. Review and itch.io share a browser packager, local launchers, and trace/build stamps. Review opens the configured playable levels from the start. Itch.io unlocks them in order. The checkout still lists Dangers as playable. Verify the Gold package against the [release scope](plan.md#release-scope-locked-dec-6). [Export instructions](../README.md#export-the-browser-game)
+- **Release scope and exports.** Beta was declared complete and scope locked Dec 6. Review and itch.io share a browser packager, local launchers, and trace/build stamps. Review opens the configured playable levels from the start. Itch.io unlocks them in order. The shared playable list includes Prologue, Procession, Dangers, and Survival. See the [release scope](plan.md#release-scope-locked-dec-6). [Export instructions](../README.md#export-the-browser-game)
 - **Tracing.** The Dec 5 Alpha playtest used JSONL format 1. The recorder now emits format 2, with interpreted actions where instrumented, attempt results and reasons, shown messages, Hint availability, and click positions. Both browser builds stamp commit and tree status. [Trace instructions](../README.md#read-a-trace)
 - **Verification.** On the project repo, [Game tests](https://github.com/anonymousanemone/totenbuch-game/actions/runs/47748095610) and [Final](https://github.com/anonymousanemone/totenbuch-game/actions/runs/47748095710) passed on `8eec85d`. On the classroom repo, [Final](https://github.com/columbia-university-ai-games/final-anonymousanemone/actions/runs/47678290210) passed and [Game tests](https://github.com/columbia-university-ai-games/final-anonymousanemone/actions/runs/47678290207) failed in the playtrace suite on `7f92897`. The candidate for G4 remains to be tagged and verified. [Gold status](plan.md#gold-status)
-- **Evaluation.** The game-agent now ranks hypotheses, checks attempt-by-attempt evidence using `trace_moments.py`, and can report uncertainty. The per-run cap is USD 1.00 as of Dec 6. Section 4 records the observer-notes comparison and the failed P01 rerun.
+- **Evaluation.** The game-agent now ranks hypotheses, checks attempt-by-attempt evidence using `trace_moments.py`, and can report uncertainty. The per-run cap is USD 1.00 as of Dec 6. Section 4 records every run with its agent version and cost, the observer-notes comparisons and the Dec 7 reruns.
 
 ## Changes since G1 (2026-11-29)
 
@@ -97,24 +97,30 @@ Position: About the game. The telemetry analyst reviews playtest traces after pl
 | Memory | None between reports |
 | Model / settings | Claude Code subagent, `model: sonnet`. The live trial ran it as `claude-sonnet-5-5` with default settings, one run per batch. |
 | Output | Report in chat or, on request, paired report and summary files in `project-docs/telemetry/`. Cite trace lines and summary rows. Observer notes qualify interpretations and identify player changes. Validation: `tools/check_report.py` rejects a report as UNVALIDATED if a cited line is past the end of the longest trace file, a per-puzzle count differs from the baseline, findings are not labelled observed or interpretation, or the model is not named (tests in `tests/test_check_report.py`). The student still approves every report. |
-| Data source | The desktop debug recorder saves JSONL locally. The browser build records with consent and downloads JSONL from the title page or finish screen. Robin's Dec 5 web session produced three traces. [Playtest Log](playtest-log.md#december-5-2026--web-playtest-of-alpha-10) |
+| Data source | The desktop debug recorder saves JSONL locally. The browser build records with consent and downloads JSONL from the title page or finish screen. P02's Dec 5 web session produced three traces. [Playtest Log](playtest-log.md#december-5-2026--web-playtest-of-alpha-10) |
 | Scripted baseline / fallback | `tools/trace_summary.py` lists attempts, outcomes, durations, visit completion, descriptions and hints with trace citations. Observer-confirmed takeovers are labeled separately. Fallback: if a run hits the cap, passes an optional `--timeout`, or writes no report, `tools/run_game_agent.py` publishes the baseline output labelled "BASELINE ONLY" instead. |
-| Evaluation | [Nov 29 live evaluation](telemetry/2026-11-29-game-agent-sonnet-evaluation.md), [Dec 5 web trace evaluation](telemetry/2026-12-05-robin-alpha-1.0-cli-game-agent-report.md), and Dec 6 reruns below. Check factual claims against the trace and deterministic baseline. Review gameplay interpretations separately from trace facts. |
+| Evaluation | [Nov 29 live evaluation](telemetry/2026-11-29-game-agent-sonnet-evaluation.md), [Dec 5 web trace evaluation](telemetry/2026-12-05-robin-alpha-1.0-cli-game-agent-report.md), and the Dec 6 and Dec 7 reruns below. Check factual claims against the trace and deterministic baseline. Review gameplay interpretations separately from trace facts. |
 | Failure modes | Miscounting; counting debug, bot or coached runs; reading one player as a trend; stating a cause or a frustration guess as fact (a ranked, evidenced hypothesis is wanted; "unknown" is acceptable when no hypothesis is better supported); leaning on the log, since it reads it (findings must still cite trace lines) |
 | Human override | The student chooses which traces go in, approves every report, and decides what changes |
 | Timeout / spending | No latency limit since 2026-12-05 (the author accepts longer runs; the Sonnet trial used 146 s of API time). Cost budget: USD 1.00 per run since 2026-12-06 (raised from USD 0.75 after the revised agent reached it), no retries (the first trial had a USD 0.25 cap, cost USD 0.294 and was stopped). `tools/run_game_agent.py` enforces the cap. |
 
 ### Live evaluation updates
 
-| Run | Outcome |
-|---|---|
-| Robin, Dec 5, Alpha web traces | USD 0.640 in 230 s under the USD 0.75 cap. Validator flagged one false match. [Report](telemetry/2026-12-05-robin-alpha-1.0-cli-game-agent-report.md) |
-| Robin, Dec 6, earlier no-notes runs | First report cost USD 0.723. The next CLI call errored without recording a cost. [First report](telemetry/2026-12-06-robin-alpha-1.0-no-notes-game-agent-report.md) |
-| Robin v3, Dec 6, no notes | USD 0.720 in 213 s. Passed validation. [Report](telemetry/2026-12-06-robin-alpha-1.0-v3-no-notes-game-agent-report.md) |
-| Robin v3, Dec 6, with observer notes | USD 0.756 in 218 s, stopped at the old USD 0.75 cap. The experiment retained the report for comparison. [Report](telemetry/2026-12-06-robin-alpha-1.0-v3-with-notes-game-agent-report.md) |
-| P01 v3, Dec 6, with observer notes | CLI errored with no cost record. A report was written, with seven validator flags left unresolved. [Report](telemetry/2026-12-06-p01-v3-with-notes-game-agent-report.md) |
+Agent versions of `.claude/agents/game-agent.md`: v1 `51719a8` (Nov 29), v2 `0d7a527` and v3 `12fbc87` (Dec 6). All runs used the Claude CLI with Sonnet 5.5 as the subagent. Costs marked recovered were estimated from the CLI session transcripts at per-token prices that reproduce every recorded cost; the method is in the [Dec 7 rerun record](telemetry/2026-12-07-game-agent-reruns.md).
 
-The Robin comparisons reuse the same three traces. The author’s notes helped the agent identify the lost Offering frond and interpret the mis-aimed Spell 59 clicks. The trace also showed that the winning E37 attempt had the longest median input gap across 32 attempts (3.5 s). Neither report found the logged Apep assist. Keep trace facts, observer observations, and interpretation attributable in the report. [Evaluation task](https://app.notion.com/p/42867ab14ecf810bad9dda0fbf144e10)
+| Run | Agent | Outcome |
+|---|---|---|
+| P02, Dec 5, Alpha web traces | v1 | USD 0.640 in 230 s under the USD 0.75 cap. Validator flagged one false match. [Report](telemetry/2026-12-05-robin-alpha-1.0-cli-game-agent-report.md) |
+| P02, Dec 6, no notes | v1 | USD 0.723 in 254 s. [Report](telemetry/2026-12-06-robin-alpha-1.0-no-notes-game-agent-report.md) |
+| P02, Dec 6, no notes | v2 | USD 0.796 (recovered). The CLI errored after the report was written. [Report](telemetry/2026-12-06-robin-alpha-1.0-no-notes-v2-game-agent-report.md) |
+| P02, Dec 6, no notes | v3 | USD 0.720 in 213 s. Passed validation. [Report](telemetry/2026-12-06-robin-alpha-1.0-v3-no-notes-game-agent-report.md) |
+| P02, Dec 6, with observer notes | v3 | USD 0.756 in 218 s, stopped at the old USD 0.75 cap. The experiment retained the report for comparison. [Report](telemetry/2026-12-06-robin-alpha-1.0-v3-with-notes-game-agent-report.md) |
+| P02, Dec 7, no notes, rerun from a checkout of v2 | v2 | USD 1.023 (recovered) in 317 s, over the cap; the report was saved. Three validator flags, all false matches. [Report](telemetry/2026-12-07-p02-alpha-1.0-v2-no-notes-rerun-game-agent-report.md) |
+| P01, Dec 6, with observer notes | v3 | USD 1.023 (recovered). The CLI errored after the report was written, with seven validator flags left uninspected. [Report](telemetry/2026-12-06-p01-v3-with-notes-game-agent-report.md) |
+| P01, Dec 7, with observer notes | v3 | USD 1.038 (recovered) in 328 s, over the cap; the report was saved. Seven validator flags, all false matches. [Report](telemetry/2026-12-07-p01-v3-with-notes-rerun-game-agent-report.md) |
+| P01, Dec 7, no notes | v3 | USD 1.040 (recovered) in 310 s, over the cap; the report was saved. Six validator flags, all false matches. [Report](telemetry/2026-12-07-p01-v3-no-notes-game-agent-report.md) |
+
+Runs that go over the USD 1.00 cap are accepted; each Dec 7 run saved its report before the CLI ended with no result. The P02 comparisons reuse the same three traces. The author's notes helped the agent identify the lost Offering frond and interpret the mis-aimed Spell 59 clicks. The trace also showed that the winning E37 attempt had the longest median input gap across 32 attempts (3.5 s). No P02 report found the logged Apep assist. For P01, notes changed what the agent could attribute rather than what it found: with them it set the coached results aside, and without them it found two logging gaps. Compared with the Nov 29 report, v3 reaches the same top issue (Apep) but reads every attempt. Keep trace facts, observer observations, and interpretation attributable in the report. [Evaluation task](https://app.notion.com/p/42867ab14ecf810bad9dda0fbf144e10)
 
 ## 5. Executable extension artifact (syllabus requirement)
 

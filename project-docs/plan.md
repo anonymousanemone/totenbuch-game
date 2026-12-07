@@ -59,7 +59,7 @@ Instructor decisions appear in the classroom [Gate decisions issue](https://gith
 
 ## Release scope locked, Dec 6
 
-- Release scope is the minimal Journal, Prologue, Procession, Survival, and the existing Acts I–II walk-only levels. Dangers fights are outside the locked release scope.
+- Release scope includes the minimal Journal, all four playable levels (Prologue, Procession, Dangers, and Survival), and the existing Acts I–II walk-only levels.
 - New minigames, major game changes, and refactors are outside the lock. Player-facing text and audio can still be changed and tuned.
 - Survival's Spell 63 fire-dodge is replaced in the release scope by the water ending, which starts after the player wins the last minigame.
 - **Accepted at Beta.** The minimal Journal looks rough and the sound quality is uneven.
@@ -96,7 +96,7 @@ Instructor decisions appear in the classroom [Gate decisions issue](https://gith
 
 ## Gold status
 
-The candidate tag, export verification against the scope lock, and second-person run of the candidate are pending. The current checkout still lists Dangers as playable in `godot/assets/levels.json`. [Gold task](https://app.notion.com/p/42867ab14ecf81528605c191e132ec96)
+The candidate tag, export verification against the scope lock, and second-person run of the candidate are pending. The shared playable list in `godot/assets/levels.json` includes Prologue, Procession, Dangers, and Survival. [Gold task](https://app.notion.com/p/42867ab14ecf81528605c191e132ec96)
 
 On the project repo, [Game tests](https://github.com/anonymousanemone/totenbuch-game/actions/runs/47748095610) and [Final](https://github.com/anonymousanemone/totenbuch-game/actions/runs/47748095710) passed on `8eec85d`. On the classroom repo, [Final](https://github.com/columbia-university-ai-games/final-anonymousanemone/actions/runs/47678290210) passed and [Game tests](https://github.com/columbia-university-ai-games/final-anonymousanemone/actions/runs/47678290207) failed in the playtrace suite on `7f92897`.
 
@@ -104,7 +104,7 @@ On the project repo, [Game tests](https://github.com/anonymousanemone/totenbuch-
 
 **Alpha (Dec 4).** The author declared Alpha complete with Prologue, Procession, Dangers and Survival playable. The full local sweep passed 4,444 checks across 33 suites on `ad5b242`, and a local review web build opened all four levels in Chrome, with the finish screen after Survival. Accepted at Alpha: odd in-game sounds, sliding columns and other Survival visual glitches, the Journal's rough UI, limited sound-effect coverage and, on Dec 4, no mid-level saving. [Alpha task](https://app.notion.com/p/42867ab14ecf8185b0a2fe7f6ccb2ad7)
 
-**Beta (Dec 6).** The author declared Beta complete and locked the release scope above. The Alpha evidence below includes Dangers, which was playable in the tested build. Follow-up changes through Dec 6 are recorded separately.
+**Beta (Dec 6).** The author declared Beta complete and locked the release scope above. The Alpha evidence below covers all four playable levels. Follow-up changes through Dec 6 are recorded separately.
 
 - **External player.** Robin played the alpha 1.0 web build from itch.io on Dec 5, Prologue to the Survival ending, with three spoken hints at Survival 59. The session is three trace files, about 97 minutes of recorded play, in the [Playtest Log](playtest-log.md) and on the tracker page [silent playtest of alpha 1.0](https://app.notion.com/p/42d67ab14ecf80c9a7e7c273edc112ea). The player reached `level_finish` in all four levels.
 - **Second machine.** The same session ran the web build in the player's own browser on their own computer ([task](https://app.notion.com/p/42867ab14ecf81908b19d10444c4ceca)). No desktop build was needed.

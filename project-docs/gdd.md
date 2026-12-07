@@ -4,7 +4,7 @@
 
 ## Changes since G2/G3 (2026-12-06)
 
-- **Release scope locked Dec 6.** Minimal Journal, Prologue, Procession, Survival, and the existing Acts I–II walk-only levels. The author accepted rough Journal visuals and uneven sound quality. Player-facing text and audio can still be changed and tuned. See §7 and the [Project Plan](plan.md#release-scope-locked-dec-6). [Beta task](https://app.notion.com/p/42867ab14ecf81788e68d870ba935d1b)
+- **Release scope locked Dec 6.** Minimal Journal, four playable levels (Prologue, Procession, Dangers, and Survival), and the existing Acts I–II walk-only levels. The author accepted rough Journal visuals and uneven sound quality. Player-facing text and audio can still be changed and tuned. See §7 and the [Project Plan](plan.md#release-scope-locked-dec-6). [Beta task](https://app.notion.com/p/42867ab14ecf81788e68d870ba935d1b)
 - **Play and progression.** The Prologue teaches sprinting and includes the balance game. The map offers Play, Continue, and Play again, with mid-level progress restored on Continue. Survival ends with the water sequence after the last minigame. Spell 59 opens a close view for entering the six-line sequence, and clicking its tree plays the order.
 - **Journal and hints.** The Journal shows a selected figure and its entry above a horizontal icon strip, with a gold border band (`e297d97`). Survival has authored Find lines and puzzle-step hints. The Hint button greys out in a minigame when the current step has no hint.
 - **Playtest and fixes.** Robin ran the Dec 5 Alpha web build on a second computer and reached the Survival ending, with three spoken hints at Spell 59. Follow-up fixes included the Prologue sprint tutorial, Offerings recovery and interchangeable lower round breads, and the water-line interaction. [Playtest Log](playtest-log.md#december-5-2026--web-playtest-of-alpha-10)
@@ -29,7 +29,7 @@ Our game is a point-and-click walk along Lepsius's *Todtenbuch* papyrus (1842), 
 
 ## 3. Genre, platform, tools
 
-- Genre: point-and-click puzzle and exploration with short skill minigames, including rhythm, balance, and catching. The earlier Alpha build also included fights in Dangers. **[Built]**
+- Genre: point-and-click puzzle and exploration with short skill minigames, including rhythm, balance, catching, and fights. **[Built]**
 - Platform: desktop browser, with a 1280 × 720 design viewport. The project uses Godot 4.7+ and GDScript. P01 played a desktop debug build and Robin played the Alpha web build on itch.io. Review and itch.io use the shared browser packager. [Export instructions](../README.md#export-the-browser-game)
 - Source art: Lepsius plate scans, 300 dpi, spliced and cut, never redrawn (`.claude/skills/splice-plates`, `.claude/skills/make-artwork`). UI art matches the Old Fax pixel font.
 
@@ -88,7 +88,7 @@ In the existing builds, four levels carry lessons, puzzles or minigames (Prologu
 
 **G3 production baseline (Nov 29).** The build focused on Prologue, Funeral Procession, Dangers on the Road, and Survival and Sustenance. Survival was the only level with new puzzles planned for that baseline.
 
-**Beta release scope** (locked by the author on 2026-12-06): the minimal Journal, Prologue, Procession, Survival, and the existing Acts I–II walk-only levels (Night Journey and Mouth and Heart). Dangers fights are outside the release scope. The checked-in playable list still includes Dangers, so the Gold export needs to be checked against the scope lock. New minigames, major game changes, and refactors are excluded. Player-facing text and audio can still be changed and tuned. The author accepted the rough Journal visuals and uneven sound quality and declared Beta complete. [Project Plan](plan.md#release-scope-locked-dec-6)
+**Beta release scope** (locked by the author on 2026-12-06): the minimal Journal, four playable levels (Prologue, Procession, Dangers, and Survival), and the existing Acts I–II walk-only levels (Night Journey and Mouth and Heart). New minigames, major game changes, and refactors are excluded. Player-facing text and audio can still be changed and tuned. The author accepted the rough Journal visuals and uneven sound quality and declared Beta complete. [Project Plan](plan.md#release-scope-locked-dec-6)
 
 ## 8. Dynamics, progression, balance
 

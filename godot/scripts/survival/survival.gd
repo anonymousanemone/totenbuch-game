@@ -2277,16 +2277,17 @@ func _stand59() -> void:
 
 # ---------------------------------------------------------------- debug playtest (the debug menu, T)
 
+## In the order the games are played: past the mummy, the blocks, the two tables, the two tree games, the sails, the ending.
 func playtest_actions() -> Array:
 	return [
-		["Complete Survival: play the ending (63)", debug_ending63],
-		["Setup: all seven sails of breath in his hands", debug_give_sails],
+		["Setup: past the mummy (45), two sceptres on his back", debug_past_mummy],
+		["Complete execution blocks (50)", debug_complete50],
 		["Complete offering table, first game (52)", debug_complete_table.bind(52)],
 		["Complete offering table, second game (53)", debug_complete_table.bind(53)],
 		["Complete sycamore goddess, first tree game (57)", debug_complete57],
 		["Complete sycamore goddess, second tree game (59)", debug_complete59],
-		["Setup: execution blocks (50)", debug_setup50],
-		["Complete execution blocks (50)", blocks.debug_complete],
+		["Setup: all seven sails of breath in his hands", debug_give_sails],
+		["Complete Survival: play the ending (63)", debug_ending63],
 	]
 
 
@@ -2297,6 +2298,20 @@ func _debug_walking() -> bool:
 	gate_used = true
 	avatar.min_x = min_x()
 	return true
+
+
+## Setup: he has been through the gate and steadied the mummy (45): one sceptre is spent, two are on his back, the door
+## stands open, and he walks on the far side, where `_enter46` puts him after the game.
+func debug_past_mummy() -> void:
+	if mode != Mode.WALK or gate_used:
+		return
+	_take_sceptres()
+	while _carried.size() > 2:
+		_carried.pop_back().sprite.visible = false
+	_put_door(false)
+	gate_used = true
+	avatar.min_x = min_x()
+	_enter46()
 
 
 ## Setup: all seven sails of breath are in his hands, ready to give to the raised hands.
@@ -2356,7 +2371,17 @@ func playtest_is_finishing() -> bool:
 	return ending.active
 
 
-## Setup: he stands before the middle execution block (past the gate) and the game begins (no wait for [enter]).
+## Complete: the execution blocks (50) are won at once: the game begins first (past the gate), as the tables' do.
+func debug_complete50() -> void:
+	if _solved.has(50) or not _debug_walking():
+		return
+	blocks.start()
+	blocks.begin_play()
+	blocks.debug_complete()
+
+
+## The tests' way into the blocks: he stands before the middle execution block (past the gate) and the game begins
+## (no wait for [enter]). Not in the debug menu.
 func debug_setup50() -> void:
 	if mode != Mode.WALK or _solved.has(50):
 		return

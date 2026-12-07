@@ -245,10 +245,10 @@ func _check(dimensions: Vector2i) -> void:
 
 	# --- the debug action
 	var actions: Array = scene.playtest_actions()
-	expect(str(actions[0][0]).begins_with("Complete") and actions[0][1] is Callable and not scene.playtest_is_finishing(), tag + "debug: a Complete action plays the ending")
-	actions[0][1].call()
+	expect(str(actions[7][0]).begins_with("Complete") and actions[7][1] is Callable and not scene.playtest_is_finishing(), tag + "debug: a Complete action plays the ending")
+	actions[7][1].call()
 	expect(ending.active and scene.playtest_is_finishing() and scene.mode == scene.Mode.ENDING63, tag + "debug: it begins the ending, and the level reports that it is finishing")
-	actions[0][1].call()
+	actions[7][1].call()
 	expect(ending.active and ending.stage == "walk", tag + "debug: choosing it again does nothing")
 
 	scene.free()

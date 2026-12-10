@@ -1,13 +1,13 @@
 # Totenbuch: Game Design Document
 
-**Status: G4 update, Beta complete.** Version 0.5, updated 2026-12-06 (previous version 0.4). Owner: Sophia (Design Lead, with Creative Director approval). Gate Approver: instructor.
+**Status: G4 Final.** Version 1.0, updated 2026-12-09 (previous version 0.5). Owner: Sophia (Design Lead, with Creative Director approval). Gate Approver: instructor.
 
 ## Changes since G2/G3 (2026-12-06)
 
 - **Release scope locked Dec 6.** Minimal Journal, four playable levels (Prologue, Procession, Dangers, and Survival), and the existing Acts I–II walk-only levels. The author accepted rough Journal visuals and uneven sound quality. Player-facing text and audio can still be changed and tuned. See §7 and the [Project Plan](plan.md#release-scope-locked-dec-6). [Beta task](https://app.notion.com/p/42867ab14ecf81788e68d870ba935d1b)
 - **Play and progression.** The Prologue teaches sprinting and includes the balance game. The map offers Play, Continue, and Play again, with mid-level progress restored on Continue. Survival ends with the water sequence after the last minigame. Spell 59 opens a close view for entering the six-line sequence, and clicking its tree plays the order.
 - **Journal and hints.** The Journal shows a selected figure and its entry above a horizontal icon strip, with a gold border band (`e297d97`). Survival has authored Find lines and puzzle-step hints. The Hint button greys out in a minigame when the current step has no hint.
-- **Playtest and fixes.** Robin ran the Dec 5 Alpha web build on a second computer and reached the Survival ending, with three spoken hints at Spell 59. Follow-up fixes included the Prologue sprint tutorial, Offerings recovery and interchangeable lower round breads, and the water-line interaction. [Playtest Log](playtest-log.md#december-5-2026--web-playtest-of-alpha-10)
+- **Playtest and fixes.** P02 ran the Dec 5 Alpha web build on a second computer and reached the Survival ending, with three spoken hints at Spell 59. Follow-up fixes included the Prologue sprint tutorial, Offerings recovery and interchangeable lower round breads, and the water-line interaction. [Playtest Log](playtest-log.md#december-5-2026--web-playtest-of-alpha-10)
 
 ## Changes since G1 (2026-11-29)
 
@@ -30,7 +30,7 @@ Our game is a point-and-click walk along Lepsius's *Todtenbuch* papyrus (1842), 
 ## 3. Genre, platform, tools
 
 - Genre: point-and-click puzzle and exploration with short skill minigames, including rhythm, balance, catching, and fights. **[Built]**
-- Platform: desktop browser, with a 1280 × 720 design viewport. The project uses Godot 4.7+ and GDScript. P01 played a desktop debug build and Robin played the Alpha web build on itch.io. Review and itch.io use the shared browser packager. [Export instructions](../README.md#export-the-browser-game)
+- Platform: desktop browser, with a 1280 × 720 design viewport. The project uses Godot 4.7+ and GDScript. P01 played a desktop debug build and P02 played the Alpha web build on itch.io. Review and itch.io use the shared browser packager. [Export instructions](../README.md#export-the-browser-game)
 - Source art: Lepsius plate scans, 300 dpi, spliced and cut, never redrawn (`.claude/skills/splice-plates`, `.claude/skills/make-artwork`). UI art matches the Old Fax pixel font.
 
 ## 4. Core loop **[Built]**
@@ -131,11 +131,11 @@ New artwork drawn from scratch; procedural levels; multiplayer.
 
 **Test question.** Do players look before acting? The protocol calls for an external player on a level they have not seen, with think-aloud and no coaching. The [Playtest Log](playtest-log.md) records how each session was run. The `playtest-agent` subagent runs cold-tester playtests on the web release and records a trace for each. Desktop trace logging captured the November 29 session.
 
-**Alpha web playtest (Dec 5).** Robin completed all four Alpha levels on their own computer. The trace records zero Hint-button presses in Prologue, Procession, and Dangers. The observer supplied three spoken hints at Survival 59, whose interaction was then revised. This is one session and leaves independent completion of the revised Spell 59 unverified. [Playtest Log](playtest-log.md#december-5-2026--web-playtest-of-alpha-10)
+**Alpha web playtest (Dec 5).** P02 completed all four Alpha levels on their own computer. The trace records zero Hint-button presses in Prologue, Procession, and Dangers. The observer supplied three spoken hints at Survival 59, whose interaction was then revised. This is one session and leaves independent completion of the revised Spell 59 unverified. [Playtest Log](playtest-log.md#december-5-2026--web-playtest-of-alpha-10)
 
 **G2/G3 evidence.** The November 29 desktop session captured an external player in Procession and Dangers, including where they used hints and where the author took over. The log records the observed procedure and remaining questions. [Initial Playtest Log](playtest-log.md)
 
-**Findings and changes.** P01 asked for a sprint because crossing Procession took long. The author judged Apep (E39) too hard after 17 failed tries. Both changes were made on 2026-11-29 (a double-tap sprint, and a slower final wave with a slightly larger hit area) and pass their tests. A second player, Robin, fought Apep five times on 2026-12-05 and won the last attempt in 7.5 s. In the Eater of the Ass fight (E40) the author had to tell P01 which end is the head and when to spear it; the snake's head was then made obvious (done 2026-12-04). P01 did not see the Offerings placement marks. The lower round breads were later made interchangeable across the four valid slots (`eb4c8c5`). [Initial Playtest Log](playtest-log.md)
+**Findings and changes.** P01 asked for a sprint because crossing Procession took long. The author judged Apep (E39) too hard after 17 failed tries. Both changes were made on 2026-11-29 (a double-tap sprint, and a slower final wave with a slightly larger hit area) and pass their tests. A second player, P02, fought Apep five times on 2026-12-05 and won the last attempt in 7.5 s. In the Eater of the Ass fight (E40) the author had to tell P01 which end is the head and when to spear it; the snake's head was then made obvious (done 2026-12-04). P01 did not see the Offerings placement marks. The lower round breads were later made interchangeable across the four valid slots (`eb4c8c5`). [Initial Playtest Log](playtest-log.md)
 
 The October 15 and November 7 playtests each involved one player and focused on difficulty and pace. [Risk Register](risk.md)
 

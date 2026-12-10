@@ -357,7 +357,7 @@ func _run() -> void:
 	Engine.time_scale = 8.0
 	level._take_sceptres()
 	level.tables.start(52)
-	await create_timer(0.6).timeout
+	await _table_waiting(level)
 	level.tables.begin_play()
 	level.tables._lose()
 	await create_timer(1.9).timeout
@@ -366,7 +366,7 @@ func _run() -> void:
 	var retry_deadline := Time.get_ticks_msec() + 4000
 	while level.mode != level.Mode.TABLE and Time.get_ticks_msec() < retry_deadline:
 		await process_frame
-	await create_timer(0.6).timeout
+	await _table_waiting(level)
 	level.tables.begin_play()
 	level.tables.leave()
 	var table_ends := rows(path, "attempt_end").filter(func(row): return row.puzzle == "survival.52")
@@ -476,6 +476,13 @@ func _run() -> void:
 	await _alpha_controls(id)
 	print("PLAYTEST TRACE REGRESSIONS OK" if failures == 0 else "PLAYTEST TRACE REGRESSIONS FAILED")
 	quit(0 if failures == 0 else 1)
+
+
+## Waits until the seated table game is ready for [enter]: the seat fade ends on a tween, so a fixed timer can win the race.
+func _table_waiting(level) -> void:
+	var deadline := Time.get_ticks_msec() + 4000
+	while not level.tables.g.get("waiting", false) and Time.get_ticks_msec() < deadline:
+		await process_frame
 
 
 func _walk_round(scene) -> void:

@@ -1,6 +1,6 @@
 # Totenbuch: Configuration Document
 
-**Status: G4 update, Beta complete.** Version 0.4, updated 2026-12-06 (previous version 0.3). Owner: Sophia (Tech Lead, with Creative Director approval). Gate Approver: instructor.
+**Status: G4 Final.** Version 1.0, updated 2026-12-09 (previous version 0.4). Owner: Sophia (Tech Lead, with Creative Director approval). Gate Approver: instructor.
 
 ## Changes since G2/G3 (2026-12-06)
 

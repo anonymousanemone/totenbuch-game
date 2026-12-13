@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "name": "game-agent",
+  "configuration_version": "v3, agent definition and runner at 12fbc87 (2026-12-06); earlier v1 51719a8, v2 0d7a527",
+  "native_artifact": {
+    "kind": "Claude Code subagent with a tool bundle (command-line runner, scripted baseline, validator)",
+    "agent_definition": ".claude/agents/game-agent.md",
+    "runner": "tools/run_game_agent.py",
+    "tools_bundled": ["tools/trace_summary.py", "tools/trace_moments.py", "tools/check_report.py"],
+    "invocation": "python3 tools/run_game_agent.py <trace.jsonl> [<trace.jsonl> ...] [--author-attempt RUN:ATTEMPT] [--budget 1.00] [--timeout SECONDS]"
+  },
+  "purpose": "After a playtest, explain from the release build's play-event traces where the player stalled, quit or ignored a mechanic, why it may have happened, and whether they were frustrated, as ranked hypotheses with evidence for and against. The student checks the report against the Playtest Log and observer notes.",
+  "available_tools": [
+    "Read, Grep and Glob on the named traces, godot/assets/<level>/puzzles.json, messages.json and registry.json, and the matching Playtest Log entry or supplied observer notes",
+    "Bash, limited to python3 tools/trace_summary.py and python3 tools/trace_moments.py (runner --allowedTools)",
+    "Write, for its own report file only"
+  ],
+  "prohibited_actions": [
+    "editing code, JSON, tests, assets, traces, the Playtest Log or Notion",
+    "reading game scripts, other reports, summaries or decision records",
+    "any other shell command",
+    "committing or pushing"
+  ],
+  "memory_policy": "None between reports. Each run starts cold and reads only its inputs.",
+  "named_context_sources": [
+    "the JSONL traces of one session, named on the command line",
+    "tools/trace_summary.py output (saved beside the report as <date>-<run>-summary.txt)",
+    "tools/trace_moments.py output",
+    "godot/assets/<level>/puzzles.json, godot/assets/messages.json, godot/assets/<level>/registry.json",
+    "project-docs/playtest-log.md (the matching entry) or observer notes the student supplies"
+  ],
+  "knowledge_boundary": "The game holds rendered frames, all shown text and the full world state. The agent sees only the recorded events and any supplied notes: clicks, drags, attempts and their results, Hint requests and deliveries, position samples, and (trace format 2) bounded display-text snippets, click positions, Hint availability and some puzzle results. It never sees frames, game state or code, and cannot observe what the player looked at without clicking.",
+  "model": {
+    "subagent": "claude-sonnet-5-5 (model: sonnet in the agent definition)",
+    "dispatcher": "claude-haiku-5-5 (claude -p --model in tools/run_game_agent.py), which only starts the subagent"
+  },
+  "settings": "Claude CLI defaults for sampling; --output-format json; --permission-mode acceptEdits; tools limited by --allowedTools.",
+  "prompts_or_system_instructions": [
+    ".claude/agents/game-agent.md (system instructions, report structure)",
+    "QUESTIONS and the run prompt in tools/run_game_agent.py"
+  ],
+  "limits": {
+    "spending": "USD 1.00 per run (--max-budget-usd, and the returned cost is checked afterwards); USD 0.75 on 2026-12-05, USD 0.25 for the first trial",
+    "timeout": "none by default; --timeout SECONDS sets one",
+    "retries": "none"
+  },
+  "fallback": "If the run fails, passes its time limit, costs more than the cap or writes no report, the runner publishes the scripted tools/trace_summary.py output in the report's place, labelled \"BASELINE ONLY\".",
+  "output_normalization": "A finished report is checked by tools/check_report.py: it is marked UNVALIDATED if a cited trace line is past the end of the longest trace, a per-puzzle count differs from the baseline, findings are not labelled observed or interpretation, or the model is not named.",
+  "named_failure_modes": [
+    "miscounting attempts or hints",
+    "counting debug, bot or coached runs as cold play",
+    "reading one player as a trend",
+    "stating a cause or a frustration guess as fact",
+    "leaning on the Playtest Log instead of citing trace lines",
+    "running over the cost cap"
+  ],
+  "evaluation_cases": [
+    "project-docs/telemetry/2026-11-29-game-agent-sonnet-evaluation.md (P01, first live trial)",
+    "project-docs/telemetry/2026-12-05-robin-alpha-1.0-cli-game-agent-report.md (P02, web traces)",
+    "project-docs/telemetry/2026-12-07-game-agent-reruns.md (v1 to v3 reruns, with and without notes)",
+    "project-docs/telemetry/2026-12-12-p03-gold-1.0-game-agent-report.md (P03, Gold release playtest, USD 0.975, 261 s, validated)",
+    "project-docs/telemetry/2026-12-12-p03-gold-1.0-forced-timeout-game-agent-report.md (forced --timeout 5; BASELINE ONLY fallback)",
+    "project-docs/configuration.md section 4, Live evaluation updates (every run with cost, latency and validator result)",
+    "tests/test_check_report.py and tests/test_trace_moments.py (deterministic)"
+  ],
+  "logging_policy": "Each run saves the report, the baseline summary and the CLI's JSON run record (cost, duration, model) under project-docs/telemetry/. Traces carry only anonymous run IDs; names and observer notes stay out of them.",
+  "human_override_points": [
+    "the student chooses which traces and notes go in",
+    "the student sets --budget and --timeout",
+    "the student approves or rejects every report and decides what changes in the game"
+  ],
+  "test_command": "python -m unittest tests.test_check_report tests.test_trace_moments",
+  "ci_workflow_path": ".github/workflows/final.yml"
+}

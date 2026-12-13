@@ -1,0 +1,155 @@
+Run 2b2b24c3d74f51279c285a39 | build 122b0954275f2b6d604b3ea650e2259c42adcb2b (clean) | review consent and observer notes | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1
+  Terminal: download | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3840
+  Attempt 1 [player or unassigned] prologue/prologue.swap win 53856 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:86
+  Attempt 2 [player or unassigned] prologue/prologue.signs quit 23933 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:125
+  Attempt 3 [player or unassigned] prologue/prologue.mummy win 0 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:128
+  Attempt 4 [player or unassigned] prologue/prologue.signs win 84709 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:241
+  Attempt 5 [player or unassigned] prologue/prologue.jar win 14990 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:277
+  Attempt 6 [player or unassigned] prologue/prologue.flip win 687 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:293
+  Attempt 7 [player or unassigned] prologue/prologue.bowl win 6577 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:307
+  Attempt 8 [player or unassigned] prologue/prologue.balance fail 2464 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:325
+  Attempt 9 [player or unassigned] prologue/prologue.balance win 5651 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:340
+  Attempt 10 [player or unassigned] prologue/prologue.beards win 12798 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:436
+  Attempt 11 [player or unassigned] procession/procession.haul win 12535 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:511
+  Attempt 12 [player or unassigned] procession/procession.standards quit 17550 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:540
+  Attempt 13 [player or unassigned] procession/procession.standards quit 9867 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:556
+  Attempt 14 [player or unassigned] procession/procession.standards quit 10200 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:585
+  Attempt 15 [player or unassigned] procession/procession.water win 15448 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:625
+  Attempt 16 [player or unassigned] procession/procession.opening_mouth win 14281 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:733
+  Attempt 17 [player or unassigned] procession/procession.offerings quit 16984 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:833
+  Attempt 18 [player or unassigned] procession/procession.bulls quit 5417 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:846
+  Attempt 19 [player or unassigned] procession/procession.standards win 33675 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:928
+  Attempt 20 [player or unassigned] procession/procession.bulls quit 16450 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:969
+  Attempt 21 [player or unassigned] procession/procession.bulls quit 564 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:974
+  Attempt 22 [player or unassigned] procession/procession.bulls quit 11633 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:995
+  Attempt 23 [player or unassigned] procession/procession.bulls win 3642 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1034
+  Attempt 24 [player or unassigned] procession/procession.offerings quit 217567 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1450
+  Attempt 25 [player or unassigned] procession/procession.offerings quit 2517 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1457
+  Attempt 26 [player or unassigned] procession/procession.offerings win 1833 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1525
+  Attempt 27 [player or unassigned] dangers/e31 failure 27066 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1722
+  Attempt 28 [player or unassigned] dangers/e31 failure 25682 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1783
+  Attempt 29 [player or unassigned] dangers/e31 win 31367 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1854
+  Attempt 30 [player or unassigned] dangers/e32 failure 5748 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1885
+  Attempt 31 [player or unassigned] dangers/e32 failure 19754 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1967
+  Attempt 32 [player or unassigned] dangers/e32 win 22434 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2044
+  Attempt 33 [player or unassigned] dangers/e33 failure 18016 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2079
+  Attempt 34 [player or unassigned] dangers/e33 failure 12251 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2099
+  Attempt 35 [player or unassigned] dangers/e33 win 22400 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2122
+  Attempt 36 [player or unassigned] dangers/e35 failure 25732 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2187
+  Attempt 37 [player or unassigned] dangers/e35 failure 10299 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2217
+  Attempt 38 [player or unassigned] dangers/e35 win 28734 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2284
+  Attempt 39 [player or unassigned] dangers/e36 win 7783 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2317
+  Attempt 40 [player or unassigned] dangers/e37 failure 11149 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2349
+  Attempt 41 [player or unassigned] dangers/e37 failure 11415 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2374
+  Attempt 42 [player or unassigned] dangers/e37 failure 15333 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2399
+  Attempt 43 [player or unassigned] dangers/e37 failure 15798 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2426
+  Attempt 44 [player or unassigned] dangers/e37 failure 14833 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2450
+  Attempt 45 [player or unassigned] dangers/e37 failure 16265 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2474
+  Attempt 46 [player or unassigned] dangers/e37 failure 22266 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2506
+  Attempt 47 [player or unassigned] dangers/e37 failure 17215 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2537
+  Attempt 48 [player or unassigned] dangers/e37 failure 12299 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2559
+  Attempt 49 [player or unassigned] dangers/e37 failure 11933 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2583
+  Attempt 50 [player or unassigned] dangers/e37 win 23285 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2613
+  Attempt 51 [player or unassigned] dangers/e39 failure 43419 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2727
+  Attempt 52 [player or unassigned] dangers/e39 failure 21851 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2768
+  Attempt 53 [player or unassigned] dangers/e39 failure 21368 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2815
+  Attempt 54 [player or unassigned] dangers/e39 failure 18585 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2853
+  Attempt 55 [player or unassigned] dangers/e39 failure 12633 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2885
+  Attempt 56 [player or unassigned] dangers/e40 canceled 0 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2892
+  Attempt 57 [player or unassigned] dangers/e39 failure 17301 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2929
+  Attempt 58 [player or unassigned] dangers/e39 failure 15734 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2958
+  Attempt 59 [player or unassigned] dangers/e39 win 28334 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2992
+  Attempt 60 [player or unassigned] dangers/e40 failure 18383 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3048
+  Attempt 61 [player or unassigned] dangers/e40 win 20665 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3094
+  Attempt 62 [player or unassigned] dangers/e41 win 23584 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3137
+  Attempt 63 [player or unassigned] survival/survival.45 failure 2615 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3166
+  Attempt 64 [player or unassigned] survival/survival.45 win 8517 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3232
+  Attempt 65 [player or unassigned] survival/survival.50 win 42599 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3313
+  Attempt 66 [player or unassigned] survival/survival.52 win 11165 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3361
+  Attempt 67 [player or unassigned] survival/survival.53 win 17164 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3401
+  Attempt 68 [player or unassigned] survival/survival.57 quit 6741 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3433
+  Attempt 69 [player or unassigned] survival/survival.57 win 19297 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3467
+  Attempt 70 [player or unassigned] survival/survival.59 failure 1114 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3493
+  Attempt 71 [player or unassigned] survival/survival.59 failure 1111 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3502
+  Attempt 72 [player or unassigned] survival/survival.59 failure 3227 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3520
+  Attempt 73 [player or unassigned] survival/survival.59 failure 2943 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3543
+  Attempt 74 [player or unassigned] survival/survival.59 win 3060 ms | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3557
+  Puzzle totals by recorded attempt duration (includes time spent playing):
+    [player or unassigned] procession/procession.offerings: 4 attempts (3 quit, 1 win), 238901 ms total, 217567 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:833,1450,1457,1525
+    [player or unassigned] dangers/e39: 8 attempts (7 failure, 1 win), 179225 ms total, 43419 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2727,2768,2815,2853,2885,2929,2958,2992
+    [player or unassigned] dangers/e37: 11 attempts (10 failure, 1 win), 171791 ms total, 23285 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2349,2374,2399,2426,2450,2474,2506,2537,2559,2583,2613
+    [player or unassigned] prologue/prologue.signs: 2 attempts (1 quit, 1 win), 108642 ms total, 84709 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:125,241
+    [player or unassigned] dangers/e31: 3 attempts (2 failure, 1 win), 84115 ms total, 31367 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1722,1783,1854
+    [player or unassigned] procession/procession.standards: 4 attempts (3 quit, 1 win), 71292 ms total, 33675 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:540,556,585,928
+    [player or unassigned] dangers/e35: 3 attempts (2 failure, 1 win), 64765 ms total, 28734 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2187,2217,2284
+    [player or unassigned] prologue/prologue.swap: 1 attempts (1 win), 53856 ms total, 53856 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:86
+    [player or unassigned] dangers/e33: 3 attempts (2 failure, 1 win), 52667 ms total, 22400 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2079,2099,2122
+    [player or unassigned] dangers/e32: 3 attempts (2 failure, 1 win), 47936 ms total, 22434 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1885,1967,2044
+    [player or unassigned] survival/survival.50: 1 attempts (1 win), 42599 ms total, 42599 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3313
+    [player or unassigned] dangers/e40: 3 attempts (1 canceled, 1 failure, 1 win), 39048 ms total, 20665 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2892,3048,3094
+    [player or unassigned] procession/procession.bulls: 5 attempts (4 quit, 1 win), 37706 ms total, 16450 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:846,969,974,995,1034
+    [player or unassigned] survival/survival.57: 2 attempts (1 quit, 1 win), 26038 ms total, 19297 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3433,3467
+    [player or unassigned] dangers/e41: 1 attempts (1 win), 23584 ms total, 23584 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3137
+    [player or unassigned] survival/survival.53: 1 attempts (1 win), 17164 ms total, 17164 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3401
+    [player or unassigned] procession/procession.water: 1 attempts (1 win), 15448 ms total, 15448 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:625
+    [player or unassigned] prologue/prologue.jar: 1 attempts (1 win), 14990 ms total, 14990 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:277
+    [player or unassigned] procession/procession.opening_mouth: 1 attempts (1 win), 14281 ms total, 14281 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:733
+    [player or unassigned] prologue/prologue.beards: 1 attempts (1 win), 12798 ms total, 12798 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:436
+    [player or unassigned] procession/procession.haul: 1 attempts (1 win), 12535 ms total, 12535 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:511
+    [player or unassigned] survival/survival.59: 5 attempts (4 failure, 1 win), 11455 ms total, 3227 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3493,3502,3520,3543,3557
+    [player or unassigned] survival/survival.52: 1 attempts (1 win), 11165 ms total, 11165 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3361
+    [player or unassigned] survival/survival.45: 2 attempts (1 failure, 1 win), 11132 ms total, 8517 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3166,3232
+    [player or unassigned] prologue/prologue.balance: 2 attempts (1 fail, 1 win), 8115 ms total, 5651 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:325,340
+    [player or unassigned] dangers/e36: 1 attempts (1 win), 7783 ms total, 7783 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:2317
+    [player or unassigned] prologue/prologue.bowl: 1 attempts (1 win), 6577 ms total, 6577 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:307
+    [player or unassigned] prologue/prologue.flip: 1 attempts (1 win), 687 ms total, 687 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:293
+    [player or unassigned] prologue/prologue.mummy: 1 attempts (1 win), 0 ms total, 0 ms longest | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:128
+  Visit 1 prologue (play): finished | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:4,438
+    Descriptions before first action: 8 | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:14,25,30,34,36,38,40,42,45
+    hint_request: 11 | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:45,63,80,95,97,154,156,162,164,394,411
+    hint_delivery: 5 | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:46,64,81,395,412
+    Hint delivered for prologue.swap, phase swap | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:46
+    Hint delivered for prologue.swap, phase swap | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:64
+    Hint delivered for prologue.swap, phase swap | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:81
+    Hint delivered for prologue.beards, phase  | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:395
+    Hint delivered for prologue.beards, phase beards | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:412
+  Visit 2 procession (play): finished | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:440,1655
+    Descriptions before first action: 14 | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:444,446,448,450,452,456,458,460,462,464,466,468,472,474,475
+    hint_request: 21 | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:558,562,566,574,578,582,997,1001,1005,1009,1013,1017,1025,1029,1107,1509,1513,1553,1581,1585,1593
+    hint_delivery: 21 | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:559,563,567,575,579,583,998,1002,1006,1010,1014,1018,1026,1030,1108,1510,1514,1554,1582,1586,1594
+    Hint delivered for procession.standards, phase  | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:559
+    Hint delivered for procession.standards, phase  | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:563
+    Hint delivered for procession.standards, phase  | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:567
+    Hint delivered for procession.standards, phase sort | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:575
+    Hint delivered for procession.standards, phase sort | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:579
+    Hint delivered for procession.standards, phase sort | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:583
+    Hint delivered for procession.bulls, phase  | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:998
+    Hint delivered for procession.bulls, phase  | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1002
+    Hint delivered for procession.bulls, phase  | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1006
+    Hint delivered for procession.bulls, phase  | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1010
+    Hint delivered for procession.bulls, phase  | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1014
+    Hint delivered for procession.bulls, phase  | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1018
+    Hint delivered for procession.bulls, phase calf | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1026
+    Hint delivered for procession.bulls, phase calf | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1030
+    Hint delivered for procession.offerings, phase build | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1108
+    Hint delivered for procession.goose, phase  | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1510
+    Hint delivered for procession.goose, phase  | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1514
+    Hint delivered for procession.offering_stand, phase collect | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1554
+    Hint delivered for procession.offering_stand, phase collect | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1582
+    Hint delivered for procession.offering_stand, phase collect | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1586
+    Hint delivered for procession.offering_stand, phase collect | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1594
+  Visit 3 dangers (play): finished | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1657,3140
+    Descriptions before first action: 0 | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1659
+    hint_request: 0 | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1657-3141
+    hint_delivery: 0 | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:1657-3141
+  Visit 4 survival (play): finished | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3142,3837
+    Descriptions before first action: 1 | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3146,3147
+    hint_request: 6 | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3785,3789,3793,3797,3801,3805
+    hint_delivery: 6 | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3786,3790,3794,3798,3802,3806
+    Hint delivered for , phase  | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3786
+    Hint delivered for , phase  | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3790
+    Hint delivered for , phase  | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3794
+    Hint delivered for , phase  | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3798
+    Hint delivered for , phase  | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3802
+    Hint delivered for , phase  | project-docs/telemetry/playtraces/totenbuch-trace-2b2b24c3d74f51279c285a39.jsonl:3806
+  Limits: durations alone do not establish stalls. Thrust inputs do not establish wave hits.

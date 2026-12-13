@@ -42,3 +42,7 @@ Approved by the author as a GIF on 2026-12-02. Checked in a scratch preview: fra
 
 ## Student decision
 
+Accepted, 2026-12-02 (decision log, "Survival: the 50 man's dodge, draft" and "Survival: the 50 dodge built; Tech Lead guesses tunables"). Approved the pose, the side-knife rules and the instruction wording, and dispatched the row to Tech Lead. Settled the open points: the side knife flies at head height (it hits him standing and clears him crouched), and steps wait while he is crouched. Correction: the side knife needs no new art; it is the current knife turned tip first.
+
+This handoff exposed a weakness in the Tech Lead: it left every unstated number (the knife's speed and height) to the student before building. The same day the student revised `agent-team/roles/tech.md` (`4cefdc8`): Tech Lead now picks a best guess for tunable numbers and lists each guessed constant with file and line, and still asks about wording, rules and controls.
+

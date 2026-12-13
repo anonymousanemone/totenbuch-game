@@ -13,6 +13,21 @@ Levels of the Book of the Dead as a point-and-click game, built from Lepsius's
 - Reading the docs with sound and colour patches: `python3 project-docs/serve.py --open` (or double-click `project-docs/start-docs-viewer.command`) starts a local read-only viewer for the Markdown files. It lists the files in `project-docs/` and opens any other repository file or folder by typing its path; the [sound catalogue](project-docs/sound-catalogue.md) plays every effect in it. Opening `project-docs/index.html` straight from disk only shows how to start the server.
 - The tracker: the [Totenbuch Tasks](https://app.notion.com/p/41b67ab14ecf81048c25c441f4064b1d) database in Notion.
 
+### G4 Final
+
+| Item | Where |
+|---|---|
+| Gold build | Tag `gold-1.0` (newest commit; game built from `122b095`, matching the deployed build bit for bit: [evidence](project-docs/configuration.md#gold-build-identity)), played at **[anonymoanemone.itch.io/totenbuch-game](https://anonymoanemone.itch.io/totenbuch-game)**. How to play and run it locally: [Play the Gold build](#play-the-gold-build). Zips and checksums: the GitHub release *Totenbuch Gold 1.0* and [Browser release configuration](project-docs/configuration.md#browser-release-configuration) |
+| Final GDD and Configuration Document | [GDD](project-docs/gdd.md) and [Configuration Document](project-docs/configuration.md), each opening with "Changes since G2/G3 (2026-12-12)". Model, settings, timeout, retry, spending limits, fallback and the world-state boundary: [Configuration §4](project-docs/configuration.md#4-game-agent) |
+| Agent extension artifact and manifest | The game-agent tool bundle; manifest [`tools/game_agent_manifest.json`](tools/game_agent_manifest.json), summarised in [Configuration §5](project-docs/configuration.md#5-executable-extension-artifact-syllabus-requirement) |
+| Coverage map | [agent-team/coverage-map.md](agent-team/coverage-map.md): Design, Tech, Art and QA by agents; Producer, Narrative and Audio, BI and Release by the student ([other-roles.md](agent-team/other-roles.md)) |
+| Chain of three roles | Design → Tech → QA on the Survival 50 dodge, each with the student's decision: [design to tech](agent-team/handoffs/2026-12-02-design-to-tech-dodge.md), [tech to QA](agent-team/handoffs/2026-12-02-tech-to-qa-dodge.md), [QA to tech](agent-team/handoffs/2026-12-02-qa-to-tech-dodge.md) |
+| Origin notes | [Design Lead](agent-team/handoffs/2026-11-22-student-to-design.md), [Art Lead](agent-team/handoffs/2026-11-22-student-to-art.md) |
+| Agent revised from evidence | Commit [`4cefdc8`](https://github.com/columbia-university-ai-games/final-anonymousanemone/commit/4cefdc88614ac7615fcbe82b651faf14e31f8135) (Tech Lead, after the design-to-tech dodge handoff), linked from the role coverage map in [Configuration §2](project-docs/configuration.md#2-role-coverage-map); the generated [coverage map](agent-team/coverage-map.md) marks Tech Lead `revised`. What changed and why: [Configuration §3](project-docs/configuration.md#3-per-role-details) |
+| Evaluation harness and results | CI: [`.github/workflows/final.yml`](.github/workflows/final.yml) (team checks and the game-agent harness tests) and [`.github/workflows/tests.yml`](.github/workflows/tests.yml) (Godot regression suites). Live evaluation record: [Configuration §4, Live evaluation updates](project-docs/configuration.md#live-evaluation-updates), with the [Nov 29 evaluation](project-docs/telemetry/2026-11-29-game-agent-sonnet-evaluation.md), the [Dec 7 reruns](project-docs/telemetry/2026-12-07-game-agent-reruns.md), the run on the [Gold release playtest](project-docs/playtest-log.md#game-agent-on-the-release-playtest) and the [forced-timeout fallback](project-docs/telemetry/2026-12-12-p03-gold-1.0-forced-timeout-game-agent-report.md) |
+| Update Playtest Log | [Playtest Log](project-docs/playtest-log.md): the [revised encounter](project-docs/playtest-log.md#revised-encounter-survival-59) (Survival 59), the [release playtest](project-docs/playtest-log.md#december-11-2026--release-playtest-of-gold) and its [triage](project-docs/playtest-log.md#release-triage); four distinct external players (P01, P01.5, P02, P03) |
+| Tracker, Risk Register, accepted defects | [Totenbuch Tasks](https://app.notion.com/p/41b67ab14ecf81048c25c441f4064b1d) and the Notion [Risk Register](https://app.notion.com/p/b4c67ab14ecf83f096c301919dd7186f); [risk.md](project-docs/risk.md); accepted defects with reasons in the [Project Plan](project-docs/plan.md#gold-status) and on the [G4 tracker row](https://app.notion.com/p/42f67ab14ecf81c58e28ef8c1df8fcc3) |
+
 ## Your agent team
 
 Run this from the repository root to start your agent team with the Tech Lead and QA roles:
@@ -31,7 +46,17 @@ Read classmates' repositories on GitHub. Keep their tools and your coding assist
 
 Your last push to `main` before each recording deadline is what the course reviews. Gate decisions appear in the "Gate decisions" issue.
 
-## Playing
+## Play the Gold build
+
+**In a browser:** open [anonymoanemone.itch.io/totenbuch-game](https://anonymoanemone.itch.io/totenbuch-game) and press **Run game**. The levels unlock in order: Prologue, Procession, Dangers, Survival.
+
+- The scroll reads right to left. Click the papyrus or use ← → to walk; double-tap an arrow and hold the second press to sprint.
+- Click a glowing figure or caption to read it. Puzzles are solved by noticing what in the drawing is out of place; drag pieces to where they belong.
+- Minigames that take over the keys wait for [enter]; [esc] leaves any minigame. The Hint button (bottom right) describes the current task, and [j] opens the Journal.
+
+**Locally:** download `Totenbuch-gold-1.0-itch.zip` (levels in order) or `Totenbuch-gold-1.0-web.zip` (all levels open) from the GitHub release *Totenbuch Gold 1.0*. Extract it into a folder. With Python 3 installed, double-click `Play-on-Mac.command` on a Mac, or run `sh play.sh` in a terminal inside the folder, then open the address it prints. Keep the terminal open while playing. Check the zip against the SHA-256 values in the [Configuration Document](project-docs/configuration.md#browser-release-configuration).
+
+## Playing in Godot
 
 Open `godot/project.godot` in Godot 4.7+ and press **Play** (F5). A level menu opens first.
 The scroll reads right to left; click the papyrus (or use ← →) to walk.

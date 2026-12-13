@@ -19,3 +19,4 @@ Every piece is cut 1:1 from a plate with nothing redrawn, UI art matches Old Fax
 ## Evidence
 The temporary-directory output beside the plate piece it came from, a screenshot of the piece in the scene, and the Notion rows with their agent log lines.
 ## Student decision
+Accepted with changes, 2026-11-22 (decision log, "Art Lead and Design Lead role files" and "art lead set up for Godot effects and animation"). Tailored like the Tech Lead, with `splice-plates`, `make-artwork` and `draft-ui`. The first draft let it write shaders and effect helpers; instead it hands Godot effects to Tech Lead as specs naming the existing function to use and never writes Godot code. Decided work that needs no new art or art decision goes to Tech Lead.

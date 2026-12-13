@@ -34,9 +34,10 @@ jobs:
             echo "The generated team files are out of date. Run python -m team render and commit the result."
             exit 1
           fi
-      # Replace the command below with your game's test command.
+      # The game-agent's deterministic harness: the report validator and the trace tools it relies on.
+      # The Godot regression suites run in tests.yml.
       - name: Your tests
-        run: echo "Add your game's test command here"
+        run: python -m unittest tests.test_check_report tests.test_trace_moments -v
       - uses: actions/upload-artifact@v4
         if: hashFiles('agent-team/board.html') != ''
         with:

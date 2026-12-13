@@ -19,3 +19,4 @@ No assumed detail is left unanswered, each rule is tied to a behaviour you can o
 ## Evidence
 The sorted list of details, the GDD diff, and the Notion rows with their agent log lines.
 ## Student decision
+Accepted with changes, 2026-11-22 (decision log, "Art Lead and Design Lead role files"). Tailored like the Tech Lead, with `suggest-games` and `check-features` as its skills and not `write-hints`, which stays with Narrative and Audio.

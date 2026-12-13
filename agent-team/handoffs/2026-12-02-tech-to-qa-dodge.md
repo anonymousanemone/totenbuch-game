@@ -37,3 +37,4 @@ Assets: new `godot/assets/survival/figures/spell50_sign.png` and a re-cut `spell
 
 ## Student decision
 
+Accepted, 2026-12-02 (decision log, "Survival: the 50 dodge built; Tech Lead guesses tunables"). The guessed values (`SIDE_SPEED`, `SIDE_TILT`, `SIDE_CLEAR`, `CROUCH_TIME`, `SIGN_FLASH`, `HIT_STEP`) were kept. Approved cutting the sign and re-cutting the caption. After QA's report: a step already gliding when [shift] goes down finishes its block crouched, and new steps wait. QA's major finding was fixed, so the side knife now cuts when its ink first touches his drawing in the pose he holds, not by bounding box.

@@ -262,7 +262,7 @@
    "file": "handoffs/2026-11-22-student-to-art.md",
    "from": "student",
    "kind": "origin",
-   "routed": false,
+   "routed": true,
    "to": "art"
   },
   {
@@ -270,16 +270,8 @@
    "file": "handoffs/2026-11-22-student-to-design.md",
    "from": "student",
    "kind": "origin",
-   "routed": false,
+   "routed": true,
    "to": "design"
-  },
-  {
-   "column": "prototype",
-   "file": "handoffs/2026-11-22-student-to-narrative.md",
-   "from": "student",
-   "kind": "origin",
-   "routed": false,
-   "to": "narrative"
   },
   {
    "column": "prototype",
@@ -446,7 +438,7 @@
    "file": "handoffs/2026-12-02-design-to-tech-dodge.md",
    "from": "design",
    "kind": "",
-   "routed": false,
+   "routed": true,
    "to": "tech"
   },
   {
@@ -454,7 +446,7 @@
    "file": "handoffs/2026-12-02-qa-to-tech-dodge.md",
    "from": "qa",
    "kind": "",
-   "routed": false,
+   "routed": true,
    "to": "tech"
   },
   {
@@ -462,7 +454,7 @@
    "file": "handoffs/2026-12-02-tech-to-qa-dodge.md",
    "from": "tech",
    "kind": "",
-   "routed": false,
+   "routed": true,
    "to": "qa"
   },
   {
@@ -568,7 +560,7 @@
    "title": "Publishing and Release"
   }
  ],
- "rendered_on": "2026-12-03",
+ "rendered_on": "2026-12-12",
  "roles": {
   "art": {
    "docs": [
@@ -1798,7 +1790,5 @@
   "qa": "tailored",
   "tech": "revised"
  },
- "warnings": [
-  "handoffs/2026-11-22-student-to-narrative.md: origin note for 'narrative', which is not an added role"
- ]
+ "warnings": []
 }

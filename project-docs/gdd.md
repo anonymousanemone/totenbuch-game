@@ -1,8 +1,11 @@
 # Totenbuch: Game Design Document
 
-**Status: G4 Final.** Version 1.0, updated 2026-12-09 (previous version 0.5). Owner: Sophia (Design Lead, with Creative Director approval). Gate Approver: instructor.
+**Status: G4 Final.** Version 1.1, updated 2026-12-12 (previous version 1.0). Owner: Sophia (Design Lead, with Creative Director approval). Gate Approver: instructor.
 
-## Changes since G2/G3 (2026-12-06)
+## Changes since G2/G3 (2026-12-12)
+
+- **Gold tagged Dec 12.** This document describes `gold-1.0`, whose game is the build from `122b095` deployed at [anonymoanemone.itch.io/totenbuch-game](https://anonymoanemone.itch.io/totenbuch-game). Nothing in the game has changed since Dec 7. The accepted defects, with the reason each is acceptable, are in the [Project Plan](plan.md#gold-status).
+- **Release playtest (Dec 11).** P03, a new player, finished all four levels uncoached. The revised Survival 59 worked: P03 solved it with no Hint and no help. P03 struggled most with the Merety snakes (10 losses) and Apep (7 losses), and with Hint answering Find lines outside a minigame. [Playtest Log](playtest-log.md#december-11-2026--release-playtest-of-gold)
 
 - **Release scope locked Dec 6.** Minimal Journal, four playable levels (Prologue, Procession, Dangers, and Survival), and the existing Acts I–II walk-only levels. The author accepted rough Journal visuals and uneven sound quality. Player-facing text and audio can still be changed and tuned. See §7 and the [Project Plan](plan.md#release-scope-locked-dec-6). [Beta task](https://app.notion.com/p/42867ab14ecf81788e68d870ba935d1b)
 - **Play and progression.** The Prologue teaches sprinting and includes the balance game. The map offers Play, Continue, and Play again, with mid-level progress restored on Continue. Survival ends with the water sequence after the last minigame. Spell 59 opens a close view for entering the six-line sequence, and clicking its tree plays the order.
@@ -131,7 +134,9 @@ New artwork drawn from scratch; procedural levels; multiplayer.
 
 **Test question.** Do players look before acting? The protocol calls for an external player on a level they have not seen, with think-aloud and no coaching. The [Playtest Log](playtest-log.md) records how each session was run. The `playtest-agent` subagent runs cold-tester playtests on the web release and records a trace for each. Desktop trace logging captured the November 29 session.
 
-**Alpha web playtest (Dec 5).** P02 completed all four Alpha levels on their own computer. The trace records zero Hint-button presses in Prologue, Procession, and Dangers. The observer supplied three spoken hints at Survival 59, whose interaction was then revised. This is one session and leaves independent completion of the revised Spell 59 unverified. [Playtest Log](playtest-log.md#december-5-2026--web-playtest-of-alpha-10)
+**Alpha web playtest (Dec 5).** P02 completed all four Alpha levels on their own computer. The trace records zero Hint-button presses in Prologue, Procession, and Dangers. The observer supplied three spoken hints at Survival 59, whose interaction was then revised. [Playtest Log](playtest-log.md#december-5-2026--web-playtest-of-alpha-10)
+
+**Release playtest (Dec 11).** P03, a new player, played Gold from the Prologue to the Survival ending, uncoached. P03 solved the revised Spell 59 with no Hint and no help. The Log triages the twelve problems found. [Playtest Log](playtest-log.md#december-11-2026--release-playtest-of-gold)
 
 **G2/G3 evidence.** The November 29 desktop session captured an external player in Procession and Dangers, including where they used hints and where the author took over. The log records the observed procedure and remaining questions. [Initial Playtest Log](playtest-log.md)
 

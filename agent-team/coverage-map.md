@@ -11,8 +11,4 @@
 | bi | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | release | student | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
-Warnings:
-
-- handoffs/2026-11-22-student-to-narrative.md: origin note for 'narrative', which is not an added role
-
 Agents: 4 of 3 by G4. Origin notes: 2 of 1 by G4.

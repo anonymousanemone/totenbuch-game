@@ -41,3 +41,5 @@ Re-verification of the Survival spell 50 Shift dodge after your overlap fix (`_f
 **Not checked:** how the crouch, the red sign flash, the knife and the caption look in the game (no frames); real key repeat and key timing ([shift] is driven through the `force_crouch` hook); the trace at 800 × 600; `run_tests.py` and the `playtest_trace` suite (not in this list). Feel of the timings and the tuning values is the student's.
 
 ## Student decision
+
+Accepted, 2026-12-02 (decision log, "Survival dodge: QA verification and gap suite"). The verdict stands and the dodge shipped as verified. On QA's rule question, crouching does not protect him from a falling knife, as the design handoff states ("the falling knife still cuts him"). No change was made for the one-frame step window.

@@ -40,7 +40,7 @@ func _run() -> void:
 	quit(0 if _failures.is_empty() else 1)
 
 
-func _arrow(key: Key, pressed: bool, echo := false) -> void:
+func _walk_key(key: Key, pressed: bool, echo := false) -> void:
 	var event := InputEventKey.new()
 	event.keycode = key
 	event.pressed = pressed
@@ -56,38 +56,42 @@ func _test_avatar_sprint() -> void:
 	var avatar = scene.avatar
 	var center: float = (scene.min_x() + scene.max_x()) / 2.0
 	var walk: float = avatar.speed * 0.1
-	for key in [KEY_LEFT, KEY_RIGHT]:
-		var direction := -1.0 if key == KEY_LEFT else 1.0
+	for key in [KEY_LEFT, KEY_RIGHT, KEY_A, KEY_D]:
+		var direction := -1.0 if key in [KEY_LEFT, KEY_A] else 1.0
 		avatar.position.x = center
-		_arrow(key, true)
-		_arrow(key, true, true)
+		_walk_key(key, true)
+		_walk_key(key, true, true)
 		avatar._process(0.1)
 		_expect(is_equal_approx(avatar.position.x, center + direction * walk),
-			"a single arrow press and its key repeat walk at normal speed (%s)" % OS.get_keycode_string(key))
-		_arrow(key, false)
-		_arrow(key, true)
+			"a single press and its key repeat walk at normal speed (%s)" % OS.get_keycode_string(key))
+		_walk_key(key, false)
+		_walk_key(key, true)
 		avatar._process(0.1)
 		_expect(is_equal_approx(avatar.position.x, center + direction * walk * 2.75),
 			"a quick second press sprints in the same direction (%s)" % OS.get_keycode_string(key))
-		_arrow(key, false)
-		_arrow(key, true)
+		_walk_key(key, false)
+		_walk_key(key, true)
 		var after_release: float = avatar.position.x
 		avatar._process(0.1)
 		_expect(is_equal_approx(avatar.position.x, after_release + direction * walk),
 			"releasing a sprint ends it before a new single press (%s)" % OS.get_keycode_string(key))
-		_arrow(key, false)
-	_arrow(KEY_LEFT, true)
+		_walk_key(key, false)
+	_walk_key(KEY_LEFT, true)
 	avatar.position.x = center
 	avatar._process(0.1)
-	_expect(is_equal_approx(avatar.position.x, center - walk), "switching arrows starts a new tap sequence")
-	_arrow(KEY_LEFT, false)
+	_expect(is_equal_approx(avatar.position.x, center - walk), "switching movement keys starts a new tap sequence")
+	_walk_key(KEY_LEFT, false)
 	scene.hud.toggle_journal(true)
+	_walk_key(KEY_D, true)
 	scene.hud.toggle_journal(false)
-	_arrow(KEY_LEFT, true)
 	avatar.position.x = center
+	avatar._process(0.1)
+	_expect(is_equal_approx(avatar.position.x, center), "a walking key held in the journal does not move the avatar on resume")
+	_walk_key(KEY_D, false)
+	_walk_key(KEY_LEFT, true)
 	avatar._process(0.1)
 	_expect(is_equal_approx(avatar.position.x, center - walk), "a journal pause clears a pending sprint tap")
-	_arrow(KEY_LEFT, false)
+	_walk_key(KEY_LEFT, false)
 	scene.free()
 
 

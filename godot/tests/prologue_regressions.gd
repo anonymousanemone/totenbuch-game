@@ -666,13 +666,9 @@ func hints(tag: String) -> void:
 	scene.hint()
 	expect(scene.hud._text == swap.phases.swap[2].text, tag + "the last line repeats")
 	scene.place("151c")
-	var said: String = scene.hud._text
-	scene.hint()
-	expect(scene.hud._text == said, tag + "at 151c Hint says nothing at first: there are no instructions, and he is meant to find out for himself")
-	for push in scene.BUMPS_BEFORE_NOTE:
-		scene._wall_pushes += 1
-	scene.hint()
-	expect(scene.hud._text == said, tag + "and nothing even after he keeps pushing at the closed wall: 151c is a tutorial with no Find line and no ladder")
+	var signs_hint: String = scene.PUZZLES.new().advance(scene.SIGNS_ENTRY, "restore")
+	scene.hud._hint()
+	expect(scene.hud._text == signs_hint, tag + "on entry to 151c, the first Hint points to the signs")
 	scene.place("151de")
 	var beards: Dictionary = scene.PUZZLES.new().data.puzzles["prologue.beards"].hints
 	scene.record("spell151de_mummy_left_beard")
@@ -814,12 +810,10 @@ func signs(tag: String) -> void:
 	scene._on_left_wall()
 	expect(hud._text == scene.PUZZLES.text("prologue.signs", "feedback", "blocked") and not scene._changing,
 		tag + "(signs) leaving with a sign still to put back says what is not fixed")
-	var after_pushes: String = hud._text
-	scene.hint()
-	expect(scene._wall_pushes < scene.BUMPS_BEFORE_NOTE and hud._text == after_pushes, tag + "(signs) Hint at 151c says nothing until he has kept pushing at the wall")
-	scene._wall_pushes = scene.BUMPS_BEFORE_NOTE
-	scene.hint()
-	expect(hud._text == after_pushes, tag + "(signs) and nothing after he has: 151c has no hints of its own")
+	var hints_reader = scene.PUZZLES.new()
+	var first_hint: String = hints_reader.advance(scene.SIGNS_ENTRY, "restore")
+	hud._hint()
+	expect(hud._text == first_hint, tag + "(signs) reading the mummy leaves Hint on the signs")
 	# the signs: four pieces, dragged, with faint imprints
 	expect(scene.SIGNS.size() == 4 and scene.SIGNS.keys().all(func(id: String) -> bool: return scene._pieces.has(id) and not scene._pieces[id].carriable),
 		tag + "(signs) four signs are dragged pieces, none carried")
@@ -847,6 +841,8 @@ func signs(tag: String) -> void:
 	scene._drag_release(other_place)
 	expect(hud._text == scene.PUZZLES.text("prologue.signs", "feedback", "wrong_drop") and not scene._pieces[crown].locked_in_place,
 		tag + "(signs) dropped on the other goddess's imprint, it is refused")
+	hud._hint()
+	expect(hud._text == hints_reader.advance(scene.SIGNS_ENTRY, "restore"), tag + "(signs) Hint advances to the matching clue after a wrong drop")
 	await create_timer(scene.SLIDE + 0.15).timeout
 	expect(crown_sprite.position.is_equal_approx(home) and scene._imprints[crown].visible, tag + "(signs) and slides back to where it was taken from")
 	var heard: Array = []
@@ -867,6 +863,11 @@ func signs(tag: String) -> void:
 	scene._press(crown, crown_sprite.global_position)
 	expect(scene._drag.is_empty(), tag + "(signs) and cannot be dragged off again")
 	expect(not scene.signs_done, tag + "(signs) one of four is not enough")
+	var last_hint: String = hints_reader.advance(scene.SIGNS_ENTRY, "restore")
+	hud._hint()
+	expect(hud._text == last_hint, tag + "(signs) Hint gives the action with other signs still loose")
+	hud._hint()
+	expect(hud._text == last_hint, tag + "(signs) the last Hint repeats")
 	for id in scene.SIGNS:
 		if id != crown:
 			scene._press(id, scene.figures[id].global_position)
@@ -876,11 +877,15 @@ func signs(tag: String) -> void:
 		tag + "(signs) all four back: the puzzle is done")
 	expect(heard.count("success") == 4, tag + "(signs) each of the four rings once")
 	expect(hud._text == scene.PUZZLES.text("prologue.signs", "success") and scene.stage_done(), tag + "(signs) with its success line, and 151c can be left")
+	hud._hint()
+	expect(hud._text == scene.PUZZLES.text("prologue.signs", "success"), tag + "(signs) there is no further Hint when both jobs are done")
 	scene.mummy_done = false     # signs back but the mummy not yet read: the other blocked line
 	scene._bump_frame = -10
 	scene._on_left_wall()
 	expect(hud._text == scene.PUZZLES.text("prologue.mummy", "feedback", "blocked") and not scene._changing,
 		tag + "(signs) signs back but the mummy unread says he has not looked at everything yet")
+	hud._hint()
+	expect(hud._text == hints_reader.advance("prologue.mummy", "read"), tag + "(signs) Hint points to the mummy when only it is unread")
 	scene.mummy_done = true
 	scene._on_left_wall()
 	expect(scene._changing, tag + "(signs) and walking on past the left wall takes him down")
@@ -889,10 +894,16 @@ func signs(tag: String) -> void:
 	scene.reset()
 	expect(not scene.signs_done and not scene._pieces[crown].locked_in_place and crown_sprite.position.is_equal_approx(home) and scene._imprints[crown].visible,
 		tag + "(signs) a restart hides the signs in the text again")
+	scene.place("151c")
+	hud._hint()
+	expect(hud._text == first_hint, tag + "(signs) a restart begins the ladder at its first hint")
 	root.get_node("Scroll").viewing = true
 	scene.reset()
 	expect(scene.SIGNS.keys().all(func(id: String) -> bool: return scene._pieces[id].locked_in_place and not scene._imprints[id].visible),
 		tag + "(signs) a restored scroll shows the signs in place, with no imprints")
+	scene.place("151c")
+	hud._hint()
+	expect(hud._text == scene.PUZZLES.message("view.hint"), tag + "(signs) View mode gives its own Hint")
 	root.get_node("Scroll").viewing = false
 	scene.queue_free()
 	await frames(2)

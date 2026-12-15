@@ -35,6 +35,17 @@ window/stretch/aspect.review="keep"
 
 enabled=PackedStringArray("res://addons/palette_preview/plugin.cfg")
 
+[input]
+
+walk_left={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":65)]
+}
+walk_right={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":68)]
+}
+
 [rendering]
 
 environment/defaults/default_clear_color=Color(0.906, 0.839, 0.682, 1)

@@ -10,7 +10,7 @@ const BOB_RATE := 9.0
 const SPRINT_MULTIPLIER := 1.75
 const SPRINT_TAP_MS := 250
 
-var keys := true:           ## ← → walk; off while the level walks you somewhere itself
+var keys := true:           ## off while the level walks you somewhere itself
 	set(value):
 		keys = value
 		if not keys:
@@ -31,9 +31,9 @@ var _into_wall := false     ## the walk was asked past a wall: it ends in a bump
 var _on_arrive := Callable()
 var _walk_time := 0.0
 var _step := -1             ## which footfall the walk is on, for the rustle
-var _last_arrow := KEY_NONE
-var _last_arrow_ms := 0
-var _sprint_arrow := KEY_NONE
+var _last_walk_key := KEY_NONE
+var _last_walk_key_ms := 0
+var _sprint_key := KEY_NONE
 var sprinted := false       ## he has sprinted at least once (the Prologue's tutorial waits for it)
 
 ## The figure is drawn opaque, filled with the papyrus (figure.gdshader).
@@ -96,8 +96,8 @@ func _bump() -> void:
 
 
 func _reset_sprint() -> void:
-	_last_arrow = KEY_NONE
-	_sprint_arrow = KEY_NONE
+	_last_walk_key = KEY_NONE
+	_sprint_key = KEY_NONE
 
 
 func _notification(what: int) -> void:
@@ -109,30 +109,34 @@ func _input(event: InputEvent) -> void:
 	if not keys or not is_processing():
 		_reset_sprint()
 		return
-	if not event is InputEventKey or event.keycode not in [KEY_LEFT, KEY_RIGHT] or event.echo:
+	if not event is InputEventKey or event.keycode not in [KEY_LEFT, KEY_RIGHT, KEY_A, KEY_D] or event.echo:
 		return
 	if not event.pressed:
-		if event.keycode == _sprint_arrow:
-			_sprint_arrow = KEY_NONE
+		if event.keycode == _sprint_key:
+			_sprint_key = KEY_NONE
 		return
 	var now := Time.get_ticks_msec()
-	if event.keycode == _last_arrow and now - _last_arrow_ms <= SPRINT_TAP_MS:
-		_sprint_arrow = event.keycode
-		_last_arrow = KEY_NONE
+	if event.keycode == _last_walk_key and now - _last_walk_key_ms <= SPRINT_TAP_MS:
+		_sprint_key = event.keycode
+		_last_walk_key = KEY_NONE
 	else:
-		_sprint_arrow = KEY_NONE
-		_last_arrow = event.keycode
-		_last_arrow_ms = now
+		_sprint_key = KEY_NONE
+		_last_walk_key = event.keycode
+		_last_walk_key_ms = now
 
 
 func _process(delta: float) -> void:
 	var moving := false
 	var pace := 1.0
-	var axis := Input.get_axis("ui_left", "ui_right") if keys else 0.0
+	var axis := 0.0
+	if keys:
+		var left := maxf(Input.get_action_strength("ui_left"), Input.get_action_strength("walk_left"))
+		var right := maxf(Input.get_action_strength("ui_right"), Input.get_action_strength("walk_right"))
+		axis = right - left
 	if axis != 0.0:
 		stop()
-		var arrow := KEY_RIGHT if axis > 0.0 else KEY_LEFT
-		if _sprint_arrow == arrow and Input.is_key_pressed(arrow):
+		var sprint_keys := [KEY_RIGHT, KEY_D] if axis > 0.0 else [KEY_LEFT, KEY_A]
+		if _sprint_key in sprint_keys and Input.is_key_pressed(_sprint_key):
 			pace = SPRINT_MULTIPLIER
 			sprinted = true
 		position.x = clampf(position.x + axis * speed * pace * delta, min_x, max_x)

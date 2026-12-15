@@ -94,7 +94,8 @@ const PUSH_TIME := 0.6        ## s it takes to go out, and to come back
 const FIGURE_GAP := 8.0        ## px between his body and a figure he has walked to
 const MUMMY_151C := "spell151c_mummy"
 const SWAP_ENTRY := "prologue.swap"
-const HINT_PHASES := {"prologue.swap": "swap", "prologue.beards": "beards", "prologue.balance": "balance", "prologue.jar": "jar", "prologue.flip": "turn"}
+const HINT_PHASES := {"prologue.swap": "swap", "prologue.signs": "restore", "prologue.mummy": "read",
+	"prologue.beards": "beards", "prologue.balance": "balance", "prologue.jar": "jar", "prologue.flip": "turn"}
 const PUZZLES := preload("res://scripts/puzzles.gd")
 const BALANCE := preload("res://scripts/prologue/balance.gd")
 const REFLEX_BAR := preload("res://scripts/prologue/reflex_bar.gd")
@@ -136,7 +137,6 @@ var read_any := false         ## a figure has been clicked and read (the tutoria
 var _balance_wait := false    ## the balance is in place but paused until [enter] (the first time, with the screen dark)
 var _balance_taught := false  ## the balance's tutorial has been shown
 var _bumps := 0               ## fresh pushes against 151ab's left wall before the swap is done
-var _wall_pushes := 0         ## fresh pushes against 151c's closed left wall
 var _bump_frame := -10
 var _start_x := 0.0           ## where he starts in the first vignette: his drawing's place in the scene
 var read_target := ""         ## the mummiform the tutorial's read step lights and waits for
@@ -619,7 +619,6 @@ func _on_left_wall() -> void:
 			if _bumps >= BUMPS_BEFORE_NOTE:
 				_say("Scribe", PUZZLES.text(SWAP_ENTRY, "feedback", "blocked"))
 		elif level.column[part] == "151c" and frame - _bump_frame > 1:
-			_wall_pushes += 1
 			_say("Scribe", PUZZLES.text(SIGNS_ENTRY if not signs_done else "prologue.mummy", "feedback", "blocked"))
 		_bump_frame = frame
 		return
@@ -842,14 +841,12 @@ func hint() -> void:
 	var puzzle := _hint_lesson()
 	if puzzle == "" or not _hints.data.puzzles.has(puzzle):     # the bowl in his hand has no hints of its own
 		return
-	if puzzle == "prologue.mummy" and _wall_pushes < BUMPS_BEFORE_NOTE:     # 151c gives no instructions: Hint speaks only once he keeps pushing at the wall
-		return
 	var line := ""
 	if _opened.has(puzzle) or _found.has(puzzle):
 		line = _hints.advance(puzzle, HINT_PHASES.get(puzzle, ""))
 	if line == "":
 		line = _hints.find(puzzle)
-	if line == "":      # a puzzle with no Find line (151ab, the only thing on screen at first) starts at its ladder
+	if line == "":      # a puzzle with no Find line starts at its ladder
 		line = _hints.advance(puzzle, HINT_PHASES.get(puzzle, ""))
 	_found[puzzle] = true
 	if line != "":
@@ -859,12 +856,14 @@ func hint() -> void:
 func _hint_lesson() -> String:
 	if not _carried.is_empty():
 		return CARRIED[_carried[0]]
-	var lessons := []
 	if not in_row():
-		lessons = [[SWAP_ENTRY, swap_done, SWAP[0]]] if level.column[part] == "151ab" else [["prologue.mummy", mummy_done and signs_done, MUMMY_151C]]
-	else:
-		lessons = [["prologue.beards", beards_done, BEARDS.keys()[0]], ["prologue.balance", balance_done, LEANING],
-			["prologue.jar", jar_done, JAR], ["prologue.flip", turn_done, TURNED]]
+		if level.column[part] == "151ab":
+			return "" if swap_done else SWAP_ENTRY
+		if not signs_done:
+			return SIGNS_ENTRY
+		return "" if mummy_done else "prologue.mummy"
+	var lessons := [["prologue.beards", beards_done, BEARDS.keys()[0]], ["prologue.balance", balance_done, LEANING],
+		["prologue.jar", jar_done, JAR], ["prologue.flip", turn_done, TURNED]]
 	var nearest := ""
 	var distance := INF
 	for lesson in lessons:
@@ -920,7 +919,6 @@ func _reset_lessons() -> void:
 	_balance_taught = false
 	_swap_read.clear()
 	_bumps = 0
-	_wall_pushes = 0
 	swap_done = false
 	mummy_done = false
 	signs_done = false

@@ -479,7 +479,7 @@ func _sync_pause() -> void:
 		_focus_world.visible = not (_intro.visible or _outro.visible or _journal_page.visible or _pause.visible)
 	if get_tree().paused and not blocked:
 		# A key used while reading must not become a movement/exit on resume.
-		for action in ["ui_left", "ui_right", "ui_up", "ui_down", "ui_accept"]:
+		for action in ["ui_left", "ui_right", "ui_up", "ui_down", "ui_accept", "walk_left", "walk_right"]:
 			Input.action_release(action)
 	if blocked:
 		TRACE.reset_exploration()

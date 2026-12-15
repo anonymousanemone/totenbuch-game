@@ -45,7 +45,14 @@
         "blocked": "You haven't looked at everything important yet."
       },
       "hints": {
-        "phases": {}
+        "phases": {
+          "read": [
+            {
+              "level": "act",
+              "text": "Click the mummy on the bier to record it in your Journal."
+            }
+          ]
+        }
       }
     },
     "prologue.signs": {
@@ -57,7 +64,22 @@
         "blocked": "You have not fixed what is wrong yet."
       },
       "hints": {
-        "phases": {}
+        "phases": {
+          "restore": [
+            {
+              "level": "notice",
+              "text": "Look for shapes that stand out among the captions."
+            },
+            {
+              "level": "interpret",
+              "text": "The pale imprints by the goddesses match the signs among the captions."
+            },
+            {
+              "level": "act",
+              "text": "Drag each loose sign onto its matching imprint."
+            }
+          ]
+        }
       }
     },
     "prologue.jar": {

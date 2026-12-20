@@ -320,14 +320,14 @@
    "layer_id": "1111",
    "name": "giver",
    "folder": "breath38",
-   "asset": "figures/breath_giver_cutout.png",
+   "asset": "figures/breath_giver.png",
    "rect": {
 	"x": 2322,
 	"y": 49,
 	"w": 457,
 	"h": 479
    },
-   "static": true
+   "static": false
   },
   {
    "layer_id": "1052",

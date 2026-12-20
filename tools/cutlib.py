@@ -27,13 +27,14 @@ def save_ink(alpha, out, key):
     ink_rgba(alpha).save(Path(out) / 'figures' / f'{key}.png')
 
 
-def canvas_of(layer, w, h, chunks, raw_alpha):
+def canvas_of(layer, w, h, chunks, raw_alpha, drop=8):
     """Ink alpha of one layer placed on the full canvas. `raw_alpha` layers (the scan's backing is
-    already transparent) keep their alpha; the others become ink by darkness times alpha."""
+    already transparent) keep their alpha; the others become ink by darkness times alpha. Alpha of `drop` or
+    less is faint haze and becomes 0."""
     image = decode_layer(chunks[layer['bin']], int(layer['width']), int(layer['height']), '32bpp')
     alpha = image[..., 3] if raw_alpha else np.rint(
         (255 - image[..., :3].mean(2)) * image[..., 3] / 255).astype(np.uint8)
-    alpha[alpha <= 8] = 0
+    alpha[alpha <= drop] = 0
     canvas = np.zeros((h, w), np.uint8)
     ox, oy = int(layer['ofsx']), int(layer['ofsy'])
     x0, y0 = max(0, ox), max(0, oy)

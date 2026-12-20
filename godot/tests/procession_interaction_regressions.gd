@@ -1,6 +1,8 @@
 ## Exploration approach, offering clues/snapping, standards drag and map availability.
 extends SceneTree
 
+const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
+
 var failures: Array[String] = []
 
 func _initialize() -> void:
@@ -10,6 +12,20 @@ func expect(value: bool, label: String) -> void:
 	print(("PASS " if value else "FAIL ") + label)
 	if not value:
 		failures.append(label)
+
+
+func _precomputed_figure_masks() -> void:
+	for spec in [["avatar", 2], ["t24", 0]]:
+		var figure: Texture2D = load("res://assets/procession/figures/%s.png" % spec[0])
+		var padding: int = spec[1]
+		var imported := figure.get_meta("figure_mask", null) as ImageTexture
+		expect(imported != null and FIGURE_MASK.create_texture(figure, padding) == imported,
+			"%s uses its precomputed mask" % spec[0])
+		if imported != null:
+			var original := ImageTexture.create_from_image(figure.get_image())
+			var rebuilt := FIGURE_MASK.create_texture(original, padding)
+			expect(imported.get_image().get_data() == rebuilt.get_image().get_data(),
+				"%s precomputed mask matches the original figure builder pixel for pixel" % spec[0])
 
 func arrive(level: Node) -> void:
 	if level.avatar._target != null:
@@ -104,27 +120,38 @@ func _locked_belong_to_whole() -> void:
 	expect(level.hud._text == level._descriptions.text("goose_bearer"), "clicking the locked goose reads as the goose-man")
 	level.free()
 
-## The grouped haulers are Node2D groups in Figures: their drawings draw in the level's order (above
-## the avatar, below nothing they should not be), and each group still glows and answers as one entry.
-func _grouped_drawings_draw_in_figures() -> void:
+## Each half of a combined hauler can be hovered and read in play and in View mode.
+func _combined_haulers_draw_in_figures() -> void:
 	var level = load("res://scenes/procession.tscn").instantiate()
 	root.add_child(level)
+	level.hud.dismiss_intro()
 	level.set_process(false)
+	level.avatar.set_process(false)
 	var figures: Node = level.get_node("Figures")
 	var drawings := figures.find_children("*", "Sprite2D", true, false)
 	expect(drawings.all(func(s): return s.get_parent() is CanvasItem),
 		"every figure drawing has a CanvasItem parent, so it draws in Figures' order")
-	for group in [["canopy_hauler", "canopy_frame", "man_hauling_the_canopy"], ["chest_hauler", "anubis_on_a_chest", "man_hauling_anubis"]]:
-		var group_node: Node = figures.get_node(group[0])
-		var sprites: Array = group_node.get_children()
-		expect(group_node is Node2D and sprites.size() == 2 and sprites.all(func(s): return s is Sprite2D and s.get_parent() == group_node),
-			group[0] + ": a Node2D group in Figures holds both drawings")
-		var spots: Array = level.hotspots.filter(func(h): return h.id == group[1])
-		expect(spots.size() == 1, group[0] + ": the group has one hotspot")
-		if spots.size() == 1:
-			var targets: Array = level._glow_targets({"type": "hot", "spot": spots[0], "rect": spots[0].rect})
-			expect(targets.size() == 2 and sprites.all(func(s): return s in targets),
-				group[0] + ": the pointer over the group glows both drawings")
+	var scroll = root.get_node("Scroll")
+	var was_viewing: bool = scroll.viewing
+	for id in ["canopy_frame", "anubis_on_a_chest"]:
+		var sprite: Sprite2D = figures.get_node(id)
+		var bounds: Rect2 = level._descriptions.sprite_bounds(sprite)
+		var half := Vector2(bounds.size.x / 2.0, bounds.size.y)
+		for offset in [Vector2.ZERO, Vector2(half.x, 0)]:
+			var point := on_drawing(Rect2(bounds.position + offset, half),
+				func(p): return level._pick(p).get("spot", {}).get("id", "") == id)
+			expect(point != Vector2.INF and level._glow_targets(level._pick(point)) == [sprite],
+				id + ": either half of the drawing glows as a whole")
+			if point == Vector2.INF:
+				continue
+			for viewing in [false, true]:
+				scroll.viewing = viewing
+				level.hud.say("Scribe", "Before the click.")
+				level._click_world(point)
+				arrive(level)
+				expect(level.hud._text == level._descriptions.text(id),
+					"%s: either half reads its description (viewing=%s)" % [id, viewing])
+	scroll.viewing = was_viewing
 	level.free()
 
 ## The goose-bearer squashes for joy about his planted feet when his goose is back, and ends as drawn;
@@ -240,7 +267,369 @@ func _round_breads_interchangeable() -> void:
 	level.free()
 
 
+## A carried round bread that passes over a filled slot does nothing (no drop, no topple); it snaps only into an
+## empty slot, and a release over a filled slot lets it fall where it was let go, without the support line.
+func _round_bread_passes_over_filled_slot() -> void:
+	var level = load("res://scenes/procession.tscn").instantiate()
+	root.add_child(level)
+	level.process_mode = Node.PROCESS_MODE_DISABLED
+	var offerings = level.offerings
+	level.enter_table(true)
+	offerings.reset()
+	offerings.take("t04")
+	offerings.drop_at(offerings.pieces.t03.rect.get_center())
+	expect(offerings.placed.has("t03") and offerings.used_breads.get("t04") == "t03", "setup: bread t04 fills slot t03")
+	offerings.take("t03")
+	var bodies_before: int = offerings._bodies.get_child_count()
+	var snapped: bool = offerings.snap_held(offerings.pieces.t03.rect.get_center())
+	expect(not snapped and offerings.holding() == "t03" and offerings.placed.size() == 1
+		and offerings._bodies.get_child_count() == bodies_before,
+		"a carried round bread passing over a filled slot is still held and nothing topples")
+	expect(offerings.drop_at(offerings.pieces.t05.rect.get_center()) == "placed" and offerings.placed.has("t05")
+		and offerings.used_breads.get("t03") == "t05" and offerings.holding() == "",
+		"a round bread released over an empty slot is placed there")
+	var spoke: bool = offerings.speak()
+	expect(spoke and offerings.stackable().has(offerings.speaking()) and not offerings.stackable().has("t03")
+		and not offerings.stackable().has("t04"),
+		"the lector still offers a piece that can go on now, and never a bread already used")
+	offerings.take("t06")
+	expect(offerings.drop_at(offerings.pieces.t05.rect.get_center()) == "dropped" and offerings.holding() == ""
+		and not offerings.placed.has("t06"),
+		"a round bread released over a filled slot ends dropped, not toppled")
+	offerings.reset()
+	offerings.take("t04")
+	offerings.drop_at(offerings.pieces.t03.rect.get_center())
+	offerings.take("t06")
+	level.hud.say("Scribe", "Nothing yet.")
+	level._drop_offering(offerings.pieces.t03.rect.get_center())
+	expect(level.hud._text == "Nothing yet." and offerings.holding() == "",
+		"releasing a round bread over a filled slot shows no support line")
+	level.free()
+
+
+## With his arms empty, the goose-bearer's cry is heard only at the offering table or while he is on screen.
+func _goose_cry_heard_only_at_table_or_on_screen() -> void:
+	var level = load("res://scenes/procession.tscn").instantiate()
+	root.add_child(level)
+	level.process_mode = Node.PROCESS_MODE_DISABLED
+	var bearer = level.goose_bearer
+	var cries := []
+	var listen := func(id: String) -> void:
+		if id == "procession.goose.cry":
+			cries.append(id)
+	root.get_node("Audio").played.connect(listen)
+	level.offerings.bearer = ""   # his arms are empty
+	var view: Rect2 = root.get_canvas_transform().affine_inverse() * root.get_visible_rect()
+	var far := view.position - Vector2(5000.0, 5000.0)
+	var cry_count := func() -> int:   # one cry due now: how many are heard
+		cries.clear()
+		bearer._process(0.0)
+		bearer._cry_next = 0.0
+		bearer._process(0.0)
+		return cries.size()
+	bearer._man.global_position = far
+	level.in_table = false
+	expect(cry_count.call() == 0, "far off screen and away from the table, his cry is not heard")
+	level._table_now()   # at the table (enter_table walks there first)
+	bearer._man.global_position = far
+	expect(cry_count.call() == 1, "at the offering table his cry is heard, even off screen")
+	level.leave_table()
+	bearer._man.global_position = far
+	expect(cry_count.call() == 0, "after leaving the table, far off screen, his cry is not heard again")
+	bearer._man.global_position = view.get_center()
+	expect(cry_count.call() == 1, "on screen away from the table, his cry is heard")
+	root.get_node("Audio").played.disconnect(listen)
+	level.free()
+
+
+## The plumed ox and the sacrifice show their set-right description as soon as the plumes are back on the ox,
+## whatever the calf; with the plumes still off, both show the unresolved one.
+func _bulls_follow_plumes() -> void:
+	var level = load("res://scenes/procession.tscn").instantiate()
+	root.add_child(level)
+	level.process_mode = Node.PROCESS_MODE_DISABLED
+	var descriptions = level._descriptions
+	level.bulls.load_state({"turned": false, "crowned": true, "told": []})
+	expect(level._description_variant("plumed_ox") == "default" and level._description_variant("sacrifice") == "default",
+		"plumes back on the ox with the calf unturned: the plumed ox and the sacrifice show their set-right description")
+	expect(descriptions.text("plumed_ox", level._description_variant("plumed_ox")) == descriptions.text("plumed_ox", "default")
+		and descriptions.text("sacrifice", level._description_variant("sacrifice")) == descriptions.text("sacrifice", "default"),
+		"and the text shown is each one's default")
+	level.bulls.load_state({"turned": false, "crowned": false, "told": []})
+	expect(level._description_variant("plumed_ox") == "unresolved" and level._description_variant("sacrifice") == "unresolved",
+		"with the plumes off and the calf unturned, both show the unresolved description")
+	level.bulls.load_state({"turned": true, "crowned": false, "told": []})
+	expect(level._description_variant("plumed_ox") == "unresolved" and level._description_variant("sacrifice") == "unresolved",
+		"with the calf turned but the plumes off, both still show the unresolved description")
+	level.free()
+
+
+## The glows that are children of a drawing (its hover or timed glows).
+func glows_on(sprite: Sprite2D) -> Array:
+	return sprite.get_children().filter(func(c): return c is Sprite2D and c.material is ShaderMaterial)
+
+
+func strength_of(glow: Node) -> float:
+	return glow.material.get_shader_parameter("strength")
+
+
+## Clicking the priest with the arm censer lights the adze on the stand with the hover glow, for the lector's
+## hold; a real hover on the adze during it adds no second glow; walking off or taking the adze ends it; once the
+## adze is taken, the click lights nothing.
+func _priest_lights_the_adze() -> void:
+	var level = new_procession()
+	var adze: Sprite2D = level.mouth.glow_target("adze")
+	var priest: Dictionary = level.hotspots.filter(func(h): return h.id == "priest_with_arm_censer")[0]
+	level._click_world(on_figure(level, priest))
+	arrive(level)
+	expect(level.hud._text.begins_with(level._descriptions.text("priest_with_arm_censer")), "clicking the priest with the arm censer still shows his description")
+	var glows := glows_on(adze)
+	expect(glows.size() == 1 and is_equal_approx(strength_of(glows[0]), 0.0), "clicking the priest lights the adze on the stand, fading in from nothing")
+	level._adze_glow_tween.custom_step(UI.HOVER_FADE)
+	expect(is_equal_approx(strength_of(glows[0]), 1.0), "the adze's glow comes up to the hover glow's strength")
+	level._adze_glow_tween.custom_step(OfferingTable.SPEAK_HOLD)
+	expect(is_equal_approx(strength_of(glows[0]), 1.0), "the adze's glow holds for the lector's speaking time")
+	level._adze_glow_tween.custom_step(UI.HOVER_FADE * 2.0)
+	expect(glows[0].is_queued_for_deletion(), "the adze's glow fades out and goes")
+	level.free()
+
+	# a real hover on the adze during the glow: one glow, not two; the pointer leaving ends it
+	level = new_procession()
+	adze = level.mouth.glow_target("adze")
+	priest = level.hotspots.filter(func(h): return h.id == "priest_with_arm_censer")[0]
+	level._click_world(on_figure(level, priest))
+	arrive(level)
+	level._set_hover(level._pick(adze.position + Vector2(10, 10)))
+	expect(glows_on(adze).size() == 1 and level._glows.size() == 1, "a hover on the adze while it glows is the one glow, not a second")
+	level._set_hover({})
+	expect(level._glows.is_empty(), "when the pointer leaves the adze, its glow goes")
+	level.free()
+
+	# walking off ends it
+	level = new_procession()
+	adze = level.mouth.glow_target("adze")
+	priest = level.hotspots.filter(func(h): return h.id == "priest_with_arm_censer")[0]
+	level._click_world(on_figure(level, priest))
+	arrive(level)
+	level.avatar.position.x += 50.0
+	level._check_adze_glow()
+	expect(level._adze_glow == null and glows_on(adze).all(func(g): return g.is_queued_for_deletion()), "walking away from the priest ends the adze's glow")
+	level.free()
+
+	# taking the adze ends it, and a click on the priest lights nothing once it is taken
+	level = new_procession()
+	adze = level.mouth.glow_target("adze")
+	priest = level.hotspots.filter(func(h): return h.id == "priest_with_arm_censer")[0]
+	level._click_world(on_figure(level, priest))
+	arrive(level)
+	level.mouth.take_adze()
+	level._check_adze_glow()
+	expect(level._adze_glow == null and glows_on(adze).all(func(g): return g.is_queued_for_deletion()), "taking the adze ends its glow")
+	level._click_world(on_figure(level, priest))
+	arrive(level)
+	expect(glows_on(adze).all(func(g): return g.is_queued_for_deletion()), "once the adze is taken, clicking the priest lights nothing")
+	level.free()
+
+
+## Put the standard the pole needs on it (swapping with whatever stands there), as the player does by dragging.
+func _put_right(level: Node, pole: String) -> void:
+	var home: String = level._god(level.SLOTS[pole].home)
+	for q in level.POLES:
+		if q != pole and level._god(level.slot[q]) == home:
+			level.act_slot(q)
+			level.act_slot(pole)
+			return
+
+
+## A standard-bearer and his standard are one drawing: taken up, carried, swapped and set down as one. Set in another
+## place he stands with his pole where that place's bearer has his and his feet at the height he is drawn at; in
+## order, every bearer is exactly where the plate draws him.
+func _bearers_swap_with_their_standards() -> void:
+	var level = new_procession()
+	level._render()   # the first frame: every bearer in the place the start gives him
+	expect(level.get_node_or_null("Figures/standard_bearers") == null and level.standard_objects.size() == 8,
+		"bearers: the eight bearers are the standards' own drawings, with no static strip of bearers left")
+	# the start: each bearer stands in the column of the place he is in
+	var ok := true
+	for pole in level.POLES:
+		ok = ok and level._descriptions.box(pole).has_point(level._descriptions.sprite_bounds(level._pieces[level.slot[pole]]).get_center())
+	expect(ok, "bearers: at the start each bearer stands in the column of his place")
+	# take a bearer up by his body, not by his standard
+	level.in_standards = true
+	var piece: String = level.slot.pole1
+	var bounds: Rect2 = level._descriptions.sprite_bounds(level._pieces[piece])
+	var body := Vector2(bounds.get_center().x, bounds.end.y - 60.0)
+	var top := Vector2(bounds.get_center().x, bounds.position.y + 10.0)
+	expect(level._standard_at(body).get("id", "") == "pole1" and level._standard_at(top).get("id", "") == "pole1",
+		"bearers: pressing a bearer's body or his standard picks him up")
+	expect(level._standard_at(Vector2(level._descriptions.box("pole1").end.x + 30.0, body.y)).is_empty(),
+		"bearers: pressing the empty strip between bearers picks nobody up")
+	var size_before: Vector2 = level._pieces[piece].global_scale
+	level._standard_grab = body - level._pieces[piece].position
+	level.act_slot("pole1")
+	expect(level.held == piece and level.slot.pole1 == "", "bearers: taking a bearer up takes him from his place")
+	level.standard_objects[piece].move_held(Vector2(7000.0, 300.0))
+	expect(level._pieces[piece].global_scale == size_before and level._pieces[piece].is_visible_in_tree(),
+		"bearers: carried, he keeps his size")
+	expect(level._pole_at(level._descriptions.box("pole4").get_center()) == "pole4",
+		"bearers: any point of a bearer's column is that place")
+	level._drop_standard(Vector2(-100, -100))
+	expect(level.held == "" and level.slot.pole1 == piece, "bearers: let go away from the line, he goes back")
+	# set him on another bearer: the two change places
+	var other: String = level.slot.pole4
+	level.act_slot("pole1")
+	level._drop_standard(level._descriptions.box("pole4").get_center())
+	expect(level.slot.pole1 == other and level.slot.pole4 == piece, "bearers: set on another bearer's column, the two change places")
+	var floor_ok := true
+	var pole_ok := true
+	for pole in level.POLES:
+		var p: String = level.slot[pole]
+		var home: String = level.SLOTS[pole].home
+		var at: float = level._pieces[p].position.x + level._pole_x(p)
+		pole_ok = pole_ok and absf(at - (level.sprite_rects[home].position.x + level._pole_x(home))) < 0.5
+		floor_ok = floor_ok and level._pieces[p].position.y == level.sprite_rects[p].position.y
+	expect(pole_ok, "bearers: each stands with his pole where his new place's own bearer has his")
+	expect(floor_ok, "bearers: each keeps the height he is drawn at, his feet on the floor")
+	# glow: a bearer under the pointer glows whole in the game, and no other
+	level._set_hover(level._standard_at(body))
+	expect(level._glows.size() == 1 and level._glows[0].get_parent() == level._pieces[level.slot.pole1], "bearers: the bearer under the pointer glows, and no other")
+	level._set_hover({})
+	# in order, every bearer is exactly where the plate draws him
+	for pole in level.POLES:
+		_put_right(level, pole)
+	level._process(0.0)
+	var worst := 0.0
+	for pole in level.POLES:
+		var p: String = level.slot[pole]
+		worst = maxf(worst, (level._pieces[p].position - level.sprite_rects[level.SLOTS[pole].home].position).length())
+	expect(level.solved.t2 and worst < 0.5, "bearers: in order, each bearer is where the plate draws him (off by %.1f px)" % worst)
+	level.queue_free()
+
+
+## Once a scene is restored, its figure's description is followed by the restored line from the JSON (feedback.restored);
+## before it, the description alone. The standards are all or nothing: with some of them in order, no line.
+func _restored_lines() -> void:
+	var level = new_procession()
+	var descriptions = level._descriptions
+	var puzzles = level.PUZZLES
+	var reader: Dictionary = level.hotspots.filter(func(h): return h.id == "lector_priest")[0]
+	var jar: Dictionary = level.hotspots.filter(func(h): return h.id == "priest_with_jar")[0]
+	var stand: Dictionary = level.hotspots.filter(func(h): return h.id == "offering_stand")[0]
+
+	level.solved.t3 = false
+	level.record(reader)   # not yet rebuilt, he speaks his instruction instead: no restored line
+	expect(not level.hud._text.contains(puzzles.text("procession.offerings", "feedback", "restored")), "lector priest: before the offering table is rebuilt, no restored line")
+	level.solved.t3 = true
+	level.record(reader)
+	expect(level.hud._text == descriptions.text("lector_priest") + " " + puzzles.text("procession.offerings", "feedback", "restored"),
+		"lector priest: once the table is rebuilt, the description and the restored line")
+
+	level.record(jar)
+	expect(level.hud._text == descriptions.text("priest_with_jar"), "priest with jar: before the water is won, only the description")
+	level._view_record(jar)
+	expect(level.hud._text == descriptions.text("priest_with_jar"), "priest with jar, in view: before the water is won, only the description")
+	level.solved.t5 = true
+	level.record(jar)
+	expect(level.hud._text == descriptions.text("priest_with_jar") + " " + puzzles.text("procession.water", "feedback", "restored"),
+		"priest with jar: once the water is won, the description and the restored line")
+	level._view_record(jar)
+	expect(level.hud._text == descriptions.text("priest_with_jar") + " " + puzzles.text("procession.water", "feedback", "restored"),
+		"priest with jar, in view: once the water is won, the description and the restored line")
+
+	level.mouth.phase = OpeningMouth.Phase.SPOKEN
+	level.record(stand)
+	expect(level.hud._text == descriptions.text("offering_stand"), "low table: before the Opening of the Mouth is complete, only the description")
+	level.mouth.phase = OpeningMouth.Phase.DONE
+	level.solved.t6 = true
+	level.record(stand)
+	expect(level.hud._text == descriptions.text("offering_stand", "used"),
+		"low table: once the Opening of the Mouth is complete, its used description, with no line after it")
+	level.free()
+
+	# the mummy: its line once the mouth is open; the bulls: the plumes alone are not enough, both parts are
+	level = new_procession()
+	descriptions = level._descriptions
+	var mummy: Dictionary = level.hotspots.filter(func(h): return h.id == "anubis_and_the_mummy")[0]
+	var spoken: String = puzzles.text("procession.opening_mouth", "feedback", "spoken_mummy")
+	level.mouth.phase = OpeningMouth.Phase.SPOKEN
+	level.record(mummy)
+	expect(level.hud._text == descriptions.text("anubis_and_the_mummy", "default") + " " + spoken,
+		"mummy: with the mouth open but the speech not yet given over, the description and the spoken line")
+	level.mouth.phase = OpeningMouth.Phase.WORDS
+	level.record(mummy)
+	expect(level.hud._text == descriptions.text("anubis_and_the_mummy", "default") + " " + spoken,
+		"mummy: with the words still hanging over Ra, the spoken line")
+	level.mouth.phase = OpeningMouth.Phase.START
+	level.record(mummy)
+	expect(level.hud._text == descriptions.text("anubis_and_the_mummy", "unopened"), "mummy: before the mouth is open, only the unopened description")
+	level.mouth.phase = OpeningMouth.Phase.DONE
+	level._check()
+	expect(level.solved.t6, "mummy: the Opening of the Mouth is complete")
+	level.record(mummy)
+	expect(level.hud._text == descriptions.text("anubis_and_the_mummy", "default") + " " + puzzles.text("procession.opening_mouth", "feedback", "restored_mummy"),
+		"mummy: once the mouth is open, the description and its restored line")
+	level.free()
+
+	level = new_procession()
+	descriptions = level._descriptions
+	var bull_hot := {}
+	for id in ["plumed_ox", "calf", "sacrifice"]:
+		bull_hot[id] = level.hotspots.filter(func(h): return h.id == id)[0]
+	level.bulls.load_state({"turned": false, "crowned": true, "told": []})
+	level._check()
+	expect(not level.solved.t8, "bulls: the plumes back alone do not solve the bulls")
+	level.bulls.plumes_object.request_description()
+	expect(level.hud._text == descriptions.text("plumed_ox", level._description_variant("plumed_ox")),
+		"bulls: with only the plumes back, the plumed ox shows only its description")
+	level.record(bull_hot.sacrifice)
+	expect(level.hud._text == descriptions.text("sacrifice", level._description_variant("sacrifice")),
+		"bulls: with only the plumes back, the sacrifice shows only its description")
+	level.bulls.load_state({"turned": true, "crowned": true, "told": []})
+	level._check()
+	expect(level.solved.t8, "bulls: plumes back and calf turned is solved")
+	var bulls_line: String = puzzles.text("procession.bulls", "feedback", "restored")
+	for id in ["calf", "sacrifice"]:
+		level.record(bull_hot[id])
+		expect(level.hud._text == descriptions.text(id, level._description_variant(id)) + " " + bulls_line,
+			"bulls: once solved, " + id + " shows its description and the restored line")
+	level.bulls.plumes_object.request_description()
+	expect(level.hud._text == descriptions.text("plumed_ox", level._description_variant("plumed_ox")) + " " + bulls_line,
+		"bulls: once solved, the plumed ox shows its description and the restored line")
+	level.free()
+
+	# standards: some in order is not restored; all eight in order, every standard says its own description and the line
+	level = new_procession()
+	descriptions = level._descriptions
+	for pole in ["pole1", "pole2", "pole3"]:
+		_put_right(level, pole)
+	level._check()
+	expect(not level.solved.t2, "standards: three of eight in order is not yet restored")
+	var piece: String = level.slot.pole1
+	level._describe_standard("pole1")   # the in-view read of a standard (an unsolved click walks into the game instead)
+	expect(level.hud._text == descriptions.text(piece), "standards: with some in order, a standard shows only its description")
+	for pole in level.POLES:
+		_put_right(level, pole)
+	level._check()
+	expect(level.solved.t2, "standards: all eight in order is restored")
+	for pole in ["pole1", "pole8"]:
+		piece = level.slot[pole]
+		level._click_world(descriptions.sprite_bounds(level._pieces[piece]).get_center())
+		expect(level.hud._text == descriptions.text(piece) + " " + puzzles.text("procession.standards", "success"),
+			"standards: once all eight are in order, " + piece + " shows its description and that all eight are in order")
+	level.free()
+
+
+func new_procession() -> Node:
+	var level = load("res://scenes/procession.tscn").instantiate()
+	root.add_child(level)
+	level.hud.dismiss_intro()
+	level.set_process(false)
+	level.avatar.set_process(false)
+	return level
+
+
 func _run() -> void:
+	_bearers_swap_with_their_standards()
 	var level = load("res://scenes/procession.tscn").instantiate()
 	root.add_child(level)
 	level.hud.dismiss_intro()
@@ -347,7 +736,7 @@ func _run() -> void:
 		offerings.bearer_act()
 	else:
 		offerings.take(id)
-	expect(not offerings.snap_held(offerings.pieces[id].rect.get_center() + Vector2(100, 0)), "pieces do not snap outside the placement radius")
+	expect(not offerings.snap_held(offerings.pieces[id].rect.get_center() + Vector2(0, 200)), "pieces do not snap outside the placement radius")
 	expect(offerings.snap_held(offerings.pieces[id].rect.get_center()) and offerings.placed.has(id)
 		and offerings.holding() == "", "supported pieces snap and leave the hand before mouse release")
 	var loaf: String = offerings.bearer
@@ -377,7 +766,8 @@ func _run() -> void:
 	expect(level.hud._text == "Keep this description.", "dropping the goose adds no message")
 	level.solved.t3 = true
 	level.record(level._reader)
-	expect(level.hud._text == level._descriptions.text("lector_priest"), "completed table priest uses his default description")
+	expect(level.hud._text == level._descriptions.text("lector_priest") + " " + level.PUZZLES.text("procession.offerings", "feedback", "restored"),
+		"completed table priest shows his default description and the restored line")
 	level.record(level._table)
 	expect(level.hud._text == level.PUZZLES.text("procession.offerings", "success"), "completed table click reports it is whole again")
 	level.solved.t3 = false
@@ -514,9 +904,15 @@ func _run() -> void:
 	expect(debug_rules, "debug builds can play and view every made chapter, view-only ones included")
 	scroll.restored.assign(saved_progress)
 	menu.free()
+	_precomputed_figure_masks()
 	_locked_belong_to_whole()
-	_grouped_drawings_draw_in_figures()
+	_combined_haulers_draw_in_figures()
 	_goose_joy_and_arm_bend()
 	_round_breads_interchangeable()
+	_round_bread_passes_over_filled_slot()
+	_goose_cry_heard_only_at_table_or_on_screen()
+	_bulls_follow_plumes()
+	_priest_lights_the_adze()
+	_restored_lines()
 	print("PROCESSION INTERACTIONS ", "OK" if failures.is_empty() else "FAILED")
 	quit(0 if failures.is_empty() else 1)

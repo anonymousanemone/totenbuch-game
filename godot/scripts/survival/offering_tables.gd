@@ -229,7 +229,7 @@ func process(delta: float) -> void:
 		return
 	var r: Dictionary = rigs[g.sp]
 	if g.playing:
-		var axis := Input.get_axis("ui_left", "ui_right")
+		var axis := Input.get_axis("game_left", "game_right")
 		if axis != 0.0 and axis != g.get("trace_axis", 0.0):
 			TRACE.action(_puzzle(g.sp), "move_hand")
 		g.trace_axis = axis

@@ -27,6 +27,34 @@ func _ink_point(sprite: Sprite2D) -> Vector2:
 				return sprite.to_global(sprite.get_rect().position + Vector2(x, y))
 	return sprite.global_position
 
+## A piece told it `has_mask` is drawn opaque with the mask its picture carries; one not told works the mask out from its ink.
+func _carry_masks() -> void:
+	var drawn: Texture2D = load("res://assets/prologue/figures/spell154_mummy.png")
+	var mask := drawn.get_meta("figure_mask", null) as ImageTexture
+	expect(mask != null and mask.get_size() == drawn.get_size(), "a figure PNG exported with no margin carries a mask the size of its picture")
+	var told := _held(drawn, true)
+	expect((told.sprite.material as ShaderMaterial).get_shader_parameter("carry_mask") == mask, "has_mask: the carry shader uses the mask drawn in the picture")
+	var plain: Texture2D = load("res://assets/prologue/figures/spell151c_isis.png")
+	var worked := _held(plain, false)
+	var made := (worked.sprite.material as ShaderMaterial).get_shader_parameter("carry_mask") as ImageTexture
+	expect(made != null and made.get_size() == plain.get_size(), "without has_mask the mask is worked out from the ink")
+	for probe in [told, worked]:      # the piece first: held, it would go on following a sprite that is gone
+		probe.queue_free()
+		probe.sprite.queue_free()
+
+
+func _held(texture: Texture2D, has_mask: bool) -> MoveableObject:
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	root.add_child(sprite)
+	var piece := MoveableObject.new()
+	root.add_child(piece)
+	piece.setup("probe", sprite)
+	piece.has_mask = has_mask
+	piece._change(MoveableObject.State.HELD)
+	return piece
+
+
 func _run() -> void:
 	var scene = load("res://scenes/procession.tscn").instantiate()
 	root.add_child(scene)
@@ -242,5 +270,6 @@ func _run() -> void:
 	dangers.take(encounter, "sail38")
 	expect(is_pickup(dangers.hud._text), "breath collection shows pickup message")
 	dangers.free()
+	_carry_masks()
 	print("MOVEABLE OBJECT REGRESSIONS ", "OK" if failures.is_empty() else "FAILED")
 	quit(0 if failures.is_empty() else 1)

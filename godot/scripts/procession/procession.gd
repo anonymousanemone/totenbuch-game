@@ -3,7 +3,7 @@
 ## World coordinates are pixels of the strip (assets/procession/figures/strip.png), which reads right
 ## to left: the player starts at the head of plate I (far right) and walks left. The strip is
 ## art/procession1-15.mdp as drawn. Saved nodes own piece placement; level.json, exported by
-## .claude/skills/build-levels/export_scene_layers.py, retains source-art data and interaction geometry; registry.json owns descriptions.
+## .claude/skills/build-levels/extract_procession.py, retains source-art data and interaction geometry; registry.json owns descriptions.
 extends Node2D
 
 const TRACE := preload("res://scripts/playtest_trace.gd")
@@ -36,7 +36,8 @@ const NAMES := {
 ## Standards that are the same god: either may stand on either pole.
 const SAME := {"emb_e8": "emb_e3"}
 
-## Places a piece can go: the standard-bearers' poles. `home` is the standard that belongs there.
+## Places a piece can go: the standard-bearers' places in the line. `home` is the standard-bearer (a bearer and his
+## standard are one drawing) who belongs there.
 const SLOTS := {
 	"pole1": {"kind": "std",   "home": "emb_e1",  "label": "the first standard-bearer"},
 	"pole2": {"kind": "std",   "home": "emb_e2",  "label": "the second standard-bearer"},
@@ -107,6 +108,7 @@ const BULL_FIGURES := ["calf", "plumed_ox", "sacrifice"]
 ## own part of that drawing, and moves with it.
 const SLEDGE_PARTS := ["funerary_bier", "priest_with_censer"]
 
+var _illustration_pixels: Image  # Used to crop region glows from the original pixels on WebGL.
 var _descriptions = preload("res://scripts/descriptions.gd").new("procession")
 var _figure_sprites := {}   ## registry ID -> the scene sprites drawn as that figure
 var _sledge_boxes := {}     ## SLEDGE_PARTS id -> its box in the sledge drawing's own px (it moves)
@@ -131,8 +133,11 @@ var _generation := 0
 var _authored := {}          ## stable piece ID -> saved scene node
 var _pieces := {}            ## piece -> Sprite2D
 var _hover := {}
-var _seats := {}             ## standard -> where it sits on its pole (sprite px): see _seat()
+var _pole_xs := {}           ## standard-bearer -> where his pole stands across his drawing (sprite px): see _pole_x()
 var _glows: Array = []       ## the glows behind what is under the pointer
+var _adze_glow: Sprite2D = null   ## the adze's glow after the priest with the arm censer is clicked (null otherwise)
+var _adze_glow_tween: Tween
+var _adze_glow_x := NAN      ## where the avatar stood when that glow began: walking on from there ends it
 var in_standards := false
 var _bearers_seen := false   ## a standard-bearer has been clicked (the Journal's standards card)
 var _lector_heard := false   ## the plumed lector has been clicked: he has named the standards in order
@@ -247,6 +252,7 @@ func _ready() -> void:
 	goose_bearer = GooseBearer.new()
 	$Pieces.add_child(goose_bearer)
 	goose_bearer.setup($Figures/goose_man, _authored.clothes, offerings)
+	goose_bearer.at_table = func(): return in_table
 	haul = $Pieces/Hauling
 	haul.setup(_pieces.ox, $Papyrus.material, self, $Strip.get_index() + 1, _authored)
 	haul.said.connect(say_game)
@@ -344,6 +350,7 @@ func reset() -> void:
 	mouth.reset()
 	bulls.reset()
 	_set_hover({})
+	_end_adze_glow()
 	in_table = false
 	_hints.reset()
 	_feedback.clear()
@@ -539,9 +546,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _describe_object(object_id: String, description_key: String, item: MoveableObject) -> void:
 	if _descriptions.entries.has(description_key):
-		_descriptions.show(description_key, hud, _description_variant(description_key), false, item)
+		_show_entry(description_key, _description_variant(description_key), item)
 	elif object_id == "plumes":
-		_descriptions.show("plumed_ox", hud, _description_variant("plumed_ox"), false, item)
+		_show_entry("plumed_ox", _description_variant("plumed_ox"), item)
 	else:
 		# Missing individual descriptions are left for the content author.
 		var label: String = EndingStand.NAMES.get(object_id, NAMES.get(object_id, object_id.replace("_", " ")))
@@ -731,7 +738,7 @@ func _trace_hot_click(spot: Dictionary, puzzle_action := false) -> void:
 func _view_record(h: Dictionary) -> void:
 	if h == _lector:
 		_hear_lector()
-	_descriptions.inspect(h.id, hud, journal, null, _description_variant(h.id), false, _hot_x(h.id))
+	_inspect(h.id)
 
 
 ## What is under the pointer: a loose offering, a hidden piece of the offering stand or its place,
@@ -799,6 +806,14 @@ func _set_hover(h: Dictionary) -> void:
 			t.tween_callback(g.queue_free)
 	_glows.clear()
 	for target in _glow_targets(h):
+		if is_instance_valid(_adze_glow) and target == _adze_glow.get_parent():   # the priest's glow on the adze becomes the hover's: no second glow
+			_adze_glow_tween.kill()
+			UI.glow_step(_adze_glow.create_tween(), _adze_glow, (_adze_glow.material as ShaderMaterial).get_shader_parameter("strength"), 1.0, UI.HOVER_FADE)
+			_glows.append(_adze_glow)
+			_adze_glow = null
+			_adze_glow_tween = null
+			_adze_glow_x = NAN
+			continue
 		var g := _glow(target)
 		UI.glow_step(g.create_tween(), g, 0.0, 1.0, UI.HOVER_FADE)
 		_glows.append(g)
@@ -834,13 +849,12 @@ func _glow_targets(h: Dictionary) -> Array:
 			return [bulls.calf_sprite() if h.id == "calf" else bulls.plumes_sprite()]
 		"caption":
 			return [h.rect]
-		"std":     # with the standard-bearers: only the standard under the pointer
+		"std":     # with the standard-bearers: only the bearer under the pointer
 			return [_pieces[slot[h.id]]]
 		"slot":
 			var out: Array = []
 			for id in POLES:
-				out.append(_slot_hit_rect(id))
-				if slot[id] != "" and _pieces[slot[id]].visible:
+				if slot[id] != "" and _pieces[slot[id]].visible:   # each bearer is a drawing of his own: no strip behind him to glow
 					out.append(_pieces[slot[id]])
 			return out
 		"hot":
@@ -881,9 +895,11 @@ func _glow(target, level := GLOW) -> Sprite2D:
 		var r: Rect2 = target
 		if r.position.y < CAPTION_LINE and r.end.y > CAPTION_LINE:   # a figure: not the frame line above it
 			r = Rect2(r.position.x, CAPTION_LINE, r.size.x, r.end.y - CAPTION_LINE)
-		g = UI.part_glow($Strip, r, level)
 		# Static figures are separate scene sprites; use their flat reference for region glows.
-		(g.texture as AtlasTexture).atlas = ILLUSTRATION
+		if _illustration_pixels == null:
+			_illustration_pixels = WebScrollTexture.load_source(ILLUSTRATION)
+		var texture := WebScrollTexture.region(ILLUSTRATION, r, _illustration_pixels)
+		g = UI.part_glow($Strip, r, level, texture)
 	else:
 		g = UI.sprite_glow(target as Sprite2D, level)
 	return g
@@ -1312,23 +1328,18 @@ func act_slot(id: String) -> void:
 		return
 	if held == "":
 		if here == "":
-			say_game("Scribe", PUZZLES.text("procession.standards", "feedback", "empty_pole"))
 			return
 		held = here
 		held_from = id
 		slot[id] = ""
 		standard_objects[held].hold(Transform2D(0.0, -_standard_grab))
-		say_game("Scribe", PUZZLES.text("procession.standards", "feedback", "standard_taken") % [NAMES[here], s.label])
 	else:
 		if kind_of(held) != s.kind:
 			Sound.play("fail")
-			say_game("Scribe", PUZZLES.text("procession.standards", "feedback", "wrong_pole") % [_cap(NAMES[held]), s.label])
 			return
 		slot[id] = held
 		if here != "" and held_from != "":   # the one there goes where yours came from
 			slot[held_from] = here
-		else:
-			say_game("Scribe", PUZZLES.text("procession.standards", "feedback", "standard_placed") % [NAMES[held], s.label])
 		if _god(held) == _god(s.home):   # no glow of its own: the standards glow only once all are in order
 			_standards_stuck_fails = 0
 		else:
@@ -1340,8 +1351,8 @@ func act_slot(id: String) -> void:
 	_update_standards_stuck(0.0)
 
 
-## With the standard-bearers: drag a standard. Press on it to take it up; let go over any pole to
-## set it there (it swaps with the one there), anywhere else and it goes back.
+## With the standard-bearers: drag a bearer. Press on him to take him up; let go over any place in the line to
+## set him there (he swaps with the one there), anywhere else and he goes back.
 func _standards_input(event: InputEvent) -> void:
 	var p := get_global_mouse_position()
 	if event is InputEventMouseMotion:
@@ -1352,17 +1363,20 @@ func _standards_input(event: InputEvent) -> void:
 			var h := _standard_at(p)
 			if held == "" and not h.is_empty():
 				TRACE.click(slot[h.id], "piece", not solved.t2)
-				_standard_grab = p - _pieces[slot[h.id]].position
-				act_slot(h.id)
-				if held != "":
-					TRACE.drag_start(held, p)
-					standard_objects[held].request_description()
+				if solved.t2:   # in order they stay where they are: the click reads the standard, as on the scroll
+					_describe_standard(h.id)
+				else:
+					_standard_grab = p - _pieces[slot[h.id]].position
+					act_slot(h.id)
+					if held != "":
+						TRACE.drag_start(held, p)
+						standard_objects[held].request_description()
 				_set_hover({})
 		elif held != "":
 			_drop_standard(p)
 
 
-## The standard (its top: the emblem on the pole) under the pointer.
+## The standard-bearer (his drawing, with his standard) under the pointer.
 func _standard_at(p: Vector2) -> Dictionary:
 	for id in POLES:
 		if slot[id] != "":
@@ -1372,11 +1386,12 @@ func _standard_at(p: Vector2) -> Dictionary:
 	return {}
 
 
-## The pole whose top is near `p` (where a standard can be set down), or "".
+## The place in the line under `p` (where a bearer can be set down): his whole column, or "".
 func _pole_at(p: Vector2) -> String:
 	for id in POLES:
 		var home: Rect2 = sprite_rects[SLOTS[id].home]
-		if Rect2(home.position.x - 30.0 * unit, home.position.y - 50.0 * unit, home.size.x + 60.0 * unit, home.size.y + 100.0 * unit).has_point(p):
+		if _descriptions.box(id).has_point(p) \
+				or Rect2(home.position.x - 30.0 * unit, home.position.y - 50.0 * unit, home.size.x + 60.0 * unit, home.size.y + 100.0 * unit).has_point(p):
 			return id
 	return ""
 
@@ -1393,20 +1408,27 @@ func _drop_standard(p: Vector2) -> void:
 		act_slot(id)
 
 
-## Where a standard sits on its pole (sprite px): the bottom of its middle part, where it meets the
-## stub (a streamer or tail may hang lower, beside it).
-func _seat(piece: String) -> Vector2:
-	if not _seats.has(piece):
+## Where a standard-bearer's pole stands across his drawing (sprite px): the middle of the columns that hold the most
+## ink, which is the pole from his hands up to the stub under his standard. A bearer set in another place stands
+## with his pole where that place's own bearer has his, and keeps the height he is drawn at (his feet on the floor).
+func _pole_x(piece: String) -> float:
+	if not _pole_xs.has(piece):
 		var img: Image = _pieces[piece].texture.get_image()
-		var w := img.get_width()
-		var seat := Vector2(w / 2.0, img.get_height())
-		for y in range(img.get_height() - 1, -1, -1):
-			var xs: Array = range(int(w * 0.3), int(w * 0.7) + 1).filter(func(x): return img.get_pixel(x, y).a > 0.24)
-			if not xs.is_empty():
-				seat = Vector2((xs[0] + xs[-1]) / 2.0, y + 1)
-				break
-		_seats[piece] = seat
-	return _seats[piece]
+		var counts: Array = []
+		for x in img.get_width():
+			var n := 0
+			for y in img.get_height():
+				n += 1 if img.get_pixel(x, y).a > 0.24 else 0
+			counts.append(n)
+		var most: int = counts.max()
+		var first: int = counts.find(most)
+		var last := first
+		while first > 0 and counts[first - 1] >= 0.9 * most:
+			first -= 1
+		while last < counts.size() - 1 and counts[last + 1] >= 0.9 * most:
+			last += 1
+		_pole_xs[piece] = (first + last) / 2.0 + 0.5
+	return _pole_xs[piece]
 
 
 ## Which god a standard shows (the two falcons are the same god).
@@ -1569,7 +1591,7 @@ func act_mouth(id: String, p := Vector2.INF) -> void:
 			if mouth.carrying() == "adze":
 				enter_mouth()
 			else:
-				_descriptions.show("anubis_and_the_mummy", hud, _description_variant("anubis_and_the_mummy"))
+				_show_entry("anubis_and_the_mummy", _description_variant("anubis_and_the_mummy"))
 		"home":
 			walk_then(avatar.reach(mouth.home_rect()), mouth.place_words)
 		"back":     # where the adze or the words were taken from: they go back there
@@ -1674,7 +1696,44 @@ func record(h: Dictionary) -> void:
 		TRACE.description(h.id)
 		say_game(_descriptions.line(h.id).speaker, _stand_text())
 		return
-	_descriptions.inspect(h.id, hud, journal, null, _description_variant(h.id), false, _hot_x(h.id))
+	_inspect(h.id)
+	if h.id == "priest_with_arm_censer":
+		_show_adze_for_priest()
+
+
+## The priest with the arm censer points at the ritual implements: while the adze still lies on the stand
+## (not taken, not carved), it glows with the hover glow for the lector's speaking time, as if the pointer were on it.
+func _show_adze_for_priest() -> void:
+	var adze: Sprite2D = mouth.glow_target("adze")
+	if mouth.phase != OpeningMouth.Phase.START or _glows.any(func(g): return g.get_parent() == adze):
+		return
+	_end_adze_glow()
+	_adze_glow = _glow(adze)
+	_adze_glow_x = avatar.position.x
+	_adze_glow_tween = _adze_glow.create_tween()
+	UI.glow_step(_adze_glow_tween, _adze_glow, 0.0, 1.0, UI.HOVER_FADE)
+	_adze_glow_tween.tween_interval(OfferingTable.SPEAK_HOLD)
+	UI.glow_step(_adze_glow_tween, _adze_glow, 1.0, 0.0, UI.HOVER_FADE)
+	_adze_glow_tween.tween_callback(_end_adze_glow)
+
+
+func _end_adze_glow() -> void:
+	if _adze_glow_tween:
+		_adze_glow_tween.kill()
+	if is_instance_valid(_adze_glow):
+		_adze_glow.queue_free()
+	_adze_glow = null
+	_adze_glow_tween = null
+	_adze_glow_x = NAN
+
+
+## The priest's glow on the adze ends when the Opening starts, a minigame view opens, or the avatar walks on.
+func _check_adze_glow() -> void:
+	if not is_instance_valid(_adze_glow):
+		return
+	if mouth.phase != OpeningMouth.Phase.START or mouth.active or avatar.position.x != _adze_glow_x or avatar.is_walking() \
+			or bulls.active or in_table or water.active or in_standards or haul.active:
+		_end_adze_glow()
 
 
 ## The stand of instruments has not been used yet: the mummy's mouth is not carved.
@@ -1688,6 +1747,46 @@ func _stand_text() -> String:
 	return text + " " + PUZZLES.message("procession.stand_useful") if _stand_unused() else text
 
 
+## The line that follows registry entry `id`'s description once its scene is restored ("" before, or for a figure that has
+## none). The standards are all or nothing: the eight of them share the standards game. The bulls' three figures need both
+## the plumes and the calf (solved.t8); the mummy shows its own line once the mouth is open (the words are back over Ra).
+func _restored_line(id: String) -> String:
+	if id.begins_with("emb_e"):
+		return PUZZLES.text("procession.standards", "success") if solved.t2 else ""
+	match id:
+		"lector_priest":
+			return PUZZLES.text("procession.offerings", "feedback", "restored") if solved.t3 else ""
+		"priest_with_jar":
+			return PUZZLES.text("procession.water", "feedback", "restored") if solved.t5 else ""
+		"anubis_and_the_mummy":   # the mouth is open but the words are not yet back over Ra; then the Opening is complete
+			if solved.t6:
+				return PUZZLES.text("procession.opening_mouth", "feedback", "restored_mummy")
+			if mouth.phase in [OpeningMouth.Phase.SPOKEN, OpeningMouth.Phase.WORDS]:
+				return PUZZLES.text("procession.opening_mouth", "feedback", "spoken_mummy")
+		"plumed_ox", "calf", "sacrifice":
+			return PUZZLES.text("procession.bulls", "feedback", "restored") if solved.t8 else ""
+	return ""
+
+
+## A description, with its restored line after it (one space between) once its scene is restored; the description alone before.
+func _with_restored(id: String, text: String) -> String:
+	var line := _restored_line(id)
+	return text if line == "" else text + " " + line
+
+
+## Says registry entry `id`'s description (in `variant`) with its restored line, as the hud's message.
+func _show_entry(id: String, variant := "default", item: MoveableObject = null) -> void:
+	var content := _descriptions.line(id, variant)
+	TRACE.description(id)
+	hud.say(content.speaker, _with_restored(id, content.text), "default", hud.MESSAGE_SECONDS, item)
+
+
+## Shows figure `id`'s description (with its restored line) and records it in the Journal, which keeps the plain description.
+func _inspect(id: String) -> void:
+	_show_entry(id, _description_variant(id))
+	_descriptions.remember(id, hud, journal, null, _description_variant(id), false, _hot_x(id))
+
+
 func _description_variant(id: String) -> String:
 	match id:
 		"anubis_and_the_mummy":
@@ -1696,10 +1795,12 @@ func _description_variant(id: String) -> String:
 			return "default" if solved.t3 else "collapsed"
 		"stela":
 			return "default" if ending.imprint_shown else "blank"
+		"offering_stand":   # once the Opening is complete its tools have done their work
+			return "used" if solved.t6 else "default"
 		"calf":
 			return "settled" if bulls.calf_turned() else "unsettled"
 		"sacrifice", "plumed_ox":
-			return "default" if bulls.done else "unresolved"
+			return "default" if bulls.crowned() else "unresolved"
 	return "default"
 
 
@@ -1732,8 +1833,7 @@ func _journal_standards() -> void:
 	_descriptions.add_card("standards", hud, journal, null, meta.title, meta.states[state], meta.title, NAN, order)
 
 
-## The saved drawings of registry entry `id` (several where the scene keeps them together in a node: the canopy
-## and its hauler, Anubis's chest and its hauler).
+## The saved drawings of registry entry `id`.
 func _static_figures(id: String) -> Array:
 	return _figure_sprites.get(id, []).filter(func(n): return n.has_meta("source_layer_id"))
 
@@ -1911,6 +2011,7 @@ func _update_standards_stuck(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_check_adze_glow()
 	MINIGAME_VIEW.track(self, bulls.active or in_table or water.active or in_standards or haul.active or mouth.active)
 	avatar.min_x = min_x()
 	avatar.max_x = max_x()
@@ -2023,8 +2124,9 @@ func _render() -> void:
 		var piece: String = slot[id]
 		if piece == "":
 			continue
-		var home: Rect2 = sprite_rects[SLOTS[id].home]   # its seat on the stub where this pole's own standard sits
-		standard_objects[piece].set_to_loc(_pieces[piece].get_parent(), Transform2D(0.0, home.position + _seat(SLOTS[id].home) - _seat(piece)), 0)
+		var home: Rect2 = sprite_rects[SLOTS[id].home]   # his pole where this place's own bearer has his; his feet at the height he is drawn
+		var at := Vector2(home.position.x + _pole_x(SLOTS[id].home) - _pole_x(piece), sprite_rects[piece].position.y)
+		standard_objects[piece].set_to_loc(_pieces[piece].get_parent(), Transform2D(0.0, at), 0)
 		standard_objects[piece].place()
 		_pieces[piece].visible = true
 
@@ -2074,22 +2176,24 @@ func _recited() -> void:
 func recite(then := Callable()) -> void:
 	_clear_recital()
 	var r: Dictionary = level.recital
-	var signs: Array = POLES.map(func(p): return SLOTS[p].home)
+	var signs: Array = POLES.map(func(p):
+		return load("res://assets/procession/figures/standard_only_%s.png" % SLOTS[p].home.trim_prefix("emb_")))
 	var tallest := 0.0
-	for piece in signs:
-		tallest = maxf(tallest, sprite_rects[piece].size.y)
+	for sign: Texture2D in signs:
+		tallest = maxf(tallest, sign.get_height())
 	var s: float = (r.bottom - r.top) / tallest
 	_recital_tween = create_tween()
-	for piece in signs:
-		var size: Vector2 = sprite_rects[piece].size * s
+	for i in signs.size():
+		var sign: Texture2D = signs[i]
+		var size := sign.get_size() * s
 		var glyph := Sprite2D.new()
-		glyph.texture = _pieces[piece].texture
+		glyph.texture = sign
 		glyph.centered = false
 		glyph.scale = Vector2(s, s)
 		glyph.position = Vector2(r.centre - size.x / 2.0, r.bottom - RECITE_RAISE - size.y)   # over the top of his sheet
 		glyph.modulate = Color(UI.inked(UI.RED), 0.0)
 		_recital.add_child(glyph)
-		var tone: String = SIGN_SOUNDS[signs.find(piece)]
+		var tone: String = SIGN_SOUNDS[i]
 		_recital_tween.tween_callback(func(): Sound.play(tone))
 		_recital_tween.tween_property(glyph, "modulate:a", 1.0, RECITE_FADE_IN)
 		_recital_tween.tween_interval(RECITE_STEP - RECITE_FADE_IN - RECITE_FADE_OUT)
@@ -2225,7 +2329,7 @@ func _autotest() -> void:
 	expect.call(min_x() < _lector.rect.position.x, "the lector in plate V can be reached from the start")
 	record(_lector)
 	var shown: Array = _recital.get_children().map(func(c): return c.texture)
-	var order: Array = POLES.map(func(p): return _pieces[SLOTS[p].home].texture)
+	var order: Array = range(1, 9).map(func(i): return load("res://assets/procession/figures/standard_only_e%d.png" % i))
 	expect.call(shown == order, "lector recites the eight standards in order, jackal first")
 	var mids: Array = _recital.get_children().map(func(c): return roundi(c.position.x + c.texture.get_width() * c.scale.x / 2.0))
 	expect.call(mids.all(func(x): return x == roundi(level.recital.centre)), "each sign stands in the same place, centred over his sheet")
@@ -2251,7 +2355,7 @@ func _autotest() -> void:
 			missed.append(spot.label)
 	expect.call(missed.is_empty(), "every figure picked by a click on its drawing %s" % [missed])
 	_set_hover(_pick(_slot_hit_rect("pole1").get_center()))
-	expect.call(_glows.size() == 16 and _glows[1].get_parent() == _pieces[slot.pole1], "a standard-bearer glows whole under the pointer: the man and his standard")
+	expect.call(_glows.size() == 8 and _glows[0].get_parent() == _pieces[slot.pole1], "a standard-bearer glows whole under the pointer: the man and his standard")
 	_set_hover(_pick(_point_on(hotspots[0])))
 	expect.call(_glows.size() == 1 and _glows[0].get_parent() == _inspection_sprites[hotspots[0].id], "a journal figure glows under the pointer")
 	_set_hover({})
@@ -2308,7 +2412,7 @@ func _autotest() -> void:
 	act_slot(POLES[0])
 	expect.call(held == "" and solved.t2, "once in order the standards are locked")
 	_click_world(_descriptions.sprite_bounds(_pieces[slot.pole1]).get_center())
-	expect.call(hud._text == _descriptions.line(slot.pole1).text, "in order, a standard clicked still reads its entry")
+	expect.call(hud._text == _descriptions.line(slot.pole1).text + " " + PUZZLES.text("procession.standards", "success"), "in order, a standard clicked reads its entry and that all eight are in order")
 	expect.call(held == "", "hand empty after sorting the standards")
 	_autotest_table(expect)
 	print("AUTOTEST ", "OK" if fails.is_empty() else "FAILED")

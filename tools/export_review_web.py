@@ -1,8 +1,9 @@
 """Export a stamped browser release or a desktop review build as a zip.
 
-The `web` and `itch` targets use the same preset and ZIP layout. The `web` target opens every
-playable level from the start. Both ZIPs can be served locally or uploaded to itch.io.
-Usage: python3 tools/export_review_web.py [--target web|itch|macos|windows] [--godot PATH] [--out DIR]
+The `web` target is the release: every playable level open from the start, up to Act II, with
+`play.sh` and `Play-on-Mac.command` to serve it locally. The ZIP has `index.html` at its root, so it
+can also be uploaded to itch.io.
+Usage: python3 tools/export_review_web.py [--target web|macos|windows] [--godot PATH] [--out DIR]
 """
 
 import argparse
@@ -89,15 +90,13 @@ def build_stamp():
         return "unknown", "unknown"
 
 
-def stamp_web(index, commit, tree, open_all):
+def stamp_web(index, commit, tree):
     """Pass the build to the game as user arguments, which the trace header reads."""
     page = index.read_text()
     marker = '"args":[]'
     if marker not in page:
         raise SystemExit("index.html has no empty args list to stamp; the web template changed.")
     arguments = ["--", f"--playtest-commit={commit}", f"--playtest-tree={tree}"]
-    if open_all:
-        arguments.append("--playtest-open-all")
     index.write_text(page.replace(marker, '"args":' + json.dumps(arguments), 1))
 
 
@@ -115,16 +114,15 @@ def check_web_package(site, files):
             raise SystemExit(f"{relative} exceeds the itch.io limit of 200 MB or 240 path characters.")
 
 
-def main(default_target="web"):
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", choices=(*TARGETS, "itch"), default=default_target)
+    parser.add_argument("--target", choices=TARGETS, default="web")
     parser.add_argument("--godot", help="Path to the Godot executable")
     parser.add_argument("--out", help="Folder for the export and zip (default: a new temporary folder)")
     args = parser.parse_args()
-    is_itch = args.target == "itch"
-    platform = "web" if is_itch else args.target
+    platform = args.target
     target = TARGETS[platform]
-    build_name = "itch-web" if is_itch else f"review-{platform}"
+    build_name = f"review-{platform}"
     godot = args.godot or shutil.which("godot") or "/Applications/Godot.app/Contents/MacOS/Godot"
     out = Path(args.out) if args.out else Path(tempfile.mkdtemp(prefix="totenbuch-review-"))
     if ROOT in out.resolve().parents or out.resolve() == ROOT:
@@ -142,7 +140,7 @@ def main(default_target="web"):
         raise SystemExit("The export failed; see the output above.")
     commit, tree = build_stamp()
     if platform == "web":
-        stamp_web(site / "index.html", commit, tree, open_all=not is_itch)
+        stamp_web(site / "index.html", commit, tree)
         launcher = site / "play.sh"
         shutil.copyfile(LAUNCHER, launcher)
         launcher.chmod(0o755)

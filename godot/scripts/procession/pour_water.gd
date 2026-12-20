@@ -17,7 +17,7 @@
 ## the forearm is a child of the body, placed at the elbow (drawn on both), and turns about it by the
 ## tilt; the other arm stays joined to his body at OTHER_BASE and stretches to keep its hand
 ## (OTHER_HAND) on the turned jar, so neither leaves a gap. The stream is the sprite water_stream, with its path
-## beside it (water_path), cut by .claude/skills/build-levels/extract_procession300.py; positions (`water` in level.json)
+## beside it (water_path), cut by .claude/skills/build-levels/extract_procession.py; positions (`water` in level.json)
 ## are strip pixels.
 class_name PourWater
 extends Node2D

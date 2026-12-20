@@ -513,15 +513,15 @@ The wrong standard held plays `fail`; the haul and the water pouring play `minig
 |---|---|---|---|---|
 | `dangers.expand` | A fight opens and the vignette frame widens. | [expand.wav](../godot/assets/audio/sfx/expand.wav) | A rising, airy whoosh. | 0.7 s |
 | `dangers.thrust` | The player thrusts the spear. | [thrust.wav](../godot/assets/audio/sfx/thrust.wav) | A quick sharp whoosh. | 0.22 s |
-| `dangers.bitten` | The spear-bearer is bitten or hurt. | [bearer_hurt.wav](../godot/assets/audio/sfx/bearer_hurt.wav) | A digital "ouch": three falling, crunchy square-wave steps. | 0.24 s |
+| `dangers.bitten` | The spear-bearer is bitten or hurt. | [bite_flesh.wav](../godot/assets/audio/sfx/bite_flesh.wav) | A recorded bite into flesh, a wet crunch (Pixabay). | 0.42 s |
 | `dangers.struck.snake` | A snake is speared. | [struck_snake.wav](../godot/assets/audio/sfx/struck_snake.wav) | A short, sharp squeal falling in pitch over a burst of hiss. | 0.3 s |
 | `dangers.struck.beetle` | A beetle is speared. | [struck_beetle.wav](../godot/assets/audio/sfx/struck_beetle.wav) | A dry crunch and a thin squeak. | 0.23 s |
-| `dangers.struck.croc` | A crocodile is speared. | [struck_croc.wav](../godot/assets/audio/sfx/struck_croc.wav) | A short low bark with a rasp. | 0.4 s |
+| `dangers.struck.croc` | A crocodile is speared and turned back. | [growl.wav](../godot/assets/audio/sfx/growl.wav) | A low rasping grunt, buzzing and falling in pitch (the same file as `dangers.croc`). | 0.8 s |
 | `dangers.struck.apep` | Apep's crest is pressed down. | [struck_apep.wav](../godot/assets/audio/sfx/struck_apep.wav) | A deep roar falling into a rumble. | 0.9 s |
-| `dangers.hiss` | A snake fight starts (twin, creeping, lunging, the sheaf). | [hiss.wav](../godot/assets/audio/sfx/hiss.wav) | A long, high, breathy hiss that swells and fades. | 0.8 s |
+| `dangers.hiss` | A snake fight starts (twin, creeping, lunging, the sheaf). | [hiss_short.wav](../godot/assets/audio/sfx/hiss_short.wav) | A short recorded snake hiss, the loudest start of a longer one (Pixabay). | 0.4 s |
 | `dangers.scuttle` | The beetle fight starts. | [scuttle.wav](../godot/assets/audio/sfx/scuttle.wav) | Many tiny dry clicks, like claws on stone. | 0.6 s |
-| `dangers.croc` | The crocodile fights start, and each time a crocodile bites. Pitch varied; at least 0.3 s apart. | [growl.wav](../godot/assets/audio/sfx/growl.wav) | A low rasping grunt, buzzing and falling in pitch. | 0.8 s |
-| `dangers.donkey` | The donkey fight starts, and each time the donkey is hurt. | [bray.wav](../godot/assets/audio/sfx/bray.wav) | A donkey's "hee-haw": a rising squeal then a falling groan, twice. | 1.47 s |
+| `dangers.croc` | The crocodile fights start, and when a crocodile takes the word of heka. Pitch varied; at least 0.3 s apart. | [growl.wav](../godot/assets/audio/sfx/growl.wav) | A low rasping grunt, buzzing and falling in pitch. | 0.8 s |
+| `dangers.donkey` | The donkey fight starts, and each time the donkey is hurt. One of four, at random. | [bray_1.wav](../godot/assets/audio/sfx/bray_1.wav), [bray_2.wav](../godot/assets/audio/sfx/bray_2.wav), [bray_3.wav](../godot/assets/audio/sfx/bray_3.wav), [bray_4.wav](../godot/assets/audio/sfx/bray_4.wav) | Recorded donkey brays (Pixabay): the first a two-pulse bray, the others single. | 0.5 to 0.65 s |
 | `dangers.rumble` | The Apep fight starts. | [rumble.wav](../godot/assets/audio/sfx/rumble.wav) | A very low, swelling rumble. | 1.6 s |
 
 A lost fight plays `fail`; each fight start also plays `minigame.begin`.

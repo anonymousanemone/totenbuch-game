@@ -323,9 +323,9 @@ func input(event: InputEvent) -> void:
 		game.get_viewport().set_input_as_handled()
 	elif MINIGAME_VIEW.is_begin(event):
 		begin_play()
-	elif event.is_action_pressed("ui_left"):
+	elif event.is_action_pressed("game_left"):
 		step(-1)
-	elif event.is_action_pressed("ui_right"):
+	elif event.is_action_pressed("game_right"):
 		step(1)
 
 

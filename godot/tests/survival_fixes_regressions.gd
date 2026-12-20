@@ -399,6 +399,18 @@ func _run() -> void:
 		scene.breaths.taken[key] = true
 	scene.hint()
 	expect(scene.hud._text == h.hint_message("survival.explore"), "with every puzzle done, Hint gives the explore line")
+	# every minigame solved, one sail still to find, the avatar far from it: the sails' find ladder, not the explore line
+	scene.reset()
+	await frames()
+	scene.gate_used = true
+	scene.claimed = true
+	for n in [50, 52, 53, 57]:
+		scene._solved[n] = true
+	for key in scene.BREATHS.LOCS.slice(1):
+		scene.breaths.taken[key] = true
+	scene.avatar.position.x = scene.pieces[scene.BREATHS.LOCS[0]].global_position.x + 1000.0 * scene._unit
+	scene.hint()
+	expect(scene.hud._text.begins_with(ladder.call("survival.sails", "find", 0)), "every minigame solved and one sail unfound, far away: Hint starts the sails' find ladder, not the explore line")
 	# the sails: the last one given says the sails' success line
 	scene.reset()
 	await frames()

@@ -4,8 +4,9 @@ enum Kind { TAKE_PLACE, DRAG }
 
 
 static func is_exit(event: InputEvent, kind: Kind) -> bool:
+	## game_left / game_right are the arrows and A / D (project.godot); the menus keep the ui_* actions.
 	return event.is_action_pressed("ui_cancel") or (kind == Kind.DRAG and (
-		event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")))
+		event.is_action_pressed("game_left") or event.is_action_pressed("game_right")))
 
 
 static var _open_for := {}     ## level instance -> whether its minigame view is open (the sounds follow changes of it)

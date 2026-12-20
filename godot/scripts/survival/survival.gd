@@ -905,8 +905,8 @@ func hint() -> void:
 		for task in tasks:
 			if chosen.is_empty() or absf(x - task.x) < absf(x - chosen.x):
 				chosen = task
-		if not chosen.is_empty() and absf(x - chosen.x) >= near:     # far from all: the first with a Find line
-			var found := tasks.filter(func(task): return _hints.find(task.id) != "")
+		if not chosen.is_empty() and absf(x - chosen.x) >= near:     # far from all: the first with a Find line (a sail has its find ladder)
+			var found := tasks.filter(func(task): return _hints.find(task.id) != "" or task.id == "survival.sails")
 			chosen = found[0] if not found.is_empty() else {}
 		if chosen.is_empty():
 			line = _hints.hint_message(hint_key + ".explore")

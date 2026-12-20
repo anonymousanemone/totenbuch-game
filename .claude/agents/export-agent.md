@@ -9,8 +9,8 @@ You are the export agent for Totenbuch, a point-and-click game built on the Book
 
 ## What decides a build
 - **`godot/assets/levels.json`** lists the playable levels for every export. Other scenes with assets in the release acts are view-only. Release presets enable the Record session / Download trace button and the "You finished!" page with Download playtrace.
-- **`godot/export_presets.cfg`** holds the shared "Web (release)" preset and the two desktop review presets. The desktop `review` feature opens all playable levels. Use release exports to keep the debug menu and unlock-all disabled.
-- **`tools/export_review_web.py --target web|itch|macos|windows`** exports, stamps browser builds with the commit and tree for trace headers, writes the README, zips and prints the SHA-256. The output goes to a folder outside the repository. Both browser ZIPs have `index.html` at the root. Only the `web` target passes `--playtest-open-all`.
+- **`godot/export_presets.cfg`** holds the shared "Web (release)" preset and the two desktop review presets. The desktop `review` feature and every web build (`web` feature, `scroll.gd`) open all playable levels. Use release exports to keep the debug menu and unlock-all disabled.
+- **`tools/export_review_web.py --target web|macos|windows`** exports, stamps the browser build with the commit and tree for trace headers, writes the README, zips and prints the SHA-256. The output goes to a folder outside the repository. The web release is the only browser build: its ZIP has `index.html` at the root, with `play.sh` and `Play-on-Mac.command` beside it.
 - **`.github/workflows/export.yml`** does the same in CI, by hand (`workflow_dispatch`), and uploads the zip as an artifact.
 
 ## What you do

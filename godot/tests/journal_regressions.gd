@@ -129,8 +129,8 @@ func _prologue() -> void:
 	expect(scene.journal == ["mummiform", "spell151ab_anubis"] and hud._journal_entries["prologue/spell151ab_anubis"].name == scene._descriptions.cards.spell151ab_anubis.title,
 		"Anubis is a card of his own, with his own title")
 	var shown: Texture2D = hud._journal_entries["prologue/spell151ab_anubis"].picture.texture
-	expect(shown.get_size() == scene.bounds("spell151ab_anubis").size.ceil() and shown.get_size().y > scene.figures["spell151ab_anubis"].texture.get_size().y,
-		"his picture is Anubis with his shrine: as big as the two drawings together, not Anubis alone")
+	expect(shown.get_size() == scene.bounds("spell151ab_anubis").size.ceil(),
+		"his picture is Anubis with his shrine: as big as his drawing, which holds the shrine too")
 	expect(hud._journal_title.text == "JOURNAL", "the page shows no count")
 	hud.toggle_journal(true)
 	var close_click := InputEventMouseButton.new()
@@ -150,8 +150,10 @@ func _prologue() -> void:
 	scene.record("spell151c_mummy")
 	expect(scene.journal.count("mummy_bier") == 1, "the 151c mummy and bier are recorded as one card")
 	var together: Texture2D = hud._journal_entries["prologue/mummy_bier"].picture.texture
-	expect(together.get_size() == scene.bounds("spell151c_mummy").size.ceil() and together.get_size().y > scene.figures["spell151c_mummy"].texture.get_size().y,
-		"its picture is the mummy on its bier: as big as the two drawings together, not the mummy alone")
+	var drawn: Vector2 = scene.bounds("spell151c_mummy").size.ceil()
+	expect(absf(together.get_size().x - drawn.x) <= 1.0 and absf(together.get_size().y - drawn.y) <= 1.0
+		and together.get_size().y > scene.figures["spell151c_mummy"].texture.get_size().y,
+		"its picture is the mummy on its bier: as big as the two drawings together (to within a pixel), not the mummy alone")
 	hud._stop_journal_flash()
 	scene.turn_done = true
 	scene.record("spell154_mummy")

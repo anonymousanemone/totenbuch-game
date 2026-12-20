@@ -2,7 +2,7 @@
 ##
 ## The loose pieces lie on the floor between the two pairs of bouquets as physics bodies, at any
 ## angle. A piece snaps back into its place, upright, only when everything it rests on is already
-## there (`rests_on`, worked out by .claude/skills/build-levels/extract_procession300.py); set down too early it topples
+## there (`rests_on`, worked out by .claude/skills/build-levels/extract_procession.py); set down too early it topples
 ## and falls back to the floor. The palm frond starts lying on the upper shelf (the register line
 ## above the picture) and goes on last. Everything else starts on the floor: at first the pieces
 ## fall through the shelf. After that it holds whatever is let go above it; only a piece in hand crosses it.
@@ -353,16 +353,15 @@ func drop_at(p: Vector2) -> String:
 	if id == "":
 		return ""
 	_let_go()
-	if id in ROUND_BREADS:
-		var target := _round_bread_slot_at(p)
+	if id in ROUND_BREADS:   # the breads need no support: one released over a filled slot just falls
+		var target := _round_bread_slot_at(p, true)
 		if target != "":
-			if not placed.has(target):
-				TRACE.drag_finish(id, p, target, "placed")
-				_place_round_bread(id, target)
-				return "placed"
-			TRACE.drag_finish(id, p, target, "toppled")
-			_fall(id, pieces[target].rect.get_center(), true)
-			return "toppled"
+			TRACE.drag_finish(id, p, target, "placed")
+			_place_round_bread(id, target)
+			return "placed"
+		TRACE.drag_finish(id, p, "floor", "dropped")
+		_fall(id, p, false)
+		return "dropped"
 	if id != "goose" and p.distance_to(pieces[id].rect.get_center()) <= SNAP:
 		if can_place(id):
 			TRACE.drag_finish(id, p, id, "placed")
@@ -376,10 +375,13 @@ func drop_at(p: Vector2) -> String:
 	return "dropped"
 
 
-func _round_bread_slot_at(p: Vector2) -> String:
+## The nearest bread slot within SNAP; `empty_only` skips the slots already filled.
+func _round_bread_slot_at(p: Vector2, empty_only := false) -> String:
 	var closest := ""
 	var distance := SNAP
 	for id in ROUND_BREADS:
+		if empty_only and placed.has(id):
+			continue
 		var candidate: float = p.distance_to(pieces[id].rect.get_center())
 		if candidate <= distance:
 			closest = id
@@ -402,11 +404,15 @@ func _place_round_bread(id: String, slot: String) -> void:
 	changed.emit()
 
 
-## A valid piece snaps into place without waiting for mouse release.
+## A valid piece snaps into place without waiting for mouse release. A bread snaps only into an empty slot,
+## so passing over a filled one does nothing.
 func snap_held(p: Vector2) -> bool:
 	if _held == "" or _held == "goose" or not can_place(_held):
 		return false
-	if p.distance_to(pieces[_held].rect.get_center()) > SNAP:
+	if _held in ROUND_BREADS:
+		if _round_bread_slot_at(p, true) == "":
+			return false
+	elif p.distance_to(pieces[_held].rect.get_center()) > SNAP:
 		return false
 	drop_at(p)
 	return true

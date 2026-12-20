@@ -35,8 +35,8 @@ func _run() -> void:
 	var steps: Dictionary = reader._steps.duplicate()
 	reader.text("procession.bulls", "instructions")
 	reader.text("procession.bulls", "success")
-	var taken: String = reader.text("procession.standards", "feedback", "standard_taken") % ["<standard>", "<bearer>"]
-	expect(taken.contains("<standard>") and taken.contains("<bearer>"), "feedback preserves runtime formatting placeholders")
+	var unsupported: String = reader.text("procession.offering_stand", "feedback", "unsupported") % "<piece>"
+	expect(unsupported.contains("<piece>"), "feedback preserves runtime formatting placeholders")
 	expect(reader._steps == steps, "reading puzzle instructions and success text does not consume hint levels")
 	for puzzle in reader.data.puzzles:
 		if reader.data.puzzles[puzzle].hints.has("find"):
@@ -89,10 +89,15 @@ func _run() -> void:
 	expect(saved == p._hints._steps, "NPC clues and ordinary instructions do not advance Hint-button levels")
 	p.in_table = false
 	p.in_standards = true
-	p.hint()
-	var last: String = p.hud._text
-	p.hint()
-	expect(first == phase_hint(reader, "procession.standards", "sort", 0) and last == phase_hint(reader, "procession.standards", "sort", 1) and p.hud._text == last, "returning preserves the independent ladder and exhausted hints repeat their final answer")
+	var rungs: int = reader.data.puzzles["procession.standards"].hints.phases["sort"].size()
+	var seen: Array[String] = []
+	for k in rungs + 1:   # one hint for each rung after the first, then one more past the end
+		p.hint()
+		seen.append(p.hud._text)
+	var expected := true
+	for k in rungs + 1:
+		expected = expected and seen[k] == phase_hint(reader, "procession.standards", "sort", mini(k + 1, rungs - 1))
+	expect(first == phase_hint(reader, "procession.standards", "sort", 0) and expected, "returning preserves the independent ladder and exhausted hints repeat their final answer")
 	p.in_standards = false
 	p.bulls.active = true
 	p.hint()
@@ -154,8 +159,17 @@ func _run() -> void:
 	encounter = d.ENCOUNTERS.filter(func(e): return e.id == "e41")[0]
 	d.start_fight(encounter)
 	d.hint()
-	expect(d.hud._text == phase_hint(reader, "dangers.e41", "fight", 0), "the sheaf fight hints at its controls")
+	expect(d.hud._text == phase_hint(reader, "dangers.e41", "breath", 0), "without the breath sign the last three fights hint at the choice first")
+	d.hint()
+	d.hint()
+	expect(d.hud._text == phase_hint(reader, "dangers.e41", "breath", 2), "the breath ladder ends on taking the breath sign")
 	d.leave_fight()
+	d.take(d.ENCOUNTERS.filter(func(e): return e.id == "e38")[0], "sail38")
+	d.start_fight(encounter)
+	d.hint()
+	expect(d.hud._text == phase_hint(reader, "dangers.e41", "fight", 0), "with the breath sign the sheaf fight hints at its controls")
+	d.leave_fight()
+	d.items.clear()
 	var plain = d.ENCOUNTERS.filter(func(e): return e.id == "e33")[0]
 	var button := d.hud._hint_box.get_child(0) as TextureButton
 	d.start_fight(plain)

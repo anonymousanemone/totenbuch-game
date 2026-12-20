@@ -5,21 +5,24 @@ saved scene. The MDP is only read, and checked unchanged at the end.
     python .claude/skills/build-levels/build_prologue.py --captions [--into DIR]
     python .claude/skills/build-levels/build_prologue.py --figures ID [ID ...] [--into DIR]
     python .claude/skills/build-levels/build_prologue.py --moveable-vert [--into DIR]
+    python .claude/skills/build-levels/build_prologue.py --list
 
-`--figures` writes only the named figures' sprites (ids as in `level.json`, e.g. spell151de_shrine) and updates or adds
+`--list` prints the layers of the .mdp with their ids (for filling in ASSETS). Every run that writes figures also moves
+their nodes in the saved scene by the shift of each picture's centre, and takes out those of figures that are gone.
+`--figures` writes only the named figures' sprites (ids as in ASSETS, e.g. spell151de_shrine) and updates or adds
 their `level.json` entries (source layer and rectangle); nothing else is touched.
 `--captions` writes only the seven caption sprites in CAPTIONS and their `level.json` entries.
 `--moveable-vert` writes only the `moveable-vert` layer (the row's vertical double lines that slide away, in the
 `guidelines` group) as `moveable_vert.png` with its `level.json` entry, and cuts that ink out of the strips and the
-frame's rule sprites (`rule<stage>_<side>.png`) that held it (the other files are left alone). Survival does the same (extract_survival_pieces.py, MOVEABLE_VERT).
-The full run below predates the 2026-12-02 re-save, which moved `horizont` and `vertical` out of the stage folders into
-one `guidelines` group over the whole canvas; it refuses to run until it reads the lines clipped per stage.
+frame's rule sprites (`rule<stage>_<side>.png`) that held it (the other files are left alone). Survival does the same (extract_survival.py, MOVEABLE_VERT).
 Bottom text, including the repeated 151ab text under 151de, stays in the strips without sprites or registry entries.
 
-The drawing is the visible folder `Folder2067`; each folder in it is one stage, laid out as on the plate: 151ab,
+The drawing is the visible folder `figures`; each folder in it is one stage, laid out as on the plate: 151ab,
 151c and 151de stacked in one column (top to bottom), and 152 and 154 to the left of 151de on its ground. In a stage
 folder the caption IDs identify the interactive captions. The strip layers and any folder inside form the
-stage's strip. The hidden folders (`separated`, `guidelines`) and layers (`pl75`) stay out.
+stage's strip. The frame lines are one `guidelines` group over the whole canvas (`horizont`, `vertical`, and the
+`moveable-vert` lines that slide away), and the bottom text one `bottomtext` group (BOTTOMTEXT says which stage each
+layer belongs to): a stage's strip takes the lines inside its FRAME and its text, and the moveable lines are not in it.
 
 Writes, under godot/ (or DIR/godot with --into, to check the tool without touching the repository):
 
@@ -39,6 +42,7 @@ holds each stage's geometry in its strip's own pixels. The avatar is the process
 """
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -48,13 +52,13 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).parent))
 TOOLS = Path(__file__).resolve().parents[3] / 'tools'
 sys.path[0:0] = [str(TOOLS), str(TOOLS / 'mdp300')]
-from mdp import read_mdp
 from cutlib import canvas_of, save_ink
 from build_scene import save_menu_picture
+from export_assets import Mdp, export_asset, print_listing
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = 'art/guardingbody151-154.mdp'
-DRAWING = 'Folder2067'
+DRAWING = 'figures'
 SCALE = 1.5
 MARGIN = 30
 ORIGIN = (391, 509)          # saved-frame pixel at the scene's (0, 0): 30 px up and left of the drawing
@@ -62,9 +66,24 @@ ORIGIN = (391, 509)          # saved-frame pixel at the scene's (0, 0): 30 px up
 # (x + 391, y + 509) before. Rectangles are written in that saved frame, so level.json and the scene keep their
 # numbers; the canvas arrays are sliced with canvas coordinates (saved minus CANVAS_SHIFT).
 CANVAS_SHIFT = (391, 509)
-STRIP_LAYERS = ('text', 'toptext', 'textlines', 'bottomtext', '151ab bottomtext', 'horizont', 'vertical')
+STRIP_LAYERS = ('text', 'toptext', 'textlines')
 GUIDELINES = 'guidelines'    # the top-level group of the frame lines (2026-12-02 re-save): horizont, vertical, moveable-vert
 MOVEABLE_VERT = 'moveable-vert'
+BOTTOMTEXT = {'2115': '154', '2109': '152', '2144': '151de'}   # the `bottomtext` group (2026-12-16): the text under each stage; 2144 is the 151ab text repeated under 151de
+UNUSED = {'2157', '2151'}    # 151de `hide behind` (was `Layer2158`, 2026-12-16): a flat 31% grey over the shrine lines' band; 154 `sun ray ext` (2026-12-17): nothing uses either
+# Each stage's frame, as canvas pixels (x0, y0, x1, y1): the guideline ink inside it is the stage's. Neighbouring
+# frames overlap by the double rule they share. 151de's left wall below its ground rule is 152's right wall, drawn in
+# 152's strip alone; and the double rule closing 151de's bottom text (canvas row 3184 down) is not one of the vignette's
+# rules, so it does not set the height of the frame sprites.
+FRAMES = {
+    '151ab': (1339, 30, 2053, 1032),
+    '151c': (1340, 1012, 2051, 1909),
+    '151de': (1340, 1889, 2052, 3204),
+    '152': (770, 2201, 1360, 3383),
+    '154': (30, 2201, 790, 3383),
+}
+SHARED_WALL_DRAWN_BY = {('151de', 'left'): '152'}
+BOTTOM_TEXT_RULE = {'151de': 3184}
 # These strips were cut with their caption's ink drawn in (the caption sprite lies over it); 151c's was cut without.
 CAPTION_IN_STRIP = ('151ab', '151de', '152', '154')
 # The procession's framing (procession.gd VIEW_TOP and level.json view_height): the rows from 490 above the ground to
@@ -81,45 +100,81 @@ COLUMN = ['151ab', '151c']
 # no frame rule sprite, papyrus strip or foreground node is made for them.
 ROW_SHARED = [('152', 'left'), ('152', 'right'), ('154', 'right'), ('151de', 'left')]
 ROW = ['151de', '152', '154']
-# Figures: stage, layer name -> (id thing, name, description). Ids read spell<stage>_<thing>.
-FIGURES = {
-    ('151ab', 'mummy left'): ('mummy_left', 'Mummiform figure',
-                              'A figure wrapped like a mummy stands upright at the left of the shrine, its face showing.'),
-    ('151ab', 'mummy right'): ('mummy_right', 'Mummiform figure',
-                               'A figure wrapped like a mummy stands upright at the right of the shrine, its face showing.'),
-    ('151ab', 'anubis'): ('anubis', 'Anubis', 'Anubis, as a jackal, lies on top of a shrine with his tail hanging down.'),
-    ('151ab', 'shrine'): ('shrine', 'Shrine', 'A low shrine with a panelled front stands on four legs.'),
-    ('151c', 'nepthys'): ('nephthys', 'Nephthys', 'A goddess kneels at one end of the bier, the sign of her name on her head.'),
-    ('151c', 'nepthys head'): ('nephthys_head', 'Crown of Nephthys', 'The sign of her name, worn on the head of Nephthys.'),   # cut from `nepthys` (2026-12-02 re-save): a piece to drag back
-    ('151c', 'nepthys ball'): ('nephthys_ball', 'Seal of Nephthys', 'The round seal Nephthys stamps on the ground.'),   # a piece to drag back, like the crowns
-    ('151c', 'isis'): ('isis', 'Isis', 'A goddess kneels at one end of the bier, the sign of her name on her head.'),
-    ('151c', 'isis head'): ('isis_head', 'Crown of Isis', 'The sign of her name, worn on the head of Isis.'),
-    ('151c', 'isis ball'): ('isis_ball', 'Seal of Isis', 'The round seal Isis stamps on the ground.'),
-    ('151c', 'mummy'): ('mummy', 'Mummy', 'The wrapped body lies on its back on the bier.'),
-    ('151c', 'bier'): ('bier', 'Lion bier', 'A bier shaped like a lion, its head at one end and its tail curled up at the other.'),
-    ('151de', 'mummy left'): ('mummy_left', 'Mummiform figure',
-                              'A figure wrapped like a mummy stands upright at the left of the shrine, its face showing.'),
-    ('151de', 'mummy right'): ('mummy_right', 'Mummiform figure',
-                               'A figure wrapped like a mummy stands upright at the right of the shrine, its face showing.'),
-    ('151de', 'anubis'): ('anubis', 'Anubis', 'Anubis, as a jackal, lies on top of a shrine with his tail hanging down.'),
-    ('151de', 'shrine'): ('shrine', 'Shrine', 'A low shrine with a panelled front stands on four legs.'),
-    ('151de', 'shrine lines'): ('shrine_lines', 'Shrine', 'A low shrine with a panelled front stands on four legs.'),   # the shrine's front lines, cut from `shrine` (2026-12-01 re-save)
-    ('151de', 'mummy left beard'): ('mummy_left_beard', 'Beard', ''),
-    ('151de', 'mummy right beard'): ('mummy_right_beard', 'Beard', ''),
-    ('152', 'water'): ('water_jar', 'Water jar', ''),   # id 2110: the 2026-11-30 re-save replaced the offering with this jar
-    ('152', 'stream'): ('stream', 'Stream', ''),
-    ('152', 'bowl'): ('bowl', 'Bowl', 'A shallow bowl at the kneeling woman\'s knees.'),
-    ('152', 'kneeling woman'): ('kneeling_woman', 'Kneeling woman', 'A woman kneels and reaches up toward the seated man.'),
-    ('152', 'seated man'): ('seated_man', 'Seated man', 'A man sits on a low seat, facing the kneeling woman.'),
-    ('152', 'chair'): ('chair', 'Seat', ''),
-    ('154', 'sun disk'): ('sun_disc', 'Sun disc', 'The sun disc hangs above the body on a short stem.'),
-    ('154', 'sun'): ('sun_disc', 'Sun disc', 'The sun disc hangs above the body on a short stem.'),   # the same layer (id 2116), renamed in the 2026-11-30 re-save
-    ('154', 'sky'): ('sky', 'Sky', 'The sign of the sky stretches over the bier.'),
-    ('154', 'sun ray'): ('sun_ray', 'Sun ray', ''),
-    ('154', 'sun ray ext'): ('sun_ray_extension', 'Sun ray', ''),
-    ('154', 'mummy'): ('mummy', 'Mummy', 'The wrapped body lies on its back on the bier.'),
-    ('154', 'bier'): ('bier', 'Lion bier', 'A bier shaped like a lion, its head at one end and its tail curled up at the other.'),
+# The scene's `source_layer_id` of nodes whose layers were merged in the 2026-12-16 re-save.
+SCENE_SOURCES = [('2096+2097', '2096'), ('2106+2107', '2107'),
+                 ('2100', '2169'), ('2101', '2170'), ('2104', '2171')]      # and the 2026-12-17 re-save's new ids
+# Figures: id (spell<stage>_<thing>) -> the stage, its layer (by id in the .mdp; the layer's name is in the comment),
+# its name and description for the registry, and whether the picture is filled (a faint papyrus fill inside its outline,
+# so pieces lying on each other read apart; `filled=False` is the ink alone on transparent). Written by export_assets.
+# `masked=True, mask_pad=0`: the layer is drawn white inside its outline, and that fill is the figure's mask, written as a
+# figure PNG (export_assets.masked_png) with no margin, so the carry shader (moveable_object.gd, prologue.gd) lays the
+# mask straight over the texture. Its `.import` must name the figure importer (godot/addons/figure_textures).
+# An asset of several layers is a combined figure, one picture of them with no registry entry of its own: 151de's Anubis
+# and shrine (one layer since the 2026-12-16 re-save) with the shrine's front lines over them (`blend='over'`: stacked
+# as the separate sprites were). The scene's `Anubis` and `shrine` nodes (registry ids spell151ab_anubis,
+# spell151de_anubis, spell151de_shrine) carry these pictures as their texture.
+ASSETS = {
+    'spell151ab_mummy_left': dict(stage='151ab', layers=['2094'], masked=True, mask_pad=0,
+                             name='Mummiform figure', description='A figure wrapped like a mummy stands upright at the left of the shrine, its face showing.'),   # mummy left
+    'spell151ab_mummy_right': dict(stage='151ab', layers=['2095'], masked=True, mask_pad=0,
+                              name='Mummiform figure', description='A figure wrapped like a mummy stands upright at the right of the shrine, its face showing.'),   # mummy right
+    'spell151ab_anubis_with_shrine': dict(stage='151ab', layers=['2096'],
+                                     name='Anubis', description='Anubis, as a jackal, lies on top of a shrine with his tail hanging down.'),   # anubis — with the shrine in the one layer (2026-12-16 re-save)
+    'spell151c_nephthys': dict(stage='151c', layers=['2099'],
+                          name='Nephthys', description='A goddess kneels at one end of the bier, the sign of her name on her head.'),   # nepthys
+    'spell151c_nephthys_head': dict(stage='151c', layers=['2162'], masked=True, mask_pad=0,
+                               name='Crown of Nephthys', description='The sign of her name, worn on the head of Nephthys.'),   # nepthys head — cut from `nepthys` (2026-12-02 re-save): a piece to drag back
+    'spell151c_nephthys_ball': dict(stage='151c', layers=['2146'], masked=True, mask_pad=0,
+                               name='Seal of Nephthys', description='The round seal Nephthys stamps on the ground.'),   # nepthys ball — a piece to drag back, like the crowns
+    'spell151c_isis': dict(stage='151c', layers=['2169'],
+                      name='Isis', description='A goddess kneels at one end of the bier, the sign of her name on her head.'),   # isis (id 2169 since the 2026-12-17 re-save; was 2100)
+    'spell151c_isis_head': dict(stage='151c', layers=['2161'], masked=True, mask_pad=0,
+                           name='Crown of Isis', description='The sign of her name, worn on the head of Isis.'),   # isis head
+    'spell151c_isis_ball': dict(stage='151c', layers=['2145'], masked=True, mask_pad=0,
+                           name='Seal of Isis', description='The round seal Isis stamps on the ground.'),   # isis ball
+    'spell151c_mummy': dict(stage='151c', layers=['2170'],
+                       name='Mummy', description='The wrapped body lies on its back on the bier.'),   # mummy (id 2170 since the 2026-12-17 re-save; was 2101)
+    'spell151c_bier': dict(stage='151c', layers=['2102'],
+                      name='Lion bier', description='A bier shaped like a lion, its head at one end and its tail curled up at the other.'),   # bier
+    'spell151de_mummy_left': dict(stage='151de', layers=['2171'], masked=True, mask_pad=0,
+                             name='Mummiform figure', description='A figure wrapped like a mummy stands upright at the left of the shrine, its face showing.'),   # mummy left (Layer2172 since the 2026-12-17 re-save; was 2104)
+    'spell151de_mummy_right': dict(stage='151de', layers=['2105'], masked=True, mask_pad=0,
+                              name='Mummiform figure', description='A figure wrapped like a mummy stands upright at the right of the shrine, its face showing.'),   # mummy right
+    'spell151de_anubis_with_shrine': dict(stage='151de', layers=['2107', '2156'], blend='over'),   # shrine (anubis and shrine, one layer since the 2026-12-16 re-save) + shrine lines
+    'spell151de_anubis_with_shrine_base': dict(stage='151de', layers=['2107'],
+                                          name='Shrine', description='A low shrine with a panelled front stands on four legs.'),   # shrine — without the lines, while the balance bar stands in their place
+    'spell151de_shrine_lines': dict(stage='151de', layers=['2156'],
+                               name='Shrine', description='A low shrine with a panelled front stands on four legs.'),   # shrine lines — the shrine's front lines, cut from `shrine` (2026-12-01 re-save)
+    'spell151de_mummy_left_beard': dict(stage='151de', layers=['2147'], masked=True, mask_pad=0,
+                                   name='Beard', description=''),   # mummy left beard
+    'spell151de_mummy_right_beard': dict(stage='151de', layers=['2148'], masked=True, mask_pad=0,
+                                    name='Beard', description=''),   # mummy right beard
+    'spell152_water_jar': dict(stage='152', layers=['2110'], masked=True, mask_pad=0,
+                          name='Water jar', description=''),   # water — id 2110: the 2026-11-30 re-save replaced the offering with this jar
+    'spell152_stream': dict(stage='152', layers=['2150'],
+                       name='Stream', description=''),   # stream
+    'spell152_bowl': dict(stage='152', layers=['2111'], masked=True, mask_pad=0,
+                     name='Bowl', description="A shallow bowl at the kneeling woman's knees."),   # bowl
+    'spell152_kneeling_woman': dict(stage='152', layers=['2112'],
+                               name='Kneeling woman', description='A woman kneels and reaches up toward the seated man.'),   # kneeling woman
+    'spell152_seated_man': dict(stage='152', layers=['2165'],
+                           name='Seated man', description='A man sits on a low seat, facing the kneeling woman.'),   # seated man
+    'spell152_chair': dict(stage='152', layers=['2113'],
+                      name='Seat', description=''),   # chair
+    'spell154_sun_disc': dict(stage='154', layers=['2116'],
+                         name='Sun disc', description='The sun disc hangs above the body on a short stem.'),   # sun — the same layer (id 2116) was named `sun disk` before the 2026-11-30 re-save
+    'spell154_sky': dict(stage='154', layers=['2117'],
+                    name='Sky', description='The sign of the sky stretches over the bier.'),   # sky
+    'spell154_sun_ray': dict(stage='154', layers=['2149'],
+                        name='Sun ray', description=''),   # sun ray
+    'spell154_mummy': dict(stage='154', layers=['2118'], masked=True, mask_pad=0,
+                      name='Mummy', description='The wrapped body lies on its back on the bier.'),   # mummy
+    'spell154_bier': dict(stage='154', layers=['2119'],
+                     name='Lion bier', description='A bier shaped like a lion, its head at one end and its tail curled up at the other.'),   # bier
 }
+COMBINED = {fid: a for fid, a in ASSETS.items() if len(a['layers']) > 1}
+BY_LAYER = {(a['stage'], a['layers'][0]): fid for fid, a in ASSETS.items() if fid not in COMBINED}
+MERGED = {(a['stage'], lid) for a in COMBINED.values() for lid in a['layers']} - set(BY_LAYER)   # only in a combined figure
 # Captions: stage, layer id -> id.
 CAPTIONS = {
     ('151ab', '2093'): 'spell151ab_caption',
@@ -176,20 +231,24 @@ def runs(indices):
 
 class Source:
     def __init__(self, path):
-        self.w, self.h, self.layers, self.chunks, _ = read_mdp(path)
+        self.mdp = Mdp(path)
+        self.w, self.h, self.layers, self.chunks = self.mdp.w, self.mdp.h, self.mdp.layers, self.mdp.chunks
         self.kids = {}
         for layer in self.layers:
             self.kids.setdefault(layer['parentId'], []).append(layer)
         root = next(l for l in self.layers if l['name'] == DRAWING and l['parentId'] == '-1')
         self.stages = {l['name']: l for l in self.kids[root['id']] if l['type'] == 'folder'}
         assert set(self.stages) == set(ORDER), f'stage folders: {sorted(self.stages)}'
-        self.guidelines = next((l for l in self.kids['-1'] if l['name'] == GUIDELINES and l['type'] == 'folder'), None)
+        self.guidelines = next(l for l in self.kids['-1'] if l['name'] == GUIDELINES and l['type'] == 'folder')
+
+    def guideline(self, name):
+        """A layer of the guidelines group (`horizont`, `vertical` or `moveable-vert`)."""
+        found = [l for l in self.kids[self.guidelines['id']] if l['name'] == name]
+        assert len(found) == 1, f'{name}: {len(found)} layers in {GUIDELINES}'
+        return found[0]
 
     def moveable_vert(self):
-        """The `moveable-vert` layer, in the guidelines group."""
-        found = [l for l in self.kids[self.guidelines['id']] if l['name'] == MOVEABLE_VERT]
-        assert len(found) == 1, f'{MOVEABLE_VERT}: {len(found)} layers in {GUIDELINES}'
-        return found[0]
+        return self.guideline(MOVEABLE_VERT)
 
     def ink(self, layer, raw=False):
         return canvas_of(layer, self.w, self.h, self.chunks, raw)
@@ -211,48 +270,60 @@ def bbox(alpha):
 
 
 def export(src, out):
-    assert src.guidelines is None, ('the frame lines are one group over the whole canvas now (guidelines); '
-                                    'use --figures, --captions or --moveable-vert')
     everything = np.zeros((src.h, src.w), np.uint8)
     stages, figures = {}, {}
+    horizont, vertical = src.ink(src.guideline('horizont'), True), src.ink(src.guideline('vertical'), True)
     for key in ORDER:
         folder = src.stages[key]
-        strip = np.zeros_like(everything)
+        fx0, fy0, fx1, fy1 = FRAMES[key]
+        lines = np.zeros_like(everything)
+        lines[fy0:fy1, fx0:fx1] = np.maximum(horizont, vertical)[fy0:fy1, fx0:fx1]
         rules_h = np.zeros_like(everything, bool)
         rules_v = np.zeros_like(everything, bool)
+        rules_h[fy0:fy1, fx0:fx1] = horizont[fy0:fy1, fx0:fx1] > 0
+        rules_v[fy0:fy1, fx0:fx1] = vertical[fy0:fy1, fx0:fx1] > 0
         for layer, direct in src.visible(folder):
             name = layer['name']
             caption = CAPTIONS.get((key, layer['id']))
+            if layer['id'] in UNUSED:
+                continue
+            if (key, layer['id']) in MERGED:
+                everything = np.maximum(everything, src.ink(layer))      # drawn in its combined figure, written below
+                continue
             if caption or (direct and name not in STRIP_LAYERS):
                 if caption:
-                    fid, title, text = caption, f'Spell {key[:3]}', ''
+                    fid, title, text, entry = caption, f'Spell {key[:3]}', '', dict(layers=[layer['id']])
                 else:
-                    assert (key, name) in FIGURES, f'{key}: no figure entry for layer {name!r}'
-                    thing, title, text = FIGURES[key, name]
-                    fid = f'spell{key}_{thing}'
+                    assert (key, layer['id']) in BY_LAYER, f'{key}: no figure entry for layer {layer["id"]} {name!r}'
+                    fid = BY_LAYER[key, layer['id']]
+                    entry = ASSETS[fid]
+                    title, text = entry['name'], entry['description']
                 alpha = src.ink(layer)
                 x0, y0, x1, y1 = bbox(alpha)
-                save_ink(alpha[y0:y1, x0:x1], out, fid)
+                export_asset(src.mdp, fid, entry, out)
                 figures[fid] = dict(stage=key, name=title, description=text, source_layer_id=layer['id'],
                                     source_rect=saved(x0, y0, x1, y1))
                 everything = np.maximum(everything, alpha)
-                continue
-            raw = name in ('horizont', 'vertical')
-            alpha = src.ink(layer, raw)
-            strip = np.maximum(strip, alpha)
-            if direct and name == 'horizont':
-                rules_h |= alpha > 0
-            if direct and name == 'vertical':
-                rules_v |= alpha > 0
+        for fid, entry in COMBINED.items():
+            if entry['stage'] == key:
+                r = export_asset(src.mdp, fid, entry, out)
+                figures[fid] = dict(stage=key, name='', description='', source_layer_id='+'.join(entry['layers']),
+                                    source_rect=saved(r['x'], r['y'], r['x'] + r['w'], r['y'] + r['h']))
+        rows = [r for r in runs(np.nonzero(rules_h.mean(1) > 0.1)[0]) if r[0] < BOTTOM_TEXT_RULE.get(key, src.h)]
+        cols = runs(np.nonzero(rules_v.mean(0) > 0.1)[0])
+        assert len(cols) == 4, f'{key}: vertical rules {cols}'
+        for (k2, side), owner in SHARED_WALL_DRAWN_BY.items():
+            if k2 == key:
+                a, b = (cols[0][0], cols[1][1] + 1) if side == 'left' else (cols[2][0], cols[3][1] + 1)
+                lines[rows[-1][1] + 1:BOTTOM_TEXT_RULE.get(key, src.h), a:b] = 0
+        strip = np.maximum(stage_text(src, key), lines)
         everything = np.maximum(everything, strip)
         x0, y0, x1, y1 = bbox(strip)
         x0, y0, x1, y1 = x0 - MARGIN, y0 - MARGIN, x1 + MARGIN, y1 + MARGIN
         save_ink(crop(strip, y0, y1, x0, x1), out, f'strip{key}')
         # The frame: the vertical double lines (two runs each side), and the double rule each vignette stands on.
-        cols = runs(np.nonzero(rules_v.mean(0) > 0.1)[0])
-        rows = runs(np.nonzero(rules_h.mean(1) > 0.1)[0])
-        assert len(cols) == 4, f'{key}: vertical rules {cols}'
-        figure_bottom = max(canvas(f['source_rect'])[1] + f['source_rect']['h'] for f in figures.values() if f['stage'] == key)
+        figure_bottom = max(canvas(f['source_rect'])[1] + f['source_rect']['h']
+                            for fid, f in figures.items() if f['stage'] == key and fid not in CAPTIONS.values())
         ground = min(r[0] for r in rows if r[0] >= figure_bottom - 12)
         stages[key] = dict(source_rect=saved(x0, y0, x1, y1), width=x1 - x0, height=y1 - y0,
                            ground=ground - y0, top=rows[0][0] - y0, bottom=rows[-1][1] + 1 - y0,
@@ -269,6 +340,7 @@ def export(src, out):
     pad = 20
     rows = (cy + s['top'], cy + s['ground'] + 22)
     wide = np.pad(everything[:, cx:cx + r['w']], ((0, 0), (pad, pad)))
+    (out.parent / 'menu').mkdir(parents=True, exist_ok=True)
     save_menu_picture('prologue', wide, rows, (0, r['w'] + 2 * pad), out.parent / 'menu')
     for key in ORDER:
         s = stages[key]
@@ -289,9 +361,8 @@ def export_captions(src, out):
             cid = CAPTIONS.get((key, layer['id']))
             if cid is None:
                 continue
-            alpha = src.ink(layer)
-            x0, y0, x1, y1 = bbox(alpha)
-            save_ink(alpha[y0:y1, x0:x1], out, cid)
+            r = export_asset(src.mdp, cid, dict(layers=[layer['id']]), out)
+            x0, y0, x1, y1 = r['x'], r['y'], r['x'] + r['w'], r['y'] + r['h']
             level['figures'][cid] = dict(stage=key, source_layer_id=layer['id'], source_rect=saved(x0, y0, x1, y1))
             done.add(cid)
             print(f'{cid}: {x1 - x0}x{y1 - y0} at saved ({x0 + CANVAS_SHIFT[0]}, {y0 + CANVAS_SHIFT[1]})')
@@ -306,34 +377,44 @@ def export_figures(src, out, ids):
     done = set()
     for key in ORDER:
         for layer, direct in src.visible(src.stages[key]):
-            name = layer['name']
             fid = CAPTIONS.get((key, layer['id']))
-            if fid is None and direct and (key, name) in FIGURES:
-                fid = f'spell{key}_{FIGURES[key, name][0]}'
+            entry = dict(layers=[layer['id']])
+            if fid is None and direct and (key, layer['id']) in BY_LAYER:
+                fid = BY_LAYER[key, layer['id']]
+                entry = ASSETS[fid]
             if fid is None or fid not in ids:
                 continue
-            alpha = src.ink(layer)
-            x0, y0, x1, y1 = bbox(alpha)
-            save_ink(alpha[y0:y1, x0:x1], out, fid)
+            r = export_asset(src.mdp, fid, entry, out)
+            x0, y0, x1, y1 = r['x'], r['y'], r['x'] + r['w'], r['y'] + r['h']
             level['figures'][fid] = dict(stage=key, source_layer_id=layer['id'], source_rect=saved(x0, y0, x1, y1))
             done.add(fid)
             print(f'{fid}: {x1 - x0}x{y1 - y0} at saved ({x0 + CANVAS_SHIFT[0]}, {y0 + CANVAS_SHIFT[1]})')
+    for fid in ids:
+        if fid in COMBINED:
+            entry = COMBINED[fid]
+            r = export_asset(src.mdp, fid, entry, out)
+            level['figures'][fid] = dict(stage=entry['stage'], source_layer_id='+'.join(entry['layers']),
+                                         source_rect=saved(r['x'], r['y'], r['x'] + r['w'], r['y'] + r['h']))
+            done.add(fid)
+            print(f'{fid}: {r["w"]}x{r["h"]} at saved ({r["x"] + CANVAS_SHIFT[0]}, {r["y"] + CANVAS_SHIFT[1]})')
     assert done == set(ids), f'no visible layer for {sorted(set(ids) - done)}'
     level_path.write_text(json.dumps(level, indent=1, ensure_ascii=False) + '\n')
 
 
 def stage_text(src, key):
-    """The ink of the stage's text layers on the canvas: what its strip holds besides the frame lines."""
+    """The ink of the stage's text layers on the canvas: what its strip holds besides the frame lines (its bottom
+    text too, and its caption where the strip was cut with it drawn in)."""
     text = np.zeros((src.h, src.w), np.uint8)
     for layer, direct in src.visible(src.stages[key]):
-        if layer['name'] in ('horizont', 'vertical'):
-            continue
         caption = CAPTIONS.get((key, layer['id']))
         if caption and key not in CAPTION_IN_STRIP:
             continue
         if direct and not caption and layer['name'] not in STRIP_LAYERS:
             continue                       # a figure
         text = np.maximum(text, src.ink(layer))
+    for lid, stage in BOTTOMTEXT.items():
+        if stage == key:
+            text = np.maximum(text, src.ink(src.mdp.find(lid)))
     return text
 
 
@@ -377,8 +458,53 @@ def export_moveable_vert(src, out, base):
     level_path.write_text(json.dumps(level, indent=1, ensure_ascii=False) + '\n')
 
 
+def moveable_entry(src, out):
+    """The moveable lines' sprite (written), and its `level.json` entry."""
+    layer = src.moveable_vert()
+    alpha = src.ink(layer, True)
+    x0, y0, x1, y1 = bbox(alpha)
+    save_ink(alpha[y0:y1, x0:x1], out, 'moveable_vert')
+    return dict(source_layer_id=layer['id'], source_rect=saved(x0, y0, x1, y1))
+
+
 def scene_xy(rect):
     return rect['x'] - ORIGIN[0], rect['y'] - ORIGIN[1]
+
+
+def update_scene(scene, old, new, gone=()):
+    """Bring the saved scene in step with new pictures (`old` and `new`: the level's figures before and after).
+    Placement edited in Godot survives: a figure whose picture's centre moved has its nodes moved by as much, and the
+    nodes of `gone` figures (and their textures) are taken out."""
+    if not scene.exists():
+        return
+    text = scene.read_text()
+    resources = dict((i, n) for n, i in re.findall(
+        r'\[ext_resource type="Texture2D"[^\n]*?path="res://assets/prologue/figures/([^"/]+)\.png"[^\n]*? id="([^"]+)"\]', text))
+    ids = {n: i for i, n in resources.items()}
+    moved = {}
+    for fid, f in new.items():
+        o = old.get(fid)
+        if o and fid in ids and o['source_rect'] != f['source_rect']:
+            a, b = o['source_rect'], f['source_rect']
+            moved[ids[fid]] = ((b['x'] + b['w'] / 2) - (a['x'] + a['w'] / 2), (b['y'] + b['h'] / 2) - (a['y'] + a['h'] / 2))
+    drop = {ids[fid] for fid in gone if fid in ids}
+    blocks = text.split('\n\n')
+    kept = []
+    for block in blocks:
+        texture = re.search(r'^texture = ExtResource\("([^"]+)"\)', block, re.M)
+        if block.startswith('[node ') and texture and texture[1] in drop:
+            continue
+        if texture and texture[1] in moved and block.startswith('[node '):
+            dx, dy = moved[texture[1]]
+            def shift(m):
+                return f'position = Vector2({float(m[1]) + dx:g}, {float(m[2]) + dy:g})'
+            block = re.sub(r'^position = Vector2\(([^,]+), ([^)]+)\)', shift, block, count=1, flags=re.M)
+        kept.append(block)
+    text = '\n\n'.join(kept)
+    text = '\n'.join(l for l in text.split('\n') if not any(f'id="{i}"]' in l and l.startswith('[ext_resource') for i in drop))
+    for was, now in SCENE_SOURCES:
+        text = text.replace(f'metadata/source_layer_id = "{was}"', f'metadata/source_layer_id = "{now}"')
+    scene.write_text(text)
 
 
 def write_scene(base, level):
@@ -476,6 +602,17 @@ offset = Vector2(0, {-AVATAR_HEIGHT / 2:g})''')
     scene.write_text('\n'.join(parts) + '\n' + '\n\n'.join(nodes) + '\n')
 
 
+def prepare(base, out):
+    """With `--into DIR`, the level's saved data and scene are copied there first; returns the scene's path."""
+    if base != ROOT:
+        out.mkdir(parents=True, exist_ok=True)
+        (out / 'level.json').write_text((ROOT / 'godot/assets/prologue/level.json').read_text())
+        scene = base / 'godot/scenes/prologue.tscn'
+        scene.parent.mkdir(parents=True, exist_ok=True)
+        scene.write_text((ROOT / 'godot/scenes/prologue.tscn').read_text())
+    return base / 'godot/scenes/prologue.tscn'
+
+
 def main(argv):
     base = ROOT
     if '--into' in argv:
@@ -483,55 +620,53 @@ def main(argv):
     source = ROOT / SOURCE
     digest = sha(source)
     src = Source(source)
+    if '--list' in argv:
+        return print_listing(src.mdp)
     out = base / 'godot/assets/prologue'
-    if '--figures' in argv:
-        ids = [a for a in argv[argv.index('--figures') + 1:] if not a.startswith('--') and a != str(base)]
-        if base != ROOT:
-            out.mkdir(parents=True, exist_ok=True)
-            (out / 'level.json').write_text((ROOT / 'godot/assets/prologue/level.json').read_text())
-        export_figures(src, out, ids)
-        assert sha(source) == digest
-        print('MDP unchanged.')
-        return
+    scene = prepare(base, out)
+    saved_level = out / 'level.json'
+    old = json.loads(saved_level.read_text())['figures'] if saved_level.exists() else {}
     if '--moveable-vert' in argv:
-        if base != ROOT:
-            out.mkdir(parents=True, exist_ok=True)
-            (out / 'level.json').write_text((ROOT / 'godot/assets/prologue/level.json').read_text())
         export_moveable_vert(src, out, base)
-        assert sha(source) == digest
-        print('MDP unchanged.')
-        return
-    if '--captions' in argv:
-        if base != ROOT:
-            out.mkdir(parents=True, exist_ok=True)
-            (out / 'level.json').write_text((ROOT / 'godot/assets/prologue/level.json').read_text())
+    elif '--figures' in argv:
+        ids = [a for a in argv[argv.index('--figures') + 1:] if not a.startswith('--') and a != str(base)]
+        export_figures(src, out, ids)
+        update_scene(scene, old, json.loads(saved_level.read_text())['figures'])
+    elif '--captions' in argv:
         export_captions(src, out)
-        assert sha(source) == digest
-        print('MDP unchanged.')
-        return
-    stages, figures = export(src, out)
-    row = [stages[k] for k in ROW]
-    left = min(s['source_rect']['x'] + s['outer_left'] for s in row) - ORIGIN[0]
-    right = max(s['source_rect']['x'] + s['outer_right'] for s in row) - ORIGIN[0]
-    ground = stages[ROW[0]]['source_rect']['y'] + stages[ROW[0]]['ground'] - ORIGIN[1]
-    level = dict(source=SOURCE, sha256=digest, origin=list(ORIGIN),
-                 width=max(s['source_rect']['x'] + s['width'] for s in stages.values()) - ORIGIN[0],
-                 height=max(s['source_rect']['y'] + s['height'] for s in stages.values()) - ORIGIN[1],
-                 ground=ground, view_top=ground - ABOVE_GROUND, view_height=ground + BELOW_GROUND,
-                 view_left=left, view_right=right, scale=SCALE, avatar='procession/avatar',
-                 order=ORDER, column=COLUMN, row=ROW, stages=stages,
-                 figures={fid: dict(stage=f['stage'], source_layer_id=f['source_layer_id'], source_rect=f['source_rect'])
-                          for fid, f in figures.items()},
-                 columns={})
-    (out / 'level.json').write_text(json.dumps(level, indent=1, ensure_ascii=False) + '\n')
-    registry = out / 'registry.json'
-    if not registry.exists() or not json.loads(registry.read_text()).get('entries'):
-        entries = {fid: dict(name=f['name'], descriptions=dict(default=f['description']),
-                             reference='as drawn') for fid, f in figures.items()}
-        old = json.loads(registry.read_text()) if registry.exists() else {}
-        registry.write_text(json.dumps(dict(references=old.get('references', {}), entries=entries),
-                                       indent=1, ensure_ascii=False) + '\n')
-    write_scene(base, level)
+        update_scene(scene, old, json.loads(saved_level.read_text())['figures'])
+    else:
+        stages, figures = export(src, out)
+        row = [stages[k] for k in ROW]
+        left = min(s['source_rect']['x'] + s['outer_left'] for s in row) - ORIGIN[0]
+        right = max(s['source_rect']['x'] + s['outer_right'] for s in row) - ORIGIN[0]
+        ground = stages[ROW[0]]['source_rect']['y'] + stages[ROW[0]]['ground'] - ORIGIN[1]
+        level = dict(source=SOURCE, sha256=digest, origin=list(ORIGIN),
+                     width=max(s['source_rect']['x'] + s['width'] for s in stages.values()) - ORIGIN[0],
+                     height=max(s['source_rect']['y'] + s['height'] for s in stages.values()) - ORIGIN[1],
+                     ground=ground, view_top=ground - ABOVE_GROUND, view_height=ground + BELOW_GROUND,
+                     view_left=left, view_right=right, scale=SCALE, avatar='procession/avatar',
+                     order=ORDER, column=COLUMN, row=ROW, stages=stages,
+                     figures={fid: dict(stage=f['stage'], source_layer_id=f['source_layer_id'], source_rect=f['source_rect'])
+                              for fid, f in figures.items()},
+                     moveable_vert=moveable_entry(src, out),
+                     columns={})
+        before = json.loads(saved_level.read_text()) if saved_level.exists() else {}
+        for key, entry in stages.items():
+            was = before.get('stages', {}).get(key)
+            if was and was['source_rect'] != entry['source_rect']:
+                print(f'WARNING: stage {key} moved from {was["source_rect"]} to {entry["source_rect"]}: '
+                      f'its strip, frame and figures in the scene need moving by hand.')
+        saved_level.write_text(json.dumps({**before, **level}, indent=1, ensure_ascii=False) + '\n')
+        registry = out / 'registry.json'
+        if not registry.exists() or not json.loads(registry.read_text()).get('entries'):
+            entries = {fid: dict(name=f['name'], descriptions=dict(default=f['description']),
+                                 reference='as drawn') for fid, f in figures.items()}
+            prior = json.loads(registry.read_text()) if registry.exists() else {}
+            registry.write_text(json.dumps(dict(references=prior.get('references', {}), entries=entries),
+                                           indent=1, ensure_ascii=False) + '\n')
+        write_scene(base, level)
+        update_scene(scene, old, level['figures'], gone=set(old) - set(level['figures']))
     assert sha(source) == digest
     print('MDP unchanged.')
 

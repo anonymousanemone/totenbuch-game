@@ -1,6 +1,6 @@
 # Playtest report: P01, run faec2d6d-b8ba-48a3-a4ba-f3981d1c633e (with observer notes)
 
-Analysed by Sonnet 5.5 (claude-sonnet-5-5). No subagents were used. Citations are `T:<line>` in `project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl`. **Observed** means a trace line or data file shows it. **Interpretation** is my reading and may be wrong. Frustration guesses are inferred from behaviour only.
+Analysed by Sonnet 5.5 (claude-sonnet-5-5). No subagents were used. Citations are `T:<line>` in `project-docs/telemetry/playtraces/p01-totenbuch-trace-faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl`. **Observed** means a trace line or data file shows it. **Interpretation** is my reading and may be wrong. Frustration guesses are inferred from behaviour only.
 
 ## 1. Run basis
 

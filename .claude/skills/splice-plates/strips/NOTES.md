@@ -133,7 +133,7 @@ This records every step, so text (captions, columns, the hieroglyph blocks under
   - Their redraw is in the `bod_300dpi` folders, made by `tools/mdp300/`; originals are in `_backup_before_300dpi/`.
   - Each piece was matched back to its plate by fitting a scale, rotation and shift, so the redraw follows your adjustments.
   - The per-piece fits are in the scratch pickles (`fit_*.pkl`). They are not kept in the repo; re-run `run2.py`/`run3.py` to regenerate them.
-- **The Godot procession:** cut from the bod1-15 redraw by `.claude/skills/build-levels/extract_procession300.py`. Its click regions are measured on the strip (`STRIP_HOTSPOTS`, `SLOT_HITS`, `STRIP_SPRITES`).
+- **The Godot procession:** cut from the bod1-15 redraw by `.claude/skills/build-levels/extract_procession.py`. Its click regions are measured on the strip (`STRIP_HOTSPOTS`, `SLOT_HITS`, `STRIP_SPRITES`).
 
 ## Known limits
 - The auto layout uses a uniform 1.5× scale and hasn't been hand-aligned.

@@ -44,58 +44,6 @@
    "static": true
   },
   {
-   "layer_id": "127",
-   "name": "canopy frame",
-   "folder": "pre-barque",
-   "asset": "figures/canopy_frame.png",
-   "rect": {
-    "x": 13527,
-    "y": 236,
-    "w": 142,
-    "h": 290
-   },
-   "static": true
-  },
-  {
-   "layer_id": "128",
-   "name": "man hauling the canopy",
-   "folder": "pre-barque",
-   "asset": "figures/canopy_hauler.png",
-   "rect": {
-    "x": 13297,
-    "y": 245,
-    "w": 230,
-    "h": 281
-   },
-   "static": true
-  },
-  {
-   "layer_id": "129",
-   "name": "anubis on a chest",
-   "folder": "pre-barque",
-   "asset": "figures/anubis_on_chest.png",
-   "rect": {
-    "x": 13032,
-    "y": 256,
-    "w": 250,
-    "h": 270
-   },
-   "static": true
-  },
-  {
-   "layer_id": "130",
-   "name": "man hauling anubis",
-   "folder": "pre-barque",
-   "asset": "figures/anubis_hauler.png",
-   "rect": {
-    "x": 12807,
-    "y": 254,
-    "w": 240,
-    "h": 272
-   },
-   "static": true
-  },
-  {
    "layer_id": "99",
    "name": "sledge",
    "folder": "haul",
@@ -166,10 +114,10 @@
    "folder": "standards",
    "asset": "figures/emb_e5.png",
    "rect": {
-    "x": 9880,
+    "x": 9832,
     "y": 194,
-    "w": 71,
-    "h": 73
+    "w": 119,
+    "h": 336
    },
    "static": false
   },
@@ -179,10 +127,10 @@
    "folder": "standards",
    "asset": "figures/emb_e6.png",
    "rect": {
-    "x": 10049,
+    "x": 10030,
     "y": 201,
-    "w": 110,
-    "h": 53
+    "w": 129,
+    "h": 329
    },
    "static": false
   },
@@ -192,10 +140,10 @@
    "folder": "standards",
    "asset": "figures/emb_e7.png",
    "rect": {
-    "x": 10258,
+    "x": 10217,
     "y": 182,
-    "w": 65,
-    "h": 76
+    "w": 115,
+    "h": 347
    },
    "static": false
   },
@@ -205,10 +153,10 @@
    "folder": "standards",
    "asset": "figures/emb_e8.png",
    "rect": {
-    "x": 10426,
+    "x": 10393,
     "y": 192,
-    "w": 85,
-    "h": 60
+    "w": 118,
+    "h": 338
    },
    "static": false
   },
@@ -218,10 +166,10 @@
    "folder": "standards",
    "asset": "figures/emb_e1.png",
    "rect": {
-    "x": 9069,
+    "x": 9036,
     "y": 184,
-    "w": 104,
-    "h": 75
+    "w": 137,
+    "h": 347
    },
    "static": false
   },
@@ -231,10 +179,10 @@
    "folder": "standards",
    "asset": "figures/emb_e2.png",
    "rect": {
-    "x": 9276,
+    "x": 9246,
     "y": 184,
-    "w": 68,
-    "h": 68
+    "w": 113,
+    "h": 346
    },
    "static": false
   },
@@ -244,10 +192,10 @@
    "folder": "standards",
    "asset": "figures/emb_e3.png",
    "rect": {
-    "x": 9487,
+    "x": 9450,
     "y": 189,
-    "w": 74,
-    "h": 73
+    "w": 117,
+    "h": 341
    },
    "static": false
   },
@@ -257,25 +205,12 @@
    "folder": "standards",
    "asset": "figures/emb_e4.png",
    "rect": {
-    "x": 9669,
+    "x": 9652,
     "y": 187,
-    "w": 119,
-    "h": 81
+    "w": 136,
+    "h": 343
    },
    "static": false
-  },
-  {
-   "layer_id": "131",
-   "name": "standard-bearers",
-   "folder": "standards",
-   "asset": "figures/standard_bearers.png",
-   "rect": {
-    "x": 9006,
-    "y": 246,
-    "w": 1488,
-    "h": 287
-   },
-   "static": true
   },
   {
    "layer_id": "140",
@@ -352,19 +287,6 @@
     "y": 383,
     "w": 232,
     "h": 148
-   },
-   "static": false
-  },
-  {
-   "layer_id": "163",
-   "name": "plumes_wrong",
-   "folder": "bulls",
-   "asset": "figures/wrong_plumes.png",
-   "rect": {
-    "x": 6886,
-    "y": 218,
-    "w": 77,
-    "h": 104
    },
    "static": false
   },
@@ -915,32 +837,6 @@
    "static": false
   },
   {
-   "layer_id": "115",
-   "name": "man",
-   "folder": "water game",
-   "asset": "figures/water_priest_cutout.png",
-   "rect": {
-    "x": 2221,
-    "y": 199,
-    "w": 200,
-    "h": 331
-   },
-   "static": false
-  },
-  {
-   "layer_id": "109",
-   "name": "arms",
-   "folder": "water game",
-   "asset": "figures/water_arm.png",
-   "rect": {
-    "x": 2219,
-    "y": 198,
-    "w": 86,
-    "h": 134
-   },
-   "static": false
-  },
-  {
    "layer_id": "154",
    "name": "kneeling woman",
    "folder": "opening of mouth",
@@ -1080,6 +976,32 @@
     "y": 303,
     "w": 55,
     "h": 46
+   },
+   "static": false
+  },
+  {
+   "layer_id": "127+128",
+   "name": "canopy_with_hauler",
+   "folder": "pre-barque",
+   "asset": "figures/canopy_with_hauler.png",
+   "rect": {
+    "x": 13297,
+    "y": 236,
+    "w": 372,
+    "h": 290
+   },
+   "static": false
+  },
+  {
+   "layer_id": "129+130",
+   "name": "anubis_chest_with_hauler",
+   "folder": "pre-barque",
+   "asset": "figures/anubis_chest_with_hauler.png",
+   "rect": {
+    "x": 12807,
+    "y": 254,
+    "w": 475,
+    "h": 272
    },
    "static": false
   }

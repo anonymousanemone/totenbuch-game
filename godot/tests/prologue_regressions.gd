@@ -8,6 +8,20 @@ func expect(condition: bool, label: String) -> void:
 	print(("PASS " if condition else "FAIL ") + label)
 	if not condition:
 		failures.append(label)
+## The piece is drawn opaque with the mask its picture carries (told so by `has_mask`), not one worked out from the ink.
+func _drawn_mask_used(piece: MoveableObject) -> bool:
+	var material := piece.sprite.material as ShaderMaterial
+	var mask = piece.sprite.texture.get_meta("figure_mask", null)
+	return piece.has_mask and material != null and mask != null and material.get_shader_parameter("carry_mask") == mask
+
+
+## The sprite's material is the figure shader laying the mask drawn in its picture over it (its modulate tints the ink alone).
+func _drawn_with_shader(scene, sprite: Sprite2D) -> bool:
+	var material := sprite.material as ShaderMaterial
+	return material != null and material.shader == scene.FIGURE_SHADER \
+		and material.get_shader_parameter("carry_mask") == sprite.texture.get_meta("figure_mask", null)
+
+
 func frames(count := 4) -> void:
 	for i in count:
 		await process_frame
@@ -90,14 +104,15 @@ func _run() -> void:
 		await tutorial_off(tag)
 		await balance_sweep(tag)
 		await notes(tag)
+		await jar_on_her_hand(tag)
 		var scene = load("res://scenes/prologue.tscn").instantiate()
 		var authored: Array = scene.get_node("Figures").find_children("*", "Sprite2D", true, false)
 		root.add_child(scene)
 		await frames(8)
 		expect(scene.figures.size() == scene._descriptions.entries.size() and authored.all(func(sp): return scene._descriptions.entries.has(sp.get_meta("registry_id"))),
 			tag + "every registry entry is a saved sprite, and every sprite has an entry")
-		expect(scene.drawings("spell151ab_anubis").size() == 2 and scene.figures["spell151ab_anubis"].get_parent() == scene.get_node("Figures/Spell151ab/Anubis"),
-			tag + "151ab's Anubis and shrine are one thing in one node")
+		expect(scene.drawings("spell151ab_anubis").size() == 1 and scene.figures["spell151ab_anubis"].get_parent() == scene.get_node("Figures/Spell151ab/Anubis"),
+			tag + "151ab's Anubis and shrine are one combined sprite")
 		expect(scene.get_node("Hitboxes").get_child_count() == scene.figures.size(), tag + "every figure has a hitbox")
 		expect(scene.get_node("Foreground").z_index > scene.avatar.z_index, tag + "in the column the frames' rules lie over the avatar")
 		expect(scene.get_node("Foreground").is_visible_in_tree(), tag + "and they are shown: the papyrus hides him as he leaves and enters, so he never walks out past a double line in view")
@@ -366,6 +381,8 @@ func lessons(tag: String) -> void:
 	expect(scene.hud._text == scene._descriptions.text("spell152_bowl") and scene._carried.count("spell152_bowl") == 1,
 		tag + "clicking the offerings while carrying them reads their description")
 	expect(scene._carried == [bl, br, "spell152_water_jar", "spell152_bowl"], tag + "he can carry both beards, the jar and the bowl at once")
+	expect(scene._carried.all(func(id): return _drawn_mask_used(scene._pieces[id])),
+		tag + "what he carries is drawn opaque with the mask drawn in its layer, not one worked out from the ink")
 	for id in scene._carried:
 		scene._pieces[id].follow()
 		var pose: Transform2D = scene.CARRY_POSES[id]
@@ -429,7 +446,7 @@ func lessons(tag: String) -> void:
 	expect(scene._shrine_lines.get_meta("registry_id") == scene.SHRINE and scene._pick(lines_at) == scene.ANUBIS and scene.drawings(scene.SHRINE).size() == 2,
 		tag + "the shrine's lines are part of the shrine: one registry entry, picked as Anubis")
 	scene._set_hover(scene.ANUBIS)
-	expect(scene._glows.size() == 1 and (scene._glows[0].material as ShaderMaterial).get_shader_parameter("extra_b_size").x > 0.0,
+	expect(scene._glows.size() == 1 and (scene._glows[0].material as ShaderMaterial).get_shader_parameter("extra_size").x > 0.0,
 		tag + "Anubis, his shrine and its lines glow as one")
 	scene._set_hover("")
 	var space := InputEventKey.new()
@@ -477,7 +494,7 @@ func lessons(tag: String) -> void:
 			expect(b.outcome == "", tag + "a good press does not end the game")
 	expect(seen == [[0, b.SIZES[0]], [1, b.SIZES[0]], [0, b.SIZES[1]], [1, b.SIZES[1]], [0, b.SIZES[2]], [1, b.SIZES[2]]], tag + "the turns alternate and the coloured part shrinks: %s" % [seen])
 	await frames(3)
-	expect(shrine_lines.visible, tag + "the shrine's lines are back when the game is over")
+	expect(shrine_body.texture == scene.SHRINE_COMPOSITE and not shrine_lines.visible, tag + "the shrine's lines are back (drawn in its picture) when the game is over")
 	expect(scene.balance_done and not scene._minigame, tag + "six good presses win the balance")
 	await create_timer(0.4).timeout
 	expect(absf(scene._pivot.rotation) < 0.01 and absf(right_pivot.rotation) < 0.01, tag + "and both mummiforms stand upright")
@@ -528,13 +545,17 @@ func lessons(tag: String) -> void:
 	scene.reset()
 	var mummy: Sprite2D = scene.figures["spell154_mummy"]
 	var rays: Array = scene.drawings(scene.RAY)
-	expect(rays.size() == 2 and rays.all(func(ray): return ray.get_index() < mummy.get_index()),
-		tag + "both rays share one hotspot and are behind the unturned mummy")
+	expect(rays.size() == 1 and rays.all(func(ray): return ray.get_index() < mummy.get_index()),
+		tag + "the ray is one hotspot and is behind the unturned mummy")
 	expect(rays.all(func(ray): return not ray.visible and not scene._descriptions.hit(ray, ray.global_position)),
 		tag + "and they are not drawn, or hit, until the ending")
 	var material := mummy.material as ShaderMaterial
 	expect(material != null and material.shader == scene.FIGURE_SHADER and material.get_shader_parameter("use_carry_mask"),
 		tag + "the mummy's silhouette covers the rays")
+	expect(material != null and material.get_shader_parameter("carry_mask") == mummy.texture.get_meta("figure_mask", null),
+		tag + "and that silhouette is the mask drawn in its layer, not one worked out from the ink")
+	expect(scene.SIGNS.keys().all(func(id): return _drawn_with_shader(scene, scene.figures[id])),
+		tag + "each sign is drawn with the figure shader and the mask drawn in its layer, so a red flash tints its ink and not its fill")
 	expect(mummy.scale.x < 0.0, tag + "the 154 mummy starts mirrored")
 	var c := mummy.global_position
 	scene._press("spell154_mummy", c)
@@ -675,7 +696,10 @@ func hints(tag: String) -> void:
 	scene.hint()
 	expect(scene.hud._text == beards.phases.beards[0].text + more, tag + "with a beard in his hand Hint climbs the beards' ladder")
 	scene.record("spell151de_mummy_right_beard")
+	scene._set_hover("spell151de_mummy_right")      # he clicked a mummiform: it glows under the pointer
+	expect(not scene._glows.is_empty(), tag + "a mummiform under the pointer glows")
 	scene._balance_begin()
+	expect(scene._hover == "" and scene._glows.is_empty(), tag + "the glow of the mummiform he clicked is gone when the balance begins")
 	var balance: Dictionary = scene.PUZZLES.new().data.puzzles["prologue.balance"].hints
 	var before: String = scene.hud._text
 	scene.hint()
@@ -713,7 +737,8 @@ func notes(tag: String) -> void:
 	await frames(3)
 	scene._on_left_wall()
 	await frames(3)
-	expect(hud._text != blocked, tag + "two pushes against 151ab's closed left wall say nothing")
+	var not_yet: String = scene.PUZZLES.text("prologue.signs", "feedback", "blocked")
+	expect(hud._text == not_yet, tag + "two pushes against 151ab's closed left wall say he has not fixed what is wrong yet")
 	scene._on_left_wall()
 	expect(hud._text == blocked, tag + "the third says why he cannot move on")
 	scene.record("spell154_mummy")
@@ -727,11 +752,81 @@ func notes(tag: String) -> void:
 	expect(hud._text == scene.PUZZLES.message("interaction.pick_up") % "the mummiform figure", tag + "dragging a mummiform up says he picks it up")
 	scene._drag_release(left.global_position + Vector2(0, -300))
 	expect(hud._text == scene.PUZZLES.text("prologue.swap", "feedback", "wrong_drop"), tag + "dropped away, it slides back and says so")
+	var proceed: String = scene.PUZZLES.text("prologue.swap", "feedback", "proceed")
+	scene._solve_swap()
+	scene._update_proceed(1.0)
+	expect(hud._text == scene.PUZZLES.text("prologue.swap", "success"), tag + "the swap set right and standing still, the success line stays for now")
+	scene._update_proceed(scene.PROCEED_DELAY)
+	expect(hud._text == proceed, tag + "after PROCEED_DELAY s he is told he may walk left")
+	scene.reset()
+	hud.dismiss_intro()
+	scene._solve_swap()
+	scene.avatar.position.x -= 5.0
+	scene._update_proceed(0.0)
+	expect(hud._text == proceed, tag + "or at once on his first step left")
 	scene.queue_free()
 	await frames(2)
 
 
 ## A mummiform that has fallen lies still while the screen slides back: the view closes only once it has landed.
+## Carries the jar from under the second Anubis and releases it at `point`; true when it is put into her hands.
+func jar_released_at(point: Vector2) -> bool:
+	var scene = load("res://scenes/prologue.tscn").instantiate()
+	root.add_child(scene)
+	await frames(8)
+	scene.reset()
+	scene.place("151de")
+	var jar_id := "spell152_water_jar"
+	var jar: Sprite2D = scene.figures[jar_id]
+	scene.record(jar_id)
+	scene._pieces[jar_id].follow()
+	scene._press(jar_id, jar.global_position)
+	scene._drag_motion(jar.global_position + Vector2(0, -80))
+	scene._drag_release(point)
+	var done: bool = scene.jar_done
+	scene.free()
+	return done
+
+
+## The first point, in the woman's drawing `region` (her picture's px), that is on her ink and passes `ok`; INF if none.
+func first_ink_point(scene, region: Rect2, ok: Callable) -> Vector2:
+	var woman: Sprite2D = scene.figures[scene.WOMAN]
+	for y in range(int(region.position.y), int(region.end.y)):
+		for x in range(int(region.position.x), int(region.end.x)):
+			var world: Vector2 = woman.to_global(Vector2(x, y) + woman.get_rect().position)
+			if scene._descriptions.hit(woman, world) and ok.call(world):
+				return world
+	return Vector2.INF
+
+
+## The jar goes back into her upraised hand anywhere on it and her forearm, even outside the old 40 px box; her head,
+## her other hand and the ground beside her refuse it.
+func jar_on_her_hand(tag: String) -> void:
+	var probe = load("res://scenes/prologue.tscn").instantiate()
+	root.add_child(probe)
+	await frames(8)
+	var old_box: Rect2 = probe._drop_target("spell152_water_jar")
+	var woman: Sprite2D = probe.figures[probe.WOMAN]
+	var forearm := first_ink_point(probe, Rect2(104, 46, 66, 18), func(p): return not old_box.has_point(p))
+	var hand := first_ink_point(probe, Rect2(130, 12, 35, 20), func(p): return true)
+	var head := first_ink_point(probe, Rect2(20, 20, 50, 60), func(p): return true)
+	var other_hand := first_ink_point(probe, Rect2(120, 120, 60, 50), func(p): return true)
+	var off := Vector2(woman.global_position.x - 400.0, woman.global_position.y)
+	probe.free()
+	expect(forearm != Vector2.INF and not old_box.has_point(forearm), tag + "a point on her forearm lies outside the old box")
+	expect(hand != Vector2.INF and other_hand != Vector2.INF and head != Vector2.INF, tag + "points on her hand, head and other hand were found on her ink")
+	var hand_taken: bool = await jar_released_at(hand)
+	expect(hand_taken, tag + "a release on her upraised hand puts the jar in her hands")
+	var forearm_taken: bool = await jar_released_at(forearm)
+	expect(forearm_taken, tag + "a release on her forearm, outside the old box, puts the jar in her hands")
+	var head_taken: bool = await jar_released_at(head)
+	expect(not head_taken, tag + "a release on her head is refused")
+	var other_taken: bool = await jar_released_at(other_hand)
+	expect(not other_taken, tag + "a release on her other hand, the bowl's, is refused")
+	var off_taken: bool = await jar_released_at(off)
+	expect(not off_taken, tag + "a release beside her is refused")
+
+
 func slide_back(scene, tag: String, case: String) -> void:
 	var waited := 0.0
 	while scene._minigame and waited < 5.0:
@@ -827,12 +922,17 @@ func signs(tag: String) -> void:
 	var crown: String = scene.CROWN
 	var crown_sprite: Sprite2D = scene.figures[crown]
 	var home: Vector2 = crown_sprite.position
-	var picked_up: String = scene.PUZZLES.message("prologue.sign_of") % scene._descriptions.entries[scene.SIGNS[crown]].name
+	var picked_up: String = scene._descriptions.text(crown)
 	scene.record(crown)
-	expect(hud._text == picked_up and not scene._pieces[crown].locked_in_place, tag + "(signs) a click on a loose crown says it is picked up")
+	expect(hud._text == picked_up and not scene._pieces[crown].locked_in_place, tag + "(signs) a click on a loose crown shows its description")
+	expect(scene._descriptions.line(crown).speaker == scene._descriptions.entries[crown].name and UI.shaking(crown_sprite),
+		tag + "(signs) it is labelled with the sign's name, and the click shakes it")
 	hud.say("", "")
 	scene.crown_read = false
+	await frames(3)
 	scene._press(crown, crown_sprite.global_position)
+	expect(not UI.shaking(crown_sprite) and is_zero_approx(crown_sprite.rotation) and is_zero_approx(scene._drag.origin.get_rotation()),
+		tag + "(signs) a press mid-shake stops it, and the drag starts from the rest transform")
 	scene._drag_motion(crown_sprite.global_position + Vector2(0, 40))
 	expect(hud._text == picked_up and scene._pieces[crown].state == MoveableObject.State.HELD and scene._carried.is_empty(),
 		tag + "(signs) dragged, it says so too, and it is held by the pointer, not carried")
@@ -857,6 +957,18 @@ func signs(tag: String) -> void:
 	var whole: String = scene.SIGNS[crown]
 	expect(scene._pick(scene._descriptions.sprite_bounds(crown_sprite).get_center()) == whole and scene.drawings(whole).has(crown_sprite),
 		tag + "(signs) once on, it is picked as its goddess")
+	scene.record(whole)
+	expect(not UI.shaking(crown_sprite) and is_zero_approx(crown_sprite.rotation) and hud._text != picked_up,
+		tag + "(signs) a placed sign does not shake, and a click on her does not say it comes loose")
+	var probe := Node2D.new()      # the shared shake: from a rest turn, shaken again mid-shake, it ends back at that rest
+	probe.rotation = 0.1
+	root.add_child(probe)
+	UI.shake(probe)
+	await frames(3)
+	UI.shake(probe)
+	await create_timer(0.6).timeout
+	expect(not UI.shaking(probe) and is_equal_approx(probe.rotation, 0.1), tag + "(signs) a shake clicked again mid-shake ends exactly at rest")
+	probe.queue_free()
 	scene._set_hover(whole)
 	expect(scene._glows.size() == 1, tag + "(signs) and glows with her as one")
 	scene._set_hover("")
@@ -964,8 +1076,8 @@ func crown_tutorial(tag: String) -> void:
 	await frames(2)
 	expect(scene.crown_read and tutorial.step == "" and not hud.is_focused() and scene.avatar.keys
 		and scene.figures[scene.CROWN].self_modulate == Color.WHITE
-		and hud._text == scene._pick_up_line(scene.CROWN),
-		tag + "(crown) read on arrival: it says it is picked up, the dark fades, and he is free")
+		and hud._text == scene._descriptions.text(scene.CROWN),
+		tag + "(crown) read on arrival: it says it comes loose, the dark fades, and he is free")
 	tutorial._process(tutorial.CROWN_DELAY + 1.0)
 	expect(tutorial.step == "", tag + "(crown) and the step is not repeated")
 	scene.queue_free()
@@ -1371,6 +1483,7 @@ func balance_sweep(tag: String) -> void:
 	scene.record(scene.LEANING)
 	var walking_zoom: float = scene.camera.zoom.x
 	var rule_y: float = (scene._pin_row() - scene.camera.position.y) * walking_zoom + scene.get_viewport_rect().size.y / 2.0
+	var wall_x := func() -> float: return (scene._back_wall() - scene.camera.position.x) * scene.camera.zoom.x + scene.get_viewport_rect().size.x / 2.0
 	var staying := {}      # what must not move: the captions, the strips (rules, bottom text)
 	for node in [scene.get_node("Strip/Strip152"), scene.get_node("Strip/Strip154"), scene.get_node("Strip/Strip151de"),
 			scene.get_node("Figures/Spell152/spell152_caption_title"), scene.get_node("Figures/Spell154/spell154_caption_title"),
@@ -1383,10 +1496,12 @@ func balance_sweep(tag: String) -> void:
 	expect(scene._minigame and scene._push_goal == scene.PUSH and scene._push_amount == 0.0, tag + "the sweep waits for the camera, then starts")
 	while scene._push_amount <= 0.0 and scene._minigame:
 		await process_frame
-	var held: Vector2 = scene.camera.position
+	var wall: float = wall_x.call()
+	var wall_still := true
 	while scene._push_amount < scene.PUSH and scene._minigame:
 		await process_frame
-	expect(scene.camera.position.x == held.x, tag + "the camera does not move sideways while the slat slides out")
+		wall_still = wall_still and absf(wall_x.call() - wall) < 0.5
+	expect(wall_still, tag + "the back wall (151de's right double line) stays where it is drawn on screen as the view closes in: only the left line moves")
 	await process_frame
 	expect(is_equal_approx(scene.camera.zoom.x, walking_zoom * SCROLL_CAMERA.OPEN_ZOOM),
 		tag + "the picture is framed closer as it slides out (ScrollCamera.OPEN_ZOOM)")
@@ -1641,7 +1756,7 @@ func signs_spotted(tag: String) -> void:
 	tutorial._process(tutorial.CROWN_DELAY + 1.0)
 	expect(tutorial.step == "", tag + "(spotted) and the crown step does not come")
 	scene.record("spell151c_isis_head")
-	expect(tutorial.step == "" and hud._text == scene._pick_up_line("spell151c_isis_head"), tag + "(spotted) a second sign only says it is picked up")
+	expect(tutorial.step == "" and hud._text == scene._descriptions.text("spell151c_isis_head"), tag + "(spotted) a second sign only says it comes loose")
 	scene.queue_free()
 	await frames(2)
 	root.get_node("Scroll").tutorial = false

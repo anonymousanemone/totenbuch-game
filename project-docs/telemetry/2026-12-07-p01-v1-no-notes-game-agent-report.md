@@ -2,7 +2,7 @@
 
 Date of report: 2026-12-07. Analysis model: Claude Sonnet 5.5 (`claude-sonnet-5-5`). No subagent was spawned.
 
-Conventions. `T:<n>` is line n of `project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl`. "Summary row" means a row of `python3 tools/trace_summary.py` run on that trace with `--author-attempt` for attempts 61 and 62. **[O]** marks an observed action in the trace. **[I]** marks an interpretation. Durations are time spent in an attempt, not time stuck.
+Conventions. `T:<n>` is line n of `project-docs/telemetry/playtraces/p01-totenbuch-trace-faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl`. "Summary row" means a row of `python3 tools/trace_summary.py` run on that trace with `--author-attempt` for attempts 61 and 62. **[O]** marks an observed action in the trace. **[I]** marks an interpretation. Durations are time spent in an attempt, not time stuck.
 
 ## 1. Run, build, completeness
 

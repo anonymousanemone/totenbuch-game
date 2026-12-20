@@ -63,6 +63,22 @@ func _message_lifetime(level) -> void:
 	await create_timer(0.32).timeout
 	expect(hud._text == "" and not hud._tag.visible, "a duration override expires after play resumes")
 
+	# the tag hidden by an expired line and shown again a frame or two later (a player clicking one figure after another)
+	# is as wide as its speaker's name, whichever name came before
+	var names := ["Jackal standard", "Ibis standard", "Placenta standard", "Bull standard", "Scribe", "Vulture standard"]
+	var small: Array[String] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in 400:
+		hud.say(names[rng.randi() % names.size()], "A line.", "default", 0.3)
+		if rng.randf() < 0.3:
+			hud._show_line("", "", "default")
+		var waited := rng.randi() % 3
+		for f in waited:
+			await process_frame
+		if waited > 0 and hud._tag.visible and hud._tag.size.x + 0.5 < hud._tag.get_combined_minimum_size().x:
+			small.append(hud._tag_label.text)
+	expect(small.is_empty(), "the speaker's tag is never narrower than its name after spam clicking %s" % [small.slice(0, 3)])
 	hud.say("Scribe", "Expiring line", "default", 0.01)
 	hud.say_later("Scribe", "Scheduled after clear", 0.04)
 	hud._expiry.custom_step(0.3)
@@ -370,7 +386,7 @@ func _test_procession_scenes() -> void:
 		if not level.SCROLL_CAMERA.visible_rect(level.camera, level.get_viewport_rect().size).has_point(level.avatar.position):
 			print("FRAME ", level.SCROLL_CAMERA.visible_rect(level.camera, level.get_viewport_rect().size), " avatar=", level.avatar.position)
 		level.act_slot("pole1")
-		expect(level.hud._text.begins_with(level.PUZZLES.text("procession.standards", "feedback", "standard_taken").get_slice("%s", 0)), "taking a standard says what you took")
+		expect(level.held != "" and level.slot.pole1 == "", "taking a standard-bearer takes him from his place")
 		level.hint()
 		expect(in_phase(level._hints, "procession.standards", "sort", level.hud._text), "carried-standard hint stays with the sorting task")
 		if side < 0:

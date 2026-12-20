@@ -3,7 +3,7 @@
 ## The scroll reads right to left. The player (the adoring deceased of spell 30) walks left
 ## through the vignettes. Clicking a creature describes it. Clicking its spear takes the
 ## spear-bearer's place and starts the fight. Space thrusts. The spell-38 gate waits until the preceding dangers are overcome. Solving an encounter puts the vignette back as it is drawn on the plate.
-## Positions come from assets/dangers/level.json, written by .claude/skills/build-levels/extract_dangers300.py from the
+## Positions come from assets/dangers/level.json, written by .claude/skills/build-levels/extract_dangers.py from the
 ## hand-made 300-dpi strip bod31-42.mdp. Distances below are in 200-dpi plate pixels and are
 ## multiplied by `unit` (level.json `scale`).
 ## Combat behavior lives in the per-minigame scripts; this scene owns shared state,
@@ -118,6 +118,8 @@ var _hover := []                ## the actors glowing under the pointer
 var _caption := {}              ## the encounter whose caption glows under the pointer
 var _caption_glow: Sprite2D
 var _caption_inks := {}         ## caption id -> the strip's ink inside its cell (what its hover glow covers)
+var _web_escape: JavaScriptObject
+var _web_escape_down := false
 
 @onready var avatar: Node2D = $Avatar
 @onready var _item_poses := {"ankh38": $Avatar/CarryAnkh, "sail38": $Avatar/CarryBreath}
@@ -199,6 +201,37 @@ func _ready() -> void:
 	reset()
 	Scroll.resume(self)
 	_maybe_run_cli()
+	if OS.has_feature("web"):
+		_web_escape = JavaScriptBridge.create_callback(_on_web_escape)
+		var window := JavaScriptBridge.get_interface("window")
+		for kind in ["keydown", "keyup", "fullscreenchange"]:
+			window.addEventListener(kind, _web_escape, true)
+
+
+func _exit_tree() -> void:
+	if _web_escape != null:
+		var window := JavaScriptBridge.get_interface("window")
+		for kind in ["keydown", "keyup", "fullscreenchange"]:
+			window.removeEventListener(kind, _web_escape, true)
+
+
+## The engine handles a keydown on the canvas. The browser can instead send it to the page,
+## or handle fullscreen Escape itself and send only a release or a fullscreen change.
+func _on_web_escape(args: Array) -> void:
+	var event: JavaScriptObject = args[0]
+	var leave := false
+	if event.type == "fullscreenchange":
+		leave = JavaScriptBridge.get_interface("document").fullscreenElement == null
+	elif event.key == "Escape":
+		var tag: Variant = event.target.tagName
+		if event.type == "keydown":
+			_web_escape_down = true
+			leave = not event.repeat and tag in ["BODY", "HTML"]
+		else:
+			leave = not _web_escape_down and tag in ["CANVAS", "BODY", "HTML"]
+			_web_escape_down = false
+	if leave and not fight.is_empty() and not finished and not hud.is_blocking():
+		leave_fight()
 
 
 func playtest_actions() -> Array:
@@ -488,13 +521,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	# [↑] [↓] lean spell 41's bearer to the band above or below
-	if not fight.is_empty() and fight.kind == "sheaf" and (event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down")):
-		sheaf._sheaf_aim(-1 if event.is_action_pressed("ui_up") else 1)
+	if not fight.is_empty() and fight.kind == "sheaf" and (event.is_action_pressed("game_up") or event.is_action_pressed("game_down")):
+		sheaf._sheaf_aim(-1 if event.is_action_pressed("game_up") else 1)
 		get_viewport().set_input_as_handled()
 		return
 	# [→] hops spell 39's bearer back from a large wave, [←] forward to the fold again
-	if not fight.is_empty() and fight.kind == "apep" and (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")):
-		apep._apep_step(1 if event.is_action_pressed("ui_right") else -1)
+	if not fight.is_empty() and fight.kind == "apep" and (event.is_action_pressed("game_left") or event.is_action_pressed("game_right")):
+		apep._apep_step(1 if event.is_action_pressed("game_right") else -1)
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseMotion:
@@ -522,9 +555,9 @@ func _trace_held_control(event: InputEvent) -> void:
 	var control := ""
 	if event.keycode == KEY_SHIFT:
 		control = "heka"
-	elif event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down") or event.keycode in [KEY_W, KEY_S]:
+	elif event.is_action_pressed("game_up") or event.is_action_pressed("game_down"):
 		control = "move" if "move" in held else ""
-	elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right") or event.keycode in [KEY_A, KEY_D]:
+	elif event.is_action_pressed("game_left") or event.is_action_pressed("game_right"):
 		if "step" in held:
 			control = "step"
 		elif "turn" in held and (fight.kind not in ["crocs", "creep"] or fight.get("both", false)):    # ← → turn only with foes on both sides
@@ -991,6 +1024,8 @@ func hint() -> void:
 
 
 func _fight_hint_phase() -> String:
+	if fight.e.id in AFTER_CHOICE and not "sail38" in items:     # without the breath sign, the hints point back to the choice
+		return "breath"
 	return "heka" if fight.kind == "crocs" and fight.get("heka_on", false) else "fight"
 
 
@@ -1238,7 +1273,10 @@ func _unarm(e: Dictionary) -> void:
 ## Out of a fight, not won: the creature still awaits you.
 func _left_fight_line(e: Dictionary) -> String:
 	var entry: Dictionary = _descriptions.entries[e.id]
-	return _hints.message("dangers.left_fight_plural" if entry.get("plural", false) else "dangers.left_fight") % entry.short_name
+	var line: String = _hints.message("dangers.left_fight_plural" if entry.get("plural", false) else "dangers.left_fight") % entry.short_name
+	if _breath_clue_given and e.id in AFTER_CHOICE and items.is_empty():      # once the breath clue is due, every exit repeats it until a sign is taken
+		line += " " + _hints.message("dangers.breath_clue")
+	return line
 
 
 func _feedback_text(key: String) -> String:
@@ -1689,7 +1727,7 @@ func _tick_breath(dt: float) -> void:
 		_life_clue_hold = LIFE_CLUE_READ_SECONDS
 
 
-## The heka signs in the caption of encounter `id` (cut by .claude/skills/build-levels/extract_dangers300.py, one set per vignette).
+## The heka signs in the caption of encounter `id` (cut by .claude/skills/build-levels/extract_dangers.py, one set per vignette).
 func _heka_words(id: String) -> Array:
 	var h = level.get("heka", {})
 	return h.get(id, []) if h is Dictionary else h
@@ -1733,6 +1771,7 @@ func _clue_sign_at(p: Vector2) -> String:
 ## The spear-bearer crumbles away (scripts/dangers/dissolve.gdshader).
 func _disintegrate(e: Dictionary) -> void:
 	_trace_fight_end("failure")
+	lunging_snake.bearer_undress(e)          # he crumbles as plain ink, not as the papyrus-filled picture
 	var mat := ShaderMaterial.new()
 	mat.shader = DISSOLVE
 	UI.dissolve(mat)
@@ -1785,8 +1824,9 @@ func _crocs_close(then := Callable()) -> void:
 				a.set_meta("alpha", a.modulate.a)
 	fight.pos = fight.stand
 	fight.facing = -1
+	var open: float = fight.open
 	var t := _fight_tween()
-	t.tween_method(_croc_open, 1.0, 0.0, CROC_OPEN)
+	t.tween_method(_croc_open, open, 0.0, CROC_OPEN * open)
 	t.tween_callback(func():
 		if not fight.is_empty() and fight.kind in ARENA_FIGHTS:
 			if then.is_valid():
@@ -1797,6 +1837,9 @@ func _crocs_close(then := Callable()) -> void:
 
 func _crocs_cleanup() -> void:
 	_kill_fight_tweens()
+	lunging_snake.bearer_undress(fight.e)
+	if fight.kind == "crocs":
+		crocodiles._crocs_undress()
 	if fight.kind == "lunge":
 		lunging_snake._lunge_undress()
 	if fight.kind == "creep":
@@ -1946,7 +1989,7 @@ func actor_rect(n: String) -> Rect2:
 	return Rect2(a.position.x - size.x / 2.0, a.position.y - size.y, size.x, size.y)
 
 
-## The spear lands on a creature: its own noise (snakes squeal, beetles crunch, crocodiles bark, Apep roars).
+## The spear lands on a creature: its own noise (snakes squeal, beetles crunch, crocodiles growl, Apep roars).
 ## The bearer's bite is `_damage_shake` (a digital blip).
 func _creature_struck() -> void:
 	TRACE.result(fight.get("e", {}).get("id", ""), "hit")
@@ -1975,13 +2018,6 @@ func _hurt(n: CanvasItem) -> void:
 
 func _flash(n: CanvasItem) -> void:
 	UI.flash(n)
-
-
-func _shake(n: Node2D) -> void:
-	var t := create_tween()
-	for i in 4:
-		t.tween_property(n, "rotation", 0.04 if i % 2 == 0 else -0.04, 0.05)
-	t.tween_property(n, "rotation", 0.0, 0.05)
 
 
 func _update_camera(delta: float) -> void:
@@ -2303,6 +2339,26 @@ func _autotest() -> void:
 			e.id + " the journal does not change while the fight is on (starting it is another attempt)")
 		heard.clear()
 		var bites_before := bites
+		# the mask the sheet carries: his poses cut from it hold exactly the sheet's ink (R), with every inked pixel inside (G)
+		var carries: bool = _sheet_tex.has_meta("figure_mask") and (_sheet_tex.get_meta("figure_mask") as Texture2D).get_size() == _sheet_tex.get_size() + Vector2(4, 4)
+		var cut_ok: bool = carries
+		if carries:
+			var frames: Array = lunging_snake.filled_frames(e.spear)
+			cut_ok = frames.size() == sheet.poses.size()
+			for i in [0, frames.size() - 1]:
+				var cut: PackedByteArray = (frames[i] as Texture2D).get_image().get_data()
+				var plain: PackedByteArray = _sheet_frame(e.spear, i, false).get_image().get_data()
+				var w: int = int(sheet.cell[0])
+				for y in int(sheet.cell[1]):
+					for x in w:
+						var o: int = ((y + 2) * (w + 4) + x + 2) * 4
+						var q: int = (y * w + x) * 4
+						var ink := int(float(plain[q + 3]) / 255.0 * 255.0)
+						cut_ok = cut_ok and cut[o] == ink and (ink <= 64 or cut[o + 1] == 255)
+		expect.call(cut_ok, e.id + " the sheet carries his mask: the poses cut from it hold the sheet's ink, every inked pixel inside")
+		var dressed: bool = e.kind in ["lunge", "twin", "donkey"]       # the fights where what passes behind him must be hidden
+		expect.call(_picture(actors[e.spear]).has_meta("filled") == dressed and (_picture(actors[e.spear]).material != null) == dressed,
+			e.id + (" the bearer is filled with papyrus in this fight" if dressed else " the bearer stays plain ink in this fight"))
 		match e.kind:
 			"crocs": crocodiles.autotest(e, expect)
 			"twin": two_snakes.autotest(e, expect)
@@ -2316,6 +2372,8 @@ func _autotest() -> void:
 		expect.call(audio == null or bites == bites_before or "dangers.bitten" in heard, e.id + " the bearer bitten makes his own noise")
 		end_fight()  # the real game waits half a second first
 		expect.call(solved.has(e.id), e.id + " overcome")
+		expect.call(not _picture(actors[e.spear]).has_meta("filled") and _picture(actors[e.spear]).material == null,
+			e.id + " the bearer is plain ink again once the fight is over")
 		expect.call(actors[e.spear].visible and _journal_due.is_empty() and hud._journal_entries[card_key].text != recorded,
 			e.id + " the bearer stands once it is won, and the journal records the win")
 		var glows := func(n): return _picture(actors[n]).get_children().any(func(c): return c is CanvasItem and c.material is ShaderMaterial and (c.material as ShaderMaterial).get_shader_parameter("level") == UI.Glow.SUCCESS)

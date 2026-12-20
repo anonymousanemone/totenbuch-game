@@ -7,7 +7,7 @@
    "name": "Mummiform figure",
    "descriptions": {
     "default": "A figure wrapped like a mummy stands upright beside the shrine, its face showing.",
-    "wrong_sides": "A mummiform figure with a fake beard and wrapped body stands stiffly. Oddly, it faces away from Anubis."
+    "wrong_sides": "A mummiform figure with a fake beard and wrapped body stands stiffly. Oddly, it stands on the wrong side of Anubis."
    },
    "reference": "as drawn"
   },
@@ -15,7 +15,7 @@
    "name": "Mummiform figure",
    "descriptions": {
     "default": "A figure wrapped like a mummy stands upright beside the shrine, its face showing.",
-    "wrong_sides": "Another mummiform figure with a fake beard and wrapped body stands stiffly. Oddly, it faces away from Anubis."
+    "wrong_sides": "Another mummiform figure with a fake beard and wrapped body stands stiffly. Oddly, it stands on the wrong side of Anubis."
    },
    "reference": "as drawn"
   },
@@ -36,14 +36,14 @@
   "spell151c_nephthys_head": {
    "name": "Crown of Nephthys",
    "descriptions": {
-    "default": "The sign of her name, worn on the head of Nephthys."
+    "default": "The sign of Nephthys. It comes loose."
    },
    "reference": "as drawn"
   },
   "spell151c_nephthys_ball": {
    "name": "Seal of Nephthys",
    "descriptions": {
-    "default": "The round seal Nephthys stamps on the ground."
+    "default": "The sign of Nephthys. It comes loose."
    },
    "reference": "as drawn"
   },
@@ -57,14 +57,14 @@
   "spell151c_isis_head": {
    "name": "Crown of Isis",
    "descriptions": {
-    "default": "The sign of her name, worn on the head of Isis."
+    "default": "The sign of Isis. It comes loose."
    },
    "reference": "as drawn"
   },
   "spell151c_isis_ball": {
    "name": "Seal of Isis",
    "descriptions": {
-    "default": "The round seal Isis stamps on the ground."
+    "default": "The sign of Isis. It comes loose."
    },
    "reference": "as drawn"
   },

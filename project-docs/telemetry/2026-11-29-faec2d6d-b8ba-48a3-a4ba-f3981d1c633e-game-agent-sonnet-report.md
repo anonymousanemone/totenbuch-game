@@ -1,6 +1,6 @@
 # Playtest report: run faec2d6d-b8ba-48a3-a4ba-f3981d1c633e (29 Nov 2026)
 
-Written by the agent running as Sonnet 5.5 (`claude-sonnet-5-5`), not Haiku, despite the filename. Lines are in `project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl` (`T:`). Quoted rows are from `python3 tools/trace_summary.py` run with `--author-attempt ...:61` and `...:62`.
+Written by the agent running as Sonnet 5.5 (`claude-sonnet-5-5`), not Haiku, despite the filename. Lines are in `project-docs/telemetry/playtraces/p01-totenbuch-trace-faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl` (`T:`). Quoted rows are from `python3 tools/trace_summary.py` run with `--author-attempt ...:61` and `...:62`.
 
 Labels: **Observed** means a logged action at a cited line. **Interpretation** means my reading.
 

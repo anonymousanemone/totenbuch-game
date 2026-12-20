@@ -25,6 +25,9 @@ const CROC_GRACE := 5.0         ## the spear point counts this close outside a c
 const CROC_LANE := 70.0         ## spacing of the heights the crocodiles come at
 const BEARER_SPEED := 260.0     ## how fast the bearer moves
 const CROC_FORWARD := 30.0      ## in one-sided fights he stands this far in front of where he is drawn
+const FIGURE := preload("res://scripts/figure.gdshader")
+const CROC_DEPTH_GAP := 10.0    ## a crocodile lower than another by more than this is drawn in front of it
+const FILL_PAD := 2             ## the room round a crocodile's picture that figure_mask.gd keeps for its fill
 
 
 func _crocs_start(e: Dictionary) -> void:
@@ -73,6 +76,7 @@ func _crocs_start(e: Dictionary) -> void:
 		var start = Vector2(full.position.x + (0.12 + 0.13 * i) * (game.fight.stand.x - full.position.x), 0.0)
 		start.y = float(lanes[i % lanes.size()]) - _croc_head(a, 1).y
 		game.fight.crocs.append({"node": a, "s": "wait", "home": a.get_meta("home"), "start": start, "speed": 0.0, "dir": 1, "red": false})
+		_croc_dress(game._picture(a))
 	game._arena_open()
 
 
@@ -82,14 +86,65 @@ func _croc_head(a: Node2D, dir: int) -> Vector2:
 	return Vector2(size.x * 0.46 * dir, -size.y * 0.78)
 
 
+## For this fight only, as the donkey is: a crocodile is drawn opaque, papyrus inside its outline, so one
+## passing over another (or over the bearer) hides it as the drawing does. The mask is the one its layer in the
+## .mdp is drawn with (figure_mask.gd finds it in the picture; none there, it is worked out from the ink).
+## Its plain picture is kept in the sprite's `plain` meta: the outline test and the copies use that.
+func _croc_dress(sp: Sprite2D) -> void:
+	if sp.has_meta("plain"):
+		return
+	sp.set_meta("plain", sp.texture)
+	sp.texture = game.FIGURE_MASK.create_texture(sp.texture, FILL_PAD)
+	sp.offset -= Vector2(FILL_PAD, FILL_PAD)
+	var fm := ShaderMaterial.new()
+	fm.shader = FIGURE
+	UI.paper(fm)
+	sp.material = fm
+
+
+## Which crocodile is drawn over which: one lower on the screen (by more than CROC_DEPTH_GAP) is in front, and of
+## two at nearly one height the one that came in later is in front. Waiting ones came in at the start.
+## The bearer is in front of all of them, at whatever height (z stays above 0 so none goes behind the papyrus).
+func _croc_depth() -> void:
+	var order: Array = game.fight.crocs.duplicate()
+	order.sort_custom(func(a, b):       # a behind b?
+		var dy: float = b.node.position.y - a.node.position.y
+		if absf(dy) > CROC_DEPTH_GAP:
+			return dy > 0.0
+		return float(a.get("t0", 0.0)) < float(b.get("t0", 0.0)))
+	for i in order.size():
+		game._picture(order[i].node).z_index = i
+	for nm in [game.fight.e.spear, game.fight.e.spear + "_pole"]:
+		game._picture(game.actors[nm]).z_index = order.size()
+
+
+## The drawn crocodiles as they were before the fight (the copies are freed with it).
+func _crocs_undress() -> void:
+	for c in game.fight.crocs:
+		var sp: Sprite2D = game._picture(c.node)
+		if sp.has_meta("plain"):
+			sp.texture = sp.get_meta("plain")
+			sp.remove_meta("plain")
+			sp.offset += Vector2(FILL_PAD, FILL_PAD)
+			sp.material = null
+		sp.z_index = 0
+	for nm in [game.fight.e.spear, game.fight.e.spear + "_pole"]:
+		game._picture(game.actors[nm]).z_index = 0
+
+
+## A crocodile's own picture, without the room for the fill.
+func _plain_of(sp: Sprite2D) -> Texture2D:
+	return sp.get_meta("plain") if sp.has_meta("plain") else sp.texture
+
+
 var _solids := {}        ## crocodile texture -> its outline filled in (Image, alpha = solid)
 
 
 ## Does the point `p` lie on crocodile `c`: inside its drawn outline (filled), or within CROC_GRACE?
 func _on_croc(c: Dictionary, p: Vector2) -> bool:
 	var sp: Sprite2D = game._picture(c.node)
-	var solid := _solid_of(sp.texture)
-	var q := sp.to_local(p) - sp.offset
+	var solid := _solid_of(_plain_of(sp))
+	var q := sp.to_local(p) - sp.offset - (Vector2(FILL_PAD, FILL_PAD) if sp.has_meta("plain") else Vector2.ZERO)
 	var w := solid.get_width()
 	var h := solid.get_height()
 	var g = CROC_GRACE * game.unit
@@ -175,6 +230,7 @@ func _crocs(dt: float) -> void:
 		if game.fight.thrust >= game.THRUST_TIME[0] + game.THRUST_TIME[1]:
 			game.fight.thrust = -1.0
 	game.fight.red = maxf(0.0, game.fight.red - dt)
+	_croc_depth()
 	game._place_bearer()
 	if game.fight.lost:
 		return
@@ -228,11 +284,9 @@ func _crocs(dt: float) -> void:
 
 ## The arrow keys (or WASD); ← → only where he can turn.
 func _keys() -> Vector2:
-	var mv := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
-	mv.x += float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
+	var mv := Vector2(Input.get_axis("game_left", "game_right"), Input.get_axis("game_up", "game_down"))
 	if not game.fight.both:
 		mv.x = 0.0
-	mv.y += float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
 	return mv
 
 
@@ -434,7 +488,6 @@ func _croc_dies(c: Dictionary) -> void:
 
 
 func _croc_bites(c: Dictionary) -> void:
-	Sound.play("dangers.croc")
 	game.fight.red = 0.8
 	if game.fight.tut == "":
 		game.fight.health -= 1
@@ -509,7 +562,8 @@ func _croc_launch(speed: float) -> bool:
 	else:
 		var from: Node2D = game.actors[e.foes[game.rng.randi() % e.foes.size()]]
 		var size: Vector2 = from.get_meta("size")
-		var a = game._make_actor(game._picture(from).texture, Rect2(Vector2.ZERO, size))
+		var a = game._make_actor(_plain_of(game._picture(from)), Rect2(Vector2.ZERO, size))
+		_croc_dress(game._picture(a))
 		var dir = -1 if game.fight.both and game.rng.randf() < 0.5 else 1
 		game._picture(a).flip_h = dir < 0
 		var busy: Array = game.fight.crocs.filter(func(x): return x.s == "crawl" and x.dir == dir).map(func(x): return _snout(x).y)
@@ -617,6 +671,39 @@ func autotest(e: Dictionary, expect: Callable) -> void:
 		expect.call(is_equal_approx(game.fight.barrier - game.fight.stand.x, 0.25 * game.fight.full.size.x) and game.fight.pos == game.fight.stand, e.id + " he stands a quarter of the screen from the back wall, not against it")
 	if e.get("both_sides", false):
 		expect.call(game.fight.stand.x == game.fight.full.get_center().x, e.id + " with crocodiles on both sides he stands in the middle")
+	# depth: one lower than another by more than CROC_DEPTH_GAP is in front; at nearly one height, the later one
+	if game.fight.crocs.size() >= 2:
+		var a: Dictionary = game.fight.crocs[0]
+		var b: Dictionary = game.fight.crocs[1]
+		var kept := [a.node.position, b.node.position, a.get("t0"), b.get("t0")]
+		var z := func(c: Dictionary) -> int: return game._picture(c.node).z_index
+		a.node.position.y = 300.0
+		b.node.position.y = 300.0 + CROC_DEPTH_GAP + 1.0
+		a.t0 = 5.0           # (the later one, but the lower one wins)
+		b.t0 = 1.0
+		_croc_depth()
+		expect.call(z.call(b) > z.call(a), e.id + " a crocodile lower than another is drawn in front of it")
+		b.node.position.y = 300.0 + CROC_DEPTH_GAP - 1.0
+		_croc_depth()
+		expect.call(z.call(a) > z.call(b), e.id + " at nearly one height the one that came in later is in front")
+		var bz: int = game._picture(game.actors[e.spear]).z_index
+		var all_behind := true
+		for y in [0.0, 300.0, 700.0, 1200.0]:        # a crocodile at any height, above him or below him
+			a.node.position.y = y
+			b.node.position.y = y + CROC_DEPTH_GAP + 1.0
+			_croc_depth()
+			bz = game._picture(game.actors[e.spear]).z_index
+			all_behind = all_behind and bz > z.call(a) and bz > z.call(b) and bz > 0 and z.call(a) >= 0 and z.call(b) >= 0
+		expect.call(all_behind, e.id + " the bearer is in front of every crocodile at any height, and none goes behind the papyrus")
+		a.node.position = kept[0]
+		b.node.position = kept[1]
+		for i in 2:
+			var c: Dictionary = game.fight.crocs[i]
+			if kept[2 + i] == null:
+				c.erase("t0")
+			else:
+				c.t0 = kept[2 + i]
+		_croc_depth()
 	# a snout far from the tip is not struck
 	var far: Dictionary = game.fight.crocs.filter(func(c): return c.s == "crawl" or c.s == "wait")[0]
 	far.s = "crawl"

@@ -11,11 +11,8 @@
 [ext_resource type="Texture2D" uid="uid://utk8so6kj8fd" path="res://assets/procession/figures/goose_bearer.png" id="layer_77"]
 [ext_resource type="Texture2D" uid="uid://cehyd07nf00qv" path="res://assets/procession/figures/mourners.png" id="layer_119"]
 [ext_resource type="Texture2D" uid="uid://dk8felh8430lt" path="res://assets/procession/figures/mourning_women.png" id="layer_121"]
-[ext_resource type="Texture2D" uid="uid://dmbmlanvr3ov7" path="res://assets/procession/figures/canopy_frame.png" id="layer_127"]
-[ext_resource type="Texture2D" uid="uid://caktkujv4pjph" path="res://assets/procession/figures/canopy_hauler.png" id="layer_128"]
-[ext_resource type="Texture2D" uid="uid://dv6d3b2rfau7" path="res://assets/procession/figures/anubis_on_chest.png" id="layer_129"]
-[ext_resource type="Texture2D" uid="uid://isgnbvw6sr36" path="res://assets/procession/figures/anubis_hauler.png" id="layer_130"]
-[ext_resource type="Texture2D" uid="uid://v2vqwk83he55" path="res://assets/procession/figures/standard_bearers.png" id="layer_131"]
+[ext_resource type="Texture2D" uid="uid://merpytnr5dne" path="res://assets/procession/figures/canopy_with_hauler.png" id="layer_127"]
+[ext_resource type="Texture2D" uid="uid://qlcgpo02wrnw" path="res://assets/procession/figures/anubis_chest_with_hauler.png" id="layer_129"]
 [ext_resource type="Texture2D" uid="uid://c7m8evi0ihxi4" path="res://assets/procession/figures/two_women.png" id="layer_140"]
 [ext_resource type="Texture2D" uid="uid://dtxcpqcieirwf" path="res://assets/procession/figures/yoke_bearer.png" id="layer_142"]
 [ext_resource type="Texture2D" uid="uid://dhc6n60vm4ly3" path="res://assets/procession/figures/canopy_bearer.png" id="layer_143"]
@@ -255,43 +252,19 @@ centered = false
 metadata/source_layer_id = "121"
 metadata/registry_id = "women_mourners"
 
-[node name="canopy_hauler" type="Node2D" parent="Figures" unique_id=1807610779]
-
-[node name="canopy_frame" type="Sprite2D" parent="Figures/canopy_hauler" unique_id=1998625185]
-position = Vector2(13527, 236)
+[node name="canopy_frame" type="Sprite2D" parent="Figures" unique_id=1998625185]
+position = Vector2(13297, 236)
 texture = ExtResource("layer_127")
 centered = false
-metadata/source_layer_id = "127"
+metadata/source_layer_id = "127+128"
 metadata/registry_id = "canopy_frame"
 
-[node name="man_hauling_the_canopy" type="Sprite2D" parent="Figures/canopy_hauler" unique_id=1977111158]
-position = Vector2(13297, 245)
-texture = ExtResource("layer_128")
-centered = false
-metadata/source_layer_id = "128"
-metadata/registry_id = "canopy_frame"
-
-[node name="chest_hauler" type="Node2D" parent="Figures" unique_id=1521879629]
-
-[node name="anubis_on_a_chest" type="Sprite2D" parent="Figures/chest_hauler" unique_id=1071921291]
-position = Vector2(13032, 256)
+[node name="anubis_on_a_chest" type="Sprite2D" parent="Figures" unique_id=1071921291]
+position = Vector2(12807, 254)
 texture = ExtResource("layer_129")
 centered = false
-metadata/source_layer_id = "129"
+metadata/source_layer_id = "129+130"
 metadata/registry_id = "anubis_on_a_chest"
-
-[node name="man_hauling_anubis" type="Sprite2D" parent="Figures/chest_hauler" unique_id=566533427]
-position = Vector2(12807, 254)
-texture = ExtResource("layer_130")
-centered = false
-metadata/source_layer_id = "130"
-metadata/registry_id = "anubis_on_a_chest"
-
-[node name="standard_bearers" type="Sprite2D" parent="Figures" unique_id=1452843401]
-position = Vector2(9006, 246)
-texture = ExtResource("layer_131")
-centered = false
-metadata/source_layer_id = "131"
 
 [node name="two_women" type="Sprite2D" parent="Figures" unique_id=1388312666]
 position = Vector2(8753, 243)
@@ -423,49 +396,49 @@ metadata/registry_id = "stela"
 [node name="Standards" type="Node2D" parent="Pieces" unique_id=1030382754]
 
 [node name="jackal" type="Sprite2D" parent="Pieces/Standards" unique_id=51612338]
-position = Vector2(9069, 184)
+position = Vector2(9036, 184)
 texture = ExtResource("tex_emb_e1")
 centered = false
 metadata/piece_id = "emb_e1"
 
 [node name="ibis" type="Sprite2D" parent="Pieces/Standards" unique_id=1011763125]
-position = Vector2(9276, 184)
+position = Vector2(9246, 184)
 texture = ExtResource("tex_emb_e2")
 centered = false
 metadata/piece_id = "emb_e2"
 
 [node name="falcon1" type="Sprite2D" parent="Pieces/Standards" unique_id=286110525]
-position = Vector2(9487, 189)
+position = Vector2(9450, 189)
 texture = ExtResource("tex_emb_e3")
 centered = false
 metadata/piece_id = "emb_e3"
 
 [node name="bull" type="Sprite2D" parent="Pieces/Standards" unique_id=1167180061]
-position = Vector2(9669, 187)
+position = Vector2(9652, 187)
 texture = ExtResource("tex_emb_e4")
 centered = false
 metadata/piece_id = "emb_e4"
 
 [node name="vulture" type="Sprite2D" parent="Pieces/Standards" unique_id=619598494]
-position = Vector2(9880, 194)
+position = Vector2(9832, 194)
 texture = ExtResource("tex_emb_e5")
 centered = false
 metadata/piece_id = "emb_e5"
 
 [node name="placenta" type="Sprite2D" parent="Pieces/Standards" unique_id=2031585435]
-position = Vector2(10049, 201)
+position = Vector2(10030, 201)
 texture = ExtResource("tex_emb_e6")
 centered = false
 metadata/piece_id = "emb_e6"
 
 [node name="plumes" type="Sprite2D" parent="Pieces/Standards" unique_id=455669913]
-position = Vector2(10258, 182)
+position = Vector2(10217, 182)
 texture = ExtResource("tex_emb_e7")
 centered = false
 metadata/piece_id = "emb_e7"
 
 [node name="falcon2" type="Sprite2D" parent="Pieces/Standards" unique_id=1555936684]
-position = Vector2(10426, 192)
+position = Vector2(10393, 192)
 texture = ExtResource("tex_emb_e8")
 centered = false
 metadata/piece_id = "emb_e8"

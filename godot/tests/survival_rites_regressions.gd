@@ -565,11 +565,26 @@ func _run() -> void:
 	t.g.flesh = t.FLESH
 	t.g.blocked = 0
 	t.pose(r52, r52.T0.x)
-	Input.action_press("ui_right")
+	Input.action_press("game_right")
 	t.process(0.1)
-	Input.action_release("ui_right")
+	Input.action_release("game_right")
 	var moved52: float = r52.x - r52.T0.x
 	expect(is_equal_approx(moved52, t.HAND_SPEED * 0.1), "52: his hand moves at HAND_SPEED")
+	for key in [KEY_D, KEY_W]:      # the letters: D moves his hand as the right arrow does; W does nothing here
+		t.pose(r52, r52.T0.x)
+		var letter := InputEventKey.new()
+		letter.keycode = key
+		letter.pressed = true
+		Input.parse_input_event(letter)
+		Input.flush_buffered_events()
+		t.process(0.1)
+		letter.pressed = false
+		Input.parse_input_event(letter)
+		Input.flush_buffered_events()
+		if key == KEY_D:
+			expect(is_equal_approx(r52.x - r52.T0.x, moved52), "52: D moves his hand as the right arrow does")
+		else:
+			expect(r52.x == r52.T0.x, "52: W does nothing: the table takes only left and right")
 	t.pose(r52, r52.T0.x)
 	t.g.blocked = t.COVER_NEED - 1
 	t._drop()
@@ -588,9 +603,9 @@ func _run() -> void:
 	var speed53: float = t.get_script().get_script_constant_map().get("HAND_SPEED_53", 0.0)
 	t.g.timer = 99.0
 	t.pose(r53, r53.T0.x)
-	Input.action_press("ui_right")
+	Input.action_press("game_right")
 	t.process(0.1)
-	Input.action_release("ui_right")
+	Input.action_release("game_right")
 	var moved53: float = r53.x - r53.T0.x
 	expect(speed53 > t.HAND_SPEED and is_equal_approx(moved53, speed53 * 0.1) and moved53 > moved52, "53: his hand moves faster than in 52, at HAND_SPEED_53")
 	t.pose(r53, r53.T0.x)

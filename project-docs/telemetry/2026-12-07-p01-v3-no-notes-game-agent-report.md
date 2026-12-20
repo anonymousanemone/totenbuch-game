@@ -1,6 +1,6 @@
 # Playtest report: run faec2d6d-b8ba-48a3-a4ba-f3981d1c633e (no observer notes)
 
-Trace T = `project-docs/telemetry/playtraces/faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl`. Citations are T:<line>. "Observed" means a trace line or JSON entry shows it. "Interpretation" means my reading, which may be wrong. Written by one agent, model Sonnet 5.5 (claude-sonnet-5-5). I used no subagents.
+Trace T = `project-docs/telemetry/playtraces/p01-totenbuch-trace-faec2d6d-b8ba-48a3-a4ba-f3981d1c633e.jsonl`. Citations are T:<line>. "Observed" means a trace line or JSON entry shows it. "Interpretation" means my reading, which may be wrong. Written by one agent, model Sonnet 5.5 (claude-sonnet-5-5). I used no subagents.
 
 ## 1. Run basis
 

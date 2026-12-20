@@ -151,7 +151,7 @@
     },
     "dangers.bitten": {
       "files": [
-        "sfx/bearer_hurt.wav"
+        "sfx/bite_flesh.wav"
       ],
       "volume_db": -10.0
     },
@@ -171,10 +171,10 @@
     },
     "dangers.struck.croc": {
       "files": [
-        "sfx/struck_croc.wav"
+        "sfx/growl.wav"
       ],
-      "volume_db": -8.0,
-      "pitch_jitter": 0.06
+      "volume_db": -9.0,
+      "pitch_jitter": 0.08
     },
     "dangers.struck.apep": {
       "files": [
@@ -184,7 +184,7 @@
     },
     "dangers.hiss": {
       "files": [
-        "sfx/hiss.wav"
+        "sfx/hiss_short.wav"
       ],
       "volume_db": -12.0
     },
@@ -204,7 +204,10 @@
     },
     "dangers.donkey": {
       "files": [
-        "sfx/bray.wav"
+        "sfx/bray_1.wav",
+        "sfx/bray_2.wav",
+        "sfx/bray_3.wav",
+        "sfx/bray_4.wav"
       ],
       "volume_db": -10.0,
       "pitch_jitter": 0.04,

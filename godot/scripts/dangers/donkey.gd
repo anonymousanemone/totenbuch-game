@@ -63,6 +63,7 @@ func _donkey_start(e: Dictionary) -> void:
 	game.fight.dart = false
 	game.fight.lift_in = _donkey_lift_gap()
 	game.fight.flick = -1.0           # s into the tail's flick; -1 = none
+	game.lunging_snake.bearer_dress(e)
 	_donkey_dress(e)
 	_donkey_place()
 	game._arena_open()
@@ -256,7 +257,7 @@ func _donkey_walk(dt: float) -> void:
 	if game.fight.get("bot", false):
 		axis = game.fight.get("bot_axis", 0.0)
 	else:
-		axis = Input.get_axis("ui_left", "ui_right") + float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
+		axis = Input.get_axis("game_left", "game_right")
 	var v: float = float(game.fight.e.walk) * game.unit / game.fight.back.length()
 	game.fight.step = clampf(game.fight.step - clampf(axis, -1.0, 1.0) * v * dt, 0.0, 1.0)
 
@@ -319,7 +320,7 @@ func _donkey_wounded(say: String, spared := false) -> void:
 	var e: Dictionary = game.fight.e
 	if not spared and not game._life_mistake():
 		game.fight.donkey_health -= 1
-	game._shake(game.actors[e.donkey])
+	UI.shake(game.actors[e.donkey])
 	game._hurt(game.actors[e.donkey])
 	if game.fight.donkey_health <= 0:
 		_donkey_eaten()

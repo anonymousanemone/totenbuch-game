@@ -147,7 +147,8 @@
    "offering_stand": {
     "name": "Low table",
     "descriptions": {
-     "default": "A small table holds instruments for the opening of the mouth ritual. Two odd looking rods, a hooked adze, and a bull's foreleg are stacked on it."
+     "default": "A low table holds instruments for the opening of the mouth ritual. Two odd rods, a hooked adze, and a bull's foreleg are stacked on it.",
+    "used": "A small table holds instruments for the opening of the mouth ritual. The tools have completed their purpose."
     },
     "reference": "Tawfik 2022 (the instruments for the Opening of the Mouth)"
    },
@@ -238,7 +239,7 @@
   "anubis_and_the_mummy": {
    "name": "Anubis and the mummy",
    "descriptions": {
-    "default": "A priest embodying Anbuis holds the mummy upright on a low base before the tomb.",
+    "default": "A priest embodying Anubis holds the mummy upright on a low base before the tomb.",
     "unopened": "A priest wearing a jackal mask holds the mummy upright before the tomb. The mummy's mouth is not opened yet, and needs the right tool."
    },
    "reference": "Tawfik 2022 (a priest in a jackal mask, as Anubis)"

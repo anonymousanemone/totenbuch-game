@@ -8,8 +8,7 @@
     "prologue.tutorial.combine": "Visual and textual clues will tell you both the problems and the solutions. Pay attention to wording and movement.",
     "prologue.tutorial.sprint": "The way on is long. Double-tap [←] or [→] and hold the second tap to sprint.",
     "prologue.tutorial.jar": "You can also pick things up. Try clicking on this object.",
-    "prologue.bowl_wrong_drop": "The bowl does not sit there.",
-    "prologue.sign_of": "The sign of %s."
+    "prologue.bowl_wrong_drop": "The bowl does not sit there."
   },
   "puzzles": {
     "prologue.swap": {
@@ -17,14 +16,15 @@
       "success": "You place the mummiforms back to their correct positions, and they now face Anubis with purpose and determination. You can walk left and move on to the next scene.",
       "feedback": {
         "wrong_drop": "The figure slides back to where it stood.",
-        "blocked": "You cannot move on until you've solved the puzzle. Press hint if you are still confused."
+        "blocked": "You cannot move on until you've solved the puzzle. Press hint if you are still confused.",
+    "proceed": "You can walk left and move on to the next scene."
       },
       "hints": {
         "phases": {
           "swap": [
             {
               "level": "notice",
-              "text": "Read each mummiform's description, then look at which way each one faces."
+              "text": "Read each mummiform's description, then look at where they are standing."
             },
             {
               "level": "interpret",
@@ -83,7 +83,7 @@
       }
     },
     "prologue.jar": {
-      "instructions": "You carry the water jar. Drag it from your hand into the woman's hands.",
+      "instructions": "You carry the water jar. Drag it into the woman's raised hand.",
       "success": "Water runs from the jar to the seated man's hand.",
       "feedback": {
         "placed": "The jar is back in the woman's hands.",

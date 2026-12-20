@@ -5,7 +5,7 @@ extends Node
 const POSITION_INTERVAL := 10.0
 const MESSAGE_CHARS := 160           ## a shown line is recorded up to this many characters
 const DESCRIPTION_ECHO_MS := 100     ## a line said this soon after a `description` row is that description
-const OPTIONS := ["--playtest-trace", "--playtest-run-id", "--playtest-commit", "--playtest-tree", "--playtest-open-all"]
+const OPTIONS := ["--playtest-trace", "--playtest-run-id", "--playtest-commit", "--playtest-tree"]
 static var _file: FileAccess
 static var _run_id := ""
 static var _sequence := 0

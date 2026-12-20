@@ -17,6 +17,7 @@ var _cover: ColorRect           ## papyrus over the picture and everything below
 var _band: ColorRect            ## papyrus over the caption band
 var _lines: Node2D
 var _state := {}
+var _strip: Texture2D
 var _strip_img: Image           ## the strip, read once to find where a caption's ink lies
 var _sides: Array[Sprite2D] = []   ## what the view showed beyond each side of the frame, as a picture pushed out with it
 
@@ -30,8 +31,7 @@ func _init(level: Node2D, strip: Texture2D, papyrus: Material) -> void:
 	_band = _paper(papyrus)
 	caption = Sprite2D.new()
 	caption.centered = false
-	caption.texture = AtlasTexture.new()
-	(caption.texture as AtlasTexture).atlas = strip
+	_strip = strip
 	node.add_child(caption)
 	for i in 2:
 		var side := Sprite2D.new()
@@ -66,7 +66,7 @@ func as_drawn(state: Dictionary, outer: Vector2, cap: Array, rules: Array, cell:
 	state.frame0 = {"l": on_screen(Vector2(outer.x, 0.0)).x, "r": on_screen(Vector2(outer.y, 0.0)).x,
 		"top": on_screen(Vector2(0.0, float(cap[0]) - lw)).y, "rule": on_screen(Vector2(0.0, float(cap[1]))).y,
 		"bot": on_screen(Vector2(0.0, rules[-1][1])).y, "cap": on_screen(cell.position), "s": z0}
-	(caption.texture as AtlasTexture).region = cell
+	caption.texture = WebScrollTexture.region(_strip, cell)
 
 
 ## The frame opened out, into `state`: across the whole screen, the band's top line where it is drawn,
@@ -109,6 +109,7 @@ func take_sides(state: Dictionary, top: float, bottom: float) -> void:
 	var img: Image = host.get_viewport().get_texture().get_image()
 	var vp := host.get_viewport_rect().size
 	var px := float(img.get_width()) / vp.x
+	state.side_pixels = px
 	var rows := Vector2i(int(floorf(top * px)), int(ceilf(bottom * px)))
 	var f0: Dictionary = state.frame0
 	var cols := [Vector2i(0, int(ceilf(f0.l * px)) + 1), Vector2i(int(floorf(f0.r * px)) - 1, img.get_width())]
@@ -172,20 +173,16 @@ func _place_sides(f: Dictionary) -> void:
 	var cam: Camera2D = host.camera
 	for i in 2:
 		var side := _sides[i]
-		side.visible = side.texture != null
+		side.visible = side.texture != null and _state.open < 1.0
 		if not side.visible:
 			continue
 		var home: Vector2 = side.get_meta("screen")
 		var shift: float = (f.l - _state.frame0.l) if i == 0 else (f.r - _state.frame0.r)
 		var at := to_world(Rect2(home + Vector2(shift, 0.0), Vector2.ZERO)).position
 		side.position = at
-		var k := 1.0 / cam.zoom.x / _pixels()
+		# The snapshot's dimensions are in pixels of the viewport at capture time.
+		var k := 1.0 / cam.zoom.x / float(_state.side_pixels)
 		side.scale = Vector2(k, k)
-
-
-## Screen pixels to a picture pixel of the window (a high-density window draws more of them).
-func _pixels() -> float:
-	return float(host.get_viewport().get_texture().get_width()) / host.get_viewport_rect().size.x
 
 
 func _draw_lines() -> void:
@@ -206,7 +203,7 @@ func _draw_lines() -> void:
 ## rects of its signs that are sprites of their own (not in the strip).
 func caption_ink(cell: Rect2, extra: Array = []) -> Vector2:
 	if _strip_img == null:
-		_strip_img = (caption.texture as AtlasTexture).atlas.get_image()
+		_strip_img = WebScrollTexture.pixels(_strip)
 		if _strip_img.is_compressed():
 			_strip_img.decompress()
 	var x0 := int(cell.end.x)

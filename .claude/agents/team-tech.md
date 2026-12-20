@@ -1,6 +1,6 @@
 ---
 name: team-tech
-description: "The tech lead makes the game run reliably: systems, builds, tests, and deployment. Current phase: Production, integration, testing, and release preparation."
+description: "The tech lead makes the game run reliably: systems, builds, tests, and deployment. Current phase: Release, showcase, feedback, and reflection."
 tools: "Read, Grep, Glob, Edit, Write, Bash"
 model: haiku
 ---

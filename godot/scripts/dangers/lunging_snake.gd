@@ -2,7 +2,8 @@
 extends RefCounted
 
 var game
-var _filled := {}        ## bearer -> his poses filled with papyrus (spell 33), made once
+var _filled := {}        ## bearer -> his poses filled with papyrus, cut once from the mask the sheet carries
+const SHEET_PAD := 2     ## the room round the sheet (and so round each pose cut from it) in the sheet's mask
 
 
 func _init(level) -> void:
@@ -70,24 +71,52 @@ func _front_leg_x(bearer: Node2D, y: float) -> float:
 	return top_left.x
 
 
-## For this fight only: the bearer is filled with papyrus (the snake's body passes behind his
-## skirt), the snake gets room for its tail to wave, the red mark, and its head drawn in front of him.
-func _lunge_dress(e: Dictionary) -> void:
+## Bearer `nm`'s poses filled with papyrus, one texture per pose, in sheet order, each cut out of the mask that
+## spearers.png carries (a figure PNG, godot/addons/figure_textures; the mask is drawn by hand, see
+## .claude/skills/make-artwork/sheet_masks.py). R = ink, G = inside, SHEET_PAD px of room round each pose.
+func filled_frames(nm: String) -> Array:
+	var img: Image = (game._sheet_tex.get_meta("figure_mask") as ImageTexture).get_image()
+	var cw: int = game.sheet.cell[0]
+	var ch: int = game.sheet.cell[1]
+	var row: int = game.sheet.bearers[nm].row
+	var frames := []
+	for i in game.sheet.poses.size():
+		frames.append(ImageTexture.create_from_image(img.get_region(Rect2i(i * cw, row * ch, cw + 2 * SHEET_PAD, ch + 2 * SHEET_PAD))))
+	return frames
+
+
+## For this fight only (the lunge, the two snakes, the donkey): the bearer is filled with papyrus, each pose
+## from the mask in spearers.png (drawn by hand there), so what passes behind him is hidden.
+func bearer_dress(e: Dictionary) -> void:
 	var bs: Sprite2D = game._picture(game.actors[e.spear])
 	game.fight.bearer_plain = bs.texture
 	game.fight.bearer_at = bs.offset
 	if not _filled.has(e.spear):          # each pose of his, filled (the spear's ends move)
-		var frames := []
-		for i in game.sheet.poses.size():
-			frames.append(game.FIGURE_MASK.create_texture(game._sheet_frame(e.spear, i, false), 2))
-		_filled[e.spear] = frames
+		_filled[e.spear] = filled_frames(e.spear)
 	bs.set_meta("filled", _filled[e.spear])
-	bs.offset -= Vector2(2, 2)
+	bs.offset -= Vector2(SHEET_PAD, SHEET_PAD)
 	game._bearer_pose(e.spear, game._spear_out())
 	var fm := ShaderMaterial.new()
 	fm.shader = SNAKE_FIGURE
 	UI.paper(fm)
 	bs.material = fm
+
+
+## Undo bearer_dress (nothing if he was not dressed).
+func bearer_undress(e: Dictionary) -> void:
+	if game.fight.has("bearer_plain"):
+		var bs: Sprite2D = game._picture(game.actors[e.spear])
+		bs.remove_meta("filled")
+		bs.texture = game.fight.bearer_plain
+		bs.offset = game.fight.bearer_at
+		bs.material = null
+		game._bearer_pose(e.spear, 0.0)
+
+
+## For this fight only: the bearer is filled with papyrus (the snake's body passes behind his
+## skirt), the snake gets room for its tail to wave, the red mark, and its head drawn in front of him.
+func _lunge_dress(e: Dictionary) -> void:
+	bearer_dress(e)
 	var a: Node2D = game.actors[e.foe]
 	var sp: Sprite2D = game._picture(a)
 	game.fight.snake_plain = sp.texture
@@ -199,13 +228,7 @@ func _lunge_mark() -> void:
 ## Undo _lunge_dress.
 func _lunge_undress() -> void:
 	var e: Dictionary = game.fight.e
-	if game.fight.has("bearer_plain"):
-		var bs: Sprite2D = game._picture(game.actors[e.spear])
-		bs.remove_meta("filled")
-		bs.texture = game.fight.bearer_plain
-		bs.offset = game.fight.bearer_at
-		bs.material = null
-		game._bearer_pose(e.spear, 0.0)
+	bearer_undress(e)
 	if game.fight.has("snake_plain"):
 		var a: Node2D = game.actors[e.foe]
 		var sp: Sprite2D = game._picture(a)
@@ -462,6 +485,18 @@ func autotest(e: Dictionary, expect: Callable) -> void:
 				elif original.a == 0.0 and painted.a > 0.0:
 					fill_added = true
 		expect.call(outline_kept and fill_added, e.id + " red patch fills behind the original outline at radius %.0f" % radius)
+	var shipped := filled_frames(e.spear)
+	var same: bool = shipped.size() == game.sheet.poses.size()
+	for i in shipped.size():
+		var built: Image = game.FIGURE_MASK.create_texture(game._sheet_frame(e.spear, i, false), 2).get_image()
+		var img: Image = shipped[i].get_image()
+		same = same and img.get_size() == built.get_size()
+		for y in mini(img.get_height(), built.get_height()):
+			for x in mini(img.get_width(), built.get_width()):
+				var a := img.get_pixel(x, y)
+				var b := built.get_pixel(x, y)
+				same = same and a.r8 == b.r8 and a.g8 == b.g8
+	expect.call(same, e.id + " the poses cut from the sheet's mask match what figure_mask.gd makes from spearers.png")
 	var sn: Dictionary = game.fight.snake
 	game.fight.thrust = game.THRUST_TIME[0]
 	expect.call(not _lunge_on_mark(), e.id + " the coiled snake is out of the spear's reach")

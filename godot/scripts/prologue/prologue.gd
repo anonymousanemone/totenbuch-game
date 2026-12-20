@@ -65,12 +65,14 @@ const SEATED_MAN := "spell152_seated_man"
 const SEAT_FADE := 0.4
 const OFFERING_HOLD := 1.5
 const JAR_NOTICE_DELAY := 2.0
-const BUMPS_BEFORE_NOTE := 3     ## pushes against 151ab's closed left wall before the line says why
+const BUMPS_BEFORE_NOTE := 3     ## pushes against 151ab's closed left wall before the line says why (before that, the short "not fixed yet" line)
+const PROCEED_DELAY := 4.0       ## seconds after the swap is set right before he is told he may walk left, if he has not moved
 const STREAM_ID := "spell152_stream"
 const SUN := "spell154_sky_sun"      ## the sky and the sun disc are one thing; its first drawing, `figures[SUN]`, is the disc
 const RAY := "spell154_sun_ray"
 const BIER := "spell154_bier"
 const PUT_BACK := 40.0       ## px round the jar's drawn place in the woman's hands where a put-back is accepted
+const JAR_HAND := Rect2(104.0, 0.0, 66.0, 64.0)   ## her upraised hand and forearm, in her picture's px (top-left frame): the jar is accepted anywhere on its ink there
 ## A piece locked into place belongs to the whole it sits in (AGENTS.md): it glows and answers as that whole.
 const PART_OF := {"spell151de_mummy_left_beard": "spell151de_mummy_left", "spell151de_mummy_right_beard": "spell151de_mummy_right",
 	JAR: WOMAN, BOWL: WOMAN,
@@ -78,6 +80,8 @@ const PART_OF := {"spell151de_mummy_left_beard": "spell151de_mummy_left", "spell
 	"spell151c_isis_head": "spell151c_isis", "spell151c_isis_ball": "spell151c_isis"}
 const ANUBIS := "spell151de_anubis"
 const SHRINE := "spell151de_shrine"   ## drawn in two layers, the shrine and its panelled front (its lines); both carry this ID
+const SHRINE_COMPOSITE: Texture2D = preload("res://assets/prologue/figures/spell151de_anubis_with_shrine.png")
+const SHRINE_BASE: Texture2D = preload("res://assets/prologue/figures/spell151de_anubis_with_shrine_base.png")
 ## 151c's four signs, each with the goddess it belongs to. They start hidden in the caption text; they are not carried:
 ## press-drag one onto its faint imprint (a crown on her head, a seal on the ground at her hands).
 const SIGNS := {"spell151c_nephthys_head": "spell151c_nephthys", "spell151c_nephthys_ball": "spell151c_nephthys",
@@ -89,7 +93,6 @@ const SIGN_SLACK := 12.0     ## px round a sign's imprint where a drop is accept
 const LEANING := "spell151de_mummy_left"   ## the left of the two mummiforms the balance is about
 const RIGHT_MUMMY := "spell151de_mummy_right"   ## and the right one: both rock, each about its feet
 const PUSH := 255.0           ## px 151de's left double line is pushed out for the balance (the seated man's width, as drawn)
-const GROUND_RULE := 6.0      ## the ground rule's height (strip px)
 const PUSH_TIME := 0.6        ## s it takes to go out, and to come back
 const FIGURE_GAP := 8.0        ## px between his body and a figure he has walked to
 const MUMMY_151C := "spell151c_mummy"
@@ -138,6 +141,8 @@ var _balance_wait := false    ## the balance is in place but paused until [enter
 var _balance_taught := false  ## the balance's tutorial has been shown
 var _bumps := 0               ## fresh pushes against 151ab's left wall before the swap is done
 var _bump_frame := -10
+var _proceed_wait := -1.0     ## seconds until 151ab says he may walk left (-1: not waiting); said at once on his first step left
+var _proceed_x := 0.0         ## where he stood when the swap was set right
 var _start_x := 0.0           ## where he starts in the first vignette: his drawing's place in the scene
 var read_target := ""         ## the mummiform the tutorial's read step lights and waits for
 var crown_read := false       ## the crown the tutorial points at has been clicked
@@ -170,7 +175,7 @@ var _frame_parts := []        ## the captions: in the frame's picture, hidden li
 var _frame_hidden := []       ## those of them that were showing
 var _view_open := 0.0         ## how far the balance's view is framed closer (0 as walking, 1 ScrollCamera.OPEN_ZOOM)
 var _view_tween: Tween
-var _view_walk := {}          ## the walking view the closer one grew from: its zoom, and the screen y of the picture's top row
+var _view_walk := {}          ## the walking view the closer one grew from: its zoom, camera x, and the screen y of the picture's top row
 var _push_line                ## push_line.gd: the slat and the figures left of 151de's left line, slid out to the left
 var _sweeps := 0              ## bumped on each start and end of a balance: a stale sweep does nothing
 var _bar                      ## reflex_bar.gd: the balance's bar
@@ -215,13 +220,9 @@ func _ready() -> void:
 		_pieces[id] = _piece(id)
 	_build_imprints()
 	_build_sign_spotlights()
-	var mummy: Sprite2D = $Figures/Spell154/spell154_mummy
-	var material := ShaderMaterial.new()
-	material.shader = FIGURE_SHADER
-	UI.paper(material)
-	material.set_shader_parameter("use_carry_mask", true)
-	material.set_shader_parameter("carry_mask", FIGURE_MASK.create_texture(mummy.texture, 0))
-	mummy.material = material
+	_draw_opaque($Figures/Spell154/spell154_mummy)
+	for id in SIGNS:      # a sign's red flash tints its ink alone: the fill is the shader's papyrus, not baked into the picture
+		_draw_opaque($Figures.find_child(id, true, false))
 	_light = LIGHT_FLOOD.new(LIGHT)
 	_light.points = _sun_points
 	add_child(_light)
@@ -249,6 +250,17 @@ func _ready() -> void:
 			place(arg.trim_prefix("--stage="))
 
 
+## The sprite is drawn opaque, papyrus inside its outline, with the figure shader: its modulate tints the ink only. The mask
+## is the one drawn in its picture (the .mdp layer is white inside), found by `create_texture`.
+func _draw_opaque(sprite: Sprite2D) -> void:
+	var material := ShaderMaterial.new()
+	material.shader = FIGURE_SHADER
+	UI.paper(material)
+	material.set_shader_parameter("use_carry_mask", true)
+	material.set_shader_parameter("carry_mask", FIGURE_MASK.create_texture(sprite.texture, 0))
+	sprite.material = material
+
+
 func reset() -> void:
 	if _transition != null:
 		_transition.kill()
@@ -258,6 +270,9 @@ func reset() -> void:
 	_light.off()
 	_reset_lessons()
 	super.reset()
+	figures[ANUBIS].texture = SHRINE_COMPOSITE
+	figures[SHRINE].texture = SHRINE_COMPOSITE
+	_shrine_lines.visible = false
 	_set_rays_visible(Scroll.viewing)      # they belong to the ending: not drawn until the whole level is done
 	if Scroll.viewing:
 		for id in _pieces:
@@ -530,10 +545,23 @@ func _process(delta: float) -> void:
 	for id in CARRIED:
 		_pieces[id].worn_z_index = avatar.z_index + 5   # what he carries stays in front of him
 	_sync_hint_button()
+	_update_proceed(delta)
 	if _minigame:
 		_balance_update(delta)
 	elif not balance_done:
 		_idle_rock(delta)
+
+
+## 151ab, once the swap is set right: he is told he may walk left on his first step that way, or after PROCEED_DELAY s.
+func _update_proceed(delta: float) -> void:
+	if _proceed_wait < 0.0:
+		return
+	if _changing or _minigame or hud.is_blocking() or in_row() or level.column[part] != "151ab":
+		return
+	_proceed_wait -= delta
+	if _proceed_wait <= 0.0 or avatar.position.x < _proceed_x - 1.0:
+		_proceed_wait = -1.0
+		_say("Scribe", PUZZLES.text(SWAP_ENTRY, "feedback", "proceed"))
 
 
 ## The jar lesson's tutorial, started once the sprint is done (or by a click on the woman without her jar): he runs on for
@@ -618,6 +646,8 @@ func _on_left_wall() -> void:
 			_bumps += 1
 			if _bumps >= BUMPS_BEFORE_NOTE:
 				_say("Scribe", PUZZLES.text(SWAP_ENTRY, "feedback", "blocked"))
+			else:
+				_say("Scribe", PUZZLES.text(SIGNS_ENTRY, "feedback", "blocked"))
 		elif level.column[part] == "151c" and frame - _bump_frame > 1:
 			_say("Scribe", PUZZLES.text(SIGNS_ENTRY if not signs_done else "prologue.mummy", "feedback", "blocked"))
 		_bump_frame = frame
@@ -641,6 +671,7 @@ func all_done() -> bool:
 ## The camera glides down to the next vignette before the avatar walks through its right wall.
 func descend() -> void:
 	_changing = true
+	_proceed_wait = -1.0
 	Sound.play("prologue.descend")
 	avatar.stop()
 	avatar.keys = false
@@ -699,7 +730,7 @@ func _shine() -> void:
 			Scroll.finish("prologue"))
 
 
-## The two rays (and the extension) are not drawn until the ending (or in View mode).
+## The two rays are not drawn until the ending (or in View mode).
 func _set_rays_visible(shown: bool) -> void:
 	for ray: Sprite2D in drawings(RAY):
 		ray.visible = shown
@@ -885,6 +916,7 @@ func _piece(id: String) -> MoveableObject:
 	add_child(piece)
 	piece.setup(id, sprite)
 	piece.carriable = CARRIED.has(id)
+	piece.has_mask = CARRIED.has(id)      # the beards, the jar and the bowl are white inside their layers in the .mdp: their pictures carry that mask
 	var at: Vector2 = sprite.get_meta("solved_position")
 	if BEARDS.has(id):   # it goes on with the rocking mummiform, about its feet
 		var rocker: Node2D = _pivots[BEARDS[id]]
@@ -919,6 +951,7 @@ func _reset_lessons() -> void:
 	_balance_taught = false
 	_swap_read.clear()
 	_bumps = 0
+	_proceed_wait = -1.0
 	swap_done = false
 	mummy_done = false
 	signs_done = false
@@ -972,9 +1005,9 @@ func _pick(point: Vector2) -> String:
 func drawings(id: String) -> Array:
 	if id == SEATED_MAN and not figures[id].visible:
 		return [_chair]
-	var out: Array = super.drawings(id)
 	if id == ANUBIS:
-		out = out + drawings(SHRINE)
+		return drawings(SHRINE)
+	var out: Array = super.drawings(id)
 	if id == "spell152_kneeling_woman" and _poured:
 		out = out + [figures[STREAM_ID]]
 	for part_id in PART_OF:
@@ -997,7 +1030,7 @@ func _join_part_glows() -> void:
 		var part := glow.get_parent() as Sprite2D
 		var part_id: String = part.get_meta("registry_id", "")
 		var whole_id := ""
-		if part_id == SHRINE:
+		if part_id == SHRINE and part != figures[SHRINE]:
 			whole_id = ANUBIS
 		if part_id == SUN and part != figures[SUN]:      # the sky, with the sun disc
 			whole_id = SUN
@@ -1005,6 +1038,14 @@ func _join_part_glows() -> void:
 			whole_id = SEATED_MAN
 		if PART_OF.has(part_id) and _pieces[part_id].locked_in_place:
 			whole_id = PART_OF[part_id]
+		if part == _shrine_lines:
+			for whole: Sprite2D in _glows:
+				if whole.get_parent() == figures[SHRINE]:
+					UI.glow_include(whole, part)
+					_glows.erase(glow)
+					glow.queue_free()
+					break
+			continue
 		if whole_id != "":
 			for whole: Sprite2D in _glows:
 				if whole.get_parent() == figures[whole_id]:
@@ -1040,6 +1081,8 @@ func _begin(kind: String, id: String, p: Vector2) -> void:
 	elif kind == "carry":
 		_open(CARRIED[id])
 	var sprite := _figure_sprite(id)
+	if kind == "sign":
+		UI.still(sprite)      # a sign shaken by a click is dragged from its rest transform
 	_drag = {"kind": kind, "id": id, "p0": p, "moved": false, "origin": sprite.transform, "turn_from": sprite.scale.x}
 
 
@@ -1054,7 +1097,7 @@ func _drag_motion(p: Vector2) -> void:
 		if _drag.kind == "swap":
 			_say("Scribe", PUZZLES.message("interaction.pick_up") % ("the " + str(_descriptions.entries[id].name).to_lower()))
 		elif _drag.kind == "sign":
-			_say("Scribe", _pick_up_line(id))
+			_descriptions.show(id, hud)
 			crown_read = crown_read or id == CROWN      # picked up by hand: the tutorial need not point at it
 			sign_touched = true
 		TRACE.drag_start(id, _drag.p0)
@@ -1146,11 +1189,12 @@ func record(id: String) -> void:
 	elif SIGNS.has(id) and not _pieces[id].locked_in_place:
 		var first := not sign_touched
 		sign_touched = true
+		UI.shake(_figure_sprite(id))      # a click shakes a loose sign; it is never shaken on its own
 		if first and id != CROWN and Scroll.tutorial:
 			spotted_id = id
 			_tutorial.spot()      # found without being told: it is lit, and the Scribe says so
 		else:
-			_say("Scribe", _pick_up_line(id))     # a loose sign says it is picked up; it is dragged, not carried
+			_descriptions.show(id, hud)     # a loose sign is read: it comes loose; it is dragged, not carried
 	elif id in GODDESSES and not _goddess_whole(id):
 		_descriptions.show(id, hud)     # read, not recorded: she is put into the Journal once her signs are back
 	elif id == TURNED and not turn_done:
@@ -1224,6 +1268,8 @@ func _solve_swap() -> void:
 	for id in SWAP:
 		_place_at_solved(id)
 	swap_done = true
+	_proceed_wait = PROCEED_DELAY
+	_proceed_x = avatar.position.x
 	TRACE.attempt_end("win", {}, SWAP_ENTRY)
 	for id in SWAP + ["spell151ab_anubis"]:
 		_flash_whole(id)
@@ -1282,7 +1328,7 @@ func _head(id: String) -> Rect2:
 func _drop_carry(p: Vector2, d: Dictionary) -> void:
 	var piece: MoveableObject = _pieces[d.id]
 	var puzzle: String = CARRIED[d.id]
-	if _drop_target(d.id).has_point(p):
+	if _drop_target(d.id).has_point(p) or (d.id == JAR and _on_jar_hand(p)):
 		if d.id == BOWL:
 			TRACE.drag_finish(BOWL, p, WOMAN, "placed")
 			_place_bowl()
@@ -1320,6 +1366,12 @@ func _drop_target(id: String) -> Rect2:
 		return _head(BEARDS[id])
 	var at: Vector2 = _figure_sprite(id).get_parent().to_global(_figure_sprite(id).get_meta("solved_position"))
 	return Rect2(at - Vector2(PUT_BACK, PUT_BACK), Vector2(PUT_BACK, PUT_BACK) * 2.0)
+
+
+## The jar also goes into her upraised hand: a release on her ink in that region of her picture.
+func _on_jar_hand(p: Vector2) -> bool:
+	var sprite := _figure_sprite(WOMAN)
+	return _descriptions.hit(sprite, p) and JAR_HAND.has_point(sprite.to_local(p) - sprite.get_rect().position)
 
 
 func _beards_placed() -> bool:
@@ -1392,11 +1444,6 @@ func _build_sign_spotlights() -> void:
 func _set_imprints() -> void:
 	for id in SIGNS:
 		_imprints[id].visible = not Scroll.viewing and not _pieces[id].locked_in_place
-
-
-## "The sign of Nephthys."
-func _pick_up_line(id: String) -> String:
-	return PUZZLES.message("prologue.sign_of") % str(_descriptions.entries[SIGNS[id]].name)
 
 
 ## A sign dropped on its own imprint is put back and locked; anywhere else it slides back to where it was taken from.
@@ -1520,6 +1567,7 @@ func _balance_begin() -> void:
 		return
 	_open("prologue.balance")
 	_minigame = true
+	_set_hover("")      # the mummiform he clicked still glows: nothing is lit under the pointer in a minigame, which takes no hover
 	_balance_phase = "enter"
 	avatar.stop()
 	avatar.keys = false
@@ -1559,8 +1607,8 @@ func _show_figures(shown: bool) -> void:
 ## Where he stands for the game, whichever mummiform was clicked: left of the left mummiform, STAND_GAP clear of it, in the
 ## room the sweep gives. He walks there directly from where he is, not to the mummiform first.
 func _stand_x() -> float:
-	return maxf(min_x(), _pivot.global_position.x - _figure_sprite(LEANING).texture.get_width() / 2.0 \
-		- avatar.sprite.texture.get_width() / 2.0 - STAND_GAP)
+	return maxf(min_x(), _pivot.global_position.x + _figure_sprite(LEANING).position.x - _figure_sprite(LEANING).texture.get_width() / 2.0 \
+		- avatar.sprite.texture.get_width() / 2.0 - STAND_GAP)      # (its picture need not be centred on the pivot)
 
 
 ## He is in place: he faces Anubis, the bar appears and the line starts (after the tutorial's pause, the first time).
@@ -1571,6 +1619,7 @@ func _balance_ready() -> void:
 	_balance_phase = "play"
 	# the shrine's front lines go, and the bar stands in the blank area they leave
 	var area: Rect2 = _descriptions.sprite_bounds(_shrine_lines)
+	figures[SHRINE].texture = SHRINE_BASE
 	_shrine_lines.visible = false
 	_bar.size = area.size - Vector2.ONE * REFLEX_BAR.EDGE * 2.0
 	_bar.global_position = area.get_center()
@@ -1615,7 +1664,7 @@ func _hold_band() -> void:
 		await RenderingServer.frame_post_draw
 	var vp := get_viewport_rect().size
 	var pin_y: float = (_pin_row() - camera.position.y) * camera.zoom.x + vp.y / 2.0
-	_view_walk = {"zoom": camera.zoom.x, "pin_y": pin_y}
+	_view_walk = {"zoom": camera.zoom.x, "x": camera.position.x, "pin_y": pin_y}
 	if DisplayServer.get_name() != "headless":
 		_band.hold(get_viewport().get_texture().get_image(), hud.top_height(), pin_y)
 	_frame_parts = $Figures.find_children("*caption*", "Sprite2D", true, false)
@@ -1627,14 +1676,15 @@ func _hold_band() -> void:
 			hidden.append(item)
 	var free: Image = await FRAME_SHOT.take(self, hidden)
 	_frame.hold(free, pin_y, vp.y)
-	if _frame.held:      # the strip and the captions are drawn in the picture now
+	if _frame.held:      # the strip, the captions and the double lines are drawn in the picture now, at walking size
 		$Strip.visible = false
+		$Foreground.visible = false
 		_frame_hidden = _frame_parts.filter(func(p): return p.visible)
 		for part in _frame_hidden:
 			part.visible = false
 
 
-## The frame under the rule at walking size, its left line pushed out with what slides and the ground lowered
+## The frame under the rule at walking size, its left line pushed out with what slides (the right one stays) and the ground lowered
 ## (band_cover.gd `lay_frame`), where the closer view puts them.
 func _place_frame() -> void:
 	if not _frame.held or _view_walk.is_empty():
@@ -1644,14 +1694,20 @@ func _place_frame() -> void:
 	var walking: float = _view_walk.zoom
 	var z := camera.zoom.x
 	var x := camera.position.x
+	var drawn: float = _view_walk.x      # the camera as the frame was drawn, at walking size
 	var at := origin("151de")
 	var left: float = at.x + stage("151de").wall_left          # the inner edges of the row's two double lines
-	var right: float = at.x + stage("151de").wall_right
+	var right := _back_wall()
 	var ground: float = at.y + stage("151de").ground
 	var depth := ground - _pin_row()
-	_frame.lay_frame((left - x) * walking + vp.x / 2.0, (right - x) * walking + vp.x / 2.0,
+	_frame.lay_frame((left - drawn) * walking + vp.x / 2.0, (right - drawn) * walking + vp.x / 2.0,
 		(left - _push_amount - x) * z + vp.x / 2.0, (right - x) * z + vp.x / 2.0,
-		_frame.top + depth * walking, (z - walking) * depth, GROUND_RULE * walking + 2.0)
+		_frame.top + depth * walking, (z - walking) * depth)
+
+
+## 151de's right double line, the back wall (world x of its inner edge): the closer view keeps it where it is drawn.
+func _back_wall() -> float:
+	return origin("151de").x + stage("151de").wall_right
 
 
 ## The strip row under the rule under the captions: the top of the slat that slides, the top of the picture.
@@ -1675,6 +1731,8 @@ func _set_view_open(o: float) -> void:
 		return
 	var z: float = _view_walk.zoom * lerpf(1.0, SCROLL_CAMERA.OPEN_ZOOM, o)
 	camera.zoom = Vector2(z, z)
+	# the view closes in on the back wall (151de's right double line): it stays where it is drawn, and only the left line moves
+	camera.position.x = _back_wall() - (_back_wall() - _view_walk.x) * _view_walk.zoom / z
 	camera.position.y = SCROLL_CAMERA.y_keeping(_pin_row(), _view_walk.pin_y, get_viewport_rect().size.y, z)
 	_push_line.set_push(_push_amount, _closer())
 	if o <= 0.0:       # back as walking: the camera follows again
@@ -1682,6 +1740,7 @@ func _set_view_open(o: float) -> void:
 		_band.release()
 		_frame.release()
 		$Strip.visible = true
+		$Foreground.visible = true
 		for part in _frame_hidden:
 			part.visible = true
 		_frame_hidden.clear()
@@ -1902,8 +1961,7 @@ func _fall_obstacles(id: String) -> Array:
 	var solids: Array[Sprite2D] = [_figure_sprite(RIGHT_MUMMY if id == LEANING else LEANING)]
 	if _balance_phase != "falling":   # a loss in the game falls past him, at his spot beside it, all the way down
 		solids.append(avatar.sprite)
-	for solid in [ANUBIS, SHRINE]:
-		solids.append_array(drawings(solid))
+	solids.append_array(drawings(ANUBIS))
 	for sprite in solids:
 		for shape: PackedVector2Array in _outline(sprite):
 			out.append(sprite.global_transform * shape)
@@ -1983,7 +2041,8 @@ func _end_minigame() -> void:
 	_minigame = false
 	_balance_phase = ""
 	_hide_bar()
-	_shrine_lines.visible = true
+	figures[SHRINE].texture = SHRINE_COMPOSITE
+	_shrine_lines.visible = false
 	if _balance_wait:
 		_balance_wait = false
 		hud.release_focus()

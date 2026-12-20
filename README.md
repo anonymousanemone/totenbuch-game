@@ -17,7 +17,7 @@ Levels of the Book of the Dead as a point-and-click game, built from Lepsius's
 
 | Item | Where |
 |---|---|
-| Gold build | Tag `gold-1.0` (newest commit; game built from `122b095`, matching the deployed build bit for bit: [evidence](project-docs/configuration.md#gold-build-identity)), played at **[anonymoanemone.itch.io/totenbuch-game](https://anonymoanemone.itch.io/totenbuch-game)**. How to play and run it locally: [Play the Gold build](#play-the-gold-build). Zips and checksums: the GitHub release *Totenbuch Gold 1.0* and [Browser release configuration](project-docs/configuration.md#browser-release-configuration) |
+| Gold build | Tag `gold-1.0` on `b6e0d82`; the game was built from `122b095` and matches the deployed build bit for bit ([why the commits differ](project-docs/configuration.md#gold-build-identity)), played at **[anonymoanemone.itch.io/totenbuch-game](https://anonymoanemone.itch.io/totenbuch-game)**. How to play and run it locally: [Play the Gold build](#play-the-gold-build). Zips and checksums: the GitHub release *Totenbuch Gold 1.0* and [Browser release configuration](project-docs/configuration.md#browser-release-configuration) |
 | Final GDD and Configuration Document | [GDD](project-docs/gdd.md) and [Configuration Document](project-docs/configuration.md), each opening with "Changes since G2/G3 (2026-12-12)". Model, settings, timeout, retry, spending limits, fallback and the world-state boundary: [Configuration §4](project-docs/configuration.md#4-game-agent) |
 | Agent extension artifact and manifest | The game-agent tool bundle; manifest [`tools/game_agent_manifest.json`](tools/game_agent_manifest.json), summarised in [Configuration §5](project-docs/configuration.md#5-executable-extension-artifact-syllabus-requirement) |
 | Coverage map | [agent-team/coverage-map.md](agent-team/coverage-map.md): Design, Tech, Art and QA by agents; Producer, Narrative and Audio, BI and Release by the student ([other-roles.md](agent-team/other-roles.md)) |
@@ -73,9 +73,9 @@ The puzzles of the Weighing of the Heart are in `archive/` (see its README).
 
 ### Export the browser game
 
-Run `python3 tools/export_review_web.py --target web` for review or `python3 tools/export_review_web.py --target itch` for sequential play. The existing `python3 tools/export_itch.py` command also selects sequential play.
+Run `python3 tools/export_review_web.py --target web`. It is the only browser release: all four playable levels are open from the start, and the map ends at Act II.
 
-Both ZIPs have `index.html` at the root for itch.io. To play locally, extract the ZIP into a folder. With Python 3 installed, double-click `Play-on-Mac.command` or run `sh play.sh`, then open the address printed in the terminal. Both builds offer playtrace recording and stamp the commit and tree status into the game's trace header. Review opens all four playable levels from the start. Sequential play unlocks each level in order.
+The ZIP has `index.html` at the root (itch.io accepts it as it is), with `play.sh` and `Play-on-Mac.command`. To play locally, extract the ZIP into a folder. With Python 3 installed, double-click `Play-on-Mac.command` or run `sh play.sh`, then open the address printed in the terminal. The build offers playtrace recording and stamps the commit and tree status into the game's trace header.
 
 ## Levels
 
@@ -167,7 +167,7 @@ original drawing bounds.
 text sections (papyrus-backed, repeating everything drawn within them). `godot/assets/survival/level.json`
 records source IDs and bounds. Rerunning `python .claude/skills/build-levels/build_scene.py survival` replaces the generated scene
 (dropping added pieces, pivots and splice lines), so preserve editor changes first.
-`.claude/skills/build-levels/extract_survival_pieces.py` cuts the rite pieces (partial: name the keys).
+`.claude/skills/build-levels/extract_survival.py` cuts the rite pieces (partial: name the keys).
 
 **Gates:** `art/gates146.mdp` and `art/gates144-145.mdp` overlap by 280 px so their shared double rule
 is one; positions in the scene are authoritative. `python .claude/skills/build-levels/build_scene.py gates` refreshes artwork
@@ -179,16 +179,20 @@ moving a whole group, changing pivots or scaling needs matching updates there.
 
 ## Art pipeline
 
-Cutters are partial: name what changed and only that is cut into the level already there.
+Cutters are partial: name what changed and only that is cut into the level already there. Every level's cutter is
+`.claude/skills/build-levels/extract_<level>.py` (procession, dangers, survival, cosmos); each holds an `ASSETS` table of the
+layers it exports (by layer id, the layer's name in the comment; one PNG from one or more layers, `filled` or not), and
+the shared export is `export_assets.py`. `--list` prints a `.mdp`'s layer ids; `--into DIR` writes to a copy. A figure
+drawn from several layers (the haulers with their loads, Anubis with his shrine) is one `ASSETS` entry with all their ids.
 
-- **Procession:** `python .claude/skills/build-levels/export_scene_layers.py procession` writes the strip and a sprite for every
-  layer of `art/procession1-15.mdp`, by layer id. What it does not work out is cut by
-  `.claude/skills/build-levels/extract_procession300.py` (`--water`, `--table`, `--features`, `--bulls`): the water's path and line,
+- **Procession:** `python .claude/skills/build-levels/extract_procession.py` writes the strip and a sprite for every
+  layer of `art/procession1-15.mdp`, by layer id (`extract_procession.py NAME ...` only those). What it does not work out is cut by
+  the same tool's modes (`--water`, `--table`, `--features`, `--bulls`): the water's path and line,
   what each offering rests on, the plumes' places, as `level.json` data beside the sprites. World units are
   strip pixels; `level.json` has `"scale": 1.5` for 200-dpi distances. Hand-drawn sheets
   (`.claude/skills/make-artwork/sheets.py procession`) are never regenerated. Needs the `general` conda environment.
-- **Dangers:** `.claude/skills/build-levels/extract_dangers300.py art/dangers31-42.mdp godot/assets/dangers <pieces>` (e.g.
-  `ankh38 sail38 tail40 sheaf41`); `--all` only when asked. If a vignette's figures move in the `.mdp`,
+- **Dangers:** `.claude/skills/build-levels/extract_dangers.py <pieces>` (e.g.
+  `ankh38 sail38 tail40 sheaf41`; with no names it refreshes every asset and the saved scene); `--all` only when asked. If a vignette's figures move in the `.mdp`,
   move its spear-bearer rect in `level.json`, its `tip` in `spearers.json` and its nodes in
   `dangers.tscn`. Caption signs in the `heka` folder are cut as their own sprites.
 - **Survival:** `python .claude/skills/build-levels/build_scene.py survival` from `art/survival43-63.mdp`.

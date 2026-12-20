@@ -143,7 +143,7 @@ def preview(out, meta, path):
 
 def procession_parts(mdp_path, out_dir):
     """Each figure's body and arm, cropped, and where they and the pin lie on the strip."""
-    from extract_procession300 import ink_rgba, load_mdp
+    from extract_procession import ink_rgba, load_mdp
     mdp, _ = load_mdp(mdp_path)
     names = {"water": "water_priest", "haul_driver": "haul_driver"}
     for name, spec in ARM_SHEETS.items():
@@ -158,7 +158,7 @@ def procession_parts(mdp_path, out_dir):
 
 
 def procession(mdp_path, out_dir, preview_dir=None):
-    from extract_procession300 import ink_rgba, load_mdp
+    from extract_procession import ink_rgba, load_mdp
     mdp, _ = load_mdp(mdp_path)
     for name, spec in ARM_SHEETS.items():
         png = image_path(Path(out_dir), f"{name}_sheet")

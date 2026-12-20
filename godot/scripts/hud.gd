@@ -461,6 +461,7 @@ func _show_line(who: String, text: String, category: String) -> void:
 	TRACE.message(who, category, _text)
 	_tag_label.text = who
 	_tag.visible = who != ""
+	_tag.reset_size()   # a tag hidden and shown again within a frame or two would keep the size of the text before it
 	_say.text = _keys(_text)   # always at the dialogue size (two font pixels to a screen pixel), never paged
 
 
@@ -479,7 +480,7 @@ func _sync_pause() -> void:
 		_focus_world.visible = not (_intro.visible or _outro.visible or _journal_page.visible or _pause.visible)
 	if get_tree().paused and not blocked:
 		# A key used while reading must not become a movement/exit on resume.
-		for action in ["ui_left", "ui_right", "ui_up", "ui_down", "ui_accept", "walk_left", "walk_right"]:
+		for action in ["ui_left", "ui_right", "ui_up", "ui_down", "ui_accept", "walk_left", "walk_right", "game_left", "game_right", "game_up", "game_down"]:
 			Input.action_release(action)
 	if blocked:
 		TRACE.reset_exploration()

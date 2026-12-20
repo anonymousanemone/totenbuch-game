@@ -123,7 +123,7 @@ func _roach(dt: float) -> void:
 		return
 	game.fight.clock += dt
 	# turn
-	var turn := Input.get_axis("ui_left", "ui_right") + float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
+	var turn := Input.get_axis("game_left", "game_right")
 	if game.fight.get("bot", false):
 		turn = _roach_bot()
 	if turn != 0.0:

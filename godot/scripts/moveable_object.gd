@@ -17,6 +17,7 @@ var id := ""
 var sprite: Sprite2D
 var state := State.WORLD
 var carriable := false
+var has_mask := false            ## the texture is a figure PNG that already carries the drawn mask (white inside its layer in the .mdp, exported with no margin): the carry shader uses that and never works one out
 var description_id := ""
 var transport_mode := TransportMode.DRAG_DROP
 var interaction_mode := InteractionMode.TRANSPORT
@@ -84,7 +85,10 @@ func _update_carry_material() -> void:
 		_carry_material.shader = FIGURE_SHADER
 		UI.paper(_carry_material)
 		_carry_material.set_shader_parameter("use_carry_mask", true)
-		_carry_material.set_shader_parameter("carry_mask", FIGURE_MASK.create_texture(_carry_texture, 0))
+		var mask := FIGURE_MASK.drawn(_carry_texture, 0) if has_mask else null
+		if has_mask and mask == null:
+			push_error("%s: has_mask, but its texture carries no drawn mask the size of its picture" % id)
+		_carry_material.set_shader_parameter("carry_mask", mask if mask != null else FIGURE_MASK.create_texture(_carry_texture, 0))
 	sprite.material = _carry_material
 
 func _apply(parent: Node, pose: Transform2D, drawing_order: int) -> void:

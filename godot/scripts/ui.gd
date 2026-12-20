@@ -52,6 +52,8 @@ const NAMES := {
 }
 const PAPER_SHADER := "res://scripts/papyrus.gdshader"
 const FIGURE_SHADER_PATH := "res://scripts/figure.gdshader"
+const SHAKE_REST := "shake_rest"    ## meta: the rest rotation a shaken drawing returns to
+const SHAKE_TWEEN := "shake_tween"  ## meta: the shake running on a drawing
 
 
 ## A button's fill under the pointer: its own fill, lightened toward LIGHTTEXT by `HOVER_SHADE`. Every button shares this one rule.
@@ -279,18 +281,19 @@ static func glow_material(texture: Texture2D, level: Glow = Glow.DEFAULT) -> Sha
 
 ## A glow behind part of a sprite's drawing: `region` in the sprite's px (in the frame it shows,
 ## if it is a sheet; the sprite not centred). Part for whole: a figure in the strip, or one figure
-## of a sprite that holds several. Added under `sprite`, so it moves with it; its strength starts at 0.
-static func part_glow(sprite: Sprite2D, region: Rect2, level: Glow = Glow.DEFAULT) -> Sprite2D:
-	var cell := sprite.texture.get_size() / Vector2(sprite.hframes, sprite.vframes)
-	var tex := AtlasTexture.new()
-	tex.atlas = sprite.texture
-	tex.region = Rect2(region.position + Vector2(sprite.frame_coords) * cell, region.size)
+## of a sprite that holds several. An optional texture supplies the already-cropped drawing.
+## Added under `sprite`, so it moves with it; its strength starts at 0.
+static func part_glow(sprite: Sprite2D, region: Rect2, level: Glow = Glow.DEFAULT, texture: Texture2D = null) -> Sprite2D:
+	if texture == null:
+		var cell := sprite.texture.get_size() / Vector2(sprite.hframes, sprite.vframes)
+		var rect := Rect2(region.position + Vector2(sprite.frame_coords) * cell, region.size)
+		texture = WebScrollTexture.region(sprite.texture, rect)
 	var g := Sprite2D.new()
-	g.texture = tex
+	g.texture = texture
 	g.centered = false
 	g.position = region.position
 	g.show_behind_parent = true
-	g.material = glow_material(tex, level)
+	g.material = glow_material(texture, level)
 	sprite.add_child(g)
 	return g
 
@@ -396,6 +399,32 @@ static func flash_glow(g: Sprite2D) -> void:
 
 static func flash(node: CanvasItem) -> void:
 	success_flash(node as Sprite2D)
+
+
+## A short shake of a drawing: it turns `steps` times, a `turn` radian either side of its rest rotation, then comes back to
+## exactly that rest. Dangers' donkey and the Prologue's loose signs share it. A shake already running on `n` is stopped
+## and the drawing set back to its rest first, so a shake never leaves it turned.
+static func shake(n: Node2D, turn := 0.04, steps := 4, step_time := 0.05) -> void:
+	if not shaking(n):
+		n.set_meta(SHAKE_REST, n.rotation)
+	still(n)
+	var rest: float = n.get_meta(SHAKE_REST)
+	var t := n.create_tween()
+	n.set_meta(SHAKE_TWEEN, t)
+	for i in steps:
+		t.tween_property(n, "rotation", rest + (turn if i % 2 == 0 else -turn), step_time)
+	t.tween_property(n, "rotation", rest, step_time)
+
+
+## Stops a shake running on `n` and sets it back to its rest rotation (a drag starts from the rest transform).
+static func still(n: Node2D) -> void:
+	if shaking(n):
+		(n.get_meta(SHAKE_TWEEN) as Tween).kill()
+		n.rotation = n.get_meta(SHAKE_REST)
+
+
+static func shaking(n: Node2D) -> bool:
+	return n.has_meta(SHAKE_TWEEN) and (n.get_meta(SHAKE_TWEEN) as Tween).is_valid()
 
 
 static func plain(text: String) -> String:

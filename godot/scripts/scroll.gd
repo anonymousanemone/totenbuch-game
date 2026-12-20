@@ -81,9 +81,7 @@ var open_pause := Callable()      ## the HUD of the level on screen sets it: an 
 func _ready() -> void:
 	if OS.is_debug_build():
 		add_child(DebugMenu.new())
-	var start_open := OS.has_feature("review") or (OS.has_feature("web") \
-		and "--playtest-open-all" in OS.get_cmdline_user_args())
-	load_levels(LEVELS, start_open)
+	load_levels(LEVELS, OS.has_feature("review") or OS.has_feature("web"))   # review and web builds open every playable level
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE) == OK:
 		restored.assign(cfg.get_value("progress", "restored", []))
@@ -178,7 +176,14 @@ func open(key: String, view := false) -> void:
 		return
 	viewing = opens_view(key, view)
 	get_tree().paused = false
-	get_tree().change_scene_to_file(_path(key))
+	if OS.has_feature("web"):
+		var scene := load(_path(key)) as PackedScene
+		if scene != null:
+			var level := scene.instantiate()
+			WebScrollTexture.prepare_scene(level)
+			get_tree().change_scene_to_node(level)
+	else:
+		get_tree().change_scene_to_file(_path(key))
 
 
 func opens_view(key: String, view: bool) -> bool:

@@ -4,6 +4,7 @@ extends SceneTree
 const FIGURE_MASK := preload("res://scripts/figure_mask.gd")
 const DESCRIPTIONS := preload("res://scripts/descriptions.gd")
 const SCROLL_CAMERA := preload("res://scripts/scroll_camera.gd")
+const MINIGAME_VIEW := preload("res://scripts/minigame_view.gd")
 
 var _failures: Array[String] = []
 
@@ -28,6 +29,7 @@ func _run() -> void:
 	_test_dangers_scene_actors()
 	_test_dangers_inventory()
 	_test_calf_turn_gestures()
+	_test_minigame_letter_keys()
 	_test_dangers_damage_shake()
 	_test_apep_mark_edge()
 	_test_donkey_hover()
@@ -221,8 +223,8 @@ func _test_procession_scene_pieces() -> void:
 			var id: String = node.get_meta("piece_id")
 			unique = unique and not nodes.has(id)
 			nodes[id] = node
-	for id in data.sprites:   # the forearms are drawn in the water priest's and the driver's sheets
-		unique = unique and (id in ["avatar", "water_arm", "haul_whip"] or nodes.has(id))
+	for id in data.sprites:   # the driver's whip is drawn in his sheet
+		unique = unique and (id in ["avatar", "haul_whip"] or nodes.has(id))
 	_expect(unique, "Procession scene contains every extracted piece with unique stable IDs")
 	var standards := true
 	for i in range(1, 9):
@@ -430,15 +432,17 @@ func _test_apep_mark_edge() -> void:
 	var encounter: Dictionary = scene.ENCOUNTERS.filter(func(e): return e.id == "e39")[0]
 	scene.start_fight(encounter)
 	var point: float = scene.fight.point_x
-	var mark: Image = scene._picture(scene.actors[encounter.foe]).texture.get_image()
-	var edge: int = int(11.0 * scene.unit)
-	var painted := false
-	for y in mark.get_height():
-		painted = painted or mark.get_pixel(int(point) - edge, y).to_rgba32() == UI.RED.to_rgba32()
-	_expect(painted, "Apep's red mark reaches the widened edge on the incoming side of the neck")
-	scene.fight.down = true
 	var crest := {"kind": "medium", "s": "run", "x": point - 10.5 * scene.unit, "v": 100.0, "t": 0.0}
 	var early := {"kind": "medium", "s": "run", "x": point - 11.5 * scene.unit, "v": 100.0, "t": 0.0}
+	# the red mark is drawn round a medium crest while it is on his body: it reaches the point exactly
+	# when the crest is close enough to be pressed down, on the incoming side of the neck
+	var crest_mark: Vector4 = scene.apep._apep_mark(crest)
+	var early_mark: Vector4 = scene.apep._apep_mark(early)
+	_expect(crest_mark.w == 1.0 and crest_mark.x + crest_mark.z >= point,
+		"Apep's red mark reaches the point from a crest that is within the widened edge")
+	_expect(early_mark.w == 1.0 and early_mark.x + early_mark.z < point,
+		"Apep's red mark does not reach the point from a crest still outside the widened edge")
+	scene.fight.down = true
 	scene.fight.waves = [early, crest]
 	scene.apep._apep_waves(0.0)
 	_expect(crest.s == "pressed" and scene.fight.hits == 1, "Apep accepts a crest within the widened edge")
@@ -537,25 +541,22 @@ func _test_grouped_hover() -> void:
 
 
 func _test_grouped_figures() -> void:
-	# Figures the Procession scene keeps together in a node (the canopy and its hauler, Anubis's chest and its
-	# hauler) are one thing: one registry entry, one hotspot, and the pointer over either glows both.
+	# Each composite has one registry entry and the original hotspot.
 	var entries: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/procession/registry.json")).entries
 	var scene = load("res://scenes/procession.tscn").instantiate()
 	root.add_child(scene)
 	scene.process_mode = Node.PROCESS_MODE_DISABLED
-	for group in [["canopy_hauler", "canopy_frame", "man_hauling_the_canopy"], ["chest_hauler", "anubis_on_a_chest", "man_hauling_anubis"]]:
-		var tag: String = group[0] + ": "
-		var sprites: Array = scene.get_node("Figures/" + group[0]).get_children().filter(func(n): return n is Sprite2D)
-		_expect(sprites.size() == 2 and sprites.all(func(s): return s.get_meta("registry_id", "") == group[1]),
-			tag + "both drawings carry the one registry entry " + group[1])
-		_expect(entries.has(group[1]) and not entries.has(group[2]), tag + "the registry holds one entry for the group")
-		var spots: Array = scene.hotspots.filter(func(h): return h.id == group[1] or h.id == group[2])
-		_expect(spots.size() == 1 and spots[0].id == group[1], tag + "the group has one hotspot")
+	for pair in [["canopy_frame", "man_hauling_the_canopy"], ["anubis_on_a_chest", "man_hauling_anubis"]]:
+		var id: String = pair[0]
+		var tag := id + ": "
+		var sprite := scene.get_node("Figures/" + id) as Sprite2D
+		_expect(scene._static_figures(id) == [sprite] and sprite.get_meta("registry_id") == id,
+			tag + "one drawing carries the registry entry")
+		_expect(entries.has(id) and not entries.has(pair[1]), tag + "the registry holds one entry for the pair")
+		var spots: Array = scene.hotspots.filter(func(h): return h.id == id or h.id == pair[1])
+		_expect(spots.size() == 1 and spots[0].id == id, tag + "the pair has one hotspot")
 		if spots.size() == 1:
-			var spot: Dictionary = spots[0]
-			_expect(sprites.all(func(s): return spot.rect.grow(1.0).encloses(DESCRIPTIONS.sprite_bounds(s))), tag + "its hotspot covers both drawings")
-			var targets: Array = scene._glow_targets({"type": "hot", "spot": spot, "rect": spot.rect})
-			_expect(targets.size() == 2 and sprites.all(func(s): return s in targets), tag + "the pointer over the group glows both drawings")
+			_expect(spots[0].rect.grow(1.0).encloses(DESCRIPTIONS.sprite_bounds(sprite)), tag + "the hotspot covers the whole drawing")
 	scene.free()
 
 
@@ -661,3 +662,28 @@ func _test_calf_turn_gestures() -> void:
 		bulls.release(Vector2.INF)
 		_expect(not bulls.calf_turned(), "cancelled calf gesture restores its starting direction")
 	scene.free()
+
+
+## Minigames read the game_* actions, which hold the arrows and A/W/S/D alike; the menus keep the ui_* actions, arrows only.
+func _test_minigame_letter_keys() -> void:
+	var directions := [["game_left", [KEY_LEFT, KEY_A]], ["game_right", [KEY_RIGHT, KEY_D]],
+		["game_up", [KEY_UP, KEY_W]], ["game_down", [KEY_DOWN, KEY_S]]]
+	for direction in directions:
+		for key in direction[1]:
+			_expect(_key_event(key).is_action_pressed(direction[0]), "%s is read from %s" % [direction[0], OS.get_keycode_string(key)])
+	for key in [KEY_A, KEY_D, KEY_W, KEY_S]:
+		for action in ["ui_left", "ui_right", "ui_up", "ui_down"]:
+			_expect(not _key_event(key).is_action_pressed(action), "menus keep arrows only: %s is not %s" % [OS.get_keycode_string(key), action])
+	for key in [KEY_LEFT, KEY_RIGHT, KEY_A, KEY_D]:
+		_expect(MINIGAME_VIEW.is_exit(_key_event(key), MINIGAME_VIEW.Kind.DRAG), "a drag game is left by %s" % OS.get_keycode_string(key))
+		_expect(not MINIGAME_VIEW.is_exit(_key_event(key), MINIGAME_VIEW.Kind.TAKE_PLACE), "a take-and-place game is not left by %s" % OS.get_keycode_string(key))
+	for key in [KEY_W, KEY_S]:
+		_expect(not MINIGAME_VIEW.is_exit(_key_event(key), MINIGAME_VIEW.Kind.DRAG), "W and S do not leave a drag game: %s" % OS.get_keycode_string(key))
+	_expect(MINIGAME_VIEW.is_exit(_key_event(KEY_ESCAPE), MINIGAME_VIEW.Kind.TAKE_PLACE), "Esc leaves a take-and-place game")
+
+
+func _key_event(key: Key) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.pressed = true
+	return event

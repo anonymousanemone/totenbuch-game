@@ -18,9 +18,33 @@ exporting a level must not modify it. Respect existing layer names and authored 
 ## Export assets and metadata
 
 Use the existing MDP reader in `tools/mdp300/mdp.py` and the level exporters as references: the scene
-builders in this skill's folder (`build_scene.py`, `build_field.py`, `build_prologue.py`, `build_walk.py`,
-`export_scene_layers.py`) and the per-level extractors (`extract_*.py`, also here), which write the figures
-already cut by hand in the `.mdp` as sprites and `level.json` data.
+builders in this skill's folder (`build_scene.py`, `build_field.py`, `build_prologue.py`, `build_walk.py`) and the
+per-level extractors (`extract_procession.py`, `extract_dangers.py`, `extract_survival.py`, `extract_cosmos.py`,
+also here), which write the figures already cut by hand in the `.mdp` as sprites and `level.json` data.
+
+**Assets from layers.** The shared export is `export_assets.py`: an asset is one PNG made from one or more layers
+(their ink joined, cropped to it), transparent or `filled` (a faint papyrus fill inside the outline, so loose pieces
+lying on each other read apart). Each extractor, and the Prologue's `build_prologue.py`, holds an `ASSETS` table:
+`'name': dict(layers=['98'], filled=False)  # wepwawet`. `layers` are layer ids in the `.mdp` (they stay put when a
+layer is renamed or moved); the trailing comment is the layer's name, for reading. To add a figure, find its id with
+`python .claude/skills/build-levels/extract_<level>.py --list`, add a line, and run that extractor with the new
+name: `extract_<level>.py NAME ...` writes only those assets (Dangers: `extract_dangers.py` alone refreshes every
+asset and the saved scene; named, it cuts those sprites as before). `--into DIR` writes to a copy of the level.
+An asset drawn white inside its outline in its own layer takes that fill as its mask with `masked=True` (one layer):
+the PNG is then a figure PNG (`export_assets.masked_png`: the layer as drawn, `MASK_PAD` px of margin, the plain ink
+texture inside it in a `toOR` chunk, read by `godot/addons/figure_textures`; its `.import` names that importer), so
+`figure_mask.gd` `create_texture` finds the drawn mask instead of flooding one out. Dangers' crocodiles, donkey and tail.
+A figure made of several layers (a man and what he hauls, Anubis and his shrine) is one asset with all their ids:
+`'canopy_with_hauler': dict(layers=['127', '128'])`. The scene then draws one sprite, not the parts; the parts are
+not exported on their own (and `blend='over'` stacks them as the separate sprites were, where they overlap). When a
+figure is replaced by a combined one, delete the PNGs of the parts and their entries in `layers.json`/`level.json`.
+The Prologue's drawing is the `figures` folder (one folder per stage), with the frame lines in one `guidelines` group and
+the bottom text in one `bottomtext` group over the whole canvas: `build_prologue.py` keeps a `FRAMES` table (each stage's
+frame, canvas pixels) to give each strip its lines, and `BOTTOMTEXT` (layer id -> stage). After a re-save, run
+`build_prologue.py --list`, put new ids into `ASSETS`, and run it (whole, or `--figures`/`--captions`): it also moves each
+changed figure's scene nodes by the shift of its picture and removes those of figures no longer made.
+The tools need the `general` conda environment. Name an asset once, in its table: do not repeat a layer id
+in a script.
 Export named artwork into `godot/assets/<level>/figures/` and keep animation sheets, if
 needed, in `animation/`. Record stable IDs, source bounds, dimensions, scale, ground,
 and the camera's rows in `level.json`: `view_height`, and `view_top` only when the first row shown is
@@ -124,7 +148,7 @@ Other shared code to reuse, never re-derive:
   as one whole column, together with the text below the ground in the same column, until its top
   rests under the ground rule; the ground rule runs across where it stood. It slides back up as
   drawn when the screen closes. A column the author has cut as its own layer in the `bottom text` folder of the
-  MDP (`NN-vert`) is exported as a piece (`extract_survival_pieces.py`, `PIECES`) and slid as that column's
+  MDP (`NN-vert`) is exported as a piece (`extract_survival.py`, `ASSETS`) and slid as that column's
   text; never cut it out of the strip afterwards. The pieces beyond the frame slide out with its lines as a
   picture (`vignette_frame.take_sides`), never by fading.
 

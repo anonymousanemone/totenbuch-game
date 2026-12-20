@@ -10,7 +10,7 @@
 ## the rope is held; the walking avatar returns when the vignette closes.
 ##
 ## The figures are the layers of the `haul` folder of art/procession1-15.mdp, cut by
-## .claude/skills/build-levels/export_scene_layers.py (sprites haul_*); positions are strip pixels. The driver is his body
+## .claude/skills/build-levels/extract_procession.py (sprites haul_*); positions are strip pixels. The driver is his body
 ## and his whip arm (haul_driver_body, haul_driver_arm, from .claude/skills/make-artwork/sheets.py procession --parts): the arm
 ## is a child of the body, placed at the elbow (drawn on both), and turns about it. The empty rope in
 ## front of the censer priest is cut from the sledge's drawing at setup, so it can shudder on its own

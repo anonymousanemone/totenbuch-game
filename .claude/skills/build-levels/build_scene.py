@@ -8,8 +8,8 @@ gates     spells 144–147. Spells 147 and 146 (art/gates146-147.mdp; 146 begins
           right double rule (x 8568–8586) is exactly 144–145's left one: they read as one papyrus.
           A saved scene is only added to.
 survival  spells 43–63 (art/survival43-63.mdp). The scene is written afresh; the pieces cut by
-          extract_survival_pieces.py are left out of the strip.
-cosmos    the night journey (art/cosmos17-21.mdp). Run extract_cosmos_figures.py first: this uses its
+          extract_survival.py are left out of the strip.
+cosmos    the night journey (art/cosmos17-21.mdp). Run extract_cosmos.py first: this uses its
           figure manifest (figures.json).
 
 (The Field of Offerings, spell 110, has its own tool: build_field.py.)
@@ -31,7 +31,7 @@ TOOLS = Path(__file__).resolve().parents[3] / 'tools'
 sys.path[0:0] = [str(TOOLS), str(TOOLS / 'mdp300')]
 from mdp import read_mdp
 from cutlib import INK, PAPYRUS as PAPER, canvas_of, save_ink
-from extract_survival_pieces import PIECES   # cut into sprites of their own by that tool
+from extract_survival import PIECES   # cut into sprites of their own by that tool
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -153,7 +153,7 @@ def survival():
     level = dict(source='art/survival43-63.mdp', sha256=digest, width=w, height=h,
                  ground=534, view_height=701, scale=1.5, figures=figures,
                  columns=[dict(x=a, y=180, w=b-a, h=357) for a, b in SURVIVAL_COLUMNS])
-    if (out/'level.json').exists():     # what extract_survival_pieces.py saved there stays
+    if (out/'level.json').exists():     # what extract_survival.py saved there stays
         saved = json.loads((out/'level.json').read_text())
         level.update({key: saved[key] for key in ('pieces', 'avatars') if key in saved})
     (out/'level.json').write_text(json.dumps(level, indent=1)+'\n')

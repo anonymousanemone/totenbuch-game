@@ -208,6 +208,20 @@
 			  "level": "interpret",
 			  "text": "Not every wave warrants a thrust. Dodge on big waves."
 			}
+		  ],
+		  "breath": [
+			{
+			  "level": "notice",
+			  "text": "The signs of breath and life that the man offers can impact your fight."
+			},
+			{
+			  "level": "interpret",
+			  "text": "Pick one of the two signs to take. The captions may tell you which one."
+			},
+			{
+			  "level": "act",
+			  "text": "Take the breath sign: it will make the last three fights easier."
+			}
 		  ]
 		}
 	  }
@@ -228,6 +242,22 @@
 		"find": {
 		  "default": "Look for the snake sliding along a donkey's back.",
 		  "nearby": "Click the creature to fight it."
+		},
+		"phases": {
+		  "breath": [
+			{
+			  "level": "notice",
+			  "text": "The signs of breath and life that the man offers can impact your fight."
+			},
+			{
+			  "level": "interpret",
+			  "text": "Pick one of the two signs to take. The captions may tell you which one."
+			},
+			{
+			  "level": "act",
+			  "text": "Take the breath sign: it will make the last three fights easier."
+			}
+		  ]
 		}
 	  }
 	},
@@ -250,6 +280,20 @@
 			{
 			  "level": "act",
 			  "text": "Lean to the band that shivers, then strike."
+			}
+		  ],
+		  "breath": [
+			{
+			  "level": "notice",
+			  "text": "The signs of breath and life that the man offers can impact your fight."
+			},
+			{
+			  "level": "interpret",
+			  "text": "Pick one of the two signs to take. The captions may tell you which one."
+			},
+			{
+			  "level": "act",
+			  "text": "Take the breath sign: it will make the last three fights easier."
 			}
 		  ]
 		}

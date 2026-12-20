@@ -49,6 +49,7 @@ func _twin_start(e: Dictionary) -> void:
 	for i in 2:
 		game.fight.snakes.append({"node": [left, right][i], "side": [-1, 1][i], "glyph": game.actors[e.signs[i]], "hits": 0,
 			"phase": "rest", "t": 0.0, "off": float(e.rest) * game.unit, "from": 0.0, "sx": 1.0, "sy": 1.0, "w": 0.0})
+	game.lunging_snake.bearer_dress(e)
 	_twin_place()
 	game._arena_open()
 
@@ -104,7 +105,7 @@ func _twin(dt: float) -> void:
 	if game.fight.open < 1.0 or game.fight.get("closing", false) or game.fight.lost:
 		return
 	game.fight.clock += dt
-	var turn := Input.get_axis("ui_left", "ui_right") + float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
+	var turn := Input.get_axis("game_left", "game_right")
 	if game.fight.get("bot", false):
 		turn = _twin_bot()
 	if turn != 0.0 and not game.fight.pinned:

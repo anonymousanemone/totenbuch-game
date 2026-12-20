@@ -168,6 +168,13 @@ func _check(dimensions: Vector2i) -> void:
 	expect(blocks.g.get("index", -9) == blocks.START + 1, tag + "50: the arrow key steps him one block, in the game and not the walk")
 	scene._unhandled_input(key_press(KEY_LEFT))
 	expect(blocks.g.get("index", -9) == blocks.START, tag + "50: the other arrow steps him back")
+	scene._unhandled_input(key_press(KEY_D))
+	expect(blocks.g.get("index", -9) == blocks.START + 1, tag + "50: D steps him one block, as the right arrow does")
+	scene._unhandled_input(key_press(KEY_A))
+	expect(blocks.g.get("index", -9) == blocks.START, tag + "50: A steps him back, as the left arrow does")
+	scene._unhandled_input(key_press(KEY_W))
+	scene._unhandled_input(key_press(KEY_S))
+	expect(blocks.g.get("index", -9) == blocks.START, tag + "50: W and S do nothing: the game takes only left and right")
 	for facing in [-1, 1]:
 		scene.avatar.facing = facing
 		scene._update_avatar_look()

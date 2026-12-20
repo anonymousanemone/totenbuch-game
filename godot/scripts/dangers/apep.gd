@@ -48,7 +48,7 @@ const APEP_HOP := 0.1           ## the bearer hops back, or forward again (s)
 const APEP_SLIDE := 80.0        ## Apep slides forward or back (plate px/s)
 const APEP_MARGIN := 6.0        ## shifted left, his tail stops this far short of the double line (plate px)
 const APEP_BOT_LEAD := 0.05     ## (--croc-bot) thrusts this long before a crest reaches the point (s)
-const APEP_MARK := 11.0         ## radius of the red mark under the point: a crest within it is pressed down (plate px)
+const APEP_MARK := 11.0         ## radius of the red mark on a medium wave's crest: a crest within it of the point is pressed down (plate px)
 
 
 func _apep_start(e: Dictionary) -> void:
@@ -104,6 +104,50 @@ func _apep_k() -> float:
 	return clampf(float(game.fight.hits) / maxf(1.0, float(game.fight.e.need) - 1.0), 0.0, 1.0)
 
 
+static var _drawing: Image          ## his body drawing without his front (set by body_fill)
+static var _fill: ImageTexture      ## where his body lies between its outlines, in the padded body's px
+static var _necks := {}             ## column -> the middle of his body there (padded px), -1 if none; each worked out on first need
+
+
+## The mask of his body between its top and bottom outlines (not its ink), in the padded body's px, worked
+## out once: the drawing never changes.
+static func body_fill(src: Image) -> ImageTexture:
+	if _fill != null:
+		return _fill
+	_drawing = src
+	var mask := Image.create(src.get_width(), src.get_height() + APEP_PAD, false, Image.FORMAT_R8)
+	mask.fill(Color.BLACK)
+	for x in src.get_width():
+		var top := -1
+		var bottom := -1
+		for y in src.get_height():
+			if src.get_pixel(x, y).a > 0.35:
+				if top < 0:
+					top = y
+				bottom = y
+		if top < 0:
+			continue
+		for y in range(top + 1, bottom):
+			if src.get_pixel(x, y).a <= 0.35:
+				mask.set_pixel(x, y + APEP_PAD, Color.WHITE)
+	_fill = ImageTexture.create_from_image(mask)
+	return _fill
+
+
+## The middle of his body in column x (padded px), -1 where he has none there.
+static func neck_y(x: int) -> float:
+	if not _necks.has(x):
+		var top := -1
+		var bottom := -1
+		for y in _drawing.get_height():
+			if _drawing.get_pixel(x, y).a > 0.35:
+				if top < 0:
+					top = y
+				bottom = y
+		_necks[x] = (top + bottom) / 2.0 + APEP_PAD if top >= 0 else -1.0
+	return _necks[x]
+
+
 ## For this fight only: his body without his front, with room above it for the waves and the wave
 ## shader; his front drawn from the strike sheet (as drawn, until he rears).
 func _apep_dress(e: Dictionary) -> void:
@@ -118,50 +162,12 @@ func _apep_dress(e: Dictionary) -> void:
 	var P := APEP_PAD
 	var body := Image.create(src.get_width(), src.get_height() + P, false, Image.FORMAT_RGBA8)
 	body.blit_rect(src, Rect2i(Vector2i.ZERO, src.get_size()), Vector2i(0, P))
-	# the red mark, as on spell 33's snake: on his body under the point, where a wave is pressed
-	var x := clampi(int(game.fight.point_x), 0, src.get_width() - 1)
-	var top := -1
-	var bottom := -1
-	for y in src.get_height():
-		if src.get_pixel(x, y).a > 0.35:
-			if top < 0:
-				top = y
-			bottom = y
-	if top >= 0:   # fill his neck between its two outlines, only within reach of the point
-		var r := int(_apep_reach())
-		var ink := func(xx: int, y: int) -> bool: return src.get_pixel(xx, y).a > 0.35
-		var mid := {x: (top + bottom) / 2}
-		for dir in [1, -1]:      # out from the point's column each way, following the neck's slope
-			var cy: int = mid[x]
-			for i in r + 1:
-				var xx: int = x + i * dir
-				if xx < 0 or xx >= src.get_width() or (i == 0 and dir < 0):
-					continue
-				if ink.call(xx, cy):   # on an outline: step off it towards the inside
-					var moved := false
-					for d in range(1, 4):
-						for yy in [cy - d, cy + d]:
-							if not moved and yy >= 0 and yy < src.get_height() and not ink.call(xx, yy):
-								cy = yy
-								moved = true
-					if not moved:
-						break
-				var up := cy
-				while up > 0 and up > cy - r and not ink.call(xx, up - 1):
-					up -= 1
-				var down := cy
-				while down < src.get_height() - 1 and down < cy + r and not ink.call(xx, down + 1):
-					down += 1
-				if up == 0 or down == src.get_height() - 1 or not ink.call(xx, up - 1) or not ink.call(xx, down + 1):
-					break   # not closed in by both outlines here: the neck ends
-				for y in range(up, down + 1):
-					body.set_pixel(xx, y + P, UI.RED.blend(body.get_pixel(xx, y + P)))
-				cy = (up + down) / 2
-				mid[xx] = cy
 	sp.texture = ImageTexture.create_from_image(body)
 	sp.offset -= Vector2(0, P)
 	var mat := ShaderMaterial.new()
 	mat.shader = APEP_WAVE
+	mat.set_shader_parameter("mark_color", UI.RED)
+	mat.set_shader_parameter("body_fill", body_fill(src))
 	sp.material = mat
 	var front := Sprite2D.new()
 	front.name = "Front"
@@ -170,6 +176,17 @@ func _apep_dress(e: Dictionary) -> void:
 	at.atlas = STRIKE
 	front.texture = at
 	a.add_child(front)
+
+
+## The red mark on a medium wave's crest while it is on his body or pressed flat: (crest x, centre y, radius, 1)
+## in the body's px, the mark's centre his body's middle under the crest. Small and large waves get none.
+func _apep_mark(w: Dictionary) -> Vector4:
+	if w.get("kind", "") != "medium" or not (w.get("s", "") in ["lash", "run", "pressed"]):
+		return Vector4.ZERO
+	var y := neck_y(clampi(roundi(w.x), 0, _drawing.get_width() - 1))
+	if y < 0.0:
+		return Vector4.ZERO
+	return Vector4(w.x, y, _apep_reach(), 1.0)
 
 
 ## Undo _apep_dress.
@@ -210,17 +227,22 @@ func _apep_place() -> void:
 	a.position = a.get_meta("home") + Vector2((game.fight.adv - game.fight.shift) * k, 0.0)
 	game.fight.pos = game.fight.stand + Vector2(game.fight.adv - game.fight.shift + game.fight.hop, 0.0)
 	var arr := PackedVector4Array()
+	var marks := PackedVector4Array()
 	var lashing := {}      # the sizes with a wave still on him: its sign stays red until the wave has ended
 	var shown: Array = game.fight.waves + game.fight.get("idle_waves", [])
 	for i in APEP_WAVES:
 		if i < shown.size():
 			var w: Dictionary = shown[i]
 			arr.append(Vector4(w.x, w.h * w.amp, w.half, 0.0))
+			marks.append(_apep_mark(w))
 			if i < game.fight.waves.size():
 				lashing[w.kind] = true
 		else:
 			arr.append(Vector4.ZERO)
-	(game._picture(a).material as ShaderMaterial).set_shader_parameter("waves", arr)
+			marks.append(Vector4.ZERO)
+	var wave_material := game._picture(a).material as ShaderMaterial
+	wave_material.set_shader_parameter("waves", arr)
+	wave_material.set_shader_parameter("marks", marks)
 	# The strip already shows the loops in ink. Overlay only the ones flashing now.
 	for kind in e.wave_signs:
 		var flashing: bool = lashing.has(kind) and not game.fight.get("closing", false) and not game.fight.lost

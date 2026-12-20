@@ -33,14 +33,10 @@
       }
     },
     "procession.standards": {
-      "instructions": "Can you help us? Our standards are all mixed up. Drag each standard to its rightful place.",
+      "instructions": "Can you help us? We are standing in the wrong order. Drag each bearer to his rightful place.",
       "success": "All eight standards are in order.",
       "feedback": {
         "speaking": "He speaks to you.",
-        "empty_pole": "Take a standard from another bearer first.",
-        "standard_taken": "You take %s from %s.",
-        "wrong_pole": "%s doesn't belong at %s.",
-        "standard_placed": "You set %s at %s.",
         "stuck": "There is more to do ahead, maybe going forth is the answer.",
         "recorded": "You record the order in your journal."
       },
@@ -52,11 +48,15 @@
           "sort": [
             {
               "level": "notice",
-              "text": "The lector with plumes stands beyond the offering table. Click him and watch."
+              "text": "The answer may not be immediately present. Look ahead for clues."
+            },
+            {
+              "level": "interpret",
+              "text": "A lector priest wearing plumes near the head of the procession knows a lot. See what he has to say."
             },
             {
               "level": "act",
-              "text": "Jackal, ibis, falcon, bull, vulture, placenta, plumes, falcon: follow the procession from its front."
+              "text": "The order of the standard bearers is: jackal, ibis, falcon, bull, vulture, placenta, plumes, and falcon."
             }
           ]
         }
@@ -67,7 +67,8 @@
       "success": "The offering table is whole again.",
       "feedback": {
         "missing_support": "It needs support. Place the lower offerings first.",
-        "speaking": "He tells you the next offering to place."
+        "speaking": "He tells you the next offering to place.",
+        "restored": "He is pleased with your reconstruction of the offering pile."
       },
       "hints": {
         "find": {
@@ -115,7 +116,8 @@
       "feedback": {
         "pouring": "The water runs along the line. Keep it there.",
         "dripping": "Too high: the jar only drips. Let it sink a little.",
-        "gushing": "His arm droops too far: the water gushes out onto the woman's raised hands. Hold [space] to lift the jar."
+        "gushing": "His arm droops too far: the water gushes out onto the woman's raised hands. Hold [space] to lift the jar.",
+        "restored": "The water arches over them, no shaky hands in sight."
       },
       "hints": {
         "find": {
@@ -140,7 +142,8 @@
       "success": "The plumed ox lowers his head to the calf. All three are as they should be.",
       "feedback": {
         "plumes_restored": "The disc and plumes sit on the living ox again.",
-        "calf_turned": "The calf turns its back on the block and settles."
+        "calf_turned": "The calf turns its back on the block and settles.",
+        "restored": "Things are as they should be."
       },
       "hints": {
         "find": {
@@ -176,7 +179,9 @@
       "feedback": {
         "success_opened": "You touch the adze to the mummy's mouth. Its mouth opens, and words come out.",
         "words_taken": "You take up the words.",
-        "left_carving": "We can try his face again when you are ready."
+        "left_carving": "We can try his face again when you are ready.",
+        "restored_mummy": "The mummy's mouth has been opened.",
+        "spoken_mummy": "The mummy's mouth is open, but its speech has not reached the right god."
       },
       "hints": {
         "find": {

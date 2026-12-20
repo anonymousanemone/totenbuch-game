@@ -536,6 +536,46 @@
    "kind": "",
    "routed": false,
    "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-16-tech-to-qa-151c-loose-signs.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-16-tech-to-qa-adze-glow.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-16-tech-to-qa-procession-restored-lines.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-16-tech-to-qa-small-fixes-batch.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
+  },
+  {
+   "column": "production",
+   "file": "handoffs/2026-12-16-tech-to-qa-wasd.md",
+   "from": "tech",
+   "kind": "",
+   "routed": false,
+   "to": "qa"
   }
  ],
  "others": [
@@ -560,7 +600,7 @@
    "title": "Publishing and Release"
   }
  ],
- "rendered_on": "2026-12-12",
+ "rendered_on": "2026-12-17",
  "roles": {
   "art": {
    "docs": [
@@ -1228,7 +1268,7 @@
        "bug counts by severity"
       ]
      ],
-     "does": "Triage bugs by severity in Notion and verify each small fix against the build that claims it.",
+     "does": "Triage bugs by severity in Notion and verify each small fix against the build that claims it, including that it left no dead code or stale documentation and changed no shown JSON text without the student's approval.",
      "expects": [
       [
        "tech",
@@ -1787,7 +1827,7 @@
  "status": {
   "art": "tailored",
   "design": "tailored",
-  "qa": "tailored",
+  "qa": "revised",
   "tech": "revised"
  },
  "warnings": []

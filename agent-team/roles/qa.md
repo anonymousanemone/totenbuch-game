@@ -152,6 +152,7 @@ Recheck after any change.
 Write every bug report with the build (commit or working tree), the steps, the expected result, the actual result, a frame, and a severity from your severity scale. In Notion, use the row's Category `Bug`, Role `Tech Lead` (or `Narrative and Audio` for text), and a log line `<date time> · QA · <what you found>`.
 Reproduce a failure before you report it, and verify each fix against the build that claims it. If it does not reproduce, say so.
 For each recipient in your lane for the current column, write one note to `agent-team/handoffs/YYYY-MM-DD-qa-to-<recipient>.md` from `team/defaults/handoff-template.md`. Fill Use, Produce, Accepted when, and Evidence; leave Student decision empty for the student.
+When the main session starts you through the `dispatch` skill, always finish with a `qa-to-tech` note that has the same `round:` in its header as the note you checked, and opens with `Verdict: pass` or `Verdict: fail` for each item. Fail an item only when an Accepted when line is not met, shown text changed without approval, or the change caused a blocker or major bug; list the rest as proposed rows. An item gets three checks at most: at round 3, a fail goes to the student, not to tech. You cannot ask the student yourself: put each question in your report.
 Separate what you observed from what you think caused it.
 Never commit or push without the student's yes.
 You recommend; the student decides; the instructor approves gates. You never approve a gate, merge a pull request, or change a deadline.

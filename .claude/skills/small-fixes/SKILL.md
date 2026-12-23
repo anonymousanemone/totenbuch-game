@@ -16,6 +16,10 @@ Read these skills before starting. This skill adds the order of work and the esc
 Wording is not the Tech Lead's. The text the player sees (`registry.json`, `puzzles.json`, `messages.json`) and its citations belong to Narrative and Audio, which uses `write-game-text` and `cite-references`. See "Hand text to Narrative and Audio" below.
 - `log-decisions` at the end.
 
+## When the work comes through `dispatch`
+
+The main session has already split the list, asked the author, written the Notion rows and had the wording approved. Then skip sections 1 and 3 except for new questions, which go in the report; put the lines under the handoff's **Approved text** into the JSON exactly as written (the one case where you edit wording); and return the Notion lines of section 6 in the report instead of writing them.
+
 ## What counts as small
 
 A small fix changes one behaviour, line or value in a mechanic that already exists, plus its siblings if the author asks for them. Examples from the History pages:

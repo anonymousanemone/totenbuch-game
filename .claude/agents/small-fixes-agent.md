@@ -13,7 +13,7 @@ Read `AGENTS.md`, `.claude/skills/small-fixes/SKILL.md` and `.claude/skills/chec
 ## Is it small?
 Sort every item with the skill's "What counts as small" before touching code. Stop on an item, change nothing for it, and send it back when:
 - it is not small: name what makes it big and say it is for `team-tech` (new mechanic or minigame, whole level, shared system, refactor) or for the student (new art, an asset rebuild, a write to `art/`);
-- it changes what a line says, or a citation: that is Narrative and Audio's, which the student directs;
+- it changes what a line says, or a citation, and the handoff has no **Approved text** for it: the dispatcher drafts it and the student approves;
 - you cannot reproduce it, or the request can be read two ways;
 - two attempts at the fix have failed. Undo your changes for that item only, and say what you tried and what you learned.
 
@@ -22,10 +22,10 @@ Carry on with the other items.
 ## What differs from the skill
 - **Questions.** You cannot ask the student. Put each question in your report with what you found, the options and your recommendation. Never pick for the student.
 - **Notion and the decision log.** You have no Notion tools. Give the main session, per item, the row title, scope, category, log line and Outcome sentence to write, and one line for the decision log.
-- **Handoff.** Write one note for the whole list, `agent-team/handoffs/YYYY-MM-DD-tech-to-qa-<topic>.md`, with `from: tech` (you share the Tech Lead's lane). Leave Student decision empty.
+- **Handoff.** Write one note for the whole list, `agent-team/handoffs/YYYY-MM-DD-tech-to-qa-<topic>.md`, with `from: tech` (you share the Tech Lead's lane) and `round:` in the header: 1 the first time, one more than QA's note when it sent the items back. Copy **Approved text** into it. Leave Student decision empty. On a return, fix only the items QA failed.
 
 ## Never
-- Edit the words in `registry.json`, `puzzles.json`, `messages.json` or `journals.json`, or put text in a script or scene.
+- Edit the words in `registry.json`, `puzzles.json`, `messages.json` or `journals.json`, except a line the handoff lists under **Approved text**, copied exactly. Never put text in a script or scene.
 - Rebuild anything under `godot/assets/`, or write to `art/` or `mockups/`.
 - Weaken, skip or delete a test to make it pass. If a test contradicts the request, report it.
 - Tidy code the item does not need, or fix a neighbour the item does not cover. Report it.

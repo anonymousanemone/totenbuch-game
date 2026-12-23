@@ -586,6 +586,11 @@
   },
   {
    "covered_by": "student",
+   "id": "design",
+   "title": "Design Lead"
+  },
+  {
+   "covered_by": "student",
    "id": "narrative",
    "title": "Narrative and Audio"
   },
@@ -763,225 +768,6 @@
    },
    "subtitle": "Plate splicing and cutting, scroll and UI art, Godot effects and animation, style guide",
    "title": "Art Lead",
-   "worked": false
-  },
-  "design": {
-   "docs": [
-    "Game Design Document (GDF 5.2), `project-docs/gdd.md`",
-    "Puzzle and minigame ideas, in each scope's Plan page in Notion",
-    "Playtest questions (GDF 5.9)"
-   ],
-   "editable": true,
-   "kind": "agent",
-   "lanes": {
-    "G1": {
-     "delivers": [
-      [
-       "student",
-       "Initial GDD"
-      ],
-      [
-       "producer",
-       "core loop and playtest question"
-      ],
-      [
-       "tech",
-       "systems sketch"
-      ],
-      [
-       "art",
-       "core loop"
-      ],
-      [
-       "narrative",
-       "core loop"
-      ],
-      [
-       "qa",
-       "core loop"
-      ]
-     ],
-     "does": "Write the core loop, references, systems sketch, and playtest question.",
-     "expects": [],
-     "recommends": "The first experiment to run."
-    },
-    "G2": {
-     "delivers": [
-      [
-       "student",
-       "Update GDD"
-      ]
-     ],
-     "does": "Update the GDD with what changed and why.",
-     "expects": [
-      [
-       "student",
-       "direction after each finding"
-      ]
-     ],
-     "recommends": "Which claims the evidence supports."
-    },
-    "G3": {
-     "delivers": [
-      [
-       "tech",
-       "locked feature list"
-      ]
-     ],
-     "does": "Freeze the design scope in the GDD.",
-     "expects": [
-      [
-       "student",
-       "scope decision"
-      ]
-     ],
-     "recommends": "No new features after this without a change request."
-    },
-    "G4": {
-     "delivers": [
-      [
-       "student",
-       "Final GDD"
-      ]
-     ],
-     "does": "Finalize the GDD to match the release build.",
-     "expects": [
-      [
-       "tech",
-       "release build"
-      ]
-     ],
-     "recommends": "Whether the build delivers the X."
-    },
-    "G5": {
-     "delivers": [
-      [
-       "student",
-       "design section of the AAR"
-      ]
-     ],
-     "does": "Explain which design decisions held up.",
-     "expects": [],
-     "recommends": "What you would test first next time."
-    },
-    "ideation": {
-     "delivers": [
-      [
-       "student",
-       "two or three concept options, each with an X"
-      ],
-      [
-       "producer",
-       "concept options"
-      ],
-      [
-       "tech",
-       "concept options"
-      ],
-      [
-       "art",
-       "concept options"
-      ],
-      [
-       "narrative",
-       "concept options"
-      ],
-      [
-       "qa",
-       "concept options"
-      ]
-     ],
-     "does": "Draft two or three concepts, each with an X and a core loop.",
-     "expects": [
-      [
-       "student",
-       "intended experience and player"
-      ]
-     ],
-     "recommends": "The concept whose pleasure is easiest to test."
-    },
-    "planning": {
-     "delivers": [
-      [
-       "student",
-       "remaining design work"
-      ],
-      [
-       "producer",
-       "remaining design estimate"
-      ]
-     ],
-     "does": "Estimate the remaining design work at the agreed quality, and propose which built levels get puzzles.",
-     "expects": [],
-     "recommends": "Design features to exclude."
-    },
-    "production": {
-     "delivers": [
-      [
-       "tech",
-       "tuning changes"
-      ]
-     ],
-     "does": "Tune balance and pacing from playtests; check the intended experience.",
-     "expects": [],
-     "recommends": "Changes that serve the intended experience."
-    },
-    "prototype": {
-     "delivers": [
-      [
-       "student",
-       "playtest questions"
-      ],
-      [
-       "tech",
-       "design spec for the core interaction"
-      ],
-      [
-       "art",
-       "design spec"
-      ],
-      [
-       "narrative",
-       "design spec"
-      ],
-      [
-       "qa",
-       "intended behavior to check"
-      ]
-     ],
-     "does": "Specify what Procession must reveal, sort every unstated detail with check-features, and write the playtest questions.",
-     "expects": [],
-     "recommends": "Design changes, each tied to an observation."
-    },
-    "release": {
-     "delivers": [
-      [
-       "student",
-       "design retrospective notes"
-      ]
-     ],
-     "does": "Compare the result with the original intent.",
-     "expects": [],
-     "recommends": "The next experiment for this game."
-    }
-   },
-   "primer": "The design lead specifies how the game plays: actions, rules, progression, balance, and the experience those are meant to produce. They write it down so engineering, art, and QA build and check the same thing.",
-   "slots": {
-    "loop": {
-     "label": "Core loop",
-     "value": "Walk the scroll and click a figure or caption; notice what is wrong or what a figure asks for; act (drag a piece, time a pull, fight, match); the scene reacts and shows progress; the next scene opens."
-    },
-    "motivation": {
-     "label": "Player motivation (Motivation Atlas)",
-     "value": "Mastery and understanding of an unfamiliar artefact: esteem and self-actualization, competence through a puzzle solved by spotting"
-    },
-    "x": {
-     "label": "The X, in one sentence",
-     "value": "A point-and-click walk along Lepsius's Todtenbuch papyrus (1842), where the player restores each scene by looking closely at its drawn figures and putting right what is wrong."
-    }
-   },
-   "subtitle": "Puzzle and minigame ideas, GDD, checking features, playtest questions",
-   "title": "Design Lead",
    "worked": false
   },
   "instructor": {
@@ -1826,9 +1612,10 @@
  },
  "status": {
   "art": "tailored",
-  "design": "revised",
   "qa": "revised",
   "tech": "revised"
  },
- "warnings": []
+ "warnings": [
+  "handoffs/2026-11-22-student-to-design.md: origin note for 'design', which is not an added role"
+ ]
 }

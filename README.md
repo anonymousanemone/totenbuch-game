@@ -6,7 +6,7 @@ Levels of the Book of the Dead as a point-and-click game, built from Lepsius's
 ## Where things live
 
 - The game: `godot/` (open `godot/project.godot`).
-- The gate documents (GDD, Configuration Document, plan, risk register, decision log): `project-docs/`. The [GDD](project-docs/gdd.md) and [Configuration Document](project-docs/configuration.md) each open with a dated "Changes since G1" section. The [plan](project-docs/plan.md) holds the scope lock, fallbacks and Alpha, Beta and Gold checks.
+- The documents: `project-docs/`. The [GDD](project-docs/gdd.md) holds the design guidelines and the state of the game, the [Configuration Document](project-docs/configuration.md) the settings, builds and agents.
 - G2/G3 agent team evidence. [Coverage map](agent-team/coverage-map.md) and the routed [Tech Lead to QA handoff](agent-team/handoffs/2026-11-22-tech-to-qa.md), with the student decision.
 - G2/G3 external player evidence. [Initial Playtest Log](project-docs/playtest-log.md)
 - G2/G3 about-the-game agent evidence. The record links the exact prompt, the game-agent's report, and the deterministic baseline. [Live agent evaluation](project-docs/telemetry/2026-11-29-game-agent-sonnet-evaluation.md)
@@ -76,6 +76,10 @@ The puzzles of the Weighing of the Heart are in `archive/` (see its README).
 Run `python3 tools/export_review_web.py --target web`. It is the only browser release: all four playable levels are open from the start, and the map ends at Act II.
 
 The ZIP has `index.html` at the root (itch.io accepts it as it is), with `play.sh` and `Play-on-Mac.command`. To play locally, extract the ZIP into a folder. With Python 3 installed, double-click `Play-on-Mac.command` or run `sh play.sh`, then open the address printed in the terminal. The build offers playtrace recording and stamps the commit and tree status into the game's trace header.
+
+### Release on GitHub
+
+Ask for a release in Claude Code: the `dispatch` skill proposes a tag and, once you agree, the `release-agent` runs `python3 tools/release.py <tag>`. The script runs every test, exports the web build and publishes it as a GitHub release. It needs a clean checkout of a commit on `main`, Godot with its web export template, and `gh` signed in. It stops before publishing if anything fails.
 
 ## Levels
 

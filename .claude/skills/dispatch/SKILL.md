@@ -29,7 +29,7 @@ You may ask to commit or push (section 7), but do neither without a yes for that
 | Small change to something built (`small-fixes`, "What counts as small") | `small-fixes-agent` |
 | New minigame or level, shared code, refactor, a fix too big to be small | `team-tech` |
 | Any shown text: description, instruction, hint, feedback, caption | the main session writes it (section 4); if no code changes, it edits the JSON itself, then `team-qa` checks |
-| Rule, balance or puzzle idea not yet designed | `team-design` for options; the author picks; then a build item |
+| Rule, balance or puzzle idea not yet designed | the main session drafts two or three options with `suggest-games` and `project-docs/gdd.md`; the author picks; then a build item |
 | Look of a figure, effect, icon or screen | `team-art`; what it specifies becomes a build item. New art, an asset rebuild or a write to `art/` needs the author to name the item |
 | Source or citation | the main session, with `cite-references` |
 | Sound | the main session, with `make-sound`; the author judges by ear |
@@ -37,6 +37,7 @@ You may ask to commit or push (section 7), but do neither without a yes for that
 | A cold playtest | `playtest-agent`: give it only the player type and card, never the item, a fix or a hint |
 | A trace to explain | `game-agent` |
 | A build to hand out | `export-agent` |
+| A release on GitHub | `release-agent`, with a tag name (section 8) |
 
 An item with two owners becomes two items, with the order stated. Text comes before the code that shows it, and design and art come before the build.
 
@@ -83,7 +84,7 @@ Handovers live only in Notion, on the item's own row in Totenbuch Tasks. Never w
 
 - Show the author the sorted list as a table (id, item, goes to, now or later, Notion row, Role). New rows and their Roles need a yes: ask once for the batch, together with the section 3 questions. For a request to do now, the request itself is the yes for its row.
 - Reuse an existing row. Otherwise create one per item: **In progress** if it is dispatched now, **To do** if the author wants it later. Never create rows for observations they did not choose.
-- Only the main session creates rows. `team-tech`, `small-fixes-agent` and `team-qa` write on the rows they are given; for `team-design` and `team-art`, the main session writes the handover from their report.
+- Only the main session creates rows. `team-tech`, `small-fixes-agent` and `team-qa` write on the rows they are given; for `team-art`, the main session writes the handover from its report.
 
 **Handovers.** Every pass adds one to the row, without being asked, above the Agent log, plus the log line `write-notion` section 4 asks for:
 
@@ -140,6 +141,16 @@ An item fails when an **Accepted when** line is not met, a shown line differs fr
 5. Report by item: done (with the number of QA checks), waiting on the author, stopped at the limit, queued as To do, no action. Then guessed tuning values and what was not checked.
 6. **List the text nobody approved.** After a large update, a table in chat of every line written without the author's approval: file and line number, key, the words, where it shows. Do this every time, however long; if there is none, say so.
 7. **Ask to commit and push** when the work is ready: name the branch, the files and the message, and wait for the answer. A yes covers that commit only, and a push only if it was named. Never merge, open a pull request or push to `main` on it.
+
+## 8. Release
+
+Only when the author asks for a release. The dispatcher chooses the tag; `release-agent` only runs the script.
+
+1. **Check it can go.** The work is committed and on `main` on GitHub, the checkout is that commit, and nothing is uncommitted. If not, say what is missing; merging is the author's.
+2. **Choose the tag.** Look at the releases there are (`gh api repos/anonymousanemone/totenbuch-game/releases`) and continue their naming. Raise the first number for a new playable level or minigame, the second for anything else (`gold-1.0` → `gold-1.1`). Use the author's name if they gave one. Never reuse a tag.
+3. **Ask.** Name the tag, the commit and what is new since the last release. The repository is public, so anyone can see and download a release: wait for a yes to that tag.
+4. **Run it.** Start `release-agent` with the tag name and nothing else.
+5. **Report** the release link and SHA-256, or what stopped it. A failing test becomes an item for section 1; after the fix, ask again.
 
 ## Checking
 

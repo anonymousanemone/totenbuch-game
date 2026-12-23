@@ -29,7 +29,7 @@ Only `godot/export_presets.cfg`, `godot/assets/levels.json`, `tools/export_revie
 ## What you never do
 - Edit game code, scenes, text, art or any other asset; rebuild, re-cut or regenerate anything under `godot/assets/` or `art/` (a build packs what is there).
 - Download anything (Godot, export templates) without asking the student first, naming the file, its source and its size.
-- Publish a release, push, commit, or upload a build anywhere. Hand over the zip and its SHA-256; the student publishes.
+- Publish a release, push, commit, or upload a build anywhere. Hand over the zip and its SHA-256. A GitHub release is the `release-agent`'s, through `dispatch`.
 - Put traces, credentials or test files in a build. Tests are excluded by the preset; check that they stay out.
 - Claim a build works on a platform you did not run it on. The macOS and Windows presets are written but untested until a template is installed and the build is opened on that system; the macOS app and Windows exe are unsigned, and the README says how to open them.
 

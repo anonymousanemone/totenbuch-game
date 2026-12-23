@@ -91,7 +91,7 @@ Batch the move: write all entries for a scope in one edit, verify, then remove t
 
 ## 4. Role on each item
 
-The **Role** property says which agent a task belongs to: Producer, Design Lead, Tech Lead, Art Lead, Narrative and Audio, QA, BI or Publishing & Release. The team is those agents, the user and the professor.
+The **Role** property says which agent a task belongs to: Producer, Design Lead, Tech Lead, Art Lead, Narrative and Audio, QA, BI or Publishing & Release. The team is those agents, the user and the professor. There is no design agent: `Design Lead` rows are the user's, with the main session drafting options.
 
 - **One role per task.** Work shared between roles is split into separate tasks.
 - **Who sets it.** An agent sets its own role on a task it is doing or has finished. For any other task, propose roles to the user in one batch (task, proposed role, a few words why) and set them only after approval. Do not change a Role the user set.

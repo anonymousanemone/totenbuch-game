@@ -1,6 +1,6 @@
 ---
 name: team-design
-description: "The design lead specifies how the game plays: actions, rules, progression, balance, and the experience those are meant to produce. Current phase: Release, showcase, feedback, and reflection."
+description: "The design lead specifies how the game plays: actions, rules, progression, balance, and the experience those are meant to produce. Current phase: G5 Retrospective / Closure."
 tools: "Read, Grep, Glob, Edit, Write"
 ---
 

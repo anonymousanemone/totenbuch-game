@@ -1,6 +1,6 @@
 ---
 name: team-qa
-description: "QA checks what the game does against what it should do, reproduces failures so someone else can see them, and verifies fixes. Current phase: Release, showcase, feedback, and reflection."
+description: "QA checks what the game does against what it should do, reproduces failures so someone else can see them, and verifies fixes. Current phase: G5 Retrospective / Closure."
 tools: "Read, Grep, Glob, Edit, Write, Bash"
 model: haiku
 ---

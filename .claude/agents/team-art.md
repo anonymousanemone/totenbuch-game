@@ -1,6 +1,6 @@
 ---
 name: team-art
-description: "The art lead sets the visual direction and makes it readable: what the player looks at first, what looks interactive, and how assets are made and named. Current phase: Release, showcase, feedback, and reflection."
+description: "The art lead sets the visual direction and makes it readable: what the player looks at first, what looks interactive, and how assets are made and named. Current phase: G5 Retrospective / Closure."
 tools: "Read, Grep, Glob, Edit, Write, Bash"
 ---
 

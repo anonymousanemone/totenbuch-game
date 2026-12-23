@@ -600,7 +600,7 @@
    "title": "Publishing and Release"
   }
  ],
- "rendered_on": "2026-12-17",
+ "rendered_on": "2026-12-23",
  "roles": {
   "art": {
    "docs": [
@@ -1731,7 +1731,7 @@
        "Alpha build"
       ]
      ],
-     "does": "Reach Alpha, then Beta; fix triaged bugs through the small-fixes workflow.",
+     "does": "Reach Alpha, then Beta: build the remaining levels and minigames, and the fixes too big for the small-fixes agent.",
      "expects": [
       [
        "student",
@@ -1771,7 +1771,7 @@
        "build to share with a playtester"
       ]
      ],
-     "does": "Build the Procession level; fix the author's small-fix lists; run the level suites.",
+     "does": "Build the Procession level; run the level suites.",
      "expects": [
       [
        "student",
@@ -1808,7 +1808,7 @@
      "recommends": "Patches that need instructor approval."
     }
    },
-   "primer": "The tech lead makes the game run reliably: systems, builds, tests, and deployment. They decide how to build it, and they tell the producer early when something costs more than planned.",
+   "primer": "The tech lead builds minigames, whole levels and shared code, and keeps the game running reliably: systems, builds, tests, and deployment. They decide how to build it, and they tell the producer early when something costs more than planned.",
    "slots": {
     "stack": {
      "label": "Language and engine",
@@ -1819,7 +1819,7 @@
      "value": "python3 godot/tests/run_tests.py (all suites); one suite: godot --headless --path godot --script res://tests/<suite>.gd"
     }
    },
-   "subtitle": "Godot levels, shared code, fixes, tests",
+   "subtitle": "Builds whole levels and minigames, shared code, tests",
    "title": "Tech Lead",
    "worked": false
   }

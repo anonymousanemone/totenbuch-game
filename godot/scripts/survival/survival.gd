@@ -1,7 +1,7 @@
 ## Survival's rites (spells 43–59), on top of the shared navigation and inspection:
 ## the was-sceptres (43), the gate and the mummy (44–46), the dwelling (47), the walk upside
 ## down (50–52), the two offering tables (52, 53: offering_tables.gd), and the water of the two
-## sycamores (57, 59). The plan is in ideas.md.
+## sycamores (57, 59). The plan is Survival's Plan page in Notion.
 ## Placeholders: the order of the water lines (59) and eating filth (52) are stand-ins until
 ## they are decided.
 extends "res://scripts/walk/walk.gd"

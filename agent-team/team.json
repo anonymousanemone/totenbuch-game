@@ -768,7 +768,7 @@
   "design": {
    "docs": [
     "Game Design Document (GDF 5.2), `project-docs/gdd.md`",
-    "Puzzle and minigame ideas, `ideas.md`",
+    "Puzzle and minigame ideas, in each scope's Plan page in Notion",
     "Playtest questions (GDF 5.9)"
    ],
    "editable": true,
@@ -1826,7 +1826,7 @@
  },
  "status": {
   "art": "tailored",
-  "design": "tailored",
+  "design": "revised",
   "qa": "revised",
   "tech": "revised"
  },

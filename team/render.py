@@ -9,7 +9,9 @@ from team import fm, validate as validator
 from team.status import status
 from team.workspace import DEFAULTS, ROLE_IDS, column_for, team_dir
 
-TOOLS = {"read": "Read", "search": "Grep, Glob", "edit": "Edit", "write": "Write", "shell": "Bash"}
+TOOLS = {"read": "Read", "search": "Grep, Glob", "edit": "Edit", "write": "Write", "shell": "Bash",
+         "notion": "mcp__Notion__notion-fetch, mcp__Notion__notion-search, "
+                   "mcp__Notion__notion-update-page"}
 COVERAGE_COLUMNS = ["Role", "Covered by", "Artifact", "Purpose", "Tools", "Writes", "Outputs",
                     "Handoffs", "Status", "Approval boundary"]
 

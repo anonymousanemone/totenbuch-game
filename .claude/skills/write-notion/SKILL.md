@@ -118,6 +118,8 @@ Agent log
   - Created for another agent: say what it spawned from ("split off from <bigger task>"). The creator writes this first line and sets Role to the receiver.
   - Handed over: say what was accomplished ("hint phase added and wired to the flashing signs"). Write `<From Role> → <To Role> · handed over: …`, then change Role to the receiver.
   - Every creation and handover has its log line and a note, however short: a few words is fine ("done", "split off from <task>"). No filler such as "please do this" or "needs Tech Lead".
+- **Handovers** between agents live on the task page and nowhere else: a `### Handover <n>` block above the Agent log, in the shape `dispatch` section 5 gives, plus the handover's log line. Never write one as a file in the repository.
+- `team-tech`, `small-fixes-agent` and `team-qa` may write on the rows they are given (log lines, handovers, Status, Done date, Outcome). They never create or delete rows, and never write a Plan.
 - Only the assigned agent writes notes on its task, apart from creation and handover lines. Never write under another agent's role, and never edit or remove an earlier line; add a new one.
 - **No log line means the user.** Any change, creation or handover with no agent log line is assumed to be the user's own. If a page does not look that way (for example a Role set to an agent, or a handover in the History with no line), ask before building on it.
 - Until agents exist, notes are `Main session`, only for tasks the user asks you to log.
@@ -139,9 +141,9 @@ Agent log
 A row is a task only if it is truly a task: one concrete piece of work that someone can pick up and finish, with a clear point where it is done (fix this bug, check this caption against Davis, shorten these nine descriptions).
 
 - **TBD (a row, Status TBD):** only the user makes these. Create a TBD row or set Status TBD only when the user explicitly says "TBD" for that item. Never sort undecided points into TBD on your own. When an undecided point becomes relevant to the work (a task depends on it, or you would have to guess), ask the user directly with `AskUserQuestion` instead. A TBD row is phrased as the decision ("Decide …", "Choose …"); once the user decides, it moves to Backlog or To do as a task.
-- **Plan (text in the scope's Plan item):** large game drafting, what ideas.md used to hold: proposed games and levels, merges, register-by-register designs, and an unbuilt minigame until it is broken into concrete steps. Its small open points inside a draft (tuning numbers, "its game is TBD") stay with the draft.
+- **Plan (text in the scope's Plan item):** large game drafting (all of it lives here; the repository keeps no ideas file): proposed games and levels, merges, register-by-register designs, and an unbuilt minigame until it is broken into concrete steps. Its small open points inside a draft (tuning numbers, "its game is TBD") stay with the draft.
 
-Do not move anything into a Plan without being asked. A cross-scope TBD row gets Scope Game-wide.
+Do not move a row or task into a Plan without being asked. A cross-scope TBD row gets Scope Game-wide.
 
 When the user asks for a Plan point to become a TBD row, put its full text in the new row's body, then replace the Plan passage with a one-line mention of the row ("<topic>: TBD, <mention>") so the Plan still reads whole.
 
@@ -164,12 +166,12 @@ How to write them:
 
 These rules apply to task rows. Plan, Doc and History items keep their name-style titles (`<Scope> plan`, `<Scope>: History`).
 
-## 7. Pipeline: ideas.md → Plan → tasks → History
+## 7. Pipeline: Plan → tasks → History
 
 Work moves through these stages, one way:
 
-1. **ideas.md (repo).** Game and level ideas are written and argued here first. It stays the source of the design text; Notion does not replace it.
-2. **Plan item (Notion).** When ideas.md gains a new level or section, or changes an existing one, carry it into that scope's Plan: summarise it, keep `[verify]` and `tbd` markers, and name the ideas.md section it came from. A new level with no scope yet gets a new Scope option and its own `<Scope> plan` page, only after the user agrees (it is a schema change). If ideas.md moves material from one level to another, move it between the Plans too and fix references (rewards, "later" uses) on both sides.
+1. **Plan item (Notion).** Game and level ideas are written and argued in their scope's Plan, which is the only source of the design text. An idea the user accepted goes in with `suggest-games` section 7's short entry; keep `[verify]` and `tbd` markers. Older design notes sit in the collapsed sections at the end of a Plan ("Full design notes moved from the repository"); where they disagree with the text above them, the text above wins.
+2. **New and moved material.** A new level with no scope yet gets a new Scope option and its own `<Scope> plan` page, only after the user agrees (it is a schema change). Ideas that belong to no level go in the Game-wide plan. If material moves from one level to another, move it between the Plans and fix references (rewards, "later" uses) on both sides.
 3. **Tasks out of the Plan.** A piece of the Plan becomes its own task row only when it is a true task (Section 6): decided, concrete, with a clear end, for example "cut each baboon's raised arms as their own layer" once the game is chosen. When you split one out:
    - Create the row in the same scope with Name, Description, Category and the Plan text it came from in the body, and Status Backlog (or To do if the user says so). Set Role per Section 4.
    - In the Plan, keep the line and mark it as split out with a mention of the new row, so the Plan still reads whole. Do not delete it.

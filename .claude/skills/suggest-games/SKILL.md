@@ -1,13 +1,13 @@
 ---
 name: suggest-games
-description: How to propose a puzzle or minigame for a vignette so it can be built from the existing plates, is played by looking rather than reading, and fits the levels' conventions. Use before adding an idea to ideas.md.
+description: How to propose a puzzle or minigame for a vignette so it can be built from the existing plates, is played by looking rather than reading, and fits the levels' conventions. Use before adding an idea to a level's Plan in Notion.
 ---
 
 # Suggesting puzzles and minigames
 
 How to propose a game for a vignette so that it can be built from the plates we have,
 is played by looking rather than reading, and fits what the levels already do.
-`ideas.md` is the catalogue; this file is the rule for what goes into it.
+The catalogue is each scope's Plan page in Notion (`write-notion` sections 6 and 7); this file is the rule for what goes into it.
 
 ---
 
@@ -20,7 +20,7 @@ A suggestion starts from the drawing, never from a description of it.
   something (text columns are cut short, sprites are lifted out of the strip).
 - **Write down what is actually drawn.** Note which way each figure faces, what it holds, what
   touches what, what is bound, raised or broken, what is next to it and what is missing.
-  `ideas.md` descriptions were made from small scans and can be wrong. Two examples:
+  The Plans' older descriptions were made from small scans and can be wrong. Two examples:
   - Pl. IV: the man by the lector holds a goose, not a foreleg. The foreleg item had to go.
   - Pl. III: the calf faces the Apis bull, not the sacrifice behind it.
 - **Find the caption.** If the spell has a caption (its title or label in the band above or
@@ -144,7 +144,7 @@ Breaking a rule in this file is fine only when the user explicitly asks for it. 
 would break one, say which rule and why, and confirm with the user before going ahead, even
 when the request seems to call for it.
 
-The template is for the first review. Once an idea is accepted, it goes into `ideas.md` as a
+The template is for the first review. Once an idea is accepted, it goes into its scope's Plan as a
 short entry: what is drawn, the disturbed state, how it plays, and the pieces. Leave out the
 justification there.
 
@@ -167,7 +167,7 @@ Test:       what the autotest does.
 
 ## 8. Checklist before posting
 
-- [ ] I looked at a crop of this exact spot and the sprites, not only `ideas.md`.
+- [ ] I looked at a crop of this exact spot and the sprites, not only the Plan.
 - [ ] Every figure I mention is drawn there, facing the way I say.
 - [ ] If the spell has a caption, I mentioned it, gave its translation when available, and let it inform the idea.
 - [ ] The verb comes from something drawn.

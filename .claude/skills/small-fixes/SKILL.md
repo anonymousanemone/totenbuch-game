@@ -18,7 +18,7 @@ Wording is not the Tech Lead's. The text the player sees (`registry.json`, `puzz
 
 ## When the work comes through `dispatch`
 
-The main session has already split the list, asked the author, written the Notion rows and had the wording approved. Then skip sections 1 and 3 except for new questions, which go in the report; put the lines under the handoff's **Approved text** into the JSON exactly as written (the one case where you edit wording); and return the Notion lines of section 6 in the report instead of writing them.
+The main session has already split the list, asked the author, written the Notion rows and handovers, and sent the text it expects you to need. Then skip sections 1 and 3 except for new questions, which go in the report. Copy the lines under the handover's **Text** into the JSON exactly as written (the one case where you edit wording). For any other line the fix needs, wire the key, leave its value `""` and list it under **Text needed**: the main session writes it. Write section 6's Notion lines on your rows yourself.
 
 ## What counts as small
 
@@ -38,7 +38,7 @@ It is **not** small, and goes back to the author as a proposed Notion task inste
 Never create a Notion row in the middle of the work for anything that turns up: a bigger task, a bug in a neighbour, a split to Narrative and Audio, a follow-up. The only rows made before the fixes are the author's own list, at intake (section 1). What turns up is handled in one of two ways:
 
 - **A quick resolution** (a yes or no, or a pick between a few options, that the author can answer in a line): if the author ran this skill directly in the main session, ask at once with `AskUserQuestion`, and carry on with the answer. An agent working for the main session cannot ask: it puts the question in its report, and the main session asks.
-- **Anything else** (work of its own): list it in the report as a proposed row (title, scope, category, role, and a few words on why). The author approves them after all the fixes are done, and only then is a row created, with the handoff note if it is a split to Narrative and Audio.
+- **Anything else** (work of its own): list it in the report as a proposed row (title, scope, category, role, and a few words on why). The author approves them after all the fixes are done, and only then is a row created, with its handover if it is a split to Narrative and Audio.
 
 ## 1. Take in the list
 
@@ -92,8 +92,8 @@ An item, or part of one, goes to Narrative and Audio when it changes what a line
 
 - **What stays with the Tech Lead:** a line that exists but never shows, shows at the wrong time, or comes back after its puzzle is done; a script that shows the wrong key. Fix the script, and test against the JSON.
 - **Propose the split.** Do not create the row now (see "No new rows while working"). Put it in the report as a proposed row in the same scope with Role `Narrative and Audio`, Category `Writing` (or `References` / `Source check` for a citation), the author's words and the JSON key and file in the body. Once the author approves it, create it with a first log line `<date time> · Tech Lead → Narrative and Audio · created: split off from <fix>`. If the Tech Lead's part waits on the new text, say so in the report; **Blocked by** is set when the row exists.
-- **Handoff note.** When the row is approved and `agent-team/roles/narrative.md` exists, also write `agent-team/handoffs/YYYY-MM-DD-tech-to-narrative.md` from `team/defaults/handoff-template.md`: the key, file, current line, the author's request, and where in the game it shows. The column is the current phase id from `team/defaults/columns.json` (`ideation`, `G1`, `prototype`, `G2`, `planning`, `G3`, `production`, `G4`, `release`, `G5`).
-- **New key.** If a fix needs a key that doesn't exist yet, wire the script to the new key name and leave the wording to Narrative and Audio; until then the test may check only that the key is shown.
+- **Handover.** The key, file, current line, the author's request, and where in the game it shows go on the row, in the shape `dispatch` section 5 gives. Never in a file.
+- **New key.** If a fix needs a key that doesn't exist yet, add it with the value `""`, wire the script to it and list it as text needed; until it is filled, the test may check only that the key is shown.
 - Say in the report which items went to Narrative and Audio and why.
 
 ## 5. Verify
@@ -106,15 +106,15 @@ An item, or part of one, goes to Narrative and Audio when it changes what a line
 ## 6. Record and report
 
 1. **Notion**, per `write-notion`: a log line saying what was done (`… · Tech Lead · done: goose snaps into the bearer's arms on drag, like the offering table`), Status Done, an empty Done date filled with today, and a one- or two-sentence **Outcome** in the History style: what the player now sees, and how it was verified. Leave **Done in commit** empty until the author approves a commit. If the fix changed shared code, update the matching Game-wide Documentation page named in `AGENTS.md`. Do not sweep into History.
-2. **Handoff.** If `agent-team/` exists, write `agent-team/handoffs/YYYY-MM-DD-tech-to-qa.md` from its template (Use, Produce, Accepted when, Evidence; Student decision left empty), naming the build as the working tree or a commit.
+2. **Handover.** Add a Tech → QA handover to the row (Use, Produce, Accepted when, Text, Evidence, Text needed), naming the build as the working tree or a commit. Never write a file in `agent-team/handoffs/`.
 3. **Report** to the author, per item: done, blocked or proposed as a bigger task; what changed (files); the test added and the suites run with their results; the frames by state; defaults taken from siblings and tuning constants with values; what is not checked and why. Then the proposed Notion rows (bigger tasks, neighbour bugs, Narrative and Audio splits) for the author to approve, and the questions still open. Keep it short; the details are in Notion and the tests.
 4. **Decision log** entry with `log-decisions`.
-5. **Never commit or push** without the author's explicit yes for that commit; show the files and message first.
+5. **Never commit or push** without the author's explicit yes for that commit; show the files and message first. Under `dispatch`, the main session asks.
 
 ## Checking
 
 1. Every item in the author's list has a Notion row, an outcome or a blocker line, and appears in the report.
-2. No wording or citation was changed by the Tech Lead; each such item is proposed as a Narrative and Audio row in the report (the row and handoff note come only after the author approves). No row was created while working, apart from the author's own list.
+2. No wording or citation was changed by the Tech Lead; each such item is proposed as a Narrative and Audio row in the report (the row and its handover come only after the author approves), or was copied from a dispatch handover's **Text**. No row was created while working, apart from the author's own list.
 3. Each fix was reproduced before it was changed, and earlier History entries and decisions for the same object were read.
 4. The fix uses the shared code a sibling uses; nothing was copied into a level, and no `AGENTS.md` exception was made without the author.
 5. A regression test fails without the fix and passes with it; only the relevant suites were run, and they pass.

@@ -1,0 +1,367 @@
+{
+ "references": {
+  "Allen 1960": "Allen, T. G. The Egyptian Book of the Dead: Documents in the Oriental Institute Museum at the University of Chicago. OIP 82. Chicago: University of Chicago Press, 1960. https://isac-assets.s3.amazonaws.com/isac-publications/oip82.pdf (Only spell 18 read for this level.)"
+ },
+ "entries": {
+  "spell18j_horus": {
+   "name": "Horus",
+   "descriptions": {
+    "default": "Horus, with a falcon's head and the double crown, stands last of all."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18j_isis": {
+   "name": "Isis",
+   "descriptions": {
+    "default": "Isis stands behind the throne of Osiris with one hand raised."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18j_osiris": {
+   "name": "Osiris",
+   "descriptions": {
+    "default": "Osiris sits on his throne on a low dais. In the other councils he stands."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18j_offering_stand": {
+   "name": "Offering stand",
+   "descriptions": {
+    "default": "A tall stand holds a round loaf, with a lotus flower laid over it."
+   },
+   "journal": true,
+   "reference": "as drawn"
+  },
+  "spell18j_adorer": {
+   "name": "The deceased",
+   "descriptions": {
+    "default": "The dead man raises his hands before the last council, in Rosetau, which sat on the night \"Horus was vindicated against his enemies\"."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18i_imsety": {
+   "name": "Imsety",
+   "descriptions": {
+    "default": "Imsety, wrapped as a mummy, stands behind Horus."
+   },
+   "journal": true,
+   "reference": "Allen 1960 (Imset)"
+  },
+  "spell18i_horus": {
+   "name": "Horus",
+   "descriptions": {
+    "default": "Horus has a falcon's head and wears the double crown."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18i_isis": {
+   "name": "Isis",
+   "descriptions": {
+    "default": "Isis stands first in this council, the throne sign on her head."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18i_adorer": {
+   "name": "The deceased",
+   "descriptions": {
+    "default": "The dead man raises his hands before the council in Washerman's Shores, which sat on the night Isis lay awake, mourning her brother Osiris."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18h_baba": {
+   "name": "Baba",
+   "descriptions": {
+    "default": "Baba stands last in the council, with a beaked head and a tall crown."
+   },
+   "journal": true,
+   "reference": "Allen 1960 (B'by)"
+  },
+  "spell18h_shu": {
+   "name": "Shu",
+   "descriptions": {
+    "default": "Shu wears his feather upright on his head."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18h_osiris": {
+   "name": "Osiris",
+   "descriptions": {
+    "default": "Osiris, wrapped as a mummy, stands behind Ra."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18h_re": {
+   "name": "Ra",
+   "descriptions": {
+    "default": "Ra has a falcon's head, with the sun disc above it."
+   },
+   "journal": true,
+   "reference": "Allen 1960 (Re)"
+  },
+  "spell18h_adorer": {
+   "name": "The deceased",
+   "descriptions": {
+    "default": "The dead man raises his hands before the council in Naref, which sat on the night of the great mystery, when Osiris was buried."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18g_hapy": {
+   "name": "Hapy",
+   "descriptions": {
+    "default": "Hapy is wrapped as a mummy and has a baboon's head."
+   },
+   "journal": true,
+   "reference": "Allen 1960 (Hapi)"
+  },
+  "spell18g_imsety": {
+   "name": "Imsety",
+   "descriptions": {
+    "default": "Imsety is wrapped as a mummy and has a human head."
+   },
+   "journal": true,
+   "reference": "Allen 1960 (Imset)"
+  },
+  "spell18g_isis": {
+   "name": "Isis",
+   "descriptions": {
+    "default": "Isis stands behind Horus with a sceptre in her hand, the throne sign on her head."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18g_horus": {
+   "name": "Horus",
+   "descriptions": {
+    "default": "Horus has a falcon's head and wears the double crown."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18g_adorer": {
+   "name": "The deceased",
+   "descriptions": {
+    "default": "The dead man raises his hands before the council in Pe and Dep, which confirmed Horus in the inheritance of his father Osiris."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18f_wepwawet": {
+   "name": "Wepwawet",
+   "descriptions": {
+    "default": "Wepwawet has a jackal's head too, and stands behind Anubis."
+   },
+   "journal": true,
+   "reference": "Allen 1960 (Upwawet)"
+  },
+  "spell18f_anubis": {
+   "name": "Anubis",
+   "descriptions": {
+    "default": "Anubis has a jackal's head. The god behind him looks almost the same."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18f_osiris": {
+   "name": "Osiris",
+   "descriptions": {
+    "default": "Osiris, wrapped as a mummy, wears a tall crown with a plume at each side."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18f_thoth": {
+   "name": "Thoth",
+   "descriptions": {
+    "default": "Thoth, with the head of an ibis, stands first in the council."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18f_adorer": {
+   "name": "The deceased",
+   "descriptions": {
+    "default": "The dead man raises his hands before the council of the great earth-hoeing, when the ground was hoed with the blood of the companions of Seth."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18e_thoth": {
+   "name": "Thoth",
+   "descriptions": {
+    "default": "Thoth, with the head of an ibis, stands behind Horus."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18e_horus": {
+   "name": "Horus",
+   "descriptions": {
+    "default": "Horus of Letopolis wears the double crown. This is the smallest council, with only two gods."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18e_adorer": {
+   "name": "The deceased",
+   "descriptions": {
+    "default": "The dead man raises his hands before the council in Letopolis, which sat on the night of offerings on the altars there."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18d_isdes": {
+   "name": "Isdes",
+   "descriptions": {
+    "default": "Isdes, a god with a human head and a long wig, stands last in the council."
+   },
+   "journal": true,
+   "reference": "Allen 1960 (Isdz)"
+  },
+  "spell18d_anubis": {
+   "name": "Anubis",
+   "descriptions": {
+    "default": "Anubis has a jackal's head and holds an ankh and a sceptre."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18d_osiris": {
+   "name": "Osiris",
+   "descriptions": {
+    "default": "Osiris, wrapped as a mummy, stands between Thoth and Anubis."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18d_thoth": {
+   "name": "Thoth",
+   "descriptions": {
+    "default": "Thoth has the head of an ibis, with a long curved beak."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18d_adorer": {
+   "name": "The deceased",
+   "descriptions": {
+    "default": "The dead man raises his hands before the council in the roads of the dead, which sat \"on that night of taking stock of the nobodies\"."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18c_horus": {
+   "name": "Horus",
+   "descriptions": {
+    "default": "Horus, \"who saved his Father\", has a falcon's head and wears the double crown."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18c_nephthys": {
+   "name": "Nephthys",
+   "descriptions": {
+    "default": "Nephthys stands behind Isis, one hand raised in the same way."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18c_isis": {
+   "name": "Isis",
+   "descriptions": {
+    "default": "Isis raises one hand and holds an ankh in the other."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18c_osiris": {
+   "name": "Osiris",
+   "descriptions": {
+    "default": "Osiris, wrapped as a mummy, wears a tall crown and holds his sceptre."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18c_adorer": {
+   "name": "The deceased",
+   "descriptions": {
+    "default": "The dead man raises his hands before the council in Busiris, which sat on the night the djed pillar was set up."
+   },
+   "journal": true,
+   "reference": "Allen 1960 (translates Mendes, and notes the place is normally Busiris)"
+  },
+  "spell18b_wepwawet": {
+   "name": "Wepwawet",
+   "descriptions": {
+    "default": "Wepwawet has a jackal's head and leans on a tall sceptre."
+   },
+   "journal": true,
+   "reference": "Allen 1960 (Upwawet)"
+  },
+  "spell18b_nephthys": {
+   "name": "Nephthys",
+   "descriptions": {
+    "default": "Nephthys raises one hand. The basket on a house on her head is her name sign."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18b_isis": {
+   "name": "Isis",
+   "descriptions": {
+    "default": "Isis raises one hand behind Osiris. The throne on her head is her name sign."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18b_osiris": {
+   "name": "Osiris",
+   "descriptions": {
+    "default": "Osiris, wrapped as a mummy, holds his sceptre in both hands."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18b_adorer": {
+   "name": "The deceased",
+   "descriptions": {
+    "default": "The dead man raises his hands before the council in Abydos, which sat \"at the counting of the dead\", when there was dancing."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18a_tefnut": {
+   "name": "Tefnut",
+   "descriptions": {
+    "default": "Tefnut has the head of a lioness, with a sun disc above it."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18a_shu": {
+   "name": "Shu",
+   "descriptions": {
+    "default": "Shu stands behind Atum, a feather upright on his head."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  },
+  "spell18a_atum": {
+   "name": "Atum",
+   "descriptions": {
+    "default": "Atum wears the double crown and leads the council in Heliopolis. It sat \"on that night of offerings on the altars\", when the rebels were destroyed."
+   },
+   "journal": true,
+   "reference": "Allen 1960"
+  }
+ }
+}

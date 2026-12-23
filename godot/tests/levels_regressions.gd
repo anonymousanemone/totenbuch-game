@@ -69,12 +69,12 @@ func _files(scroll) -> Array:
 func _normal_rules(scroll, normal: Array) -> void:
 	scroll.apply_levels({"playable": normal})
 	scroll.restored.assign([])
-	var view_only := ["cosmos", "mouth", "field", "gates", "mounds", "doors", "hall"]
+	var view_only := ["cosmos", "councils", "mouth", "field", "gates", "mounds", "doors", "hall"]
 	expect(normal.all(scroll.is_built), "the listed levels are built")
 	for key in view_only:
 		expect(scroll.is_viewable(key) and not scroll.is_built(key), key + " is made but view-only")
 		expect(scroll.can_view(key) and not scroll.is_open(key), key + " can be viewed with nothing restored, and cannot be played")
-	expect(not scroll.is_viewable("councils") and not scroll.is_built("councils") and not scroll.can_view("councils") and not scroll.is_open("councils"),
+	expect(not scroll.is_viewable("forth") and not scroll.is_built("forth") and not scroll.can_view("forth") and not scroll.is_open("forth"),
 		"a level not made yet can be neither viewed nor played")
 	expect(scroll.current() == "prologue" and scroll.first_built() == "prologue", "a new game starts at the prologue")
 	expect(scroll.next_built("prologue").key == "procession", "the prologue goes on to Procession")
@@ -98,7 +98,7 @@ func _normal_rules(scroll, normal: Array) -> void:
 	expect(scroll.is_open("cosmos") and scroll.can_view("cosmos") and not scroll.opens_view("cosmos", false), "debug builds can play a view-only level")
 	expect(scroll.current() == "prologue" and scroll.next_built("procession").key == "dangers" and not scroll.restore("cosmos"),
 		"progress still skips it, and playing it restores nothing")
-	expect(not scroll.is_open("councils"), "debug builds cannot play a level that is not made")
+	expect(not scroll.is_open("forth"), "debug builds cannot play a level that is not made")
 	scroll.unlock_all = false
 
 
@@ -130,7 +130,7 @@ func _other_lists(scroll) -> void:
 	expect(not scroll.open_all, "open_all needs a list")
 	scroll.apply_levels({})
 	scroll.restored.assign([])
-	expect(scroll.is_built("cosmos") and scroll.is_built("prologue") and not scroll.is_built("councils"), "no list: every made level is built, as before")
+	expect(scroll.is_built("cosmos") and scroll.is_built("prologue") and not scroll.is_built("forth"), "no list: every made level is built, as before")
 	expect(scroll.next_built("procession").key == "cosmos", "no list: progress goes level by level, as before")
 	scroll.apply_levels({"playable": []})
 	expect(scroll.first_built() == "" and scroll.current() == "" and scroll.can_view("prologue") and not scroll.is_open("prologue"),
@@ -153,7 +153,7 @@ func _map(scroll, normal: Array) -> void:
 		"a restored level and the next one are inked, later built levels are grayed, and You are here is at Dangers")
 	menu._choose("cosmos")
 	expect(menu._chosen_go.disabled and menu._chosen_go.text == "View only" and map.chosen_view.visible, "a view-only level offers View only and View")
-	menu._choose("councils")
+	menu._choose("forth")
 	expect(menu._chosen_go.disabled and menu._chosen_go.text == "Not yet made" and not map.chosen_view.visible, "a level not made yet offers nothing")
 	menu._choose("dangers")
 	expect(not menu._chosen_go.disabled and menu._chosen_go.text == "Play" and not map.chosen_view.visible, "the next built level can be played, and not yet viewed")

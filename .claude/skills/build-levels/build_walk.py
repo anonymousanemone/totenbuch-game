@@ -1,11 +1,12 @@
 """Export a walk-only level (one lane, no puzzles) from its hand-edited MDP and write its saved scene.
 
-    python .claude/skills/build-levels/build_walk.py mounds|mouth|hall|doors [--into DIR]
+    python .claude/skills/build-levels/build_walk.py mounds|mouth|hall|doors|councils [--into DIR]
 
   mounds  art/mounds149.mdp   spell 149, the fourteen mounds      -> godot/assets/mounds, scenes/mounds.tscn
   mouth   art/heart21-30.mdp  spells 21-30, mouth and heart       -> godot/assets/mouth,  scenes/mouth.tscn
   hall    art/judgement125.mdp spell 125, the weighing of the heart -> godot/assets/hall,  scenes/hall.tscn
   doors   art/thoth161.mdp    spell 161, Thoth opens the doors of the sky -> godot/assets/doors, scenes/doors.tscn
+  councils art/councils18.mdp spell 18, the ten councils         -> godot/assets/councils, scenes/councils.tscn
 
 The MDP is only read, and checked unchanged at the end. Writes, under godot/ (or DIR/godot with --into,
 which is how to check the tool without touching the repository):
@@ -283,6 +284,70 @@ DOORS_CAPTIONS = {
 }
 
 
+# Spell 18: the ten councils, right to left. The gods are named from the lists in Allen's translation: he notes that the
+# Turin papyrus has the sections in the order 1, 6, 2, 7, 3, 8, 4, 9, 5, 10, and in that order each list fits the gods
+# drawn, head by head. Layer ID -> (ID's last part, name, description, reference); 2016, the first deceased, is the avatar.
+COUNCILS = {
+    # 18a, Heliopolis (section 1)
+    '2016': ('adorer', '', '', ''),
+    '2015': ('atum', 'Atum', 'Atum wears the double crown and leads the council in Heliopolis. It sat "on that night of offerings on the altars", when the rebels were destroyed.', 'Allen 1960'),
+    '2014': ('shu', 'Shu', 'Shu stands behind Atum, a feather upright on his head.', 'Allen 1960'),
+    '2013': ('tefnut', 'Tefnut', 'Tefnut has the head of a lioness, with a sun disc above it.', 'Allen 1960'),
+    # 18b, Abydos (section 6)
+    '2022': ('adorer', 'The deceased', 'The dead man raises his hands before the council in Abydos, which sat "at the counting of the dead", when there was dancing.', 'Allen 1960'),
+    '2021': ('osiris', 'Osiris', 'Osiris, wrapped as a mummy, holds his sceptre in both hands.', 'Allen 1960'),
+    '2020': ('isis', 'Isis', 'Isis raises one hand behind Osiris. The throne on her head is her name sign.', 'Allen 1960'),
+    '2019': ('nephthys', 'Nephthys', 'Nephthys raises one hand. The basket on a house on her head is her name sign.', 'Allen 1960'),
+    '2018': ('wepwawet', 'Wepwawet', "Wepwawet has a jackal's head and leans on a tall sceptre.", 'Allen 1960 (Upwawet)'),
+    # 18c, Busiris (section 2)
+    '2028': ('adorer', 'The deceased', 'The dead man raises his hands before the council in Busiris, which sat on the night the djed pillar was set up.', 'Allen 1960 (translates Mendes, and notes the place is normally Busiris)'),
+    '2027': ('osiris', 'Osiris', 'Osiris, wrapped as a mummy, wears a tall crown and holds his sceptre.', 'Allen 1960'),
+    '2026': ('isis', 'Isis', 'Isis raises one hand and holds an ankh in the other.', 'Allen 1960'),
+    '2025': ('nephthys', 'Nephthys', 'Nephthys stands behind Isis, one hand raised in the same way.', 'Allen 1960'),
+    '2024': ('horus', 'Horus', 'Horus, "who saved his Father", has a falcon\'s head and wears the double crown.', 'Allen 1960'),
+    # 18d, the roads of the dead (section 7)
+    '2034': ('adorer', 'The deceased', 'The dead man raises his hands before the council in the roads of the dead, which sat "on that night of taking stock of the nobodies".', 'Allen 1960'),
+    '2033': ('thoth', 'Thoth', "Thoth has the head of an ibis, with a long curved beak.", 'Allen 1960'),
+    '2032': ('osiris', 'Osiris', 'Osiris, wrapped as a mummy, stands between Thoth and Anubis.', 'Allen 1960'),
+    '2031': ('anubis', 'Anubis', "Anubis has a jackal's head and holds an ankh and a sceptre.", 'Allen 1960'),
+    '2030': ('isdes', 'Isdes', 'Isdes, a god with a human head and a long wig, stands last in the council.', 'Allen 1960 (Isdz)'),
+    # 18e, Letopolis (section 3)
+    '2038': ('adorer', 'The deceased', 'The dead man raises his hands before the council in Letopolis, which sat on the night of offerings on the altars there.', 'Allen 1960'),
+    '2037': ('horus', 'Horus', 'Horus of Letopolis wears the double crown. This is the smallest council, with only two gods.', 'Allen 1960'),
+    '2036': ('thoth', 'Thoth', 'Thoth, with the head of an ibis, stands behind Horus.', 'Allen 1960'),
+    # 18f, the great earth-hoeing (section 8)
+    '2044': ('adorer', 'The deceased', 'The dead man raises his hands before the council of the great earth-hoeing, when the ground was hoed with the blood of the companions of Seth.', 'Allen 1960'),
+    '2043': ('thoth', 'Thoth', 'Thoth, with the head of an ibis, stands first in the council.', 'Allen 1960'),
+    '2042': ('osiris', 'Osiris', 'Osiris, wrapped as a mummy, wears a tall crown with a plume at each side.', 'Allen 1960'),
+    '2041': ('anubis', 'Anubis', "Anubis has a jackal's head. The god behind him looks almost the same.", 'Allen 1960'),
+    '2040': ('wepwawet', 'Wepwawet', "Wepwawet has a jackal's head too, and stands behind Anubis.", 'Allen 1960 (Upwawet)'),
+    # 18g, Pe and Dep (section 4)
+    '2050': ('adorer', 'The deceased', 'The dead man raises his hands before the council in Pe and Dep, which confirmed Horus in the inheritance of his father Osiris.', 'Allen 1960'),
+    '2049': ('horus', 'Horus', "Horus has a falcon's head and wears the double crown.", 'Allen 1960'),
+    '2048': ('isis', 'Isis', 'Isis stands behind Horus with a sceptre in her hand, the throne sign on her head.', 'Allen 1960'),
+    '2047': ('imsety', 'Imsety', 'Imsety is wrapped as a mummy and has a human head.', 'Allen 1960 (Imset)'),
+    '2046': ('hapy', 'Hapy', "Hapy is wrapped as a mummy and has a baboon's head.", 'Allen 1960 (Hapi)'),
+    # 18h, Naref (section 9)
+    '2056': ('adorer', 'The deceased', 'The dead man raises his hands before the council in Naref, which sat on the night of the great mystery, when Osiris was buried.', 'Allen 1960'),
+    '2055': ('re', 'Ra', "Ra has a falcon's head, with the sun disc above it.", 'Allen 1960 (Re)'),
+    '2054': ('osiris', 'Osiris', 'Osiris, wrapped as a mummy, stands behind Ra.', 'Allen 1960'),
+    '2053': ('shu', 'Shu', 'Shu wears his feather upright on his head.', 'Allen 1960'),
+    '2052': ('baba', 'Baba', "Baba stands last in the council, with a beaked head and a tall crown.", "Allen 1960 (B'by)"),
+    # 18i, Washerman's Shores (section 5)
+    '2061': ('adorer', 'The deceased', "The dead man raises his hands before the council in Washerman's Shores, which sat on the night Isis lay awake, mourning her brother Osiris.", 'Allen 1960'),
+    '2060': ('isis', 'Isis', 'Isis stands first in this council, the throne sign on her head.', 'Allen 1960'),
+    '2059': ('horus', 'Horus', "Horus has a falcon's head and wears the double crown.", 'Allen 1960'),
+    '2058': ('imsety', 'Imsety', 'Imsety, wrapped as a mummy, stands behind Horus.', 'Allen 1960 (Imset)'),
+    # 18j, Rosetau (section 10)
+    '2067': ('adorer', 'The deceased', 'The dead man raises his hands before the last council, in Rosetau, which sat on the night "Horus was vindicated against his enemies".', 'Allen 1960'),
+    '2066': ('offering_stand', 'Offering stand', 'A tall stand holds a round loaf, with a lotus flower laid over it.', 'as drawn'),
+    '2065': ('osiris', 'Osiris', 'Osiris sits on his throne on a low dais. In the other councils he stands.', 'Allen 1960'),
+    '2064': ('isis', 'Isis', 'Isis stands behind the throne of Osiris with one hand raised.', 'Allen 1960'),
+    '2063': ('horus', 'Horus', "Horus, with a falcon's head and the double crown, stands last of all.", 'Allen 1960'),
+}
+ALLEN = ('Allen, T. G. The Egyptian Book of the Dead: Documents in the Oriental Institute Museum at the University of Chicago. OIP 82. '
+         'Chicago: University of Chicago Press, 1960. https://isac-assets.s3.amazonaws.com/isac-publications/oip82.pdf (Only spell 18 read for this level.)')
+
 LEVELS = {
     'mounds': dict(
         source='art/mounds149.mdp', root='Mounds', title='The Fourteen Mounds',
@@ -313,7 +378,7 @@ LEVELS = {
         roots=('captions', 'arrival', 'Weighing of the heart', 'Offerings before Osiris', 'Osiris shrine', 'judges', 'Roof frieze'),
         spell='Spell125', prefix='spell125_', slugs=HALL_SLUGS, behind={222, 223, 225}, show_hidden=('captions',), front=('Captions',),
         figures=HALL_FIGURES, captions=HALL_TEXTS,
-        avatar='64', avatar_only=True, avatar_facing=-1, scale=5.9, ground=2797, view_top=40, view_height=2850,
+        avatar='64', avatar_only=True, avatar_facing=-1, scale=5.9, ground=2797, rule_rows=(140, 400), view_top=40, view_height=2850,
         quiet={'RoofFrieze'},
         references={'Davis 1894': DAVIS}),
     'doors': dict(
@@ -325,9 +390,19 @@ LEVELS = {
         cut='edited', pieces=DOORS_PIECES, spell='Spell161', guides=('horizont', 'vertical'), skip=('Layer1',),
         figures=DOORS_FIGURES, captions=DOORS_CAPTIONS, avatar=None, avatar_facing=-1,
         avatar_texture='res://assets/hall/figures/spell125_adoring_deceased.png', avatar_height=1160, avatar_scale=0.4,
-        scale=3.8, ground=1868, view_top=20, view_height=1897,
+        scale=3.8, ground=1868, rule_rows=(100, 960), view_top=20, view_height=1897,
         card=((30, 990), (30, 1299)),
         references={}),
+    'councils': dict(
+        source='art/councils18.mdp', root='Councils', title='The Councils',
+        intro_title='Spell 18: The Councils',
+        intro_body='Explore the councils as they are drawn: ten in a row, with the deceased before each one.',
+        folder=re.compile(r'18([a-j])'),
+        group=lambda m: (['Spell18', f'Council{m[1].upper()}'], f'spell18{m[1]}_'),
+        slugs={lid: row[0] for lid, row in COUNCILS.items()},
+        figures={lid: row[1:] for lid, row in COUNCILS.items() if row[1]}, captions={},
+        avatar='2016', avatar_only=True, avatar_facing=-1,
+        references={'Allen 1960': ALLEN}),
 }
 
 
@@ -365,6 +440,13 @@ def rules_in(canvas, y0, y1):
             runs.append((start, x))
             start = None
     return runs
+
+
+def view_ends(strip, y0, y1):
+    """The columns the walking camera is cut at: the outer lines of the double lines at the ends of the strip, inked
+    over most of rows y0..y1 (between the top and bottom rules). The right one is the column after the line."""
+    lines = np.flatnonzero((strip[y0:y1] > 40).mean(0) > 0.55)
+    return dict(view_left=int(lines[0]), view_right=int(lines[-1]) + 1)
 
 
 def find_columns(text, vertical, ground, top):
@@ -517,7 +599,7 @@ def export(key, base):
     avatar = next((f for f, lid in order if lid == cfg['avatar']), None)
     start = dict(x=figures[avatar]['x'] + figures[avatar]['w'] // 2 if cfg.get('avatar_only') else w - round(60 * scale), y=ground)
     level = dict(source=cfg['source'], sha256=digest, width=w, height=h, ground=ground, view_top=cfg.get('view_top', VIEW_TOP),
-                 view_height=cfg.get('view_height', ground + BELOW_GROUND), scale=scale, start=start,
+                 view_height=cfg.get('view_height', ground + BELOW_GROUND), **view_ends(strip, *cfg.get('rule_rows', (60, 500))), scale=scale, start=start,
                  avatar=avatar or cfg['avatar_texture'],
                  figures=figures, columns=columns)
     (out / 'level.json').write_text(json.dumps(level, indent=1, ensure_ascii=False) + '\n')

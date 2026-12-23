@@ -73,7 +73,7 @@ func _run() -> void:
 	scroll.restored.append("procession")
 	map.choose("procession")
 	expect(map.chosen_view.visible and map.chosen_view.text == "View" and map.chosen_go.text == "Play again", "map: a restored level offers Play again and View")
-	map.choose("councils")
+	map.choose("forth")
 	expect(not map.chosen_view.visible, "map: a level not made yet offers no View")
 	map.choose("hall")
 	expect(map.chosen_view.visible and map.chosen_go.disabled and map.chosen_go.text == "View only", "map: a view-only level offers View, and no Play")

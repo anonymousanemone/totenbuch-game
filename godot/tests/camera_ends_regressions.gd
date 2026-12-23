@@ -18,6 +18,7 @@ const SCENES := {
 	"gates": {"left": ["gates/figures/strip.png", 0], "right": ["gates/figures/strip144_145.png", 8399], "rows": [60, 500]},
 	"mouth": {"left": ["mouth/figures/strip.png", 0], "right": ["mouth/figures/strip.png", 0], "rows": [60, 500]},
 	"mounds": {"left": ["mounds/figures/strip.png", 0], "right": ["mounds/figures/strip.png", 0], "rows": [60, 500]},
+	"councils": {"left": ["councils/figures/strip.png", 0], "right": ["councils/figures/strip.png", 0], "rows": [60, 500]},
 	"doors": {"left": ["doors/figures/strip.png", 0], "right": ["doors/figures/strip.png", 0], "rows": [100, 960]},
 	"hall": {"left": ["hall/figures/strip.png", 0], "right": ["hall/figures/strip.png", 0], "rows": [140, 400]},
 	"field": {"left": ["field/figures/strip.png", 1040], "right": ["field/figures/strip.png", 1040], "rows": [30, 150]},

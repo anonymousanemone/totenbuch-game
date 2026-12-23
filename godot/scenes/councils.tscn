@@ -1,0 +1,1108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/walk/walk.gd" id="level"]
+[ext_resource type="Script" path="res://scripts/avatar.gd" id="avatar"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="hud"]
+[ext_resource type="Shader" path="res://scripts/papyrus.gdshader" id="papyrus"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/strip.png" id="strip"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18j_horus.png" id="spell18j_horus"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18j_isis.png" id="spell18j_isis"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18j_osiris.png" id="spell18j_osiris"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18j_offering_stand.png" id="spell18j_offering_stand"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18j_adorer.png" id="spell18j_adorer"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18i_imsety.png" id="spell18i_imsety"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18i_horus.png" id="spell18i_horus"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18i_isis.png" id="spell18i_isis"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18i_adorer.png" id="spell18i_adorer"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18h_baba.png" id="spell18h_baba"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18h_shu.png" id="spell18h_shu"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18h_osiris.png" id="spell18h_osiris"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18h_re.png" id="spell18h_re"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18h_adorer.png" id="spell18h_adorer"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18g_hapy.png" id="spell18g_hapy"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18g_imsety.png" id="spell18g_imsety"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18g_isis.png" id="spell18g_isis"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18g_horus.png" id="spell18g_horus"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18g_adorer.png" id="spell18g_adorer"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18f_wepwawet.png" id="spell18f_wepwawet"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18f_anubis.png" id="spell18f_anubis"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18f_osiris.png" id="spell18f_osiris"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18f_thoth.png" id="spell18f_thoth"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18f_adorer.png" id="spell18f_adorer"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18e_thoth.png" id="spell18e_thoth"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18e_horus.png" id="spell18e_horus"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18e_adorer.png" id="spell18e_adorer"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18d_isdes.png" id="spell18d_isdes"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18d_anubis.png" id="spell18d_anubis"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18d_osiris.png" id="spell18d_osiris"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18d_thoth.png" id="spell18d_thoth"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18d_adorer.png" id="spell18d_adorer"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18c_horus.png" id="spell18c_horus"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18c_nephthys.png" id="spell18c_nephthys"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18c_isis.png" id="spell18c_isis"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18c_osiris.png" id="spell18c_osiris"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18c_adorer.png" id="spell18c_adorer"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18b_wepwawet.png" id="spell18b_wepwawet"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18b_nephthys.png" id="spell18b_nephthys"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18b_isis.png" id="spell18b_isis"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18b_osiris.png" id="spell18b_osiris"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18b_adorer.png" id="spell18b_adorer"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18a_tefnut.png" id="spell18a_tefnut"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18a_shu.png" id="spell18a_shu"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18a_atum.png" id="spell18a_atum"]
+[ext_resource type="Texture2D" path="res://assets/councils/figures/spell18a_adorer.png" id="spell18a_adorer"]
+
+[sub_resource type="ShaderMaterial" id="paper"]
+shader = ExtResource("papyrus")
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18j_horus"]
+size = Vector2(120.0, 340.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18j_isis"]
+size = Vector2(100.0, 324.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18j_osiris"]
+size = Vector2(316.0, 348.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18j_offering_stand"]
+size = Vector2(128.0, 248.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18j_adorer"]
+size = Vector2(112.0, 268.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18i_imsety"]
+size = Vector2(80.0, 284.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18i_horus"]
+size = Vector2(128.0, 344.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18i_isis"]
+size = Vector2(88.0, 336.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18i_adorer"]
+size = Vector2(104.0, 264.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18h_baba"]
+size = Vector2(112.0, 340.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18h_shu"]
+size = Vector2(108.0, 336.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18h_osiris"]
+size = Vector2(92.0, 312.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18h_re"]
+size = Vector2(120.0, 308.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18h_adorer"]
+size = Vector2(100.0, 252.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18g_hapy"]
+size = Vector2(84.0, 264.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18g_imsety"]
+size = Vector2(84.0, 272.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18g_isis"]
+size = Vector2(100.0, 328.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18g_horus"]
+size = Vector2(136.0, 340.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18g_adorer"]
+size = Vector2(120.0, 236.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18f_wepwawet"]
+size = Vector2(124.0, 268.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18f_anubis"]
+size = Vector2(112.0, 248.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18f_osiris"]
+size = Vector2(84.0, 300.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18f_thoth"]
+size = Vector2(104.0, 248.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18f_adorer"]
+size = Vector2(116.0, 256.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18e_thoth"]
+size = Vector2(136.0, 268.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18e_horus"]
+size = Vector2(136.0, 348.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18e_adorer"]
+size = Vector2(100.0, 260.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18d_isdes"]
+size = Vector2(104.0, 280.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18d_anubis"]
+size = Vector2(104.0, 284.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18d_osiris"]
+size = Vector2(84.0, 312.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18d_thoth"]
+size = Vector2(132.0, 260.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18d_adorer"]
+size = Vector2(100.0, 268.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18c_horus"]
+size = Vector2(144.0, 340.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18c_nephthys"]
+size = Vector2(104.0, 324.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18c_isis"]
+size = Vector2(100.0, 324.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18c_osiris"]
+size = Vector2(88.0, 316.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18c_adorer"]
+size = Vector2(104.0, 248.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18b_wepwawet"]
+size = Vector2(132.0, 300.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18b_nephthys"]
+size = Vector2(104.0, 336.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18b_isis"]
+size = Vector2(108.0, 332.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18b_osiris"]
+size = Vector2(88.0, 336.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18b_adorer"]
+size = Vector2(112.0, 272.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18a_tefnut"]
+size = Vector2(108.0, 344.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18a_shu"]
+size = Vector2(128.0, 348.0)
+
+[sub_resource type="RectangleShape2D" id="hitbox_spell18a_atum"]
+size = Vector2(144.0, 344.0)
+
+[node name="Councils" type="Node2D"]
+script = ExtResource("level")
+level_key = "councils"
+title = "The Councils"
+intro_title = "Spell 18: The Councils"
+intro_body = "Explore the councils as they are drawn: ten in a row, with the deceased before each one."
+
+[node name="Papyrus" type="ColorRect" parent="."]
+material = SubResource("paper")
+offset_left = -3000.0
+offset_top = -1000.0
+offset_right = 8048.0
+offset_bottom = 2500.0
+mouse_filter = 2
+metadata/_edit_lock_ = true
+
+[node name="Strip" type="Sprite2D" parent="."]
+texture = ExtResource("strip")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="Figures" type="Node2D" parent="."]
+
+[node name="Spell18" type="Node2D" parent="Figures"]
+
+[node name="CouncilJ" type="Node2D" parent="Figures/Spell18"]
+
+[node name="spell18j_horus" type="Sprite2D" parent="Figures/Spell18/CouncilJ"]
+position = Vector2(63, 197)
+texture = ExtResource("spell18j_horus")
+centered = false
+metadata/registry_id = "spell18j_horus"
+metadata/source_layer_id = 2063
+
+[node name="spell18j_isis" type="Sprite2D" parent="Figures/Spell18/CouncilJ"]
+position = Vector2(176, 213)
+texture = ExtResource("spell18j_isis")
+centered = false
+metadata/registry_id = "spell18j_isis"
+metadata/source_layer_id = 2064
+
+[node name="spell18j_osiris" type="Sprite2D" parent="Figures/Spell18/CouncilJ"]
+position = Vector2(247, 193)
+texture = ExtResource("spell18j_osiris")
+centered = false
+metadata/registry_id = "spell18j_osiris"
+metadata/source_layer_id = 2065
+
+[node name="spell18j_offering_stand" type="Sprite2D" parent="Figures/Spell18/CouncilJ"]
+position = Vector2(552, 293)
+texture = ExtResource("spell18j_offering_stand")
+centered = false
+metadata/registry_id = "spell18j_offering_stand"
+metadata/source_layer_id = 2066
+
+[node name="spell18j_adorer" type="Sprite2D" parent="Figures/Spell18/CouncilJ"]
+position = Vector2(690, 271)
+texture = ExtResource("spell18j_adorer")
+centered = false
+metadata/registry_id = "spell18j_adorer"
+metadata/source_layer_id = 2067
+
+[node name="CouncilI" type="Node2D" parent="Figures/Spell18"]
+
+[node name="spell18i_imsety" type="Sprite2D" parent="Figures/Spell18/CouncilI"]
+position = Vector2(817, 259)
+texture = ExtResource("spell18i_imsety")
+centered = false
+metadata/registry_id = "spell18i_imsety"
+metadata/source_layer_id = 2058
+
+[node name="spell18i_horus" type="Sprite2D" parent="Figures/Spell18/CouncilI"]
+position = Vector2(885, 198)
+texture = ExtResource("spell18i_horus")
+centered = false
+metadata/registry_id = "spell18i_horus"
+metadata/source_layer_id = 2059
+
+[node name="spell18i_isis" type="Sprite2D" parent="Figures/Spell18/CouncilI"]
+position = Vector2(985, 206)
+texture = ExtResource("spell18i_isis")
+centered = false
+metadata/registry_id = "spell18i_isis"
+metadata/source_layer_id = 2060
+
+[node name="spell18i_adorer" type="Sprite2D" parent="Figures/Spell18/CouncilI"]
+position = Vector2(1051, 277)
+texture = ExtResource("spell18i_adorer")
+centered = false
+metadata/registry_id = "spell18i_adorer"
+metadata/source_layer_id = 2061
+
+[node name="CouncilH" type="Node2D" parent="Figures/Spell18"]
+
+[node name="spell18h_baba" type="Sprite2D" parent="Figures/Spell18/CouncilH"]
+position = Vector2(1167, 203)
+texture = ExtResource("spell18h_baba")
+centered = false
+metadata/registry_id = "spell18h_baba"
+metadata/source_layer_id = 2052
+
+[node name="spell18h_shu" type="Sprite2D" parent="Figures/Spell18/CouncilH"]
+position = Vector2(1258, 205)
+texture = ExtResource("spell18h_shu")
+centered = false
+metadata/registry_id = "spell18h_shu"
+metadata/source_layer_id = 2053
+
+[node name="spell18h_osiris" type="Sprite2D" parent="Figures/Spell18/CouncilH"]
+position = Vector2(1357, 228)
+texture = ExtResource("spell18h_osiris")
+centered = false
+metadata/registry_id = "spell18h_osiris"
+metadata/source_layer_id = 2054
+
+[node name="spell18h_re" type="Sprite2D" parent="Figures/Spell18/CouncilH"]
+position = Vector2(1435, 234)
+texture = ExtResource("spell18h_re")
+centered = false
+metadata/registry_id = "spell18h_re"
+metadata/source_layer_id = 2055
+
+[node name="spell18h_adorer" type="Sprite2D" parent="Figures/Spell18/CouncilH"]
+position = Vector2(1542, 291)
+texture = ExtResource("spell18h_adorer")
+centered = false
+metadata/registry_id = "spell18h_adorer"
+metadata/source_layer_id = 2056
+
+[node name="CouncilG" type="Node2D" parent="Figures/Spell18"]
+
+[node name="spell18g_hapy" type="Sprite2D" parent="Figures/Spell18/CouncilG"]
+position = Vector2(1663, 276)
+texture = ExtResource("spell18g_hapy")
+centered = false
+metadata/registry_id = "spell18g_hapy"
+metadata/source_layer_id = 2046
+
+[node name="spell18g_imsety" type="Sprite2D" parent="Figures/Spell18/CouncilG"]
+position = Vector2(1737, 268)
+texture = ExtResource("spell18g_imsety")
+centered = false
+metadata/registry_id = "spell18g_imsety"
+metadata/source_layer_id = 2047
+
+[node name="spell18g_isis" type="Sprite2D" parent="Figures/Spell18/CouncilG"]
+position = Vector2(1803, 215)
+texture = ExtResource("spell18g_isis")
+centered = false
+metadata/registry_id = "spell18g_isis"
+metadata/source_layer_id = 2048
+
+[node name="spell18g_horus" type="Sprite2D" parent="Figures/Spell18/CouncilG"]
+position = Vector2(1887, 202)
+texture = ExtResource("spell18g_horus")
+centered = false
+metadata/registry_id = "spell18g_horus"
+metadata/source_layer_id = 2049
+
+[node name="spell18g_adorer" type="Sprite2D" parent="Figures/Spell18/CouncilG"]
+position = Vector2(2008, 304)
+texture = ExtResource("spell18g_adorer")
+centered = false
+metadata/registry_id = "spell18g_adorer"
+metadata/source_layer_id = 2050
+
+[node name="CouncilF" type="Node2D" parent="Figures/Spell18"]
+
+[node name="spell18f_wepwawet" type="Sprite2D" parent="Figures/Spell18/CouncilF"]
+position = Vector2(2146, 275)
+texture = ExtResource("spell18f_wepwawet")
+centered = false
+metadata/registry_id = "spell18f_wepwawet"
+metadata/source_layer_id = 2040
+
+[node name="spell18f_anubis" type="Sprite2D" parent="Figures/Spell18/CouncilF"]
+position = Vector2(2258, 293)
+texture = ExtResource("spell18f_anubis")
+centered = false
+metadata/registry_id = "spell18f_anubis"
+metadata/source_layer_id = 2041
+
+[node name="spell18f_osiris" type="Sprite2D" parent="Figures/Spell18/CouncilF"]
+position = Vector2(2360, 240)
+texture = ExtResource("spell18f_osiris")
+centered = false
+metadata/registry_id = "spell18f_osiris"
+metadata/source_layer_id = 2042
+
+[node name="spell18f_thoth" type="Sprite2D" parent="Figures/Spell18/CouncilF"]
+position = Vector2(2430, 295)
+texture = ExtResource("spell18f_thoth")
+centered = false
+metadata/registry_id = "spell18f_thoth"
+metadata/source_layer_id = 2043
+
+[node name="spell18f_adorer" type="Sprite2D" parent="Figures/Spell18/CouncilF"]
+position = Vector2(2518, 285)
+texture = ExtResource("spell18f_adorer")
+centered = false
+metadata/registry_id = "spell18f_adorer"
+metadata/source_layer_id = 2044
+
+[node name="CouncilE" type="Node2D" parent="Figures/Spell18"]
+
+[node name="spell18e_thoth" type="Sprite2D" parent="Figures/Spell18/CouncilE"]
+position = Vector2(2656, 274)
+texture = ExtResource("spell18e_thoth")
+centered = false
+metadata/registry_id = "spell18e_thoth"
+metadata/source_layer_id = 2036
+
+[node name="spell18e_horus" type="Sprite2D" parent="Figures/Spell18/CouncilE"]
+position = Vector2(2782, 192)
+texture = ExtResource("spell18e_horus")
+centered = false
+metadata/registry_id = "spell18e_horus"
+metadata/source_layer_id = 2037
+
+[node name="spell18e_adorer" type="Sprite2D" parent="Figures/Spell18/CouncilE"]
+position = Vector2(2908, 283)
+texture = ExtResource("spell18e_adorer")
+centered = false
+metadata/registry_id = "spell18e_adorer"
+metadata/source_layer_id = 2038
+
+[node name="CouncilD" type="Node2D" parent="Figures/Spell18"]
+
+[node name="spell18d_isdes" type="Sprite2D" parent="Figures/Spell18/CouncilD"]
+position = Vector2(3029, 262)
+texture = ExtResource("spell18d_isdes")
+centered = false
+metadata/registry_id = "spell18d_isdes"
+metadata/source_layer_id = 2030
+
+[node name="spell18d_anubis" type="Sprite2D" parent="Figures/Spell18/CouncilD"]
+position = Vector2(3119, 256)
+texture = ExtResource("spell18d_anubis")
+centered = false
+metadata/registry_id = "spell18d_anubis"
+metadata/source_layer_id = 2031
+
+[node name="spell18d_osiris" type="Sprite2D" parent="Figures/Spell18/CouncilD"]
+position = Vector2(3210, 227)
+texture = ExtResource("spell18d_osiris")
+centered = false
+metadata/registry_id = "spell18d_osiris"
+metadata/source_layer_id = 2032
+
+[node name="spell18d_thoth" type="Sprite2D" parent="Figures/Spell18/CouncilD"]
+position = Vector2(3282, 282)
+texture = ExtResource("spell18d_thoth")
+centered = false
+metadata/registry_id = "spell18d_thoth"
+metadata/source_layer_id = 2033
+
+[node name="spell18d_adorer" type="Sprite2D" parent="Figures/Spell18/CouncilD"]
+position = Vector2(3400, 272)
+texture = ExtResource("spell18d_adorer")
+centered = false
+metadata/registry_id = "spell18d_adorer"
+metadata/source_layer_id = 2034
+
+[node name="CouncilC" type="Node2D" parent="Figures/Spell18"]
+
+[node name="spell18c_horus" type="Sprite2D" parent="Figures/Spell18/CouncilC"]
+position = Vector2(3513, 204)
+texture = ExtResource("spell18c_horus")
+centered = false
+metadata/registry_id = "spell18c_horus"
+metadata/source_layer_id = 2024
+
+[node name="spell18c_nephthys" type="Sprite2D" parent="Figures/Spell18/CouncilC"]
+position = Vector2(3648, 221)
+texture = ExtResource("spell18c_nephthys")
+centered = false
+metadata/registry_id = "spell18c_nephthys"
+metadata/source_layer_id = 2025
+
+[node name="spell18c_isis" type="Sprite2D" parent="Figures/Spell18/CouncilC"]
+position = Vector2(3739, 220)
+texture = ExtResource("spell18c_isis")
+centered = false
+metadata/registry_id = "spell18c_isis"
+metadata/source_layer_id = 2026
+
+[node name="spell18c_osiris" type="Sprite2D" parent="Figures/Spell18/CouncilC"]
+position = Vector2(3822, 227)
+texture = ExtResource("spell18c_osiris")
+centered = false
+metadata/registry_id = "spell18c_osiris"
+metadata/source_layer_id = 2027
+
+[node name="spell18c_adorer" type="Sprite2D" parent="Figures/Spell18/CouncilC"]
+position = Vector2(3897, 295)
+texture = ExtResource("spell18c_adorer")
+centered = false
+metadata/registry_id = "spell18c_adorer"
+metadata/source_layer_id = 2028
+
+[node name="CouncilB" type="Node2D" parent="Figures/Spell18"]
+
+[node name="spell18b_wepwawet" type="Sprite2D" parent="Figures/Spell18/CouncilB"]
+position = Vector2(4018, 245)
+texture = ExtResource("spell18b_wepwawet")
+centered = false
+metadata/registry_id = "spell18b_wepwawet"
+metadata/source_layer_id = 2018
+
+[node name="spell18b_nephthys" type="Sprite2D" parent="Figures/Spell18/CouncilB"]
+position = Vector2(4136, 210)
+texture = ExtResource("spell18b_nephthys")
+centered = false
+metadata/registry_id = "spell18b_nephthys"
+metadata/source_layer_id = 2019
+
+[node name="spell18b_isis" type="Sprite2D" parent="Figures/Spell18/CouncilB"]
+position = Vector2(4230, 209)
+texture = ExtResource("spell18b_isis")
+centered = false
+metadata/registry_id = "spell18b_isis"
+metadata/source_layer_id = 2020
+
+[node name="spell18b_osiris" type="Sprite2D" parent="Figures/Spell18/CouncilB"]
+position = Vector2(4326, 210)
+texture = ExtResource("spell18b_osiris")
+centered = false
+metadata/registry_id = "spell18b_osiris"
+metadata/source_layer_id = 2021
+
+[node name="spell18b_adorer" type="Sprite2D" parent="Figures/Spell18/CouncilB"]
+position = Vector2(4402, 271)
+texture = ExtResource("spell18b_adorer")
+centered = false
+metadata/registry_id = "spell18b_adorer"
+metadata/source_layer_id = 2022
+
+[node name="CouncilA" type="Node2D" parent="Figures/Spell18"]
+
+[node name="spell18a_tefnut" type="Sprite2D" parent="Figures/Spell18/CouncilA"]
+position = Vector2(4524, 198)
+texture = ExtResource("spell18a_tefnut")
+centered = false
+metadata/registry_id = "spell18a_tefnut"
+metadata/source_layer_id = 2013
+
+[node name="spell18a_shu" type="Sprite2D" parent="Figures/Spell18/CouncilA"]
+position = Vector2(4617, 195)
+texture = ExtResource("spell18a_shu")
+centered = false
+metadata/registry_id = "spell18a_shu"
+metadata/source_layer_id = 2014
+
+[node name="spell18a_atum" type="Sprite2D" parent="Figures/Spell18/CouncilA"]
+position = Vector2(4735, 196)
+texture = ExtResource("spell18a_atum")
+centered = false
+metadata/registry_id = "spell18a_atum"
+metadata/source_layer_id = 2015
+
+[node name="Avatar" type="Node2D" parent="."]
+position = Vector2(4929, 526)
+script = ExtResource("avatar")
+drawn_facing = -1
+
+[node name="Sprite" type="Sprite2D" parent="Avatar"]
+texture = ExtResource("spell18a_adorer")
+offset = Vector2(0, -140)
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(4929, 418)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("hud")
+
+[node name="Hitboxes" type="Node2D" parent="."]
+
+[node name="spell18j_horus" type="Area2D" parent="Hitboxes"]
+position = Vector2(119.0, 363.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18j_horus"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18j_horus"]
+shape = SubResource("hitbox_spell18j_horus")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18j_isis" type="Area2D" parent="Hitboxes"]
+position = Vector2(222.0, 371.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18j_isis"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18j_isis"]
+shape = SubResource("hitbox_spell18j_isis")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18j_osiris" type="Area2D" parent="Hitboxes"]
+position = Vector2(401.0, 363.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18j_osiris"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18j_osiris"]
+shape = SubResource("hitbox_spell18j_osiris")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18j_offering_stand" type="Area2D" parent="Hitboxes"]
+position = Vector2(612.0, 413.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18j_offering_stand"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18j_offering_stand"]
+shape = SubResource("hitbox_spell18j_offering_stand")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18j_adorer" type="Area2D" parent="Hitboxes"]
+position = Vector2(742.0, 401.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18j_adorer"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18j_adorer"]
+shape = SubResource("hitbox_spell18j_adorer")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18i_imsety" type="Area2D" parent="Hitboxes"]
+position = Vector2(853.0, 397.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18i_imsety"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18i_imsety"]
+shape = SubResource("hitbox_spell18i_imsety")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18i_horus" type="Area2D" parent="Hitboxes"]
+position = Vector2(945.0, 366.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18i_horus"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18i_horus"]
+shape = SubResource("hitbox_spell18i_horus")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18i_isis" type="Area2D" parent="Hitboxes"]
+position = Vector2(1025.0, 370.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18i_isis"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18i_isis"]
+shape = SubResource("hitbox_spell18i_isis")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18i_adorer" type="Area2D" parent="Hitboxes"]
+position = Vector2(1099.0, 405.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18i_adorer"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18i_adorer"]
+shape = SubResource("hitbox_spell18i_adorer")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18h_baba" type="Area2D" parent="Hitboxes"]
+position = Vector2(1219.0, 369.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18h_baba"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18h_baba"]
+shape = SubResource("hitbox_spell18h_baba")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18h_shu" type="Area2D" parent="Hitboxes"]
+position = Vector2(1308.0, 369.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18h_shu"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18h_shu"]
+shape = SubResource("hitbox_spell18h_shu")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18h_osiris" type="Area2D" parent="Hitboxes"]
+position = Vector2(1399.0, 380.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18h_osiris"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18h_osiris"]
+shape = SubResource("hitbox_spell18h_osiris")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18h_re" type="Area2D" parent="Hitboxes"]
+position = Vector2(1491.0, 384.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18h_re"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18h_re"]
+shape = SubResource("hitbox_spell18h_re")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18h_adorer" type="Area2D" parent="Hitboxes"]
+position = Vector2(1588.0, 413.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18h_adorer"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18h_adorer"]
+shape = SubResource("hitbox_spell18h_adorer")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18g_hapy" type="Area2D" parent="Hitboxes"]
+position = Vector2(1701.0, 404.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18g_hapy"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18g_hapy"]
+shape = SubResource("hitbox_spell18g_hapy")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18g_imsety" type="Area2D" parent="Hitboxes"]
+position = Vector2(1775.0, 400.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18g_imsety"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18g_imsety"]
+shape = SubResource("hitbox_spell18g_imsety")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18g_isis" type="Area2D" parent="Hitboxes"]
+position = Vector2(1849.0, 375.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18g_isis"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18g_isis"]
+shape = SubResource("hitbox_spell18g_isis")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18g_horus" type="Area2D" parent="Hitboxes"]
+position = Vector2(1951.0, 368.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18g_horus"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18g_horus"]
+shape = SubResource("hitbox_spell18g_horus")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18g_adorer" type="Area2D" parent="Hitboxes"]
+position = Vector2(2064.0, 418.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18g_adorer"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18g_adorer"]
+shape = SubResource("hitbox_spell18g_adorer")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18f_wepwawet" type="Area2D" parent="Hitboxes"]
+position = Vector2(2204.0, 405.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18f_wepwawet"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18f_wepwawet"]
+shape = SubResource("hitbox_spell18f_wepwawet")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18f_anubis" type="Area2D" parent="Hitboxes"]
+position = Vector2(2310.0, 413.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18f_anubis"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18f_anubis"]
+shape = SubResource("hitbox_spell18f_anubis")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18f_osiris" type="Area2D" parent="Hitboxes"]
+position = Vector2(2398.0, 386.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18f_osiris"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18f_osiris"]
+shape = SubResource("hitbox_spell18f_osiris")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18f_thoth" type="Area2D" parent="Hitboxes"]
+position = Vector2(2478.0, 415.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18f_thoth"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18f_thoth"]
+shape = SubResource("hitbox_spell18f_thoth")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18f_adorer" type="Area2D" parent="Hitboxes"]
+position = Vector2(2572.0, 409.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18f_adorer"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18f_adorer"]
+shape = SubResource("hitbox_spell18f_adorer")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18e_thoth" type="Area2D" parent="Hitboxes"]
+position = Vector2(2720.0, 404.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18e_thoth"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18e_thoth"]
+shape = SubResource("hitbox_spell18e_thoth")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18e_horus" type="Area2D" parent="Hitboxes"]
+position = Vector2(2846.0, 362.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18e_horus"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18e_horus"]
+shape = SubResource("hitbox_spell18e_horus")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18e_adorer" type="Area2D" parent="Hitboxes"]
+position = Vector2(2954.0, 409.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18e_adorer"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18e_adorer"]
+shape = SubResource("hitbox_spell18e_adorer")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18d_isdes" type="Area2D" parent="Hitboxes"]
+position = Vector2(3077.0, 398.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18d_isdes"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18d_isdes"]
+shape = SubResource("hitbox_spell18d_isdes")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18d_anubis" type="Area2D" parent="Hitboxes"]
+position = Vector2(3167.0, 394.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18d_anubis"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18d_anubis"]
+shape = SubResource("hitbox_spell18d_anubis")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18d_osiris" type="Area2D" parent="Hitboxes"]
+position = Vector2(3248.0, 379.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18d_osiris"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18d_osiris"]
+shape = SubResource("hitbox_spell18d_osiris")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18d_thoth" type="Area2D" parent="Hitboxes"]
+position = Vector2(3344.0, 408.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18d_thoth"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18d_thoth"]
+shape = SubResource("hitbox_spell18d_thoth")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18d_adorer" type="Area2D" parent="Hitboxes"]
+position = Vector2(3446.0, 402.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18d_adorer"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18d_adorer"]
+shape = SubResource("hitbox_spell18d_adorer")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18c_horus" type="Area2D" parent="Hitboxes"]
+position = Vector2(3581.0, 370.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18c_horus"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18c_horus"]
+shape = SubResource("hitbox_spell18c_horus")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18c_nephthys" type="Area2D" parent="Hitboxes"]
+position = Vector2(3696.0, 379.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18c_nephthys"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18c_nephthys"]
+shape = SubResource("hitbox_spell18c_nephthys")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18c_isis" type="Area2D" parent="Hitboxes"]
+position = Vector2(3785.0, 378.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18c_isis"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18c_isis"]
+shape = SubResource("hitbox_spell18c_isis")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18c_osiris" type="Area2D" parent="Hitboxes"]
+position = Vector2(3862.0, 381.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18c_osiris"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18c_osiris"]
+shape = SubResource("hitbox_spell18c_osiris")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18c_adorer" type="Area2D" parent="Hitboxes"]
+position = Vector2(3945.0, 415.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18c_adorer"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18c_adorer"]
+shape = SubResource("hitbox_spell18c_adorer")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18b_wepwawet" type="Area2D" parent="Hitboxes"]
+position = Vector2(4080.0, 391.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18b_wepwawet"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18b_wepwawet"]
+shape = SubResource("hitbox_spell18b_wepwawet")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18b_nephthys" type="Area2D" parent="Hitboxes"]
+position = Vector2(4184.0, 374.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18b_nephthys"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18b_nephthys"]
+shape = SubResource("hitbox_spell18b_nephthys")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18b_isis" type="Area2D" parent="Hitboxes"]
+position = Vector2(4280.0, 371.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18b_isis"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18b_isis"]
+shape = SubResource("hitbox_spell18b_isis")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18b_osiris" type="Area2D" parent="Hitboxes"]
+position = Vector2(4366.0, 374.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18b_osiris"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18b_osiris"]
+shape = SubResource("hitbox_spell18b_osiris")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18b_adorer" type="Area2D" parent="Hitboxes"]
+position = Vector2(4454.0, 403.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18b_adorer"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18b_adorer"]
+shape = SubResource("hitbox_spell18b_adorer")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18a_tefnut" type="Area2D" parent="Hitboxes"]
+position = Vector2(4574.0, 366.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18a_tefnut"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18a_tefnut"]
+shape = SubResource("hitbox_spell18a_tefnut")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18a_shu" type="Area2D" parent="Hitboxes"]
+position = Vector2(4677.0, 365.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18a_shu"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18a_shu"]
+shape = SubResource("hitbox_spell18a_shu")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)
+
+[node name="spell18a_atum" type="Area2D" parent="Hitboxes"]
+position = Vector2(4803.0, 364.0)
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/registry_id = "spell18a_atum"
+
+[node name="Shape" type="CollisionShape2D" parent="Hitboxes/spell18a_atum"]
+shape = SubResource("hitbox_spell18a_atum")
+debug_color = Color(0.35, 0.75, 0.9, 0.3)

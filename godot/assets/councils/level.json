@@ -1,0 +1,435 @@
+{
+ "source": "art/councils18.mdp",
+ "sha256": "cfa83c19a662a0eee21f20e9e879544811ebbcbec49f93b7ca3036e72ef98180",
+ "width": 5048,
+ "height": 1500,
+ "ground": 526,
+ "view_top": 20,
+ "view_height": 741,
+ "view_left": 30,
+ "view_right": 5018,
+ "scale": 1.5,
+ "start": {
+  "x": 4929,
+  "y": 526
+ },
+ "avatar": "spell18a_adorer",
+ "figures": {
+  "spell18j_horus": {
+   "x": 63,
+   "y": 197,
+   "w": 109,
+   "h": 332,
+   "group": "Spell18/CouncilJ",
+   "source_layer": 2063,
+   "source_name": "18j fig5"
+  },
+  "spell18j_isis": {
+   "x": 176,
+   "y": 213,
+   "w": 90,
+   "h": 315,
+   "group": "Spell18/CouncilJ",
+   "source_layer": 2064,
+   "source_name": "18j fig4"
+  },
+  "spell18j_osiris": {
+   "x": 247,
+   "y": 193,
+   "w": 305,
+   "h": 340,
+   "group": "Spell18/CouncilJ",
+   "source_layer": 2065,
+   "source_name": "18j fig3"
+  },
+  "spell18j_offering_stand": {
+   "x": 552,
+   "y": 293,
+   "w": 119,
+   "h": 239,
+   "group": "Spell18/CouncilJ",
+   "source_layer": 2066,
+   "source_name": "18j fig2"
+  },
+  "spell18j_adorer": {
+   "x": 690,
+   "y": 271,
+   "w": 103,
+   "h": 257,
+   "group": "Spell18/CouncilJ",
+   "source_layer": 2067,
+   "source_name": "18j fig1"
+  },
+  "spell18i_imsety": {
+   "x": 817,
+   "y": 259,
+   "w": 70,
+   "h": 274,
+   "group": "Spell18/CouncilI",
+   "source_layer": 2058,
+   "source_name": "18i fig4"
+  },
+  "spell18i_horus": {
+   "x": 885,
+   "y": 198,
+   "w": 118,
+   "h": 335,
+   "group": "Spell18/CouncilI",
+   "source_layer": 2059,
+   "source_name": "18i fig3"
+  },
+  "spell18i_isis": {
+   "x": 985,
+   "y": 206,
+   "w": 80,
+   "h": 326,
+   "group": "Spell18/CouncilI",
+   "source_layer": 2060,
+   "source_name": "18i fig2"
+  },
+  "spell18i_adorer": {
+   "x": 1051,
+   "y": 277,
+   "w": 96,
+   "h": 255,
+   "group": "Spell18/CouncilI",
+   "source_layer": 2061,
+   "source_name": "18i fig1"
+  },
+  "spell18h_baba": {
+   "x": 1167,
+   "y": 203,
+   "w": 101,
+   "h": 329,
+   "group": "Spell18/CouncilH",
+   "source_layer": 2052,
+   "source_name": "18h fig5"
+  },
+  "spell18h_shu": {
+   "x": 1258,
+   "y": 205,
+   "w": 99,
+   "h": 327,
+   "group": "Spell18/CouncilH",
+   "source_layer": 2053,
+   "source_name": "18h fig4"
+  },
+  "spell18h_osiris": {
+   "x": 1357,
+   "y": 228,
+   "w": 81,
+   "h": 304,
+   "group": "Spell18/CouncilH",
+   "source_layer": 2054,
+   "source_name": "18h fig3"
+  },
+  "spell18h_re": {
+   "x": 1435,
+   "y": 234,
+   "w": 112,
+   "h": 298,
+   "group": "Spell18/CouncilH",
+   "source_layer": 2055,
+   "source_name": "18h fig2"
+  },
+  "spell18h_adorer": {
+   "x": 1542,
+   "y": 291,
+   "w": 92,
+   "h": 241,
+   "group": "Spell18/CouncilH",
+   "source_layer": 2056,
+   "source_name": "18h fig1"
+  },
+  "spell18g_hapy": {
+   "x": 1663,
+   "y": 276,
+   "w": 75,
+   "h": 256,
+   "group": "Spell18/CouncilG",
+   "source_layer": 2046,
+   "source_name": "18g fig5"
+  },
+  "spell18g_imsety": {
+   "x": 1737,
+   "y": 268,
+   "w": 73,
+   "h": 264,
+   "group": "Spell18/CouncilG",
+   "source_layer": 2047,
+   "source_name": "18g fig4"
+  },
+  "spell18g_isis": {
+   "x": 1803,
+   "y": 215,
+   "w": 91,
+   "h": 317,
+   "group": "Spell18/CouncilG",
+   "source_layer": 2048,
+   "source_name": "18g fig3"
+  },
+  "spell18g_horus": {
+   "x": 1887,
+   "y": 202,
+   "w": 125,
+   "h": 330,
+   "group": "Spell18/CouncilG",
+   "source_layer": 2049,
+   "source_name": "18g fig2"
+  },
+  "spell18g_adorer": {
+   "x": 2008,
+   "y": 304,
+   "w": 110,
+   "h": 228,
+   "group": "Spell18/CouncilG",
+   "source_layer": 2050,
+   "source_name": "18g fig1"
+  },
+  "spell18f_wepwawet": {
+   "x": 2146,
+   "y": 275,
+   "w": 115,
+   "h": 257,
+   "group": "Spell18/CouncilF",
+   "source_layer": 2040,
+   "source_name": "18f fig5"
+  },
+  "spell18f_anubis": {
+   "x": 2258,
+   "y": 293,
+   "w": 102,
+   "h": 239,
+   "group": "Spell18/CouncilF",
+   "source_layer": 2041,
+   "source_name": "18f fig4"
+  },
+  "spell18f_osiris": {
+   "x": 2360,
+   "y": 240,
+   "w": 75,
+   "h": 292,
+   "group": "Spell18/CouncilF",
+   "source_layer": 2042,
+   "source_name": "18f fig3"
+  },
+  "spell18f_thoth": {
+   "x": 2430,
+   "y": 295,
+   "w": 95,
+   "h": 237,
+   "group": "Spell18/CouncilF",
+   "source_layer": 2043,
+   "source_name": "18f fig2"
+  },
+  "spell18f_adorer": {
+   "x": 2518,
+   "y": 285,
+   "w": 106,
+   "h": 247,
+   "group": "Spell18/CouncilF",
+   "source_layer": 2044,
+   "source_name": "18f fig1"
+  },
+  "spell18e_thoth": {
+   "x": 2656,
+   "y": 274,
+   "w": 126,
+   "h": 258,
+   "group": "Spell18/CouncilE",
+   "source_layer": 2036,
+   "source_name": "18e fig3"
+  },
+  "spell18e_horus": {
+   "x": 2782,
+   "y": 192,
+   "w": 126,
+   "h": 340,
+   "group": "Spell18/CouncilE",
+   "source_layer": 2037,
+   "source_name": "18e fig2"
+  },
+  "spell18e_adorer": {
+   "x": 2908,
+   "y": 283,
+   "w": 90,
+   "h": 249,
+   "group": "Spell18/CouncilE",
+   "source_layer": 2038,
+   "source_name": "18e fig1"
+  },
+  "spell18d_isdes": {
+   "x": 3029,
+   "y": 262,
+   "w": 94,
+   "h": 270,
+   "group": "Spell18/CouncilD",
+   "source_layer": 2030,
+   "source_name": "18d fig5"
+  },
+  "spell18d_anubis": {
+   "x": 3119,
+   "y": 256,
+   "w": 94,
+   "h": 275,
+   "group": "Spell18/CouncilD",
+   "source_layer": 2031,
+   "source_name": "18d fig4"
+  },
+  "spell18d_osiris": {
+   "x": 3210,
+   "y": 227,
+   "w": 75,
+   "h": 304,
+   "group": "Spell18/CouncilD",
+   "source_layer": 2032,
+   "source_name": "18d fig3"
+  },
+  "spell18d_thoth": {
+   "x": 3282,
+   "y": 282,
+   "w": 121,
+   "h": 250,
+   "group": "Spell18/CouncilD",
+   "source_layer": 2033,
+   "source_name": "18d fig2"
+  },
+  "spell18d_adorer": {
+   "x": 3400,
+   "y": 272,
+   "w": 91,
+   "h": 260,
+   "group": "Spell18/CouncilD",
+   "source_layer": 2034,
+   "source_name": "18d fig1"
+  },
+  "spell18c_horus": {
+   "x": 3513,
+   "y": 204,
+   "w": 136,
+   "h": 331,
+   "group": "Spell18/CouncilC",
+   "source_layer": 2024,
+   "source_name": "18c fig5"
+  },
+  "spell18c_nephthys": {
+   "x": 3648,
+   "y": 221,
+   "w": 96,
+   "h": 314,
+   "group": "Spell18/CouncilC",
+   "source_layer": 2025,
+   "source_name": "18c fig4"
+  },
+  "spell18c_isis": {
+   "x": 3739,
+   "y": 220,
+   "w": 90,
+   "h": 315,
+   "group": "Spell18/CouncilC",
+   "source_layer": 2026,
+   "source_name": "18c fig3"
+  },
+  "spell18c_osiris": {
+   "x": 3822,
+   "y": 227,
+   "w": 80,
+   "h": 308,
+   "group": "Spell18/CouncilC",
+   "source_layer": 2027,
+   "source_name": "18c fig2"
+  },
+  "spell18c_adorer": {
+   "x": 3897,
+   "y": 295,
+   "w": 96,
+   "h": 240,
+   "group": "Spell18/CouncilC",
+   "source_layer": 2028,
+   "source_name": "18c fig1"
+  },
+  "spell18b_wepwawet": {
+   "x": 4018,
+   "y": 245,
+   "w": 121,
+   "h": 290,
+   "group": "Spell18/CouncilB",
+   "source_layer": 2018,
+   "source_name": "18b fig5"
+  },
+  "spell18b_nephthys": {
+   "x": 4136,
+   "y": 210,
+   "w": 94,
+   "h": 325,
+   "group": "Spell18/CouncilB",
+   "source_layer": 2019,
+   "source_name": "18b fig4"
+  },
+  "spell18b_isis": {
+   "x": 4230,
+   "y": 209,
+   "w": 97,
+   "h": 324,
+   "group": "Spell18/CouncilB",
+   "source_layer": 2020,
+   "source_name": "18b fig3"
+  },
+  "spell18b_osiris": {
+   "x": 4326,
+   "y": 210,
+   "w": 77,
+   "h": 325,
+   "group": "Spell18/CouncilB",
+   "source_layer": 2021,
+   "source_name": "18b fig2"
+  },
+  "spell18b_adorer": {
+   "x": 4402,
+   "y": 271,
+   "w": 101,
+   "h": 262,
+   "group": "Spell18/CouncilB",
+   "source_layer": 2022,
+   "source_name": "18b fig1"
+  },
+  "spell18a_tefnut": {
+   "x": 4524,
+   "y": 198,
+   "w": 100,
+   "h": 335,
+   "group": "Spell18/CouncilA",
+   "source_layer": 2013,
+   "source_name": "18a fig4"
+  },
+  "spell18a_shu": {
+   "x": 4617,
+   "y": 195,
+   "w": 118,
+   "h": 338,
+   "group": "Spell18/CouncilA",
+   "source_layer": 2014,
+   "source_name": "18a fig3"
+  },
+  "spell18a_atum": {
+   "x": 4735,
+   "y": 196,
+   "w": 133,
+   "h": 335,
+   "group": "Spell18/CouncilA",
+   "source_layer": 2015,
+   "source_name": "18a fig2"
+  },
+  "spell18a_adorer": {
+   "x": 4880,
+   "y": 247,
+   "w": 99,
+   "h": 280,
+   "group": "Spell18/CouncilA",
+   "source_layer": 2016,
+   "source_name": "18a fig1",
+   "avatar_only": true
+  }
+ },
+ "columns": {}
+}
